@@ -1,0 +1,204 @@
+// Talks to the demo stage on Stellar testnet. Used by the page and by `npm run demo`.
+
+import {
+  Address,
+  BASE_FEE,
+  Contract,
+  Keypair,
+  Networks,
+  TransactionBuilder,
+  nativeToScVal,
+  rpc,
+  scValToNative,
+  type xdr,
+} from "@stellar/stellar-sdk";
+import deployment from "../../deployments/testnet.json" with { type: "json" };
+
+const RPC_URL = "https://soroban-testnet.stellar.org";
+const FRIENDBOT_URL = "https://friendbot.stellar.org";
+export const EXPLORER = "https://stellar.expert/explorer/testnet";
+
+export const STAGE = deployment.stage;
+/** Test stock and test dollar both use 7 decimals. */
+export const UNIT = 10_000_000;
+/** Shares per token come with 18 decimals. */
+const ONE_SHARE = 10n ** 18n;
+
+export type SplitKind = "split" | "reverse";
+/** Shares after the split for every `den` shares before it. */
+export const RATIO: Record<SplitKind, { num: number; den: number }> = {
+  split: { num: 4, den: 1 },
+  reverse: { num: 1, den: 10 },
+};
+
+/** Splitproof's `Status`, in the same order as the contract. */
+export const STATUS = [
+  "open",
+  "closing",
+  "waiting",
+  "ready",
+  "no-mark",
+  "value-moved",
+  "unannounced",
+  "no-price",
+  "no-token",
+] as const;
+export type Status = (typeof STATUS)[number];
+
+export type Loan = {
+  /** What the pool thinks one token is worth, in dollars. `null` while it has no price. */
+  price: number | null;
+  /** Tokens put up as collateral. */
+  collateral: number;
+  /** Dollars owed. */
+  debt: number;
+  inLiquidation: boolean;
+};
+
+export type Scene = Record<"stock" | "usd" | "feed" | "oracle" | "plain" | "guarded", string>;
+
+export type View = {
+  /** Ledger time, in seconds. */
+  now: number;
+  scene: Scene;
+  sharesPerToken: number;
+  sharePrice: number;
+  /** When the announced split takes effect, in seconds. `null` before the announcement. */
+  effectiveAt: number | null;
+  status: Status;
+  plain: Loan;
+  guarded: Loan;
+  cash: number;
+};
+
+export type Answer = "went-through" | "no-price" | "healthy-loan" | "not-enough-collateral" | "other";
+export type Outcome = { plain: Answer; guarded: Answer };
+export type Sent<T> = { hash: string; value: T };
+
+const server = new rpc.Server(RPC_URL);
+
+/** A throwaway testnet account, created in memory and funded by Stellar's faucet. */
+export async function newVisitor(): Promise<Keypair> {
+  const visitor = Keypair.random();
+  const response = await fetch(`${FRIENDBOT_URL}/?addr=${visitor.publicKey()}`);
+  if (!response.ok) throw new Error("Stellar's testnet faucet is busy. Try again in a minute.");
+  return visitor;
+}
+
+/** Deploy this visitor's contracts and open the same loan in both pools. */
+export async function open(visitor: Keypair): Promise<Sent<Scene>> {
+  return send(visitor, STAGE, "open", [account(visitor)]);
+}
+
+/** Announce the split and record the price of a share before it. */
+export async function announce(
+  visitor: Keypair,
+  kind: SplitKind,
+  seconds: number,
+): Promise<Sent<number>> {
+  const { num, den } = RATIO[kind];
+  const args = [account(visitor), u32(num), u32(den), nativeToScVal(seconds, { type: "u64" })];
+  const sent = await send<{ effective_at: bigint }>(visitor, STAGE, "announce", args);
+  return { hash: sent.hash, value: Number(sent.value.effective_at) };
+}
+
+/** The feed publishes the price of one share after the split. */
+export async function publish(visitor: Keypair): Promise<Sent<bigint>> {
+  return send(visitor, STAGE, "publish", [account(visitor)]);
+}
+
+/** Go after both pools in one transaction. */
+export async function strike(visitor: Keypair): Promise<Sent<Outcome>> {
+  const sent = await send<{ plain: number; guarded: number }>(visitor, STAGE, "strike", [
+    account(visitor),
+  ]);
+  const { plain, guarded } = sent.value;
+  return { hash: sent.hash, value: { plain: answer(plain), guarded: answer(guarded) } };
+}
+
+/** Ask Splitproof to check the numbers and serve prices again. Anyone can. */
+export async function reopen(visitor: Keypair, scene: Scene): Promise<Sent<unknown>> {
+  return send(visitor, scene.oracle, "reopen", [new Address(scene.stock).toScVal()]);
+}
+
+/** Read everything the page shows. Costs nothing and changes nothing. */
+export async function look(visitor: Keypair): Promise<View> {
+  const tx = await build(visitor, STAGE, "look", [account(visitor)]);
+  const result = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(result) || !result.result) {
+    throw new Error("Could not read the pools from Stellar testnet.");
+  }
+  const raw = scValToNative(result.result.retval);
+  return {
+    now: Number(raw.now),
+    scene: raw.scene,
+    sharesPerToken: Number((raw.shares_per_token * 1_000_000n) / ONE_SHARE) / 1_000_000,
+    sharePrice: units(raw.share_price),
+    effectiveAt: raw.effective_at > 0n ? Number(raw.effective_at) : null,
+    status: STATUS[raw.oracle_status] ?? "no-token",
+    plain: loan(raw.plain),
+    guarded: loan(raw.guarded),
+    cash: units(raw.cash),
+  };
+}
+
+function loan(raw: {
+  price: bigint;
+  collateral: bigint;
+  debt: bigint;
+  in_liquidation: boolean;
+}): Loan {
+  return {
+    price: raw.price > 0n ? units(raw.price) : null,
+    collateral: units(raw.collateral),
+    debt: units(raw.debt),
+    inLiquidation: raw.in_liquidation,
+  };
+}
+
+/** The stage reports 0, 1, 2 or one of Blend's own error codes. */
+function answer(code: number): Answer {
+  switch (code) {
+    case 0:
+      return "went-through";
+    case 1:
+      return "no-price";
+    case 1205:
+      return "not-enough-collateral";
+    case 1211:
+      return "healthy-loan";
+    default:
+      return "other";
+  }
+}
+
+const units = (value: bigint) => Number(value) / UNIT;
+const u32 = (value: number) => nativeToScVal(value, { type: "u32" });
+const account = (visitor: Keypair) => new Address(visitor.publicKey()).toScVal();
+
+async function build(visitor: Keypair, contract: string, method: string, args: xdr.ScVal[]) {
+  const source = await server.getAccount(visitor.publicKey());
+  return new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(new Contract(contract).call(method, ...args))
+    .setTimeout(60)
+    .build();
+}
+
+export async function send<T>(
+  visitor: Keypair,
+  contract: string,
+  method: string,
+  args: xdr.ScVal[],
+): Promise<Sent<T>> {
+  const tx = await server.prepareTransaction(await build(visitor, contract, method, args));
+  tx.sign(visitor);
+  const { hash, status } = await server.sendTransaction(tx);
+  if (status === "ERROR" || status === "TRY_AGAIN_LATER") {
+    throw new Error(`Stellar testnet did not take the "${method}" transaction. Try again.`);
+  }
+  const result = await server.pollTransaction(hash, { attempts: 30 });
+  if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+    throw new Error(`The "${method}" transaction did not go through: ${EXPLORER}/tx/${hash}`);
+  }
+  return { hash, value: result.returnValue && scValToNative(result.returnValue) };
+}
