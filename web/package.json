@@ -13,6 +13,8 @@
     "auction": "node src/auction.ts"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^6.0.0",
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
     "@stellar/stellar-sdk": "^17.5.0"
   },
   "devDependencies": {

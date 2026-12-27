@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Splitproof: stock splits for Stellar lending pools</title>
+    <meta
+      name="description"
+      content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends."
+    />
+    <meta name="theme-color" content="#dce8df" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main id="demo" data-phase="idle" data-kind="split">
+      <header class="intro">
+        <p class="wordmark">Splitproof</p>
+        <h1>Stocks split. Loans should hold.</h1>
+        <p class="lede">
+          After a 4-for-1 split, one token stands for four shares at a quarter of the price. Same
+          value. A lending pool that reads only the share price sees a 75% crash and liquidates
+          healthy loans. Splitproof is a price oracle for Stellar that keeps the two numbers
+          together, and Blend pools can use it as they are.
+        </p>
+      </header>
+
+      <figure class="token" aria-labelledby="token-caption">
+        <div class="sheet" id="sheet" aria-hidden="true"></div>
+        <figcaption id="token-caption">
+          <span class="sum" id="sum">1 share at $400</span>
+          <span class="worth">One token is worth <strong>$400</strong></span>
+        </figcaption>
+      </figure>
+
+      <section class="pools" aria-label="The two pools">
+        <article class="pool" id="plain">
+          <h2>Plain pool</h2>
+          <p class="reads">Blend v2, reads the stock feed</p>
+          <p class="stamp" data-field="stamp" hidden></p>
+          <p class="label">It values the 10 tokens at</p>
+          <p class="value" data-field="value">$4,000</p>
+          <div class="gauge" data-field="gauge" aria-hidden="true"><i></i><b></b></div>
+          <p class="terms" data-field="terms"></p>
+        </article>
+        <article class="pool" id="guarded">
+          <h2>Guarded pool</h2>
+          <p class="reads">Blend v2, reads Splitproof</p>
+          <p class="stamp" data-field="stamp" hidden></p>
+          <p class="label">It values the 10 tokens at</p>
+          <p class="value" data-field="value">$4,000</p>
+          <div class="gauge" data-field="gauge" aria-hidden="true"><i></i><b></b></div>
+          <p class="terms" data-field="terms"></p>
+        </article>
+      </section>
+
+      <section class="strip" aria-label="Run the demo">
+        <fieldset id="kinds">
+          <legend>What the company does</legend>
+          <label><input type="radio" name="kind" value="split" checked /> 4-for-1 split</label>
+          <label><input type="radio" name="kind" value="reverse" /> 1-for-10 reverse split</label>
+        </fieldset>
+        <p id="say" role="status" aria-live="polite"></p>
+        <button id="go" type="button"></button>
+      </section>
+    </main>
+
+    <section class="receipts" id="receipts" hidden>
+      <h2>Transactions</h2>
+      <ol id="list"></ol>
+    </section>
+
+    <section class="rules">
+      <h2>When it answers, and when it does not</h2>
+      <dl>
+        <div>
+          <dt>Quiet days</dt>
+          <dd>Share price times shares per token. The pool works as always.</dd>
+        </div>
+        <div>
+          <dt>Before a split</dt>
+          <dd>
+            It stops giving a price. Blend then refuses to lend, release collateral or liquidate.
+            Paying back and adding collateral still work.
+          </dd>
+        </div>
+        <div>
+          <dt>After a split</dt>
+          <dd>
+            It waits for a new price and does the sum. One token has to be worth about what it was
+            worth before. Then anyone can reopen it.
+          </dd>
+        </div>
+        <div>
+          <dt>If the sum is off</dt>
+          <dd>It stays closed until its guardian confirms the new share count by hand.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="use">
+      <h2>Use it in a Blend pool</h2>
+      <p>
+        List the token once, then create the pool with Splitproof as its oracle. Assets it does not
+        list go straight to your current feed, so one address serves the whole pool.
+      </p>
+      <pre tabindex="0"><code>stellar contract invoke --id $SPLITPROOF --source guardian -- list \
+  --token $STOCK \
+  --feed_asset '{"Other":"ACME"}' \
+  --rules '{"close_before":"3600","max_move_bps":2000,
+            "max_price_age":"86400","max_mark_age":"86400"}'</code></pre>
+    </section>
+
+    <footer>
+      <p>
+        A demo on Stellar testnet with a test stock, a test dollar and a test price feed. The two
+        pools run Blend's own v2 contract. Their backstop fund is a stand-in.
+      </p>
+    </footer>
+  </body>
+</html>
