@@ -8,6 +8,22 @@ A price oracle for Stellar that keeps loans backed by tokenized stocks correct t
 
 **What SplitProof does.** It sits between the stock's price feed and the pool. It multiplies the share price by the shares each token stands for, stops giving a price just before a split, and starts again only when the new numbers add up to the value the token had before.
 
+```mermaid
+flowchart LR
+    issuer(["Stock issuer"]) -->|"announces the split, with a date"| token["Stock token<br>4 shares per token"]
+    feed["Price feed<br>$100 a share"]
+
+    token --> sp{{"<b>SplitProof</b><br>4 × $100"}}
+    feed --> sp
+    sp -->|"$400 a token"| guarded["Guarded pool<br>The loan is healthy"]
+    feed -->|"$100, taken for the price of a token"| plain["Plain pool<br>Liquidates a healthy loan"]
+
+    classDef good stroke:#2e7d5b,stroke-width:3px
+    classDef bad stroke:#c0392b,stroke-width:3px
+    class sp,guarded good
+    class plain bad
+```
+
 ## See it run
 
 ```bash
@@ -44,6 +60,40 @@ Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/C
 
 ## How it works
 
+A 4-for-1 split from start to finish:
+
+```mermaid
+sequenceDiagram
+    actor I as Issuer
+    participant T as Stock token
+    participant F as Price feed
+    participant S as SplitProof
+    participant B as Blend pool
+    actor A as Anyone
+
+    B->>S: Price of one token?
+    S-->>B: $400 (1 share at $400)
+    I->>T: Announce a 4-for-1 split, with a date
+    A->>S: mark
+    Note over F,S: Keeps the old price: $400
+
+    rect rgba(192, 128, 57, 0.18)
+        Note over S: Closes just before the split
+        B->>S: Price of one token?
+        S-->>B: No price
+        Note over B: On hold. Paying back still works
+        Note over T: The split takes effect by itself.<br>One token is now 4 shares
+        Note over F: Publishes $100 a share
+        A->>S: reopen
+        Note over T,S: 4 shares at $100 = $400.<br>Same value as before, so it opens
+    end
+
+    B->>S: Price of one token?
+    S-->>B: $400 (4 shares at $100)
+```
+
+What each side sees along the way:
+
 | When | What `lastprice` answers | What a Blend pool does |
 |---|---|---|
 | Quiet days | Share price times shares per token | Works as always |
@@ -55,6 +105,40 @@ Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/C
 2. Anyone calls `mark` right before the oracle closes. It records the last share price that belongs to the old share count. A mark older than `max_mark_age` does not count.
 3. Once the feed publishes a price from after the split, anyone calls `reopen`. It works only if the token is worth about what it was before (within `max_move_bps`), and only if the new share count explains the new price better than the old one does.
 4. If not, the listing stays closed. The way out is the guardian, who lists the token again and has to say how many shares it stands for and what it should be worth.
+
+How it decides whether to open again:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 40, "rankSpacing": 38}}}%%
+flowchart TD
+    price["The feed publishes a price from after the split"]
+    marked("1. Was the old price marked right before closing?")
+    same("2. Is a token worth about what it was before?")
+    better("3. Does the new share count fit that price better than the old one?")
+    reopen["Anyone can call reopen"]
+    closed["Stays closed"]
+    guardian["The guardian lists the token again and says what it is worth"]
+    served(["Prices are served"])
+
+    price --> marked
+    marked -->|yes| same
+    same -->|yes| better
+    better -->|yes| reopen
+    reopen --> served
+    marked -->|no| guardian
+    same -->|no| closed
+    better -->|no| closed
+    closed -->|"next price from the feed"| price
+    closed -->|"the stock really moved that much"| guardian
+    guardian --> served
+
+    classDef good stroke:#2e7d5b,stroke-width:3px
+    classDef bad stroke:#c0392b,stroke-width:3px
+    class reopen,served good
+    class closed bad
+```
+
+Question 3 is skipped for changes of 2% or less, where both prices are nearly the same.
 
 The same check stops a feed that keeps repeating the old price, an issuer that publishes a wrong share count, and a share count that changes with no announcement. `status` says which one it is.
 
