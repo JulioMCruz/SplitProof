@@ -35,6 +35,8 @@ Every link opens the transaction on Stellar Expert.
 | Splitproof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/c3247256b64d72fbaf2425b02b038a8777b3da9602194ba42465d11abf7b46bc) | [reopen](https://stellar.expert/explorer/testnet/tx/348deb48269f0a56d88654df464c8b86fe2ef0ecd400fa1b452e3a430b14f0da) |
 | Try the guarded pool again | [healthy loan](https://stellar.expert/explorer/testnet/tx/491b829dadc5e9979064412997cf8c28cd0744cab247dcd6f31fd1eabc7755ed) | [not enough collateral](https://stellar.expert/explorer/testnet/tx/94f124ec5bd597dc6c0b179946210e4efd163adf4df62ed6832219034da9a792) |
 
+What the plain pool's mistake costs, carried to the end with `cd web && npm run auction` (about 17 minutes): the loan is [put up for liquidation](https://stellar.expert/explorer/testnet/tx/ad1a087448988f4a7f76f1e8950679dc0c76e7cfbf8f37ad4640dcf2fd4f213a), and 200 ledgers later [a bidder pays $1,970 and leaves with $4,000 of stock](https://stellar.expert/explorer/testnet/tx/44e8663ae0c816bc10385a345a8438f23d795990e4eee6efbf40d3e9c1dcf48f). The same loan in the guarded pool is untouched.
+
 Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/CAZL2SSLEZJQIXBEMBEDSB7XHV3IF5LLCX3MMWRAHA7XXHRZS5Q2V77O) is `CAZL2SSLEZJQIXBEMBEDSB7XHV3IF5LLCX3MMWRAHA7XXHRZS5Q2V77O`. It deploys a new stock, dollar, feed, oracle and two pools for every visitor, from the code hashes in [deployments/testnet.json](deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
 <!-- proof:end -->
 
