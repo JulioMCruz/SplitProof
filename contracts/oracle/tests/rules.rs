@@ -4,8 +4,11 @@ mod common;
 
 use common::*;
 use share_token::ActionKind;
-use soroban_sdk::{contract, contractimpl, testutils::Address as _, Address, Env, Symbol};
-use splitproof_oracle::{Asset, OracleError, Rules, ShareInfo, Status};
+use soroban_sdk::{contract, contractimpl, testutils::Address as _, Address, Env, Symbol, Vec};
+use splitproof_oracle::{
+    Asset, OracleError, PriceData, Rules, ShareInfo, SplitproofOracle, SplitproofOracleClient,
+    Status,
+};
 
 #[test]
 fn quiet_days_pass_the_price_through() {
@@ -276,6 +279,53 @@ fn past_prices_follow_the_same_rules() {
             .price,
         400 * USD
     );
+}
+
+/// A feed that remembers. It quotes $400 before the split at `T0 + 2 days` and $100 from then on.
+#[contract]
+struct HistoryFeed;
+
+#[contractimpl]
+impl HistoryFeed {
+    pub fn price(_e: Env, _asset: Asset, timestamp: u64) -> Option<PriceData> {
+        let price = if timestamp < T0 + 2 * DAY { 400 } else { 100 } * USD;
+        Some(PriceData { price, timestamp })
+    }
+
+    pub fn prices(e: Env, asset: Asset, records: u32) -> Option<Vec<PriceData>> {
+        let mut out = Vec::new(&e);
+        for i in 0..records as u64 {
+            let at = e.ledger().timestamp() - i * DAY;
+            out.push_back(Self::price(e.clone(), asset.clone(), at)?);
+        }
+        Some(out)
+    }
+
+    pub fn lastprice(e: Env, asset: Asset) -> Option<PriceData> {
+        Self::price(e.clone(), asset, e.ledger().timestamp())
+    }
+}
+
+#[test]
+fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
+    let w = world();
+    let feed = w.e.register(HistoryFeed, ());
+    let id = w.e.register(SplitproofOracle, (w.guardian.clone(), feed));
+    let oracle = SplitproofOracleClient::new(&w.e, &id);
+    oracle.list(&w.token.address, &w.acme(), &rules());
+
+    let at = T0 + 2 * DAY;
+    w.token.announce(&ActionKind::Split, &4, &1, &at);
+    oracle.mark(&w.token.address);
+    w.at(at + DAY);
+    oracle.reopen(&w.token.address);
+
+    assert_eq!(oracle.price(&w.asset(), &at).unwrap().price, 400 * USD);
+    // $400 a share times 4 shares would say $1,600.
+    assert_eq!(oracle.price(&w.asset(), &(at - 1)), None);
+    let served = oracle.prices(&w.asset(), &4).unwrap();
+    assert_eq!(served.len(), 2);
+    assert!(served.iter().all(|p| p.price == 400 * USD));
 }
 
 #[test]
