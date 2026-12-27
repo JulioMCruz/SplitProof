@@ -71,7 +71,13 @@ export type View = {
   cash: number;
 };
 
-export type Answer = "went-through" | "no-price" | "healthy-loan" | "not-enough-collateral" | "other";
+export type Answer =
+  | "went-through"
+  | "no-price"
+  | "healthy-loan"
+  | "not-enough-collateral"
+  | "in-liquidation"
+  | "other";
 export type Outcome = { plain: Answer; guarded: Answer };
 export type Sent<T> = { hash: string; value: T };
 
@@ -84,7 +90,8 @@ const server = new rpc.Server(RPC_URL);
 export async function newVisitor(): Promise<Keypair> {
   const visitor = Keypair.random();
   const response = await fetch(`${FRIENDBOT_URL}/?addr=${visitor.publicKey()}`);
-  if (!response.ok) throw new StageError("Stellar's testnet faucet is busy. Try again in a minute.");
+  if (!response.ok)
+    throw new StageError("Stellar's testnet faucet is busy. Try again in a minute.");
   return visitor;
 }
 
@@ -111,10 +118,17 @@ export async function publish(visitor: Keypair): Promise<Sent<bigint>> {
 }
 
 /** Go after both pools in one transaction. */
-export async function strike(visitor: Keypair): Promise<Sent<Outcome>> {
-  const sent = await send<{ plain: number; guarded: number }>(visitor, STAGE, "strike", [
+export const strike = (visitor: Keypair) => both(visitor, "strike", [account(visitor)]);
+
+/** An ordinary request: so many dollars more from each pool, against the same stock. */
+export const borrow = (visitor: Keypair, dollars: number) =>
+  both(visitor, "borrow", [
     account(visitor),
+    nativeToScVal(BigInt(dollars) * BigInt(UNIT), { type: "i128" }),
   ]);
+
+async function both(visitor: Keypair, method: string, args: xdr.ScVal[]): Promise<Sent<Outcome>> {
+  const sent = await send<{ plain: number; guarded: number }>(visitor, STAGE, method, args);
   const { plain, guarded } = sent.value;
   return { hash: sent.hash, value: { plain: answer(plain), guarded: answer(guarded) } };
 }
@@ -170,6 +184,8 @@ function answer(code: number): Answer {
       return "not-enough-collateral";
     case 1211:
       return "healthy-loan";
+    case 1212:
+      return "in-liquidation";
     default:
       return "other";
   }

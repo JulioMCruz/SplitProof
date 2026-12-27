@@ -1,8 +1,20 @@
-// What the wrong price costs. Runs the 4-for-1 split, starts the liquidation the plain pool allows,
-// waits for Blend's auction to reach full price and takes it: `npm run auction`, about 20 minutes.
+// What the wrong price costs. Runs the 4-for-1 split, starts the liquidation that the pool without
+// SplitProof allows, waits for Blend's auction to reach full price and takes it: `npm run auction`,
+// about 20 minutes.
 
 import { Address, nativeToScVal, xdr, type Keypair } from "@stellar/stellar-sdk";
-import { EXPLORER, STAGE, UNIT, announce, look, newVisitor, open, publish, send, strike } from "./stage.ts";
+import {
+  EXPLORER,
+  STAGE,
+  UNIT,
+  announce,
+  look,
+  newVisitor,
+  open,
+  publish,
+  send,
+  strike,
+} from "./stage.ts";
 
 const FILL_LIQUIDATION = 6;
 const REPAY = 5;
@@ -67,4 +79,4 @@ const shares = await send<bigint>(bidder, scene.stock, "shares_of", [
 const got = (Number(shares.value) / UNIT) * (await look(bidder)).sharePrice;
 console.log(`Liquidation taken:   ${link(taken.hash)}`);
 console.log(`The bidder paid $${paid.toFixed(2)} and got $${got.toFixed(2)} of stock.`);
-console.log(`The same loan in the guarded pool: ${JSON.stringify((await look(bidder)).guarded)}`);
+console.log(`The same loan in the pool with SplitProof: ${JSON.stringify((await look(bidder)).guarded)}`);

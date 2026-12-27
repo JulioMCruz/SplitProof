@@ -1,9 +1,11 @@
 // The whole demo in a terminal, with real transactions on Stellar testnet: `npm run demo`.
 
 import type { Keypair } from "@stellar/stellar-sdk";
+import { MORE } from "./run.ts";
 import {
   EXPLORER,
   announce,
+  borrow,
   look,
   newVisitor,
   open,
@@ -38,25 +40,32 @@ async function run(kind: SplitKind): Promise<string[]> {
   step("Feed publishes the new price of one share", (await publish(visitor)).hash);
   let view = await look(visitor);
   out.push(`  One token now stands for ${view.sharesPerToken} shares at ${usd(view.sharePrice)}`);
-  out.push(`  Collateral as the plain pool sees it:   ${value(view.plain)}`);
-  out.push(`  Collateral as the guarded pool sees it: ${value(view.guarded)}`);
+  out.push(`  Collateral without SplitProof: ${value(view.plain)}`);
+  out.push(`  Collateral with SplitProof:    ${value(view.guarded)}`);
 
   const attempt = kind === "split" ? "Liquidate both loans" : "Borrow $20,000 more from both";
   const first = await strike(visitor);
-  step(`${attempt}: plain ${first.value.plain}, guarded ${first.value.guarded}`, first.hash);
+  step(`${attempt}: without ${first.value.plain}, with ${first.value.guarded}`, first.hash);
 
   step("SplitProof checks the numbers and reopens", (await reopen(visitor, opened.value)).hash);
   view = await look(visitor);
-  out.push(`  Collateral as the guarded pool sees it: ${value(view.guarded)}`);
+  out.push(`  Collateral with SplitProof:    ${value(view.guarded)}`);
 
   const second = await strike(visitor);
-  step(`Try the guarded pool again: ${second.value.guarded}`, second.hash);
+  step(`Try again: ${second.value.guarded}`, second.hash);
+
+  const third = await borrow(visitor, MORE);
+  step(
+    `Borrow $${MORE} more from both: without ${third.value.plain}, with ${third.value.guarded}`,
+    third.hash,
+  );
 
   const wanted = kind === "split" ? "healthy-loan" : "not-enough-collateral";
   const held =
     first.value.plain === "went-through" &&
     first.value.guarded === "no-price" &&
-    second.value.guarded === wanted;
+    second.value.guarded === wanted &&
+    third.value.guarded === "went-through";
   if (!held) throw new Error(`${out.join("\n")}\n  Unexpected answer from a pool.`);
   return out;
 }
