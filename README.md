@@ -24,6 +24,18 @@ For the same thing with buttons, run `make web` and open the address it prints.
 ### Proof on testnet
 
 <!-- proof:start -->
+Every link opens the transaction on Stellar Expert.
+
+| Step | 4-for-1 split | 1-for-10 reverse split |
+|---|---|---|
+| Two pools funded, the same loan in each | [open](https://stellar.expert/explorer/testnet/tx/b1eb77cdf7929a7e7ca08fe5e44e1452feb056a277eb07e042cc170c3e249998) | [open](https://stellar.expert/explorer/testnet/tx/6fae814181c99e10c14b10bade4491b00757368c0068f7040c3bf203eb7e2a5d) |
+| Issuer announces the split | [announce](https://stellar.expert/explorer/testnet/tx/113bcae086cb773e54ec8efeb16f90771456fd69084fdc22dfb5331561315796) | [announce](https://stellar.expert/explorer/testnet/tx/27b7637cb7e554e1f1ec597036e000b020282060bca112d3df9e7e587d98ef08) |
+| Feed publishes the new share price | [publish](https://stellar.expert/explorer/testnet/tx/ddec6c3d5ac8f847d8c6bf9830ea2dcfc9ee9c15c1dc81d3381814c53d5f50b4) | [publish](https://stellar.expert/explorer/testnet/tx/673f1c7df7bf8182b5666629ac001c3f3b967d4a7d407f082ea9b40d764e1efa) |
+| Liquidate both loans, or borrow $20,000 more from both | [plain pool: done, guarded pool: no price](https://stellar.expert/explorer/testnet/tx/7559dfdace96aba3b2953eb6e98bf2fd854037f21cda03c609b219a579af652c) | [plain pool: done, guarded pool: no price](https://stellar.expert/explorer/testnet/tx/e7ef650ce9fd6e2a60296495895623717bcea99cf4c87af3d1f187f2e2983caf) |
+| Splitproof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/c3247256b64d72fbaf2425b02b038a8777b3da9602194ba42465d11abf7b46bc) | [reopen](https://stellar.expert/explorer/testnet/tx/348deb48269f0a56d88654df464c8b86fe2ef0ecd400fa1b452e3a430b14f0da) |
+| Try the guarded pool again | [healthy loan](https://stellar.expert/explorer/testnet/tx/491b829dadc5e9979064412997cf8c28cd0744cab247dcd6f31fd1eabc7755ed) | [not enough collateral](https://stellar.expert/explorer/testnet/tx/94f124ec5bd597dc6c0b179946210e4efd163adf4df62ed6832219034da9a792) |
+
+Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/CAZL2SSLEZJQIXBEMBEDSB7XHV3IF5LLCX3MMWRAHA7XXHRZS5Q2V77O) is `CAZL2SSLEZJQIXBEMBEDSB7XHV3IF5LLCX3MMWRAHA7XXHRZS5Q2V77O`. It deploys a new stock, dollar, feed, oracle and two pools for every visitor, from the code hashes in [deployments/testnet.json](deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
 <!-- proof:end -->
 
 ## How it works
@@ -72,8 +84,9 @@ The token has to answer one call, `share_info`, with plain numbers: shares per t
 
 - It relies on the issuer announcing the split, with the right date, before the feed changes its price. A split that nobody announces, or one that is called off and happens anyway, is served like any other price move. To fix a wrong ratio, the issuer should use `correct`, which keeps the date, and not `cancel`.
 - The check bounds the error, it does not remove it. For changes of 2% or less, such as most reinvested dividends, a repeated old price can pass, and the error is no larger than the change itself.
+- A small split can be ambiguous. Say a stock splits 5-for-4, falls 12% while the feed is silent, and the feed then publishes a price that still counts old shares. That price looks right, and the token is served 25% too high. With a limit of 20%, a 3-for-2 split needs a fall of more than 20% for this to happen, and a 4-for-1 split one of 70%.
 - A stock that really moves more than `max_move_bps` across a split needs the guardian. After a small split, a smaller move can be enough, because the old and the new price are harder to tell apart.
-- The guardian is trusted. While prices are being served it cannot move them, but it sets the rules, and it has the last word on the value of a token whose listing is closed. Use an account with several signers.
+- The guardian is trusted with the price. The checks in `list` stop its mistakes, not a stolen key: whoever holds it can change the rules until the listing closes, and then list the token at another value. Use an account with several signers.
 - While a listing is closed, nobody can start a liquidation. Keep `close_before` short and have splits take effect while the market is closed.
 - A Blend liquidation that was already running keeps running while the listing is closed, and after 400 ledgers its price reaches zero. Bidders can still take it if they fill it and repay in the same call.
 - Blend itself refuses prices older than 24 hours, so weekends need a feed that keeps publishing.
