@@ -81,6 +81,13 @@ fn closes_before_the_action_and_not_earlier() {
 #[test]
 fn a_cancelled_action_leaves_no_trace() {
     let w = world();
+    let patient = Rules {
+        max_mark_age: 10 * DAY,
+        ..rules()
+    };
+    let expected = expect(ONE, 400 * USD);
+    w.oracle
+        .list(&w.token.address, &w.acme(), &patient, &expected);
     let at = T0 + 2 * DAY;
     w.token.announce(&ActionKind::Split, &4, &1, &at);
     w.oracle.mark(&w.token.address);
@@ -89,7 +96,7 @@ fn a_cancelled_action_leaves_no_trace() {
     w.token.cancel();
     assert_eq!(w.token_price(), Some(400 * USD));
 
-    // The old mark does not count for the next action.
+    // The old mark does not count for the next action, however recent it is.
     let next = at + 2 * DAY;
     w.token.announce(&ActionKind::Split, &4, &1, &next);
     w.at(next);
