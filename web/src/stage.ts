@@ -31,7 +31,7 @@ export const RATIO: Record<SplitKind, { num: number; den: number }> = {
   reverse: { num: 1, den: 10 },
 };
 
-/** Splitproof's `Status`, in the same order as the contract. */
+/** SplitProof's `Status`, in the same order as the contract. */
 export const STATUS = [
   "open",
   "closing",
@@ -119,7 +119,7 @@ export async function strike(visitor: Keypair): Promise<Sent<Outcome>> {
   return { hash: sent.hash, value: { plain: answer(plain), guarded: answer(guarded) } };
 }
 
-/** Ask Splitproof to check the numbers and serve prices again. Anyone can. */
+/** Ask SplitProof to check the numbers and serve prices again. Anyone can. */
 export async function reopen(visitor: Keypair, scene: Scene): Promise<Sent<unknown>> {
   return send(visitor, scene.oracle, "reopen", [new Address(scene.stock).toScVal()]);
 }

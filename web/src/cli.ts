@@ -45,7 +45,7 @@ async function run(kind: SplitKind): Promise<string[]> {
   const first = await strike(visitor);
   step(`${attempt}: plain ${first.value.plain}, guarded ${first.value.guarded}`, first.hash);
 
-  step("Splitproof checks the numbers and reopens", (await reopen(visitor, opened.value)).hash);
+  step("SplitProof checks the numbers and reopens", (await reopen(visitor, opened.value)).hash);
   view = await look(visitor);
   out.push(`  Collateral as the guarded pool sees it: ${value(view.guarded)}`);
 

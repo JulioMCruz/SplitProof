@@ -2,7 +2,7 @@
 //!
 //! Every test runs two pools with the same code, the same loan and the same feed. The only
 //! difference is the oracle address: `plain` reads the stock feed directly, `guarded` reads
-//! Splitproof.
+//! SplitProof.
 
 mod common;
 

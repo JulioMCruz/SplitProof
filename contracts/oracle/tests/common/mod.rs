@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-//! One stock token, one feed that quotes the share at $400, and a Splitproof oracle between them.
+//! One stock token, one feed that quotes the share at $400, and a SplitProof oracle between them.
 
 use demo_feed::{DemoFeed, DemoFeedClient};
 use share_token::{ActionKind, ShareToken, ShareTokenClient};
@@ -8,7 +8,7 @@ use soroban_sdk::{
     Address, Env, Error, String, Symbol,
 };
 use splitproof_oracle::{
-    Asset, Expected, PriceData, Rules, SplitproofOracle, SplitproofOracleClient,
+    Asset, Expected, PriceData, Rules, SplitProofOracle, SplitProofOracleClient,
 };
 
 pub const T0: u64 = 1_800_000_000;
@@ -23,7 +23,7 @@ pub struct World<'a> {
     pub guardian: Address,
     pub token: ShareTokenClient<'a>,
     pub feed: DemoFeedClient<'a>,
-    pub oracle: SplitproofOracleClient<'a>,
+    pub oracle: SplitProofOracleClient<'a>,
 }
 
 pub fn rules() -> Rules {
@@ -54,11 +54,11 @@ pub fn world<'a>() -> World<'a> {
         ),
     );
     let feed_id = e.register(DemoFeed, (Address::generate(&e),));
-    let oracle_id = e.register(SplitproofOracle, (guardian.clone(), feed_id.clone()));
+    let oracle_id = e.register(SplitProofOracle, (guardian.clone(), feed_id.clone()));
     let w = World {
         token: ShareTokenClient::new(&e, &token_id),
         feed: DemoFeedClient::new(&e, &feed_id),
-        oracle: SplitproofOracleClient::new(&e, &oracle_id),
+        oracle: SplitProofOracleClient::new(&e, &oracle_id),
         guardian,
         e,
     };
@@ -82,7 +82,7 @@ impl World<'_> {
     }
 
     /// Publish the price of one share. The plain feed answers it for the stock symbol and for the
-    /// token address alike, which is how a pool is wired up without Splitproof.
+    /// token address alike, which is how a pool is wired up without SplitProof.
     pub fn share_price(&self, price: i128) {
         let symbol = demo_feed::Asset::Other(Symbol::new(&self.e, "ACME"));
         self.feed.set_price(&symbol, &price);

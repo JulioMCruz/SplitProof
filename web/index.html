@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Splitproof: stock splits for Stellar lending pools</title>
+    <title>SplitProof: stock splits for Stellar lending pools</title>
     <meta
       name="description"
       content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends."
@@ -15,12 +15,12 @@
   <body>
     <main id="demo" data-phase="idle" data-kind="split">
       <header class="intro">
-        <p class="wordmark">Splitproof</p>
+        <p class="wordmark">SplitProof</p>
         <h1>Stocks split. Loans should hold.</h1>
         <p class="lede">
           After a 4-for-1 split, one token stands for four shares at a quarter of the price. Same
           value. A lending pool that reads only the share price sees a 75% crash and liquidates
-          healthy loans. Splitproof is a price oracle for Stellar that keeps the two numbers
+          healthy loans. SplitProof is a price oracle for Stellar that keeps the two numbers
           together, and Blend pools can use it as they are.
         </p>
       </header>
@@ -45,7 +45,7 @@
         </article>
         <article class="pool" id="guarded">
           <h2>Guarded pool</h2>
-          <p class="reads">Blend v2, reads Splitproof</p>
+          <p class="reads">Blend v2, reads SplitProof</p>
           <p class="stamp" data-field="stamp" hidden></p>
           <p class="label">It values the 10 tokens at</p>
           <p class="value" data-field="value">$4,000</p>
@@ -105,7 +105,7 @@
     <section class="use">
       <h2>Use it in a Blend pool</h2>
       <p>
-        List the token once, then create the pool with Splitproof as its oracle. Assets it does not
+        List the token once, then create the pool with SplitProof as its oracle. Assets it does not
         list go straight to your current feed, so one address serves the whole pool.
       </p>
       <pre tabindex="0"><code>stellar contract invoke --id $SPLITPROOF --source guardian -- list \
@@ -122,7 +122,7 @@
         A demo on Stellar testnet with a test stock, a test dollar and a test price feed. The two
         pools run Blend's own v2 contract. Their backstop fund is a stand-in.
       </p>
-      <p><a href="https://github.com/JulioMCruz/splitproof">Source code on GitHub</a></p>
+      <p><a href="https://github.com/JulioMCruz/SplitProof">Source code on GitHub</a></p>
     </footer>
   </body>
 </html>

@@ -1,8 +1,8 @@
-//! Splitproof: a SEP-40 price oracle that keeps a tokenized stock correctly priced through stock
+//! SplitProof: a SEP-40 price oracle that keeps a tokenized stock correctly priced through stock
 //! splits, reverse splits and reinvested dividends.
 //!
 //! Stock feeds quote one share. Lending pools ask for the price of one token. The two are the same
-//! number until the first corporate action, and different ever after. Splitproof sits between them:
+//! number until the first corporate action, and different ever after. SplitProof sits between them:
 //!
 //! 1. While nothing is happening it answers `share price x shares per token`.
 //! 2. Shortly before an announced action it closes: `lastprice` returns `None`, which a pool such as
@@ -79,7 +79,7 @@ pub trait Share {
     fn share_info(e: Env) -> ShareInfo;
 }
 
-// ---- Splitproof ----
+// ---- SplitProof ----
 
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -207,10 +207,10 @@ pub struct GuardianChanged {
 }
 
 #[contract]
-pub struct SplitproofOracle;
+pub struct SplitProofOracle;
 
 #[contractimpl]
-impl SplitproofOracle {
+impl SplitProofOracle {
     /// `guardian` decides which tokens are listed and with which rules. `feed` is any SEP-40 feed that
     /// quotes one share. It cannot be changed later.
     pub fn __constructor(e: Env, guardian: Address, feed: Address) {
@@ -366,7 +366,7 @@ impl SplitproofOracle {
 /// SEP-40. Listed tokens get the price of one token. Everything else goes straight to the feed, so
 /// one oracle address serves a whole pool.
 #[contractimpl]
-impl PriceFeed for SplitproofOracle {
+impl PriceFeed for SplitProofOracle {
     fn base(e: Env) -> Asset {
         feed(&e).base()
     }

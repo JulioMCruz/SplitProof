@@ -1,4 +1,4 @@
-# Splitproof
+# SplitProof
 
 A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends. Blend v2 pools can use it as they are.
 
@@ -6,7 +6,7 @@ A price oracle for Stellar that keeps loans backed by tokenized stocks correct t
 
 **The problem.** After a 4-for-1 split, one token stands for four shares and each share costs a quarter. The token is worth the same. A lending pool that reads only the share price sees a 75% crash and liquidates healthy loans. After a reverse split it sees the price multiply by ten, and lets a borrower take out far more than the stock is worth.
 
-**What Splitproof does.** It sits between the stock's price feed and the pool. It multiplies the share price by the shares each token stands for, stops giving a price just before a split, and starts again only when the new numbers add up to the value the token had before.
+**What SplitProof does.** It sits between the stock's price feed and the pool. It multiplies the share price by the shares each token stands for, stops giving a price just before a split, and starts again only when the new numbers add up to the value the token had before.
 
 ## See it run
 
@@ -16,7 +16,7 @@ make demo
 
 That needs only Node 22.18 or later. It creates throwaway testnet accounts and runs two stories with real transactions, about a minute in all. Each one sets up two real Blend v2 pools with the same settings and the same loan: 10 tokens worth $4,000, $2,000 borrowed. The only difference is the oracle address each pool was given.
 
-| | Plain pool, reads the stock feed | Guarded pool, reads Splitproof |
+| | Plain pool, reads the stock feed | Guarded pool, reads SplitProof |
 |---|---|---|
 | **4-for-1 split** | Values the stock at $1,000 and puts the healthy loan up for liquidation | Refuses: no price during the change. After reopening, Blend refuses because the loan is healthy |
 | **1-for-10 reverse split** | Values the stock at $40,000 and lends $20,000 more | Refuses: no price during the change. After reopening, Blend refuses because $4,000 does not cover $22,000 |
@@ -34,7 +34,7 @@ Every link opens the transaction on Stellar Expert.
 | Issuer announces the split | [announce](https://stellar.expert/explorer/testnet/tx/113bcae086cb773e54ec8efeb16f90771456fd69084fdc22dfb5331561315796) | [announce](https://stellar.expert/explorer/testnet/tx/27b7637cb7e554e1f1ec597036e000b020282060bca112d3df9e7e587d98ef08) |
 | Feed publishes the new share price | [publish](https://stellar.expert/explorer/testnet/tx/ddec6c3d5ac8f847d8c6bf9830ea2dcfc9ee9c15c1dc81d3381814c53d5f50b4) | [publish](https://stellar.expert/explorer/testnet/tx/673f1c7df7bf8182b5666629ac001c3f3b967d4a7d407f082ea9b40d764e1efa) |
 | Liquidate both loans, or borrow $20,000 more from both | [plain pool: done, guarded pool: no price](https://stellar.expert/explorer/testnet/tx/7559dfdace96aba3b2953eb6e98bf2fd854037f21cda03c609b219a579af652c) | [plain pool: done, guarded pool: no price](https://stellar.expert/explorer/testnet/tx/e7ef650ce9fd6e2a60296495895623717bcea99cf4c87af3d1f187f2e2983caf) |
-| Splitproof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/c3247256b64d72fbaf2425b02b038a8777b3da9602194ba42465d11abf7b46bc) | [reopen](https://stellar.expert/explorer/testnet/tx/348deb48269f0a56d88654df464c8b86fe2ef0ecd400fa1b452e3a430b14f0da) |
+| SplitProof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/c3247256b64d72fbaf2425b02b038a8777b3da9602194ba42465d11abf7b46bc) | [reopen](https://stellar.expert/explorer/testnet/tx/348deb48269f0a56d88654df464c8b86fe2ef0ecd400fa1b452e3a430b14f0da) |
 | Try the guarded pool again | [healthy loan](https://stellar.expert/explorer/testnet/tx/491b829dadc5e9979064412997cf8c28cd0744cab247dcd6f31fd1eabc7755ed) | [not enough collateral](https://stellar.expert/explorer/testnet/tx/94f124ec5bd597dc6c0b179946210e4efd163adf4df62ed6832219034da9a792) |
 
 What the plain pool's mistake costs, carried to the end with `cd web && npm run auction` (about 17 minutes): the loan is [put up for liquidation](https://stellar.expert/explorer/testnet/tx/ad1a087448988f4a7f76f1e8950679dc0c76e7cfbf8f37ad4640dcf2fd4f213a), and 200 ledgers later [a bidder pays $1,970 and leaves with $4,000 of stock](https://stellar.expert/explorer/testnet/tx/44e8663ae0c816bc10385a345a8438f23d795990e4eee6efbf40d3e9c1dcf48f). The same loan in the guarded pool is untouched.
@@ -62,7 +62,7 @@ Blend needs no change because its pools already stop when their oracle has no pr
 
 ## Use it in a Blend pool
 
-List each token once, then create the pool with Splitproof as its oracle.
+List each token once, then create the pool with SplitProof as its oracle.
 
 ```bash
 stellar contract invoke --id $SPLITPROOF --source guardian -- list \
@@ -114,7 +114,7 @@ make check   # formatting and lints
 
 | Folder | What it is |
 |---|---|
-| `contracts/oracle` | **Splitproof.** The part to reuse |
+| `contracts/oracle` | **SplitProof.** The part to reuse |
 | `contracts/share-token` | A SEP-41 token with announced splits and reinvested dividends |
 | `contracts/demo-feed`, `demo-backstop`, `demo-stage` | Stand-ins and setup for the demo |
 | `vendor` | Blend's v2 pool contract as deployed on Stellar, with its MIT license |

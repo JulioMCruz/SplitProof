@@ -1,5 +1,5 @@
 //! Sets up the demo. For each visitor it deploys a test stock, a test dollar, a price feed, a
-//! Splitproof oracle and two real Blend v2 pools with the same settings and the same loan. The only
+//! SplitProof oracle and two real Blend v2 pools with the same settings and the same loan. The only
 //! difference between the pools is the oracle address they were given.
 //!
 //! The visitor is the lender. The stage itself is the borrower, so that a refused attempt is always
@@ -76,7 +76,7 @@ pub struct Scene {
     pub oracle: Address,
     /// Blend pool that reads the stock feed directly.
     pub plain: Address,
-    /// Blend pool that reads Splitproof.
+    /// Blend pool that reads SplitProof.
     pub guarded: Address,
 }
 

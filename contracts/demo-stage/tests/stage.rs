@@ -10,7 +10,7 @@ use soroban_sdk::{
 
 const HEALTHY_LOAN: u32 = 1211;
 const NOT_ENOUGH_COLLATERAL: u32 = 1205;
-/// Splitproof's `Status` values.
+/// SplitProof's `Status` values.
 const OPEN: u32 = 0;
 const CLOSING: u32 = 1;
 const WAITING_FOR_PRICE: u32 = 2;

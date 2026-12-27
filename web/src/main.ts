@@ -127,11 +127,11 @@ const STEPS: Record<
         ? "The plain pool put a healthy loan up for liquidation. The guarded pool had no price, so it refused."
         : "The plain pool lent $20,000 more against the same $4,000 of stock. The guarded pool had no price, so it refused.",
     button: () => "Check the sum and reopen",
-    doing: "Splitproof is checking the numbers",
+    doing: "SplitProof is checking the numbers",
     run: async () => {
       if (!state.view) return;
       const sent = await reopen(visitor(), state.view.scene);
-      record("Splitproof checks the sum and reopens", sent.hash);
+      record("SplitProof checks the sum and reopens", sent.hash);
       await next("reopened");
     },
   },

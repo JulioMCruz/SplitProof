@@ -1,4 +1,4 @@
-//! When Splitproof serves a price, and when it does not.
+//! When SplitProof serves a price, and when it does not.
 
 extern crate std;
 
@@ -8,7 +8,7 @@ use common::*;
 use share_token::ActionKind;
 use soroban_sdk::{contract, contractimpl, testutils::Address as _, Address, Env, Symbol, Vec};
 use splitproof_oracle::{
-    Asset, OracleError, PriceData, Rules, ShareInfo, SplitproofOracle, SplitproofOracleClient,
+    Asset, OracleError, PriceData, Rules, ShareInfo, SplitProofOracle, SplitProofOracleClient,
     Status,
 };
 
@@ -436,8 +436,8 @@ impl HistoryFeed {
 fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
     let w = world();
     let feed = w.e.register(HistoryFeed, ());
-    let id = w.e.register(SplitproofOracle, (w.guardian.clone(), feed));
-    let oracle = SplitproofOracleClient::new(&w.e, &id);
+    let id = w.e.register(SplitProofOracle, (w.guardian.clone(), feed));
+    let oracle = SplitProofOracleClient::new(&w.e, &id);
     oracle.list(
         &w.token.address,
         &w.acme(),
