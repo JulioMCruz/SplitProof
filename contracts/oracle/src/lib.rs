@@ -225,7 +225,7 @@ impl SplitproofOracle {
     /// Listing a token again is the way out when `reopen` cannot work: the stock really did move
     /// further than the limit overnight, nobody marked a price, or the feed renamed the stock. The
     /// guardian has to say what the token should be worth, so a wrong number on the network cannot
-    /// slip through. While prices are being served, this can change the rules and not the value.
+    /// slip through. While prices are being served, a new value more than 2% away is refused.
     pub fn list(
         e: Env,
         token: Address,
