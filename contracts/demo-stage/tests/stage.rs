@@ -4,8 +4,8 @@
 use demo_stage::{DemoStage, DemoStageClient, Outcome, Parts, COLLATERAL, LOAN, NO_PRICE, UNIT};
 use soroban_sdk::{
     contractclient,
-    testutils::{Address as _, Ledger},
-    Address, Bytes, BytesN, Env,
+    testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
+    Address, Bytes, BytesN, Env, IntoVal,
 };
 
 const HEALTHY_LOAN: u32 = 1211;
@@ -107,8 +107,19 @@ impl Demo<'_> {
         assert_eq!(self.status(), READY);
     }
 
+    /// Signed the way a real wallet signs: this one call and nothing under it.
     fn strike(&self) -> Outcome {
-        let outcome = self.stage.strike(&self.visitor);
+        let signature = MockAuth {
+            address: &self.visitor,
+            invoke: &MockAuthInvoke {
+                contract: &self.stage.address,
+                fn_name: "strike",
+                args: (&self.visitor,).into_val(&self.e),
+                sub_invokes: &[],
+            },
+        };
+        let outcome = self.stage.mock_auths(&[signature]).strike(&self.visitor);
+        self.e.mock_all_auths();
         self.fits("strike");
         outcome
     }

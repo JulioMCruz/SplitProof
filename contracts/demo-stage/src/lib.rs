@@ -2,6 +2,9 @@
 //! Splitproof oracle and two real Blend v2 pools with the same settings and the same loan. The only
 //! difference between the pools is the oracle address they were given.
 //!
+//! The visitor is the lender. The stage itself is the borrower, so that a refused attempt is always
+//! refused by the pool and never by a missing signature.
+//!
 //! Everything here is a stage prop except the oracle and the pools. For the demo only.
 #![no_std]
 
@@ -23,13 +26,15 @@ use soroban_sdk::{
 pub const UNIT: i128 = 10_000_000;
 /// The stock starts at $400 a share.
 pub const SHARE_PRICE: i128 = 400 * UNIT;
-/// Every visitor puts up 10 tokens in each pool and borrows $2,000 against them.
+/// The borrower puts up 10 tokens in each pool and takes $2,000 against them.
 pub const COLLATERAL: i128 = 10 * UNIT;
 pub const LOAN: i128 = 2_000 * UNIT;
-/// What other people have lent to each pool.
+/// What the visitor lends to each pool.
 pub const LIQUIDITY: i128 = 50_000 * UNIT;
-/// What the visitor tries to take out after a reverse split.
+/// What the borrower tries to take out after a reverse split.
 pub const GRAB: i128 = 20_000 * UNIT;
+/// Dollars the visitor keeps, enough to bid in a liquidation.
+pub const SPARE: i128 = 5_000 * UNIT;
 
 const DAY: u64 = 86_400;
 const TTL: u32 = 30 * 17_280;
@@ -99,11 +104,11 @@ pub struct View {
     pub oracle_status: u32,
     pub plain: Loan,
     pub guarded: Loan,
+    /// Dollars the borrower has taken out of both pools.
     pub cash: i128,
 }
 
-/// What each pool answered: 0 when it went through, 1 when the pool had no price to work with, and
-/// Blend's own error code otherwise.
+/// What each pool answered: `WENT_THROUGH`, `NO_PRICE`, `OTHER` or Blend's own error code.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Outcome {
@@ -112,7 +117,10 @@ pub struct Outcome {
 }
 
 pub const WENT_THROUGH: u32 = 0;
+/// The pool stopped, and its oracle has no price for the stock.
 pub const NO_PRICE: u32 = 1;
+/// The pool stopped for a reason it did not name.
+pub const OTHER: u32 = 2;
 
 #[contracttype]
 #[derive(Clone)]
@@ -138,8 +146,8 @@ impl DemoStage {
         e.storage().instance().set(&Key::Parts, &parts);
     }
 
-    /// Deploy the visitor's stock, dollar, feed, oracle and two pools, and open the same loan in
-    /// both pools: 10 tokens in, $2,000 out.
+    /// Deploy the visitor's stock, dollar, feed, oracle and two pools, fund the pools and
+    /// open the same loan in both: 10 tokens in, $2,000 out.
     pub fn open(e: Env, visitor: Address) -> Scene {
         visitor.require_auth();
         let key = Key::Scene(visitor.clone());
@@ -244,25 +252,30 @@ impl DemoStage {
         price
     }
 
-    /// Go after both pools in the same transaction. After a split, try to liquidate the visitor's
-    /// healthy loans. After a reverse split, try to borrow $20,000 more against the same $4,000.
+    /// Go after both pools in the same transaction. After a split, try to liquidate two healthy
+    /// loans. After a reverse split, try to borrow $20,000 more against the same $4,000.
     pub fn strike(e: Env, visitor: Address) -> Outcome {
         visitor.require_auth();
         let scene = load(&e, &visitor);
         let action = in_effect(&e, &scene);
-        let attempt = |pool: &Address| {
+        let me = e.current_contract_address();
+        let attempt = |pool: &Address, price: Option<PriceData>| {
             let client = blend::Client::new(&e, pool);
             if action.num > action.den {
                 let (bid, lot) = (vec![&e, scene.usd.clone()], vec![&e, scene.stock.clone()]);
-                answer(client.try_new_auction(&USER_LIQUIDATION, &visitor, &bid, &lot, &100))
+                let result = client.try_new_auction(&USER_LIQUIDATION, &me, &bid, &lot, &100);
+                answer(result, price)
             } else {
                 let grab = request(&e, BORROW, &scene.usd, GRAB);
-                answer(client.try_submit(&visitor, &visitor, &visitor, &grab))
+                answer(client.try_submit(&me, &me, &me, &grab), price)
             }
         };
+        let asset = Asset::Stellar(scene.stock.clone());
+        let plain_price = FeedClient::new(&e, &scene.feed).lastprice(&asset);
+        let guarded_price = OracleClient::new(&e, &scene.oracle).lastprice(&asset);
         let outcome = Outcome {
-            plain: attempt(&scene.plain),
-            guarded: attempt(&scene.guarded),
+            plain: attempt(&scene.plain, plain_price),
+            guarded: attempt(&scene.guarded, guarded_price),
         };
         Struck {
             visitor,
@@ -292,15 +305,9 @@ impl DemoStage {
             den: action.as_ref().map_or(0, |a| a.den),
             effective_at: action.map_or(0, |a| a.effective_at),
             oracle_status: oracle.status(&scene.stock),
-            plain: loan(&e, &scene.plain, &scene, &visitor, feed.lastprice(&asset)),
-            guarded: loan(
-                &e,
-                &scene.guarded,
-                &scene,
-                &visitor,
-                oracle.lastprice(&asset),
-            ),
-            cash: TokenClient::new(&e, &scene.usd).balance(&visitor),
+            plain: loan(&e, &scene.plain, &scene, feed.lastprice(&asset)),
+            guarded: loan(&e, &scene.guarded, &scene, oracle.lastprice(&asset)),
+            cash: TokenClient::new(&e, &scene.usd).balance(&e.current_contract_address()),
             scene,
         }
     }
@@ -310,31 +317,21 @@ fn amount(price: Option<PriceData>) -> i128 {
     price.map_or(0, |p| p.price)
 }
 
-/// Fund both pools and open the visitor's loans.
+/// The visitor funds both pools, and the stage borrows from them.
 fn lend(e: &Env, visitor: &Address, scene: &Scene) {
     let me = e.current_contract_address();
-    let usd = TokenClient::new(e, &scene.usd);
-    usd.mint(&me, &(2 * LIQUIDITY));
-    TokenClient::new(e, &scene.stock).mint(visitor, &(2 * COLLATERAL));
+    TokenClient::new(e, &scene.usd).mint(visitor, &(2 * LIQUIDITY + SPARE));
+    TokenClient::new(e, &scene.stock).mint(&me, &(2 * COLLATERAL));
     for pool in [&scene.plain, &scene.guarded] {
         let client = blend::Client::new(e, pool);
-        let deposit = (&me, pool, LIQUIDITY).into_val(e);
-        sign(e, &scene.usd, "transfer", deposit);
-        client.submit(&me, &me, &me, &request(e, SUPPLY, &scene.usd, LIQUIDITY));
-        let both = vec![
-            e,
-            blend::Request {
-                request_type: SUPPLY_COLLATERAL,
-                address: scene.stock.clone(),
-                amount: COLLATERAL,
-            },
-            blend::Request {
-                request_type: BORROW,
-                address: scene.usd.clone(),
-                amount: LOAN,
-            },
-        ];
-        client.submit(visitor, visitor, visitor, &both);
+        let supply = request(e, SUPPLY, &scene.usd, LIQUIDITY);
+        client.submit(visitor, visitor, visitor, &supply);
+
+        let deposit = (&me, pool, COLLATERAL).into_val(e);
+        sign(e, &scene.stock, "transfer", deposit);
+        let mut borrow = request(e, SUPPLY_COLLATERAL, &scene.stock, COLLATERAL);
+        borrow.append(&request(e, BORROW, &scene.usd, LOAN));
+        client.submit(&me, &me, &me, &borrow);
     }
 }
 
@@ -413,29 +410,28 @@ fn request(e: &Env, request_type: u32, asset: &Address, amount: i128) -> Vec<ble
     ]
 }
 
-fn answer<T, E>(result: Result<Result<T, E>, Result<Error, InvokeError>>) -> u32 {
+fn answer<T, E>(
+    result: Result<Result<T, E>, Result<Error, InvokeError>>,
+    price: Option<PriceData>,
+) -> u32 {
     match result {
         Ok(_) => WENT_THROUGH,
         Err(Ok(error)) if error.is_type(ScErrorType::Contract) => error.get_code(),
-        Err(_) => NO_PRICE,
+        Err(_) if price.is_none() => NO_PRICE,
+        Err(_) => OTHER,
     }
 }
 
-fn loan(
-    e: &Env,
-    pool: &Address,
-    scene: &Scene,
-    visitor: &Address,
-    price: Option<PriceData>,
-) -> Loan {
+fn loan(e: &Env, pool: &Address, scene: &Scene, price: Option<PriceData>) -> Loan {
     let client = blend::Client::new(e, pool);
-    let positions = client.get_positions(visitor);
+    let me = e.current_contract_address();
+    let positions = client.get_positions(&me);
     let debt_shares = positions.liabilities.get(1).unwrap_or(0);
     let rate = client.get_reserve(&scene.usd).data.d_rate;
     Loan {
         price: amount(price),
         collateral: positions.collateral.get(0).unwrap_or(0),
         debt: debt_shares * rate / 1_000_000_000_000,
-        in_liquidation: client.try_get_auction(&USER_LIQUIDATION, visitor).is_ok(),
+        in_liquidation: client.try_get_auction(&USER_LIQUIDATION, &me).is_ok(),
     }
 }
