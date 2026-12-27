@@ -2,6 +2,8 @@
 
 A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends. Blend v2 pools can use it as they are.
 
+**[Try the demo in your browser](https://splitproof-stellar.vercel.app)**. It takes a minute, needs no wallet, and every step is a real testnet transaction.
+
 **The problem.** After a 4-for-1 split, one token stands for four shares and each share costs a quarter. The token is worth the same. A lending pool that reads only the share price sees a 75% crash and liquidates healthy loans. After a reverse split it sees the price multiply by ten, and lets a borrower take out far more than the stock is worth.
 
 **What Splitproof does.** It sits between the stock's price feed and the pool. It multiplies the share price by the shares each token stands for, stops giving a price just before a split, and starts again only when the new numbers add up to the value the token had before.
@@ -19,7 +21,7 @@ That needs only Node 22.18 or later. It creates throwaway testnet accounts and r
 | **4-for-1 split** | Values the stock at $1,000 and puts the healthy loan up for liquidation | Refuses: no price during the change. After reopening, Blend refuses because the loan is healthy |
 | **1-for-10 reverse split** | Values the stock at $40,000 and lends $20,000 more | Refuses: no price during the change. After reopening, Blend refuses because $4,000 does not cover $22,000 |
 
-For the same thing with buttons, run `make web` and open the address it prints.
+For the same thing with buttons, open [the demo page](https://splitproof-stellar.vercel.app), or run `make web` to serve it yourself.
 
 ### Proof on testnet
 
