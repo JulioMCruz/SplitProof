@@ -37,8 +37,8 @@ For the same thing with buttons, run `make web` and open the address it prints.
 
 1. The issuer announces the split on the token, with a date. Balances never change. The new share count takes effect by itself at that second.
 2. Anyone calls `mark` before the oracle closes. It records the last share price that belongs to the old share count.
-3. Once the feed publishes a price from after the split, anyone calls `reopen`. It works only if the new price times the new share count is within `max_move_bps` of the old price times the old share count.
-4. If it is not, the listing stays closed. The guardian can approve by hand, and has to name the share count it is approving.
+3. Once the feed publishes a price from after the split, anyone calls `reopen`. It works only if the token is worth about what it was before (within `max_move_bps`), and only if the new share count explains the new price better than the old one does.
+4. If not, the listing stays closed. The way out is the guardian, who lists the token again and has to say how many shares it stands for and what it should be worth.
 
 The same check stops a feed that keeps repeating the old price, an issuer that publishes a wrong share count, and a share count that changes with no announcement. `status` says which one it is.
 
@@ -52,8 +52,11 @@ List each token once, then create the pool with Splitproof as its oracle.
 stellar contract invoke --id $SPLITPROOF --source guardian -- list \
   --token $STOCK \
   --feed_asset '{"Other":"ACME"}' \
-  --rules '{"close_before":"3600","max_move_bps":2000,"max_price_age":"86400","max_mark_age":"86400"}'
+  --rules '{"close_before":3600,"max_move_bps":2000,"max_price_age":86400,"max_mark_age":86400}' \
+  --expected '{"multiplier":"1000000000000000000","price":"4000000000"}'
 ```
+
+`expected` is what the guardian checked outside the network: one share per token, worth $400 in a feed with 7 decimals. Listing fails if the token and the feed say something else.
 
 Assets that are not listed go straight to the feed, so one address serves the whole pool. List a token before the pool starts using it.
 
@@ -67,9 +70,11 @@ The token has to answer one call, `share_info`, with plain numbers: shares per t
 
 ## Limits
 
-- The check bounds the error, it does not remove it. A mistake smaller than `max_move_bps` passes.
+- It relies on the issuer announcing the split, with the right date, before the feed changes its price. A split that nobody announces, or one that is called off and happens anyway, is served like any other price move. To fix a wrong ratio, the issuer should use `correct`, which keeps the date, and not `cancel`.
+- The check bounds the error, it does not remove it. The comparison is with the marked price, so mark right before the listing closes. For changes of 2% or less, such as most reinvested dividends, a repeated old price can pass, and the error is no larger than the change itself.
 - A stock that really moves more than `max_move_bps` across a split needs the guardian.
-- While a listing is closed, nobody can liquidate. Keep `close_before` short and have splits take effect while the market is closed.
+- While a listing is closed, nobody can start a liquidation. Keep `close_before` short and have splits take effect while the market is closed.
+- A Blend liquidation that was already running keeps running while the listing is closed, and after 400 ledgers its price reaches zero. Bidders can still take it if they fill it and repay in the same call.
 - Blend itself refuses prices older than 24 hours, so weekends need a feed that keeps publishing.
 - Dividends paid in cash are out of scope.
 - No stock issuer on Stellar answers `share_info` yet. The proposal above is still under discussion.

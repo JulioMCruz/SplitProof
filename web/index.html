@@ -94,7 +94,10 @@
         </div>
         <div>
           <dt>If the sum is off</dt>
-          <dd>It stays closed until its guardian confirms the new share count by hand.</dd>
+          <dd>
+            It stays closed. Its guardian can list the token again, and has to say what it should be
+            worth.
+          </dd>
         </div>
       </dl>
     </section>
@@ -108,8 +111,10 @@
       <pre tabindex="0"><code>stellar contract invoke --id $SPLITPROOF --source guardian -- list \
   --token $STOCK \
   --feed_asset '{"Other":"ACME"}' \
-  --rules '{"close_before":"3600","max_move_bps":2000,
-            "max_price_age":"86400","max_mark_age":"86400"}'</code></pre>
+  --rules '{"close_before":3600,"max_move_bps":2000,
+            "max_price_age":86400,"max_mark_age":86400}' \
+  --expected '{"multiplier":"1000000000000000000",
+               "price":"4000000000"}'</code></pre>
     </section>
 
     <footer>
