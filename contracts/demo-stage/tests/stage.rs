@@ -5,11 +5,12 @@ use demo_stage::{DemoStage, DemoStageClient, Outcome, Parts, COLLATERAL, LOAN, N
 use soroban_sdk::{
     contractclient,
     testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
-    Address, Bytes, BytesN, Env, IntoVal,
+    Address, Bytes, BytesN, Env, IntoVal, Val, Vec,
 };
 
 const HEALTHY_LOAN: u32 = 1211;
 const NOT_ENOUGH_COLLATERAL: u32 = 1205;
+const IN_LIQUIDATION: u32 = 1212;
 /// SplitProof's `Status` values.
 const OPEN: u32 = 0;
 const CLOSING: u32 = 1;
@@ -108,19 +109,33 @@ impl Demo<'_> {
     }
 
     /// Signed the way a real wallet signs: this one call and nothing under it.
-    fn strike(&self) -> Outcome {
-        let signature = MockAuth {
+    fn sign(&self, fn_name: &'static str, args: Vec<Val>) {
+        self.e.mock_auths(&[MockAuth {
             address: &self.visitor,
             invoke: &MockAuthInvoke {
                 contract: &self.stage.address,
-                fn_name: "strike",
-                args: (&self.visitor,).into_val(&self.e),
+                fn_name,
+                args,
                 sub_invokes: &[],
             },
-        };
-        let outcome = self.stage.mock_auths(&[signature]).strike(&self.visitor);
+        }]);
+    }
+
+    fn strike(&self) -> Outcome {
+        self.sign("strike", (&self.visitor,).into_val(&self.e));
+        let outcome = self.stage.strike(&self.visitor);
         self.e.mock_all_auths();
         self.fits("strike");
+        outcome
+    }
+
+    /// An ordinary $500 more from each pool.
+    fn borrow(&self) -> Outcome {
+        let amount = 500 * UNIT;
+        self.sign("borrow", (&self.visitor, amount).into_val(&self.e));
+        let outcome = self.stage.borrow(&self.visitor, &amount);
+        self.e.mock_all_auths();
+        self.fits("borrow");
         outcome
     }
 
@@ -154,6 +169,29 @@ fn split() {
     assert_eq!(d.strike().guarded, HEALTHY_LOAN);
     let price = d.stage.look(&d.visitor).guarded.price;
     assert_eq!(price, 400 * UNIT);
+
+    // Back to normal: the guarded pool lends again, and the plain one turns its borrower away.
+    let ordinary = d.borrow();
+    assert_eq!((ordinary.plain, ordinary.guarded), (IN_LIQUIDATION, 0));
+    let debt = d.stage.look(&d.visitor).guarded.debt;
+    assert!((2_500 * UNIT..2_501 * UNIT).contains(&debt));
+}
+
+#[test]
+fn an_ordinary_loan_has_to_wait_for_the_check() {
+    let d = demo();
+    assert_eq!(
+        d.borrow(),
+        Outcome {
+            plain: 0,
+            guarded: 0
+        }
+    );
+    d.split(4, 1);
+    assert_eq!(d.borrow().guarded, NO_PRICE);
+    d.reopen();
+    let price = d.stage.look(&d.visitor).guarded.price;
+    assert_eq!(price, 400 * UNIT);
 }
 
 #[test]
@@ -167,6 +205,7 @@ fn reverse_split() {
     let after = d.stage.look(&d.visitor);
     assert!(after.plain.debt >= 22_000 * UNIT);
     assert!(after.guarded.debt < 2_001 * UNIT);
+    assert_eq!(d.borrow().guarded, 0);
 }
 
 #[test]

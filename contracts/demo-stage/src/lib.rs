@@ -263,32 +263,22 @@ impl DemoStage {
         visitor.require_auth();
         let scene = load(&e, &visitor);
         let action = in_effect(&e, &scene);
-        let me = e.current_contract_address();
-        let attempt = |pool: &Address, price: Option<PriceData>| {
-            let client = blend::Client::new(&e, pool);
-            if action.num > action.den {
-                let (bid, lot) = (vec![&e, scene.usd.clone()], vec![&e, scene.stock.clone()]);
-                let result = client.try_new_auction(&USER_LIQUIDATION, &me, &bid, &lot, &100);
-                answer(result, price)
-            } else {
-                let grab = request(&e, BORROW, &scene.usd, GRAB);
-                answer(client.try_submit(&me, &me, &me, &grab), price)
-            }
-        };
-        let asset = Asset::Stellar(scene.stock.clone());
-        let plain_price = FeedClient::new(&e, &scene.feed).lastprice(&asset);
-        let guarded_price = OracleClient::new(&e, &scene.oracle).lastprice(&asset);
-        let outcome = Outcome {
-            plain: attempt(&scene.plain, plain_price),
-            guarded: attempt(&scene.guarded, guarded_price),
-        };
-        Struck {
-            visitor,
-            plain: outcome.plain,
-            guarded: outcome.guarded,
+        if action.num < action.den {
+            return ask(&e, visitor, &scene, GRAB);
         }
-        .publish(&e);
-        outcome
+        let me = e.current_contract_address();
+        let (bid, lot) = (vec![&e, scene.usd.clone()], vec![&e, scene.stock.clone()]);
+        both(&e, visitor, &scene, |pool, price| {
+            let result = pool.try_new_auction(&USER_LIQUIDATION, &me, &bid, &lot, &100);
+            answer(result, price)
+        })
+    }
+
+    /// An ordinary request: `amount` dollars more from each pool, against the same stock.
+    pub fn borrow(e: Env, visitor: Address, amount: i128) -> Outcome {
+        visitor.require_auth();
+        let scene = load(&e, &visitor);
+        ask(&e, visitor, &scene, amount)
     }
 
     pub fn scene(e: Env, visitor: Address) -> Option<Scene> {
@@ -316,6 +306,37 @@ impl DemoStage {
             scene,
         }
     }
+}
+
+/// Try the same thing in both pools. One that refuses does not stop the other.
+fn both(
+    e: &Env,
+    visitor: Address,
+    scene: &Scene,
+    attempt: impl Fn(&blend::Client, Option<PriceData>) -> u32,
+) -> Outcome {
+    let asset = Asset::Stellar(scene.stock.clone());
+    let plain_price = FeedClient::new(e, &scene.feed).lastprice(&asset);
+    let guarded_price = OracleClient::new(e, &scene.oracle).lastprice(&asset);
+    let outcome = Outcome {
+        plain: attempt(&blend::Client::new(e, &scene.plain), plain_price),
+        guarded: attempt(&blend::Client::new(e, &scene.guarded), guarded_price),
+    };
+    Struck {
+        visitor,
+        plain: outcome.plain,
+        guarded: outcome.guarded,
+    }
+    .publish(e);
+    outcome
+}
+
+fn ask(e: &Env, visitor: Address, scene: &Scene, amount: i128) -> Outcome {
+    let me = e.current_contract_address();
+    let more = request(e, BORROW, &scene.usd, amount);
+    both(e, visitor, scene, |pool, price| {
+        answer(pool.try_submit(&me, &me, &me, &more), price)
+    })
 }
 
 fn amount(price: Option<PriceData>) -> i128 {
