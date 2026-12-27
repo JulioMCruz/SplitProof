@@ -75,13 +75,16 @@ export type Answer = "went-through" | "no-price" | "healthy-loan" | "not-enough-
 export type Outcome = { plain: Answer; guarded: Answer };
 export type Sent<T> = { hash: string; value: T };
 
+/** A problem already explained in plain words. Anything else is the network. */
+export class StageError extends Error {}
+
 const server = new rpc.Server(RPC_URL);
 
 /** A throwaway testnet account, created in memory and funded by Stellar's faucet. */
 export async function newVisitor(): Promise<Keypair> {
   const visitor = Keypair.random();
   const response = await fetch(`${FRIENDBOT_URL}/?addr=${visitor.publicKey()}`);
-  if (!response.ok) throw new Error("Stellar's testnet faucet is busy. Try again in a minute.");
+  if (!response.ok) throw new StageError("Stellar's testnet faucet is busy. Try again in a minute.");
   return visitor;
 }
 
@@ -126,7 +129,7 @@ export async function look(visitor: Keypair): Promise<View> {
   const tx = await build(visitor, STAGE, "look", [account(visitor)]);
   const result = await server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(result) || !result.result) {
-    throw new Error("Could not read the pools from Stellar testnet.");
+    throw new StageError("Could not read the pools from Stellar testnet.");
   }
   const raw = scValToNative(result.result.retval);
   return {
@@ -190,15 +193,18 @@ export async function send<T>(
   method: string,
   args: xdr.ScVal[],
 ): Promise<Sent<T>> {
-  const tx = await server.prepareTransaction(await build(visitor, contract, method, args));
+  const draft = await build(visitor, contract, method, args);
+  const tx = await server.prepareTransaction(draft).catch(() => {
+    throw new StageError(`Stellar testnet refused the "${method}" step.`);
+  });
   tx.sign(visitor);
   const { hash, status } = await server.sendTransaction(tx);
   if (status === "ERROR" || status === "TRY_AGAIN_LATER") {
-    throw new Error(`Stellar testnet did not take the "${method}" transaction. Try again.`);
+    throw new StageError(`Stellar testnet did not take the "${method}" transaction. Try again.`);
   }
   const result = await server.pollTransaction(hash, { attempts: 30 });
   if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    throw new Error(`The "${method}" transaction did not go through: ${EXPLORER}/tx/${hash}`);
+    throw new StageError(`The "${method}" transaction did not go through: ${EXPLORER}/tx/${hash}`);
   }
   return { hash, value: result.returnValue && scValToNative(result.returnValue) };
 }

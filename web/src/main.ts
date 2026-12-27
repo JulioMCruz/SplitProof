@@ -6,6 +6,7 @@ import "./style.css";
 import { drawSheet } from "./sheet.ts";
 import {
   EXPLORER,
+  StageError,
   announce,
   look,
   newVisitor,
@@ -70,8 +71,10 @@ const STEPS: Record<
     button: () => "Open both loans",
     doing: "Creating a test account and two Blend pools",
     run: async () => {
-      state.visitor ??= await newVisitor();
-      record("Two pools funded, the same loan opened in each", (await open(state.visitor)).hash);
+      const visitor = await newVisitor();
+      const sent = await open(visitor);
+      state.visitor = visitor;
+      record("Two pools funded, the same loan opened in each", sent.hash);
       await next("opened");
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -187,8 +190,17 @@ async function refresh() {
   state.seenAt = Date.now();
 }
 
+/** The step's transaction already went through, so a slow read must not make it run twice. */
 async function next(phase: Phase) {
-  await refresh();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await refresh();
+      break;
+    } catch (error) {
+      if (attempt === 5) throw error;
+      await new Promise((done) => setTimeout(done, 1_500));
+    }
+  }
   state.phase = phase;
 }
 
@@ -218,6 +230,7 @@ function restart(kind: SplitKind) {
     first: null,
     second: null,
     receipts: [],
+    error: "",
   });
 }
 
@@ -230,7 +243,10 @@ async function go() {
   try {
     await step.run();
   } catch (error) {
-    state.error = error instanceof Error ? error.message : "Something went wrong. Try again.";
+    state.error =
+      error instanceof StageError
+        ? error.message
+        : "Could not reach Stellar testnet. Check the connection and try again.";
   } finally {
     state.busy = "";
     render();
@@ -252,6 +268,7 @@ function render() {
   button.disabled = Boolean(busy);
   setText(button, error ? "Try again" : (step.button?.() ?? ""));
   button.classList.toggle("busy", Boolean(busy));
+  $("over").hidden = !error || Boolean(busy) || phase === "idle";
 
   $("kinds").hidden = phase !== "idle";
   for (const input of document.querySelectorAll<HTMLInputElement>("#kinds input")) {
@@ -327,6 +344,10 @@ function setText(element: HTMLElement, text: string) {
 
 drawSheet($("sheet"));
 $("go").addEventListener("click", go);
+$("over").addEventListener("click", () => {
+  restart(state.kind);
+  render();
+});
 $("kinds").addEventListener("change", (event) => {
   state.kind = (event.target as HTMLInputElement).value as SplitKind;
   render();
