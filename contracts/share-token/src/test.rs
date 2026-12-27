@@ -114,6 +114,29 @@ fn cancel_keeps_the_old_share_count_and_never_reuses_an_id() {
 }
 
 #[test]
+fn correct_changes_the_ratio_and_keeps_the_date() {
+    let s = setup();
+    assert_eq!(
+        s.token.try_correct(&4, &1),
+        Err(Ok(TokenError::NothingPending.into()))
+    );
+    let at = T0 + NOTICE;
+    s.token.announce(&ActionKind::Split, &3, &1, &at);
+    s.e.ledger().set_timestamp(at - 1);
+    assert_eq!(
+        s.token.try_correct(&1, &1),
+        Err(Ok(TokenError::InvalidRatio.into()))
+    );
+    let fixed = s.token.correct(&4, &1);
+    assert_eq!((fixed.id, fixed.effective_at), (1, at));
+    assert_eq!(s.token.multiplier(), ONE);
+    s.e.ledger().set_timestamp(at);
+    assert_eq!(s.token.multiplier(), 4 * ONE);
+    // Too late to change it.
+    assert!(s.token.try_correct(&5, &1).is_err());
+}
+
+#[test]
 fn announce_rejects_bad_input() {
     let s = setup();
     let at = T0 + NOTICE;
@@ -142,7 +165,7 @@ fn announce_rejects_bad_input() {
 }
 
 #[test]
-fn only_the_issuer_can_announce_cancel_and_mint() {
+fn only_the_issuer_can_announce_correct_cancel_and_mint() {
     let s = setup();
     let at = T0 + NOTICE;
     s.token.announce(&ActionKind::Split, &4, &1, &at);
@@ -152,6 +175,7 @@ fn only_the_issuer_can_announce_cancel_and_mint() {
         .try_announce(&ActionKind::Split, &2, &1, &at)
         .is_err());
     assert!(s.token.try_cancel().is_err());
+    assert!(s.token.try_correct(&2, &1).is_err());
     assert!(s.token.try_mint(&s.ana, &1).is_err());
     assert!(s.token.try_transfer(&s.ana, &s.ben, &1).is_err());
 }

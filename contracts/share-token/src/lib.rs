@@ -179,9 +179,6 @@ impl ShareToken {
     /// Announce a split, a reverse split or a reinvested dividend. Issuer only.
     pub fn announce(e: Env, kind: ActionKind, num: u32, den: u32, effective_at: u64) -> Action {
         require_admin(&e);
-        if num == 0 || den == 0 || num == den {
-            panic_with_error!(&e, TokenError::InvalidRatio);
-        }
         let store = e.storage().instance();
         let (last, next) = actions(&e);
         if next.is_some() {
@@ -192,11 +189,7 @@ impl ShareToken {
         if effective_at < e.ledger().timestamp().saturating_add(min_notice) {
             panic_with_error!(&e, TokenError::NoticeTooShort);
         }
-        let after = mul_div(&e, before, num as i128, den as i128);
-        if after <= 0 {
-            panic_with_error!(&e, TokenError::InvalidRatio);
-        }
-
+        let after = apply(&e, before, num, den);
         let id: u32 = store.get(&Key::NextId).unwrap();
         let action = Action {
             id,
@@ -214,6 +207,27 @@ impl ShareToken {
         store.set(&Key::NextId, &(id + 1));
         ActionAnnounced {
             id,
+            action: action.clone(),
+        }
+        .publish(&e);
+        action
+    }
+
+    /// Fix the ratio of the announced action and keep its date. Issuer only.
+    ///
+    /// Use this and not `cancel` when the split is really happening. Calling it off tells every app
+    /// that the share count stays the same.
+    pub fn correct(e: Env, num: u32, den: u32) -> Action {
+        require_admin(&e);
+        let (_, Some(mut action)) = actions(&e) else {
+            panic_with_error!(&e, TokenError::NothingPending);
+        };
+        action.num = num;
+        action.den = den;
+        action.after = apply(&e, action.before, num, den);
+        e.storage().instance().set(&Key::Announced, &action);
+        ActionAnnounced {
+            id: action.id,
             action: action.clone(),
         }
         .publish(&e);
@@ -384,6 +398,18 @@ fn shares_per_token(last: &Option<Action>) -> i128 {
 
 fn multiplier(e: &Env) -> i128 {
     shares_per_token(&actions(e).0)
+}
+
+/// Shares per token after an action.
+fn apply(e: &Env, before: i128, num: u32, den: u32) -> i128 {
+    if num == 0 || den == 0 || num == den {
+        panic_with_error!(e, TokenError::InvalidRatio);
+    }
+    let after = mul_div(e, before, num as i128, den as i128);
+    if after <= 0 {
+        panic_with_error!(e, TokenError::InvalidRatio);
+    }
+    after
 }
 
 /// `a * b / d`, rounded down, without overflowing in the middle. All inputs are positive or zero.
