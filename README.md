@@ -1,0 +1,105 @@
+# Splitproof
+
+A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends. Blend v2 pools can use it as they are.
+
+**The problem.** After a 4-for-1 split, one token stands for four shares and each share costs a quarter. The token is worth the same. A lending pool that reads only the share price sees a 75% crash and liquidates healthy loans. After a reverse split it sees the price multiply by ten, and lets a borrower take out far more than the stock is worth.
+
+**What Splitproof does.** It sits between the stock's price feed and the pool. It multiplies the share price by the shares each token stands for, stops giving a price just before a split, and starts again only when the new numbers add up to the value the token had before.
+
+## See it run
+
+```bash
+make demo
+```
+
+That needs only Node 22.18 or later. It creates throwaway testnet accounts and runs two stories with real transactions, about a minute in all. Each one sets up two real Blend v2 pools with the same settings and the same loan: 10 tokens worth $4,000, $2,000 borrowed. The only difference is the oracle address each pool was given.
+
+| | Plain pool, reads the stock feed | Guarded pool, reads Splitproof |
+|---|---|---|
+| **4-for-1 split** | Values the stock at $1,000 and puts the healthy loan up for liquidation | Refuses: no price during the change. After reopening, Blend refuses because the loan is healthy |
+| **1-for-10 reverse split** | Values the stock at $40,000 and lends $20,000 more | Refuses: no price during the change. After reopening, Blend refuses because $4,000 does not cover $22,000 |
+
+For the same thing with buttons, run `make web` and open the address it prints.
+
+### Proof on testnet
+
+<!-- proof:start -->
+<!-- proof:end -->
+
+## How it works
+
+| When | What `lastprice` answers | What a Blend pool does |
+|---|---|---|
+| Quiet days | Share price times shares per token | Works as always |
+| From `close_before` seconds before an announced split | `None` | Refuses to lend, release collateral or liquidate. Paying back and adding collateral still work |
+| After the split, until `reopen` | `None` | Same |
+| After `reopen` | New share price times new shares per token | Works as always |
+
+1. The issuer announces the split on the token, with a date. Balances never change. The new share count takes effect by itself at that second.
+2. Anyone calls `mark` before the oracle closes. It records the last share price that belongs to the old share count.
+3. Once the feed publishes a price from after the split, anyone calls `reopen`. It works only if the new price times the new share count is within `max_move_bps` of the old price times the old share count.
+4. If it is not, the listing stays closed. The guardian can approve by hand, and has to name the share count it is approving.
+
+The same check stops a feed that keeps repeating the old price, an issuer that publishes a wrong share count, and a share count that changes with no announcement. `status` says which one it is.
+
+Blend needs no change because its pools already stop when their oracle has no price. The tests run against Blend's own contract, downloaded from Stellar.
+
+## Use it in a Blend pool
+
+List each token once, then create the pool with Splitproof as its oracle.
+
+```bash
+stellar contract invoke --id $SPLITPROOF --source guardian -- list \
+  --token $STOCK \
+  --feed_asset '{"Other":"ACME"}' \
+  --rules '{"close_before":"3600","max_move_bps":2000,"max_price_age":"86400","max_mark_age":"86400"}'
+```
+
+Assets that are not listed go straight to the feed, so one address serves the whole pool. List a token before the pool starts using it.
+
+The token has to answer one call, `share_info`, with plain numbers: shares per token now, the last change and the next one. `contracts/share-token` is a working example. It follows the shape of [an open proposal for Stellar tokens](https://github.com/orgs/stellar/discussions/2073) and counts shares with 18 decimals like [ERC-8056](https://eips.ethereum.org/EIPS/eip-8056).
+
+## Why now
+
+- [DTCC plans to bring tokenized assets to Stellar](https://www.coindesk.com/business/2026/05/27/dtcc-plans-to-bring-tokenized-assets-to-stellar-in-latest-wall-street-blockchain-push) in the first half of 2027.
+- [Janus Henderson launched a Nasdaq-100 fund on Stellar](https://www.ledgerinsights.com/janus-henderson-launches-native-tokenized-nasdaq-100-fund-on-stellar/) in October 2026.
+- In July 2026 a lending app on another network was left with [about $403,000 of bad debt](https://www.coindesk.com/tech/2026/07/01/tokenized-google-stock-inflated-7-700-in-rare-defi-lending-exploit) when a tokenized stock was valued 78 times too high. The share price was right and the conversion between tokens was wrong. It was not a split, but it is the same kind of mistake, and the check in step 3 is there to stop it.
+
+## Limits
+
+- The check bounds the error, it does not remove it. A mistake smaller than `max_move_bps` passes.
+- A stock that really moves more than `max_move_bps` across a split needs the guardian.
+- While a listing is closed, nobody can liquidate. Keep `close_before` short and have splits take effect while the market is closed.
+- Blend itself refuses prices older than 24 hours, so weekends need a feed that keeps publishing.
+- Dividends paid in cash are out of scope.
+- No stock issuer on Stellar answers `share_info` yet. The proposal above is still under discussion.
+- The code has tests and no external audit. It runs on testnet only.
+- In the demo, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. The two pools run Blend's own v2 contract.
+
+## Tests
+
+```bash
+make test    # needs Rust and stellar-cli 30
+make check   # formatting and lints
+```
+
+- `contracts/oracle/tests/rules.rs`: when a price is served and when it is not.
+- `contracts/oracle/tests/blend.rs`: splits, reverse splits, a full liquidation and a real crash, in Blend's own pool contract.
+- `contracts/demo-stage/tests/stage.rs`: the whole demo with the compiled contracts, inside Stellar's limits for one transaction.
+
+## What is where
+
+| Folder | What it is |
+|---|---|
+| `contracts/oracle` | **Splitproof.** The part to reuse |
+| `contracts/share-token` | A SEP-41 token with announced splits and reinvested dividends |
+| `contracts/demo-feed`, `demo-backstop`, `demo-stage` | Stand-ins and setup for the demo |
+| `vendor` | Blend's v2 pool contract as deployed on Stellar, with its MIT license |
+| `web` | The page and the terminal demo |
+| `scripts/deploy.sh` | Builds everything and deploys the demo to testnet |
+
+Built from scratch for Stellar Hacks: Full Orbit, December 2026.
+
+## License
+
+[Apache 2.0](LICENSE). Blend's contract in `vendor` is [MIT](vendor/BLEND-LICENSE).
