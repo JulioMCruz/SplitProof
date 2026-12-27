@@ -1,15 +1,14 @@
 :root {
-  --ground: #dce8df;
-  --paper: #f3f8f1;
-  --ink: #12352d;
-  --ink-soft: #40625a;
-  --line: #a3bfb1;
-  --stamp: #b0241b;
-  --seal: #1c4a8c;
-  --display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
-  --text: "Hanken Grotesk Variable", "Avenir Next", sans-serif;
-  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   color-scheme: light;
+  --page: #fff;
+  /* Text, the main button and a pool's mistake. */
+  --ink: #0f0f0f;
+  /* A share that was counted. Nothing else is yellow. */
+  --counted: #fdda24;
+  --missed: #8c8c8c;
+  --grey: #f2f2f2;
+  --line: #d6d6d6;
+  --soft: #5c5c5c;
 }
 
 * {
@@ -17,620 +16,685 @@
   margin: 0;
 }
 
-html {
-  background: var(--ground);
-}
-
 body {
+  background: var(--page);
   color: var(--ink);
-  font: 400 1.0625rem/1.5 var(--text);
-  /* The faint waves printed behind anything that should be hard to copy. */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cg fill='none' stroke='%2312352d' stroke-opacity='.075'%3E%3Cpath d='M0 6q15-10 30 0t30 0 30 0 30 0M0 14q15-10 30 0t30 0 30 0 30 0M0 22q15-10 30 0t30 0 30 0 30 0'/%3E%3C/g%3E%3C/svg%3E");
+  font:
+    500 1rem/1.45 "Manrope Variable",
+    sans-serif;
+  /* The page never moves by itself when a sentence changes. */
+  overflow-anchor: none;
 }
 
-main,
-body > section,
-footer {
-  width: min(100% - 2.5rem, 76rem);
-  margin-inline: auto;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-:focus-visible {
-  outline: 3px solid var(--seal);
-  outline-offset: 3px;
-}
-
-h1,
-h2,
-.value,
-.wordmark {
-  font-family: var(--display);
-  font-weight: 500;
-  text-wrap: balance;
-}
-
-/* ---- The demo: one screen on a laptop ---- */
-
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(1.25rem, 3vh, 2.25rem) clamp(2rem, 5vw, 5rem);
-  align-items: center;
-  padding-top: clamp(1.25rem, 3vh, 2.25rem);
-}
-
-.wordmark {
-  font-size: 1.375rem;
-  font-style: italic;
-  margin-bottom: clamp(1rem, 4vh, 2.5rem);
-}
-
-h1 {
-  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-}
-
-.lede {
-  margin-top: 1.25rem;
-  max-width: 34rem;
-  text-wrap: pretty;
-}
-
-/* ---- The token ---- */
-
-.token {
-  justify-self: center;
-  width: min(100%, 27rem);
-}
-
-.sheet {
-  --step: 5px;
-  position: relative;
-  aspect-ratio: 480 / 300;
-  color: var(--ink);
-}
-
-.paper {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template: 1fr 1fr / 1fr 1fr;
-}
-
-.quarter {
-  position: relative;
-  overflow: hidden;
-  background: var(--paper);
-  transition: transform 0.7s var(--spring);
-}
-
-.quarter svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: opacity 0.4s;
-}
-
-.quarter span,
-.title {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font-family: var(--display);
-  line-height: 1.1;
-}
-
-.quarter span {
-  opacity: 0;
-  transition: opacity 0.4s 0.35s;
-}
-
-.quarter b,
-.title b {
-  font-weight: 600;
-  background: var(--paper);
-  padding: 0.1em 0.5em;
-}
-
-.quarter b {
-  font-size: 1.25rem;
-}
-
-.quarter i {
-  font-size: 1.125rem;
-  background: var(--paper);
-  justify-self: center;
-  padding: 0 0.5em 0.1em;
-}
-
-.title b {
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-}
-
-.title i {
-  justify-self: center;
-  background: var(--paper);
-  padding: 0.1em 0.8em 0.25em;
-  font-size: 1.125rem;
-}
-
-.title {
-  transition: opacity 0.25s;
-}
-
-.ghosts {
-  position: absolute;
-  inset: 0;
-}
-
-.ghosts i {
-  position: absolute;
-  inset: 0;
-  border: 1.5px dashed var(--ink-soft);
-  opacity: 0;
-  transition:
-    transform 0.8s var(--spring),
-    opacity 0.4s;
-}
-
-/* A split cuts the same paper into four shares. */
-[data-cut="true"][data-kind="split"] .title,
-[data-cut="true"][data-kind="split"] .quarter svg {
-  opacity: 0;
-}
-
-[data-cut="true"][data-kind="split"] .quarter svg {
-  opacity: 0.55;
-}
-
-[data-cut="true"][data-kind="split"] .quarter span {
-  opacity: 1;
-}
-
-[data-cut="true"][data-kind="split"] .q0 {
-  transform: translate(-9px, -9px) rotate(-1.2deg);
-}
-
-[data-cut="true"][data-kind="split"] .q1 {
-  transform: translate(9px, -7px) rotate(0.8deg);
-}
-
-[data-cut="true"][data-kind="split"] .q2 {
-  transform: translate(-7px, 9px) rotate(0.9deg);
-}
-
-[data-cut="true"][data-kind="split"] .q3 {
-  transform: translate(9px, 8px) rotate(-0.7deg);
-}
-
-/* Until the market opens there is no new price to print. */
-[data-phase="effective"] .quarter i {
-  visibility: hidden;
-}
-
-/* A reverse split leaves the paper alone and makes the share ten times bigger. */
-[data-cut="true"][data-kind="reverse"] .ghosts i {
-  opacity: 0.55;
-  transform: translate(calc(var(--i) * var(--step)), calc(var(--i) * var(--step) * -1));
-}
-
-figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  margin-top: 1.25rem;
-}
-
-figcaption strong {
-  font-weight: 700;
-}
-
-/* ---- The two pools ---- */
-
-.pools {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-}
-
-.pool {
-  position: relative;
-  padding: clamp(1rem, 2.4vh, 1.5rem) clamp(1.25rem, 2.5vw, 2rem);
-}
-
-.pool + .pool {
-  border-left: 1.5px dashed var(--ink);
-}
-
-.pool h2 {
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
-.reads,
-.terms,
-.label {
-  color: var(--ink-soft);
-}
-
-.label {
-  margin-top: 0.75rem;
-}
-
-.value {
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  font-variant-numeric: lining-nums;
-  transition: color 0.3s;
-}
-
-.pool[data-state="wrong"] .value {
-  color: var(--stamp);
-}
-
-.pool[data-state="hold"] .value {
-  font-style: italic;
-  color: var(--ink-soft);
-}
-
-.gauge {
-  --limit: 0%;
-  --debt: 0%;
-  position: relative;
-  height: 0.75rem;
-  margin: 0.75rem 0 0.5rem;
-  border-bottom: 1.5px solid var(--ink);
-}
-
-.gauge i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--limit);
-  background: repeating-linear-gradient(115deg, var(--ink) 0 1.5px, transparent 1.5px 5px);
-  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.pool[data-state="wrong"] .gauge i {
-  background: repeating-linear-gradient(115deg, var(--stamp) 0 1.5px, transparent 1.5px 5px);
-}
-
-.gauge b {
-  position: absolute;
-  inset: -0.35rem auto -0.35rem var(--debt);
-  width: 3px;
-  background: var(--ink);
-  transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.stamp {
-  position: absolute;
-  right: clamp(1rem, 3vw, 2.5rem);
-  top: 38%;
-  padding: 0.15em 0.6em;
-  border: 3px double currentColor;
-  font: 700 clamp(1.25rem, 2.6vw, 2rem) / 1.2 var(--text);
-  letter-spacing: -0.01em;
-  color: var(--stamp);
-  transform: rotate(-7deg);
-  animation: stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-#guarded .stamp {
-  color: var(--seal);
-}
-
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-2deg) scale(2.2);
-  }
-}
-
-/* ---- The controls ---- */
-
-.strip {
-  grid-column: 1 / -1;
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 1rem 2rem;
-  min-height: 5.5rem;
-  padding: 1rem clamp(1.25rem, 2.5vw, 2rem);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-fieldset {
-  display: flex;
-  flex: none;
-  border: 0;
-  padding: 0;
-}
-
-legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-fieldset label {
-  position: relative;
-  padding: 0.6rem 0.9rem;
-  border: 1.5px solid var(--line);
-  cursor: pointer;
-}
-
-fieldset label + label {
-  border-left: 0;
-}
-
-fieldset input {
-  position: absolute;
-  opacity: 0;
-}
-
-fieldset label:has(:checked) {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-fieldset label:has(:focus-visible),
-.strip :focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
-#say {
-  flex: 1;
-  text-wrap: pretty;
-}
-
-#say.error {
-  font-weight: 600;
+button,
+a {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
 }
 
 button {
-  flex: none;
-  padding: 0.85rem 1.4rem;
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 700 1.0625rem/1.2 var(--text);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 0;
   cursor: pointer;
-  transition: transform 0.15s;
-}
-
-#over {
-  background: none;
-  color: inherit;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-
-button:hover:not(:disabled, #over) {
-  background: #fff;
-}
-
-button:active:not(:disabled) {
-  transform: translateY(2px);
 }
 
 button:disabled {
-  cursor: progress;
+  cursor: default;
 }
 
-button.busy {
-  color: var(--ink-soft);
-  background: linear-gradient(90deg, var(--line) 50%, var(--paper) 50%) 100% 0 / 200% 100%;
-  animation: fill 12s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+:is(a, button, pre):focus-visible,
+label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
-@keyframes fill {
-  to {
-    background-position: 8% 0;
+h1 {
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+b {
+  font-weight: 750;
+}
+
+.wrap {
+  margin-inline: auto;
+  width: min(100% - 5rem, 75rem);
+}
+
+.quiet {
+  background: none;
+  border: 0;
+  color: var(--soft);
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover:enabled {
+    color: var(--ink);
+  }
+
+  &:disabled {
+    text-decoration-color: transparent;
   }
 }
 
-/* ---- Below the demo ---- */
+/* Top of the page */
 
-body > section {
-  margin-top: clamp(3rem, 8vh, 5rem);
+header {
+  border-bottom: 1px solid var(--line);
 }
 
-body > section h2 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
-
-.receipts ol {
-  margin-top: 1rem;
-  padding: 0;
-  list-style: none;
-  border-top: 1.5px solid var(--ink);
-}
-
-.receipts li {
+.mast,
+.intro,
+.settings,
+.heading {
+  align-items: center;
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 1.5rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
 }
 
-a {
-  color: var(--seal);
-  text-underline-offset: 0.2em;
-  font-variant-numeric: tabular-nums;
+.mast {
+  height: 3.875rem;
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 }
 
-.rules dl {
-  margin-top: 1.25rem;
-  border-top: 1.5px solid var(--ink);
+.wordmark {
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
 }
 
-.rules div {
+.intro {
+  gap: 2rem;
+  padding: 1.25rem 0;
+
+  p {
+    color: var(--soft);
+    max-width: 25.625rem;
+  }
+}
+
+.settings {
+  border-block: 1px solid var(--line);
+  padding: 0.75rem 0;
+
+  dl,
+  dl div {
+    display: flex;
+  }
+
+  dl {
+    gap: 1.75rem;
+  }
+
+  dl div {
+    gap: 0.5rem;
+  }
+
+  dt {
+    color: var(--soft);
+  }
+
+  dd {
+    font-weight: 750;
+  }
+}
+
+.switch {
+  border: 1px solid var(--line);
+  display: flex;
+  min-width: 0;
+  padding: 0;
+
+  legend,
+  input {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  label {
+    cursor: pointer;
+    padding: 0.4375rem 0.875rem;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--grey);
+    }
+
+    &:has(:checked) {
+      background: var(--ink);
+      color: var(--page);
+    }
+  }
+
+  &:disabled label {
+    cursor: default;
+
+    &:not(:has(:checked)) {
+      background: none;
+      color: var(--missed);
+    }
+  }
+}
+
+/* The two pools */
+
+.comparison {
+  column-gap: clamp(1rem, 5vw, 5rem);
   display: grid;
-  grid-template-columns: minmax(10rem, 1fr) 3fr;
-  gap: 0.25rem 2rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 1.375rem 0;
 }
 
-dt {
+.sheet {
+  --gap: 3px;
+  aspect-ratio: 5 / 2;
+  /* The squares line up with the text, not their margins. */
+  margin: calc(0.875rem - var(--gap)) calc(-1 * var(--gap));
+  position: relative;
+}
+
+.token {
+  --edge: var(--counted);
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  height: 50%;
+  left: calc(var(--col) * 20%);
+  padding: var(--gap);
+  position: absolute;
+  top: calc(var(--row) * 50%);
+  transition:
+    gap 0.42s,
+    transform 0.55s,
+    opacity 0.45s;
+  width: 20%;
+
+  i {
+    background: var(--counted);
+  }
+
+  span {
+    display: grid;
+    font-size: clamp(0.6875rem, 1.5vw, 1.25rem);
+    font-weight: 750;
+    inset: var(--gap);
+    place-items: center;
+    position: absolute;
+  }
+}
+
+.hold i {
+  background: var(--grey);
+}
+
+/* 4 for 1: every token comes apart into four shares. */
+.split {
+  .token {
+    gap: calc(2 * var(--gap));
+  }
+
+  span {
+    display: none;
+  }
+
+  &.hold i {
+    border: 1px solid var(--line);
+  }
+}
+
+#plain .split i {
+  background: var(--page);
+  border: 1px solid var(--missed);
+}
+
+/* The pool without SplitProof still counts one share per token: the top row. */
+#plain .split .token:nth-child(-n + 5) i:nth-of-type(-n + 2) {
+  background: var(--counted);
+  border-color: var(--ink);
+}
+
+/* 1 for 10: ten tokens become one share. */
+#plain .reverse .token:not(:first-child) {
+  i {
+    background: var(--page);
+  }
+
+  span {
+    border: 1px solid var(--ink);
+    font-size: clamp(1.125rem, 2.4vw, 2rem);
+  }
+}
+
+#guarded .reverse .token:not(:first-child) {
+  opacity: 0;
+  transform: translate(calc(-100% * var(--col)), calc(-100% * var(--row)));
+}
+
+.reverse .token:first-child {
+  z-index: 1;
+}
+
+.count,
+.sum {
+  color: var(--soft);
+}
+
+.value {
+  font-size: clamp(1.9rem, 4.2vw, 3.75rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.sum {
+  margin: 0.25rem 0 0.875rem;
+}
+
+.verdict {
+  background: var(--grey);
+  font-weight: 750;
+  padding: 0.625rem 0.75rem;
+
+  &.wrong {
+    background: var(--ink);
+    color: var(--page);
+  }
+}
+
+/* The run */
+
+.control {
+  align-items: center;
+  background: var(--grey);
+  display: flex;
+  gap: 1.5rem;
+  min-height: 6.5rem;
+  padding: 0.9375rem 1.25rem;
+}
+
+.mode {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 8.75rem;
+}
+
+.status {
+  border-left: 1px solid var(--line);
+  flex: 1;
+  padding-left: 1.5rem;
+
+  p {
+    margin-top: 0.125rem;
+    text-wrap: pretty;
+  }
+}
+
+#go {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
   font-weight: 700;
+  min-height: 2.875rem;
+  padding: 0.375rem 0.75rem;
+  width: 15.5rem;
+
+  &:hover:enabled {
+    background: #333;
+  }
+
+  &:disabled {
+    background: var(--grey);
+    border-color: var(--line);
+    color: var(--ink);
+  }
 }
 
-dd {
-  max-width: 46rem;
+/* Below the demo */
+
+.log,
+.integration {
+  margin-top: 2.75rem;
 }
 
-.use p {
-  margin-top: 0.75rem;
-  max-width: 46rem;
+.heading {
+  align-items: baseline;
+  gap: 1.5rem;
+
+  p {
+    color: var(--soft);
+  }
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: 0.875rem;
+  width: 100%;
+}
+
+:is(th, td) {
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 1rem 0.75rem 0;
+  text-align: left;
+  vertical-align: baseline;
+
+  &:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+}
+
+thead th {
+  color: var(--soft);
+  font-weight: 500;
+}
+
+tbody {
+  th {
+    font-weight: 750;
+  }
+
+  th span {
+    color: var(--soft);
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    width: 2.5rem;
+  }
+
+  td:last-child {
+    color: var(--soft);
+  }
+
+  tr {
+    position: relative;
+  }
+
+  /* The whole row opens the transaction. */
+  a {
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      inset: 0;
+      position: absolute;
+    }
+  }
+
+  tr:has(a):hover {
+    background: var(--grey);
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.integration > p {
+  margin-top: 0.875rem;
+  max-width: 44rem;
+  text-wrap: pretty;
 }
 
 pre {
+  background: var(--grey);
+  font:
+    0.875rem/1.6 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
   margin-top: 1.25rem;
-  padding: 1.25rem;
   overflow-x: auto;
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-  font: 0.9375rem/1.6 ui-monospace, "SF Mono", Menlo, monospace;
+  padding: 1rem 1.25rem;
 }
 
 footer {
-  margin-top: clamp(3rem, 8vh, 5rem);
-  padding-block: 1.5rem 2.5rem;
-  border-top: 1.5px solid var(--ink);
-  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  display: grid;
+  font-size: 0.875rem;
+  gap: 1.5rem 5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 3.5rem;
+  padding: 1.5rem 0 2.5rem;
 }
 
-footer p {
-  max-width: 46rem;
-}
-
-@media (max-width: 52rem) {
-  main {
-    grid-template-columns: minmax(0, 1fr);
+/* Laptops: the pools and the button stay on screen together. */
+@media (min-width: 60.01rem) and (max-height: 53rem) {
+  .wrap {
+    width: min(100% - 5rem, 64rem);
   }
 
-  .token {
-    width: min(100% - 1.5rem, 22rem);
+  .mast {
+    height: 3rem;
   }
 
-  /* Once it runs, everything that changes has to fit on one screen. */
-  main:not([data-phase="idle"]) {
-    gap: 1rem;
+  .intro {
+    padding: 0.5rem 0;
   }
 
-  main:not([data-phase="idle"]) .lede {
-    display: none;
+  .settings {
+    padding: 0.5rem 0;
   }
 
-  main:not([data-phase="idle"]) .wordmark {
-    margin-bottom: 0.5rem;
-  }
-
-  main:not([data-phase="idle"]) .token {
-    width: 15rem;
-  }
-
-  main:not([data-phase="idle"]) figcaption {
-    justify-content: center;
-    margin-top: 0.75rem;
-  }
-
-  main:not([data-phase="idle"]) .title b {
-    font-size: 1.375rem;
-  }
-
-  main:not([data-phase="idle"]) .title i,
-  main:not([data-phase="idle"]) .quarter :is(b, i) {
-    font-size: 0.9375rem;
-  }
-
-  .sheet {
-    --step: 2px;
-  }
-
-  main:not([data-phase="idle"])[data-kind="reverse"] .token {
-    margin-top: 0.75rem;
-  }
-
-  /* There is no free corner here, so the stamp takes the label's place. */
-  .stamp {
-    position: static;
-    width: fit-content;
-    margin: 0.75rem 0 0.5rem;
-    font-size: 1.0625rem;
-    rotate: 4deg;
-  }
-
-  .pool:has(.stamp:not([hidden])) .label {
-    display: none;
-  }
-
-  .strip {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-
-  fieldset label {
-    flex: 1;
-    text-align: center;
-  }
-
-  .rules div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 34rem) {
-  .pool {
-    padding: 0.9rem 0.8rem;
-  }
-
-  .pool h2 {
-    font-size: 1.25rem;
+  .comparison {
+    padding: 0.75rem 0;
   }
 
   .value {
-    font-size: 2.125rem;
+    font-size: 2.75rem;
+  }
+}
+
+@media (max-width: 60rem) {
+  .wrap {
+    width: calc(100% - 3rem);
   }
 
-  .label,
-  .pool .reads {
+  .control {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .mode {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .status {
+    border: 0;
+    padding: 0;
+  }
+
+  #go {
+    width: 100%;
+  }
+}
+
+@media (max-width: 40rem) {
+  body {
     font-size: 0.9375rem;
-    line-height: 1.35;
   }
 
-  main:not([data-phase="idle"]) h1 {
-    font-size: 1.4375rem;
+  .wrap {
+    width: calc(100% - 1.75rem);
+  }
+
+  .mast {
+    height: 2.75rem;
+  }
+
+  .wordmark {
+    font-size: 1.375rem;
+  }
+
+  h1 {
+    font-size: clamp(1.25rem, 6vw, 1.5rem);
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  .intro {
+    display: block;
+    padding: 0.875rem 0;
+
+    p {
+      margin-top: 0.25rem;
+    }
+  }
+
+  .settings {
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+
+    dl {
+      gap: 0.75rem;
+    }
+
+    dl div {
+      display: block;
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      text-align: right;
+      white-space: nowrap;
+    }
+  }
+
+  .switch label {
+    font-size: 0.8125rem;
+    padding: 0.4375rem 0.5rem;
+  }
+
+  .comparison {
+    padding: 0.875rem 0;
+  }
+
+  .sheet {
+    --gap: 1.5px;
+  }
+
+  /* The price of the one share left does not fit here. It is also in the bar above. */
+  .reverse .token:first-child span {
+    display: none;
+  }
+
+  .count {
+    min-height: 2lh;
+  }
+
+  .sum {
+    margin-bottom: 0.5rem;
+  }
+
+  .verdict {
+    align-content: center;
+    line-height: 1.3;
+    min-height: calc(2lh + 1rem);
+    padding: 0.5rem 0.625rem;
+  }
+
+  .control {
+    padding: 0.75rem;
+  }
+
+  .status p {
+    min-height: 2lh;
+  }
+
+  .heading {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .log thead {
+    clip-path: inset(50%);
+    position: absolute;
+  }
+
+  .log table,
+  .log tbody {
+    display: block;
+  }
+
+  .log tr {
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.25rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.75rem 0;
+  }
+
+  .log tbody :is(th, td) {
+    border: 0;
+    padding: 0;
+
+    &:last-child {
+      grid-area: 1 / 2;
+      text-align: right;
+    }
+  }
+
+  .log tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .log tbody th span {
+    width: 1.75rem;
+  }
+
+  .log td[data-label]::before {
+    color: var(--soft);
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .log td[data-label]:empty {
+    display: none;
+  }
+
+  pre {
+    font-size: 0.75rem;
+    padding: 0.875rem;
+  }
+
+  footer {
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .token {
+    transition: none;
   }
 }

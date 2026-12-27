@@ -1,64 +1,40 @@
-// The token, drawn as an engraved share certificate. Its size never changes, because its value does
-// not. A split only cuts the same paper into more shares.
+// Draws the shares a pool counted. One square is one share. Yellow was counted, an empty square
+// was missed, a crossed one does not exist and a grey one is waiting for a price.
 
-const SVG = "http://www.w3.org/2000/svg";
-const WIDTH = 480;
-const HEIGHT = 300;
+import type { Frame } from "./run.ts";
+import type { SplitKind } from "./stage.ts";
 
-/** Fine closed curves, the way banknotes and certificates are engraved. */
-function rosette(cx: number, cy: number, radius: number, petals: number, turns: number): string {
-  const paths: string[] = [];
-  for (let line = 0; line < turns; line++) {
-    const phase = (line / turns) * ((2 * Math.PI) / petals);
-    let d = "";
-    for (let step = 0; step <= 240; step++) {
-      const angle = (step / 240) * 2 * Math.PI;
-      const r = radius * (0.72 + 0.28 * Math.cos(petals * (angle + phase)));
-      const x = cx + r * Math.cos(angle) * 1.25;
-      const y = cy + r * Math.sin(angle);
-      d += `${step ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    paths.push(`<path d="${d}Z"/>`);
+/** Each pool holds 10 tokens, and every token starts as one share. */
+export const TOKENS = 10;
+const COLUMNS = 5;
+
+export const usd = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`;
+
+/** Each token is four squares that touch. They come apart when the split takes effect. */
+export function layOut(host: HTMLElement) {
+  for (let index = 0; index < TOKENS; index++) {
+    const token = document.createElement("div");
+    token.className = "token";
+    token.style.setProperty("--col", String(index % COLUMNS));
+    token.style.setProperty("--row", String(Math.floor(index / COLUMNS)));
+    token.append(document.createElement("span"));
+    for (let part = 0; part < 4; part++) token.append(document.createElement("i"));
+    host.append(token);
   }
-  return paths.join("");
 }
 
-function frame(): string {
-  let waves = "";
-  for (let line = 0; line < 9; line++) {
-    let d = "";
-    for (let x = 0; x <= WIDTH; x += 4) {
-      const y = 9 + 7 * Math.sin((x / WIDTH) * 40 * Math.PI + (line / 9) * 2 * Math.PI);
-      d += `${x ? "L" : "M"}${x} ${y.toFixed(1)}`;
-    }
-    waves += `<path d="${d}"/><path d="${d}" transform="translate(0 ${HEIGHT - 18})"/>`;
-  }
-  return waves;
-}
-
-const engraving = `
-  <g fill="none" stroke="currentColor" stroke-width=".55">
-    ${rosette(WIDTH / 2, HEIGHT / 2, 108, 14, 12)}
-    ${rosette(WIDTH / 2, HEIGHT / 2, 62, 9, 8)}
-    ${rosette(62, HEIGHT / 2, 34, 8, 5)}
-    ${rosette(WIDTH - 62, HEIGHT / 2, 34, 8, 5)}
-    ${frame()}
-  </g>`;
-
-/** Four quarters of one drawing, plus the nine other parts of a share after a reverse split. */
-export function drawSheet(host: HTMLElement): void {
-  const defs = `<svg xmlns="${SVG}" width="0" height="0" style="position:absolute"><symbol id="engraving" viewBox="0 0 ${WIDTH} ${HEIGHT}">${engraving}</symbol></svg>`;
-  const quarters = [0, 1, 2, 3]
-    .map((i) => {
-      const x = (i % 2) * (WIDTH / 2);
-      const y = Math.floor(i / 2) * (HEIGHT / 2);
-      return `<div class="quarter q${i}">
-        <svg viewBox="${x} ${y} ${WIDTH / 2} ${HEIGHT / 2}"><use href="#engraving" width="${WIDTH}" height="${HEIGHT}"/></svg>
-        <span><b>1 share</b><i>$100</i></span>
-      </div>`;
-    })
-    .join("");
-  const ghosts = Array.from({ length: 9 }, (_, i) => `<i style="--i:${i + 1}"></i>`).join("");
-  host.innerHTML = `${defs}<div class="ghosts">${ghosts}</div><div class="paper">${quarters}</div>
-    <div class="title"><b data-field="shares">1 share</b><i>ACME</i></div>`;
+export function drawSheet(
+  host: HTMLElement,
+  kind: SplitKind,
+  now: Frame,
+  pool: "plain" | "guarded",
+) {
+  const changed = now.sharesPerToken !== 1;
+  host.classList.toggle("split", changed && kind === "split");
+  host.classList.toggle("reverse", changed && kind === "reverse");
+  host.classList.toggle("hold", now[pool].value === null);
+  host.querySelectorAll("span").forEach((label, index) => {
+    const gone = changed && kind === "reverse" && index > 0;
+    label.textContent = gone ? "×" : usd(now.sharePrice);
+  });
 }
