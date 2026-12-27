@@ -5,9 +5,11 @@ use demo_feed::{DemoFeed, DemoFeedClient};
 use share_token::{ActionKind, ShareToken, ShareTokenClient};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
-    Address, Env, String, Symbol,
+    Address, Env, Error, String, Symbol,
 };
-use splitproof_oracle::{Asset, PriceData, Rules, SplitproofOracle, SplitproofOracleClient};
+use splitproof_oracle::{
+    Asset, Expected, PriceData, Rules, SplitproofOracle, SplitproofOracleClient,
+};
 
 pub const T0: u64 = 1_800_000_000;
 pub const HOUR: u64 = 3_600;
@@ -31,6 +33,10 @@ pub fn rules() -> Rules {
         max_price_age: 4 * DAY,
         max_mark_age: 4 * DAY,
     }
+}
+
+pub fn expect(multiplier: i128, price: i128) -> Expected {
+    Expected { multiplier, price }
 }
 
 pub fn world<'a>() -> World<'a> {
@@ -57,7 +63,12 @@ pub fn world<'a>() -> World<'a> {
         e,
     };
     w.share_price(400 * USD);
-    w.oracle.list(&w.token.address, &w.acme(), &rules());
+    w.oracle.list(
+        &w.token.address,
+        &w.acme(),
+        &rules(),
+        &expect(ONE, 400 * USD),
+    );
     w
 }
 
@@ -83,6 +94,19 @@ impl World<'_> {
         self.oracle
             .lastprice(&self.asset())
             .map(|p: PriceData| p.price)
+    }
+
+    /// The guardian lists the token again, naming what it should be worth.
+    pub fn relist(&self, multiplier: i128, price: i128) -> Result<i128, Error> {
+        self.oracle
+            .try_list(
+                &self.token.address,
+                &self.acme(),
+                &rules(),
+                &expect(multiplier, price),
+            )
+            .map(|p| p.unwrap().price)
+            .map_err(|e| e.unwrap())
     }
 
     pub fn at(&self, timestamp: u64) {

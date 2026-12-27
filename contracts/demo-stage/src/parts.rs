@@ -52,6 +52,13 @@ pub struct Rules {
     pub max_mark_age: u64,
 }
 
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Expected {
+    pub multiplier: i128,
+    pub price: i128,
+}
+
 #[contractclient(name = "TokenClient")]
 pub trait Token {
     fn mint(e: Env, to: MuxedAddress, amount: i128);
@@ -70,7 +77,13 @@ pub trait Feed {
 
 #[contractclient(name = "OracleClient")]
 pub trait Oracle {
-    fn list(e: Env, token: Address, feed_asset: Asset, rules: Rules);
+    fn list(
+        e: Env,
+        token: Address,
+        feed_asset: Asset,
+        rules: Rules,
+        expected: Expected,
+    ) -> PriceData;
     fn mark(e: Env, token: Address) -> Val;
     fn status(e: Env, token: Address) -> u32;
     fn lastprice(e: Env, asset: Asset) -> Option<PriceData>;

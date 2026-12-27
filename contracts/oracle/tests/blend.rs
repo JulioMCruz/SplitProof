@@ -302,3 +302,21 @@ fn a_real_crash_after_a_split_can_still_be_liquidated() {
     m.publish(50 * USD);
     assert_eq!(m.liquidate(&m.guarded), Ok(()));
 }
+
+#[test]
+fn after_a_small_reverse_split_a_repeated_price_does_not_liquidate() {
+    let m = market();
+    // Ana owes $2,600 of the $2,660 her collateral allows.
+    m.borrow(&m.guarded, 600 * USD).unwrap();
+    let at = m.w.split(4, 5);
+    m.w.at(at + 60);
+    // The share is worth $500 now and the feed still says $400.
+    m.publish(400 * USD);
+    assert!(m.w.oracle.try_reopen(&m.w.token.address).is_err());
+    assert_eq!(m.liquidate(&m.guarded), Err(Refused::NoPrice));
+
+    m.w.at(at + 120);
+    m.publish(500 * USD);
+    m.w.oracle.reopen(&m.w.token.address);
+    assert_eq!(m.liquidate(&m.guarded), Err(HEALTHY_LOAN));
+}

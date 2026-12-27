@@ -11,7 +11,8 @@
 mod parts;
 
 use parts::{
-    blend, Action, ActionKind, Asset, FeedClient, OracleClient, PriceData, Rules, TokenClient,
+    blend, Action, ActionKind, Asset, Expected, FeedClient, OracleClient, PriceData, Rules,
+    TokenClient,
 };
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
@@ -184,6 +185,10 @@ impl DemoStage {
                 max_move_bps: 2_000,
                 max_price_age: DAY,
                 max_mark_age: DAY,
+            },
+            &Expected {
+                multiplier: 10i128.pow(18),
+                price: SHARE_PRICE,
             },
         );
 

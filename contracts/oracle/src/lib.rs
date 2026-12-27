@@ -9,7 +9,7 @@
 //!    Blend already treats as "do not borrow, withdraw or liquidate".
 //! 3. After the action it stays closed until anyone calls `reopen`, and `reopen` only works when the
 //!    numbers add up: a price published after the action, times the new multiplier, has to land close
-//!    to the value of one token just before it.
+//!    to the value of one token just before it, and closer than it would with the old multiplier.
 //!
 //! A pool uses it by setting this contract as its oracle. No pool code changes.
 #![no_std]
@@ -22,6 +22,9 @@ use soroban_sdk::{
 /// One share per token, with 18 decimals.
 pub const ONE: i128 = 1_000_000_000_000_000_000;
 const BPS: i128 = 10_000;
+/// Below this change in the share count, the old and the new price are too close to tell apart, and
+/// too close for a mix-up to matter.
+const SMALL_ACTION_BPS: u32 = 200;
 
 const DAY_IN_LEDGERS: u32 = 17_280;
 const TTL_EXTEND_TO: u32 = 90 * DAY_IN_LEDGERS;
@@ -83,20 +86,17 @@ pub trait Share {
 #[repr(u32)]
 pub enum OracleError {
     NotListed = 1,
-    AlreadyListed = 2,
-    InvalidRules = 3,
-    /// List a token while no corporate action is waiting to take effect.
-    ActionPending = 4,
+    /// `max_move_bps` has to be between 1 and 9999, and `max_mark_age` longer than `close_before`.
+    InvalidRules = 2,
     /// `mark` needs an announced action and an open listing.
-    NothingToMark = 5,
-    /// `reopen` needs status `Ready`. Read `status` for the reason.
-    NotReady = 6,
-    /// The guardian has to name the multiplier the token really has.
-    WrongMultiplier = 7,
-    Overflow = 8,
+    NothingToMark = 3,
+    /// Read `status` for the reason.
+    NotReady = 4,
+    /// The token or the feed does not say what the guardian expected.
+    Unexpected = 5,
 }
 
-/// Limits for one token. They are fixed when the token is listed.
+/// Limits for one token.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Rules {
@@ -118,8 +118,18 @@ pub struct Listing {
     pub rules: Rules,
     /// Shares per token this oracle has checked, with 18 decimals.
     pub multiplier: i128,
-    /// When the last checked action took effect. Older prices belong to the old share count.
+    /// The time of the price it was checked against. Older ones may belong to the old share count.
     pub since: u64,
+}
+
+/// What the guardian has verified outside the network before listing a token.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Expected {
+    /// Shares per token, with 18 decimals.
+    pub multiplier: i128,
+    /// Roughly what one token is worth, with the feed's decimals.
+    pub price: i128,
 }
 
 /// The price of one share just before an action, kept to compare against afterwards.
@@ -170,6 +180,7 @@ pub struct Listed {
     #[topic]
     pub token: Address,
     pub multiplier: i128,
+    pub price: i128,
 }
 
 #[contractevent(topics = ["marked"])]
@@ -187,8 +198,11 @@ pub struct Reopened {
     pub token: Address,
     pub multiplier: i128,
     pub price: i128,
-    /// True when the guardian approved it by hand instead of the check passing.
-    pub by_guardian: bool,
+}
+
+#[contractevent(topics = ["guardian_changed"], data_format = "single-value")]
+pub struct GuardianChanged {
+    pub guardian: Address,
 }
 
 #[contract]
@@ -196,8 +210,8 @@ pub struct SplitproofOracle;
 
 #[contractimpl]
 impl SplitproofOracle {
-    /// `guardian` lists tokens and can approve a multiplier by hand. `feed` is any SEP-40 feed that
-    /// quotes one share.
+    /// `guardian` decides which tokens are listed and with which rules. `feed` is any SEP-40 feed that
+    /// quotes one share. It cannot be changed later.
     pub fn __constructor(e: Env, guardian: Address, feed: Address) {
         let store = e.storage().instance();
         store.set(&Key::Guardian, &guardian);
@@ -205,44 +219,70 @@ impl SplitproofOracle {
         store.set(&Key::Tokens, &Vec::<Address>::new(&e));
     }
 
-    /// Start pricing a token. Guardian only, once per token.
-    pub fn list(e: Env, token: Address, feed_asset: Asset, rules: Rules) {
+    /// Start pricing a token. Guardian only.
+    ///
+    /// Listing a token again is the way out when `reopen` cannot work: the stock really did move
+    /// further than the limit overnight, nobody marked a price, or the feed renamed the stock. The
+    /// guardian has to say what the token should be worth, so a wrong number on the network cannot
+    /// slip through.
+    pub fn list(
+        e: Env,
+        token: Address,
+        feed_asset: Asset,
+        rules: Rules,
+        expected: Expected,
+    ) -> PriceData {
         require_guardian(&e);
-        let key = Key::Listing(token.clone());
-        if e.storage().persistent().has(&key) {
-            panic_with_error!(&e, OracleError::AlreadyListed);
-        }
         if rules.max_move_bps == 0
             || rules.max_move_bps as i128 >= BPS
             || rules.max_price_age == 0
-            || rules.max_mark_age == 0
+            || rules.max_mark_age <= rules.close_before
         {
             panic_with_error!(&e, OracleError::InvalidRules);
         }
+        let max_move_bps = rules.max_move_bps;
         let info = ShareClient::new(&e, &token).share_info();
-        if info.next_action_id != 0 {
-            panic_with_error!(&e, OracleError::ActionPending);
-        }
         let listing = Listing {
             feed_asset,
             rules,
             multiplier: info.multiplier,
             since: info.effective_at,
         };
-        save_listing(&e, &token, &listing);
+        let view = inspect(&e, &token, &listing);
+        let (Status::Open, Some(price)) = (view.status, view.price) else {
+            panic_with_error!(&e, OracleError::NotReady);
+        };
+        let price = settle(&e, &token, listing, &price);
+        if info.multiplier != expected.multiplier
+            || !within(&e, expected.price, price.price, max_move_bps)
+        {
+            panic_with_error!(&e, OracleError::Unexpected);
+        }
 
         let mut tokens: Vec<Address> = e.storage().instance().get(&Key::Tokens).unwrap();
-        tokens.push_back(token.clone());
-        e.storage().instance().set(&Key::Tokens, &tokens);
+        if !tokens.contains(&token) {
+            tokens.push_back(token.clone());
+            e.storage().instance().set(&Key::Tokens, &tokens);
+        }
         Listed {
             token,
-            multiplier: listing.multiplier,
+            multiplier: info.multiplier,
+            price: price.price,
         }
         .publish(&e);
+        price
+    }
+
+    /// Hand the guardian's role over. Both have to sign.
+    pub fn set_guardian(e: Env, guardian: Address) {
+        require_guardian(&e);
+        guardian.require_auth();
+        e.storage().instance().set(&Key::Guardian, &guardian);
+        GuardianChanged { guardian }.publish(&e);
     }
 
     /// Record the share price before an announced action. Anyone can call it, as often as they want,
-    /// until the listing closes. The latest price wins.
+    /// until the listing closes. The latest price wins, so the best time is right before that.
     pub fn mark(e: Env, token: Address) -> Mark {
         let listing = load_listing(&e, &token);
         let view = inspect(&e, &token, &listing);
@@ -280,30 +320,14 @@ impl SplitproofOracle {
             panic_with_error!(&e, OracleError::NotReady);
         };
         listing.multiplier = view.info.multiplier;
-        listing.since = view.info.effective_at;
-        settle(&e, token, &listing, &price, false)
-    }
-
-    /// The way out when the check cannot pass, for example when a stock really did move further than
-    /// the limit overnight, or nobody marked a price. Guardian only. The guardian has to name the
-    /// multiplier, so approving one number cannot let a different one through.
-    pub fn approve(e: Env, token: Address, multiplier: i128) -> PriceData {
-        require_guardian(&e);
-        let mut listing = load_listing(&e, &token);
-        let view = inspect(&e, &token, &listing);
-        let price = match (view.status, view.price) {
-            (
-                Status::Ready | Status::NoMark | Status::ValueMoved | Status::Unannounced,
-                Some(price),
-            ) => price,
-            _ => panic_with_error!(&e, OracleError::NotReady),
-        };
-        if view.info.multiplier != multiplier || multiplier <= 0 {
-            panic_with_error!(&e, OracleError::WrongMultiplier);
+        let price = settle(&e, &token, listing, &price);
+        Reopened {
+            token,
+            multiplier: view.info.multiplier,
+            price: price.price,
         }
-        listing.multiplier = multiplier;
-        listing.since = listing.since.max(view.info.effective_at);
-        settle(&e, token, &listing, &price, true)
+        .publish(&e);
+        price
     }
 
     /// Why the price is or is not being served.
@@ -356,7 +380,7 @@ impl PriceFeed for SplitproofOracle {
         feed(&e).resolution()
     }
 
-    /// Past prices are only served for the current share count.
+    /// Past prices are only served from the moment the current share count was checked.
     fn price(e: Env, asset: Asset, timestamp: u64) -> Option<PriceData> {
         let Some((listing, view)) = listed(&e, &asset) else {
             return feed(&e).price(&asset, &timestamp);
@@ -471,14 +495,28 @@ fn decide(
         return Status::NoMark;
     };
 
-    let before = mul_div(e, mark.price, listing.multiplier, ONE);
-    let after = mul_div(e, price.price, info.multiplier, ONE);
-    match (before, after) {
-        (Some(before), Some(after)) if within(e, before, after, listing.rules.max_move_bps) => {
-            Status::Ready
-        }
-        _ => Status::ValueMoved,
+    if adds_up(e, listing, info, &mark, price) {
+        Status::Ready
+    } else {
+        Status::ValueMoved
     }
+}
+
+/// Is the new price a price for the new share count?
+fn adds_up(e: &Env, listing: &Listing, info: &ShareInfo, mark: &Mark, price: &PriceData) -> bool {
+    let value = |price: i128, multiplier: i128| mul_div(e, price, multiplier, ONE);
+    let (Some(before), Some(after), Some(unchanged)) = (
+        value(mark.price, listing.multiplier),
+        value(price.price, info.multiplier),
+        value(price.price, listing.multiplier),
+    ) else {
+        return false;
+    };
+    // After a 5-for-4 split, a feed that repeats the old price is only 25% off. So the new share
+    // count also has to explain the new price better than the old one does.
+    let small = within(e, listing.multiplier, info.multiplier, SMALL_ACTION_BPS);
+    within(e, before, after, listing.rules.max_move_bps)
+        && (small || before.abs_diff(after) < before.abs_diff(unchanged))
 }
 
 fn usable_price(e: &Env, listing: &Listing) -> Option<PriceData> {
@@ -522,25 +560,14 @@ fn mul_div(e: &Env, a: i128, b: i128, d: i128) -> Option<i128> {
         .to_i128()
 }
 
-fn settle(
-    e: &Env,
-    token: Address,
-    listing: &Listing,
-    price: &PriceData,
-    by_guardian: bool,
-) -> PriceData {
-    save_listing(e, &token, listing);
+/// Save a listing that was just checked against `price`, and return the price of one token.
+fn settle(e: &Env, token: &Address, mut listing: Listing, price: &PriceData) -> PriceData {
+    listing.since = price.timestamp;
+    save_listing(e, token, &listing);
     e.storage().persistent().remove(&Key::Mark(token.clone()));
-    let Some(price) = per_token(e, listing, price) else {
-        panic_with_error!(e, OracleError::Overflow);
+    let Some(price) = per_token(e, &listing, price) else {
+        panic_with_error!(e, OracleError::NotReady);
     };
-    Reopened {
-        token,
-        multiplier: listing.multiplier,
-        price: price.price,
-        by_guardian,
-    }
-    .publish(e);
     price
 }
 

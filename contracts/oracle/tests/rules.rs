@@ -1,5 +1,7 @@
 //! When Splitproof serves a price, and when it does not.
 
+extern crate std;
+
 mod common;
 
 use common::*;
@@ -141,47 +143,111 @@ fn the_limit_is_exact() {
 }
 
 #[test]
-fn the_guardian_can_approve_a_real_crash_by_naming_the_multiplier() {
+fn a_repeated_old_price_cannot_reopen_after_a_small_split() {
+    // The old price times the new share count can land inside the limit when a split is small. What
+    // gives it away is that the old share count explains that price better.
+    for (num, den, repeated) in [(5, 4, 384), (6, 5, 400), (4, 5, 400), (11, 10, 390)] {
+        let w = world();
+        let at = w.split(num, den);
+        w.at(at + 60);
+        w.share_price(repeated * USD);
+        let split = std::format!("{num}-for-{den}");
+        let status = w.oracle.status(&w.token.address);
+        assert_eq!(status, Status::ValueMoved, "{split}");
+
+        w.at(at + 120);
+        w.share_price(repeated * USD * den as i128 / num as i128);
+        let price = w.oracle.reopen(&w.token.address).price;
+        assert!((price - repeated * USD).abs() <= 2, "{split}");
+    }
+}
+
+#[test]
+fn the_guardian_can_accept_a_real_crash() {
     let w = world();
     w.split(4, 1);
     // The stock really fell 40% that night.
     w.share_price(60 * USD);
     assert_eq!(w.oracle.status(&w.token.address), Status::ValueMoved);
-    assert_eq!(
-        w.oracle.try_approve(&w.token.address, &(3 * ONE)),
-        Err(Ok(OracleError::WrongMultiplier.into()))
-    );
-    assert_eq!(
-        w.oracle.approve(&w.token.address, &(4 * ONE)).price,
-        240 * USD
-    );
+    let unexpected = Err(OracleError::Unexpected.into());
+    assert_eq!(w.relist(3 * ONE, 240 * USD), unexpected);
+    assert_eq!(w.relist(4 * ONE, 400 * USD), unexpected);
+    assert_eq!(w.token_price(), None);
+    assert_eq!(w.relist(4 * ONE, 250 * USD), Ok(240 * USD));
     assert_eq!(w.token_price(), Some(240 * USD));
 }
 
 #[test]
-fn the_guardian_cannot_skip_the_wait_for_a_new_price() {
+fn the_guardian_cannot_let_an_old_price_through_by_mistake() {
     let w = world();
-    w.split(4, 1);
-    assert_eq!(
-        w.oracle.try_approve(&w.token.address, &(4 * ONE)),
-        Err(Ok(OracleError::NotReady.into()))
+    let at = T0 + 2 * DAY;
+    w.token.announce(&ActionKind::Split, &4, &1, &at);
+    w.at(at);
+    // No price since the split.
+    let not_ready = Err(OracleError::NotReady.into());
+    assert_eq!(w.relist(4 * ONE, 400 * USD), not_ready);
+    // Nobody marked, and the feed repeats the old price.
+    w.at(at + 60);
+    w.share_price(400 * USD);
+    assert_eq!(w.oracle.status(&w.token.address), Status::NoMark);
+    let unexpected = Err(OracleError::Unexpected.into());
+    assert_eq!(w.relist(4 * ONE, 400 * USD), unexpected);
+
+    w.at(at + 120);
+    w.share_price(100 * USD);
+    assert_eq!(w.relist(4 * ONE, 400 * USD), Ok(400 * USD));
+}
+
+#[test]
+fn a_stock_that_changes_its_symbol_can_be_listed_again() {
+    let w = world();
+    w.at(T0 + 30 * DAY);
+    let renamed = Symbol::new(&w.e, "ACMX");
+    w.feed
+        .set_price(&demo_feed::Asset::Other(renamed.clone()), &(410 * USD));
+    assert_eq!(w.oracle.status(&w.token.address), Status::NoPrice);
+    w.oracle.list(
+        &w.token.address,
+        &Asset::Other(renamed),
+        &rules(),
+        &expect(ONE, 400 * USD),
     );
+    assert_eq!(w.token_price(), Some(410 * USD));
+    // Still one asset in the list, next to those of the feed.
+    let listed = w.oracle.assets();
+    assert_eq!(listed.iter().filter(|a| *a == w.asset()).count(), 1);
 }
 
 #[test]
 fn guardian_calls_need_the_guardian() {
     let w = world();
-    let other = Address::generate(&w.e);
+    let next = Address::generate(&w.e);
     w.split(4, 1);
     w.share_price(60 * USD);
     w.e.set_auths(&[]);
-    assert!(w.oracle.try_approve(&w.token.address, &(4 * ONE)).is_err());
-    assert!(w.oracle.try_list(&other, &w.acme(), &rules()).is_err());
+    let list = w.oracle.try_list(
+        &w.token.address,
+        &w.acme(),
+        &rules(),
+        &expect(4 * ONE, 240 * USD),
+    );
+    assert!(list.is_err());
+    assert!(w.oracle.try_set_guardian(&next).is_err());
     // Marking and reopening are open to everyone.
     assert_eq!(
         w.oracle.try_reopen(&w.token.address),
         Err(Ok(OracleError::NotReady.into()))
     );
+}
+
+#[test]
+fn the_guardian_can_hand_over_the_role() {
+    let w = world();
+    let next = Address::generate(&w.e);
+    w.oracle.set_guardian(&next);
+    let signed: std::vec::Vec<_> = w.e.auths().into_iter().map(|(who, _)| who).collect();
+    assert!(signed.contains(&w.guardian) && signed.contains(&next));
+    assert_eq!(w.oracle.guardian(), next);
 }
 
 #[test]
@@ -312,7 +378,12 @@ fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
     let feed = w.e.register(HistoryFeed, ());
     let id = w.e.register(SplitproofOracle, (w.guardian.clone(), feed));
     let oracle = SplitproofOracleClient::new(&w.e, &id);
-    oracle.list(&w.token.address, &w.acme(), &rules());
+    oracle.list(
+        &w.token.address,
+        &w.acme(),
+        &rules(),
+        &expect(ONE, 400 * USD),
+    );
 
     let at = T0 + 2 * DAY;
     w.token.announce(&ActionKind::Split, &4, &1, &at);
@@ -320,9 +391,13 @@ fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
     w.at(at + DAY);
     oracle.reopen(&w.token.address);
 
-    assert_eq!(oracle.price(&w.asset(), &at).unwrap().price, 400 * USD);
-    // $400 a share times 4 shares would say $1,600.
+    let checked = at + DAY;
+    assert_eq!(oracle.price(&w.asset(), &checked).unwrap().price, 400 * USD);
+    // $400 a share times 4 shares would say $1,600. A feed can also repeat the old price for a while
+    // after the split, so nothing from before the check is served.
     assert_eq!(oracle.price(&w.asset(), &(at - 1)), None);
+    assert_eq!(oracle.price(&w.asset(), &(checked - 1)), None);
+    w.at(checked + DAY);
     let served = oracle.prices(&w.asset(), &4).unwrap();
     assert_eq!(served.len(), 2);
     assert!(served.iter().all(|p| p.price == 400 * USD));
@@ -331,16 +406,30 @@ fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
 #[test]
 fn listing_is_checked() {
     let w = world();
-    let again = w.oracle.try_list(&w.token.address, &w.acme(), &rules());
-    assert_eq!(again, Err(Ok(OracleError::AlreadyListed.into())));
     let other = Address::generate(&w.e);
-    for max_move_bps in [0, 10_000] {
-        let bad = Rules {
-            max_move_bps,
+    let bad = [
+        Rules {
+            max_move_bps: 0,
             ..rules()
-        };
+        },
+        Rules {
+            max_move_bps: 10_000,
+            ..rules()
+        },
+        Rules {
+            max_price_age: 0,
+            ..rules()
+        },
+        // Every mark would be too old by the time the action takes effect.
+        Rules {
+            max_mark_age: HOUR,
+            ..rules()
+        },
+    ];
+    for rules in bad {
         assert_eq!(
-            w.oracle.try_list(&other, &w.acme(), &bad),
+            w.oracle
+                .try_list(&w.token.address, &w.acme(), &rules, &expect(ONE, 400 * USD)),
             Err(Ok(OracleError::InvalidRules.into()))
         );
     }
@@ -350,21 +439,22 @@ fn listing_is_checked() {
     );
 }
 
-/// A token whose issuer changes the multiplier without announcing anything.
+/// A token that says whatever it is told to.
 #[contract]
 struct SneakyToken;
 
 #[contractimpl]
 impl SneakyToken {
-    pub fn set(e: Env, multiplier: i128) {
+    pub fn set(e: Env, multiplier: i128, effective_at: u64) {
         e.storage().instance().set(&0u32, &multiplier);
+        e.storage().instance().set(&1u32, &effective_at);
     }
 
     pub fn share_info(e: Env) -> ShareInfo {
         ShareInfo {
             multiplier: e.storage().instance().get(&0u32).unwrap_or(ONE),
             action_id: 0,
-            effective_at: 0,
+            effective_at: e.storage().instance().get(&1u32).unwrap_or(0),
             next_action_id: 0,
             next_multiplier: 0,
             next_effective_at: 0,
@@ -376,13 +466,46 @@ impl SneakyToken {
 fn an_unannounced_change_closes_the_listing() {
     let w = world();
     let id = w.e.register(SneakyToken, ());
-    w.oracle.list(&id, &w.acme(), &rules());
+    let list = |multiplier| {
+        let expected = expect(multiplier, 400 * USD);
+        w.oracle.try_list(&id, &w.acme(), &rules(), &expected)
+    };
+    assert!(list(ONE).is_ok());
     let asset = Asset::Stellar(id.clone());
     assert_eq!(w.oracle.lastprice(&asset).unwrap().price, 400 * USD);
-    SneakyTokenClient::new(&w.e, &id).set(&(78 * ONE));
+    SneakyTokenClient::new(&w.e, &id).set(&(78 * ONE), &0);
     assert_eq!(w.oracle.status(&id), Status::Unannounced);
     assert_eq!(w.oracle.lastprice(&asset), None);
     assert!(w.oracle.try_reopen(&id).is_err());
+    // 78 shares at $400 is not what the guardian expects one token to be worth.
+    assert_eq!(list(78 * ONE), Err(Ok(OracleError::Unexpected.into())));
+}
+
+#[test]
+fn a_token_with_a_wrong_date_is_not_listed() {
+    let w = world();
+    let id = w.e.register(SneakyToken, ());
+    // Milliseconds where seconds belong. Every price would look older than the last action.
+    SneakyTokenClient::new(&w.e, &id).set(&ONE, &(T0 * 1000));
+    let expected = expect(ONE, 400 * USD);
+    assert_eq!(
+        w.oracle.try_list(&id, &w.acme(), &rules(), &expected),
+        Err(Ok(OracleError::NotReady.into()))
+    );
+}
+
+#[test]
+fn an_issuer_can_correct_the_ratio_without_opening_the_listing() {
+    let w = world();
+    let at = T0 + 2 * DAY;
+    w.token.announce(&ActionKind::Split, &3, &1, &at);
+    w.oracle.mark(&w.token.address);
+    w.at(at - 600);
+    w.token.correct(&4, &1);
+    assert_eq!(w.oracle.status(&w.token.address), Status::Closing);
+    w.at(at + 60);
+    w.share_price(100 * USD);
+    assert_eq!(w.oracle.reopen(&w.token.address).price, 400 * USD);
 }
 
 #[test]
