@@ -22,9 +22,9 @@ use soroban_sdk::{
 /// One share per token, with 18 decimals.
 pub const ONE: i128 = 1_000_000_000_000_000_000;
 const BPS: i128 = 10_000;
-/// Below this change in the share count, the old and the new price are too close to tell apart, and
-/// too close for a mix-up to matter.
-const SMALL_ACTION_BPS: u32 = 200;
+/// Two values this close count as the same. For a corporate action this small, the old and the new
+/// price are too close to tell apart, and too close for a mix-up to matter.
+const SAME_BPS: u32 = 200;
 
 const DAY_IN_LEDGERS: u32 = 17_280;
 const TTL_EXTEND_TO: u32 = 90 * DAY_IN_LEDGERS;
@@ -106,7 +106,8 @@ pub struct Rules {
     pub max_move_bps: u32,
     /// Oldest price that is still served, in seconds.
     pub max_price_age: u64,
-    /// Oldest mark that still counts when the action takes effect, in seconds.
+    /// Oldest mark that still counts when the action takes effect, in seconds. Longer than
+    /// `close_before`, and not by much: the mark should be the last price that was served.
     pub max_mark_age: u64,
 }
 
@@ -128,7 +129,7 @@ pub struct Listing {
 pub struct Expected {
     /// Shares per token, with 18 decimals.
     pub multiplier: i128,
-    /// Roughly what one token is worth, with the feed's decimals.
+    /// What one token is worth, with the feed's decimals. It has to be within 2%.
     pub price: i128,
 }
 
@@ -138,7 +139,7 @@ pub struct Expected {
 pub struct Mark {
     pub action_id: u32,
     pub price: i128,
-    pub timestamp: u64,
+    pub marked_at: u64,
 }
 
 #[contracttype]
@@ -189,7 +190,7 @@ pub struct Marked {
     pub token: Address,
     pub action_id: u32,
     pub price: i128,
-    pub timestamp: u64,
+    pub marked_at: u64,
 }
 
 #[contractevent(topics = ["reopened"])]
@@ -224,7 +225,7 @@ impl SplitproofOracle {
     /// Listing a token again is the way out when `reopen` cannot work: the stock really did move
     /// further than the limit overnight, nobody marked a price, or the feed renamed the stock. The
     /// guardian has to say what the token should be worth, so a wrong number on the network cannot
-    /// slip through.
+    /// slip through. While prices are being served, this can change the rules and not the value.
     pub fn list(
         e: Env,
         token: Address,
@@ -240,7 +241,16 @@ impl SplitproofOracle {
         {
             panic_with_error!(&e, OracleError::InvalidRules);
         }
-        let max_move_bps = rules.max_move_bps;
+        // What the token is worth to a pool right now, if it is already listed.
+        let served = match listed(&e, &Asset::Stellar(token.clone())) {
+            Some((_, view)) if view.status == Status::Closing => {
+                panic_with_error!(&e, OracleError::NotReady)
+            }
+            Some((old, view)) if view.status == Status::Open => {
+                view.price.and_then(|price| per_token(&e, &old, &price))
+            }
+            _ => None,
+        };
         let info = ShareClient::new(&e, &token).share_info();
         let listing = Listing {
             feed_asset,
@@ -254,7 +264,8 @@ impl SplitproofOracle {
         };
         let price = settle(&e, &token, listing, &price);
         if info.multiplier != expected.multiplier
-            || !within(&e, expected.price, price.price, max_move_bps)
+            || !within(&e, expected.price, price.price, SAME_BPS)
+            || served.is_some_and(|old| !within(&e, old.price, price.price, SAME_BPS))
         {
             panic_with_error!(&e, OracleError::Unexpected);
         }
@@ -295,7 +306,7 @@ impl SplitproofOracle {
         let mark = Mark {
             action_id: view.info.next_action_id,
             price: price.price,
-            timestamp: price.timestamp,
+            marked_at: e.ledger().timestamp(),
         };
         let key = Key::Mark(token.clone());
         let store = e.storage().persistent();
@@ -305,7 +316,7 @@ impl SplitproofOracle {
             token,
             action_id: mark.action_id,
             price: mark.price,
-            timestamp: mark.timestamp,
+            marked_at: mark.marked_at,
         }
         .publish(&e);
         mark
@@ -490,7 +501,7 @@ fn decide(
     let mark: Option<Mark> = e.storage().persistent().get(&Key::Mark(token.clone()));
     let Some(mark) = mark.filter(|m| {
         m.action_id == info.action_id
-            && m.timestamp.saturating_add(listing.rules.max_mark_age) >= info.effective_at
+            && m.marked_at.saturating_add(listing.rules.max_mark_age) >= info.effective_at
     }) else {
         return Status::NoMark;
     };
@@ -514,7 +525,7 @@ fn adds_up(e: &Env, listing: &Listing, info: &ShareInfo, mark: &Mark, price: &Pr
     };
     // After a 5-for-4 split, a feed that repeats the old price is only 25% off. So the new share
     // count also has to explain the new price better than the old one does.
-    let small = within(e, listing.multiplier, info.multiplier, SMALL_ACTION_BPS);
+    let small = within(e, listing.multiplier, info.multiplier, SAME_BPS);
     within(e, before, after, listing.rules.max_move_bps)
         && (small || before.abs_diff(after) < before.abs_diff(unchanged))
 }

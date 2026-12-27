@@ -31,7 +31,7 @@ pub fn rules() -> Rules {
         close_before: HOUR,
         max_move_bps: 2_000,
         max_price_age: 4 * DAY,
-        max_mark_age: 4 * DAY,
+        max_mark_age: 2 * HOUR,
     }
 }
 
@@ -113,10 +113,12 @@ impl World<'_> {
         self.e.ledger().set_timestamp(timestamp);
     }
 
-    /// Announce a split two days out, mark the price, and move to the second it takes effect.
+    /// Announce a split two days out, mark the price right before the listing closes, and move to the
+    /// second it takes effect.
     pub fn split(&self, num: u32, den: u32) -> u64 {
         let at = self.e.ledger().timestamp() + 2 * DAY;
         self.token.announce(&ActionKind::Split, &num, &den, &at);
+        self.at(at - HOUR - 1);
         self.oracle.mark(&self.token.address);
         self.at(at);
         at

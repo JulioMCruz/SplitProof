@@ -53,6 +53,7 @@ fn reverse_splits_and_dividends_work_the_same_way() {
 
     let at = w.e.ledger().timestamp() + 2 * DAY;
     w.token.announce(&ActionKind::Dividend, &1008, &1000, &at);
+    w.at(at - HOUR - 1);
     w.oracle.mark(&w.token.address);
     w.at(at);
     w.share_price(4_000 * USD);
@@ -173,7 +174,7 @@ fn the_guardian_can_accept_a_real_crash() {
     assert_eq!(w.relist(3 * ONE, 240 * USD), unexpected);
     assert_eq!(w.relist(4 * ONE, 400 * USD), unexpected);
     assert_eq!(w.token_price(), None);
-    assert_eq!(w.relist(4 * ONE, 250 * USD), Ok(240 * USD));
+    assert_eq!(w.relist(4 * ONE, 241 * USD), Ok(240 * USD));
     assert_eq!(w.token_price(), Some(240 * USD));
 }
 
@@ -204,7 +205,7 @@ fn a_stock_that_changes_its_symbol_can_be_listed_again() {
     w.at(T0 + 30 * DAY);
     let renamed = Symbol::new(&w.e, "ACMX");
     w.feed
-        .set_price(&demo_feed::Asset::Other(renamed.clone()), &(410 * USD));
+        .set_price(&demo_feed::Asset::Other(renamed.clone()), &(404 * USD));
     assert_eq!(w.oracle.status(&w.token.address), Status::NoPrice);
     w.oracle.list(
         &w.token.address,
@@ -212,7 +213,7 @@ fn a_stock_that_changes_its_symbol_can_be_listed_again() {
         &rules(),
         &expect(ONE, 400 * USD),
     );
-    assert_eq!(w.token_price(), Some(410 * USD));
+    assert_eq!(w.token_price(), Some(404 * USD));
     // Still one asset in the list, next to those of the feed.
     let listed = w.oracle.assets();
     assert_eq!(listed.iter().filter(|a| *a == w.asset()).count(), 1);
@@ -251,14 +252,66 @@ fn the_guardian_can_hand_over_the_role() {
 }
 
 #[test]
-fn an_old_mark_does_not_count() {
+fn the_guardian_has_to_be_close_to_the_right_value() {
+    // After a 6-for-5 split a repeated old price is only 20% off.
     let w = world();
-    let at = T0 + 6 * DAY;
+    let at = w.split(6, 5);
+    w.at(at + 60);
+    w.share_price(400 * USD);
+    let six_fifths = ONE * 6 / 5;
+    let unexpected = Err(OracleError::Unexpected.into());
+    assert_eq!(w.relist(six_fifths, 400 * USD), unexpected);
+    assert_eq!(w.relist(six_fifths, 470 * USD), unexpected);
+}
+
+#[test]
+fn the_guardian_cannot_change_the_value_while_prices_are_served() {
+    let w = world();
+    let other = Symbol::new(&w.e, "BTC");
+    w.feed
+        .set_price(&demo_feed::Asset::Other(other.clone()), &(100_000 * USD));
+    let list = |asset, rules, price| {
+        w.oracle
+            .try_list(&w.token.address, &asset, &rules, &expect(ONE, price))
+            .map(|_| ())
+            .map_err(|e| e.unwrap())
+    };
+    let unexpected = Err(OracleError::Unexpected.into());
+    assert_eq!(
+        list(Asset::Other(other), rules(), 100_000 * USD),
+        unexpected
+    );
+    assert_eq!(w.token_price(), Some(400 * USD));
+
+    // New rules are fine, except to get around a closing that already started.
+    let later = Rules {
+        close_before: 0,
+        ..rules()
+    };
+    assert_eq!(list(w.acme(), later.clone(), 400 * USD), Ok(()));
+    assert_eq!(list(w.acme(), rules(), 400 * USD), Ok(()));
+    let at = T0 + 2 * DAY;
     w.token.announce(&ActionKind::Split, &4, &1, &at);
+    w.at(at - 60);
+    assert_eq!(w.oracle.status(&w.token.address), Status::Closing);
+    let not_ready = Err(OracleError::NotReady.into());
+    assert_eq!(list(w.acme(), later, 400 * USD), not_ready);
+}
+
+#[test]
+fn an_old_mark_does_not_count() {
+    // 5-for-4, marked early at $400. The stock then falls to $354, and the feed repeats that price
+    // after the split. Against the old mark it would look right, 25% too high.
+    let w = world();
+    let at = T0 + 2 * DAY;
+    w.token.announce(&ActionKind::Split, &5, &4, &at);
+    w.at(at - 2 * HOUR - 1);
     w.oracle.mark(&w.token.address);
-    w.at(at);
-    w.share_price(100 * USD);
+    w.share_price(354 * USD);
+    w.at(at + 60);
+    w.share_price(354 * USD);
     assert_eq!(w.oracle.status(&w.token.address), Status::NoMark);
+    assert_eq!(w.token_price(), None);
 }
 
 #[test]
@@ -387,6 +440,7 @@ fn prices_from_before_the_split_are_never_mixed_with_the_new_share_count() {
 
     let at = T0 + 2 * DAY;
     w.token.announce(&ActionKind::Split, &4, &1, &at);
+    w.at(at - HOUR - 1);
     oracle.mark(&w.token.address);
     w.at(at + DAY);
     oracle.reopen(&w.token.address);
@@ -499,6 +553,7 @@ fn an_issuer_can_correct_the_ratio_without_opening_the_listing() {
     let w = world();
     let at = T0 + 2 * DAY;
     w.token.announce(&ActionKind::Split, &3, &1, &at);
+    w.at(at - HOUR - 1);
     w.oracle.mark(&w.token.address);
     w.at(at - 600);
     w.token.correct(&4, &1);
