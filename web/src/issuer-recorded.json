@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-28",
+  "contracts": {
+    "token": "CCBMSVQC2EOMMGJI2GUCKJFYYHKBXM7REHC6SPDZIQGZQKSPD2TWCPM4",
+    "vault": "CBRN7N2N24JVERADYNJA5324GFGCQXTAZ55K63YDSMGDRJ5YZVJZ6D5L",
+    "oracle": "CBYZ7PNBV37SX4L3ZUFWC7ZOTMKSB3VRVJTVQ2UCNTP5DUHA6QRN7VKM",
+    "pool": "CAUWX2K7VL2ZSGCOGLPJTYLRFKC4K7TAHEUT4LSEL2SFI75CWUJG5THE",
+    "issuer": "GBER6SE5DTDD3ZEKRGRHRBOX3QWA2DLIMDV6NDMFXKYC5YZEML65RK5D",
+    "borrower": "GD2NCEYSAE5CMUM5RU4WB6OJ63GHELEO7B7UECODNFOCFOVJETZCZNBZ",
+    "stranger": "GBDBVKFHOA5RNQM3WNS5PB6UB3NXPWKURVTKOXXAXYXCCAXOA6ZTK73G"
+  },
+  "prices": [
+    23.98,
+    19.184,
+    null,
+    19.184
+  ],
+  "receipts": [
+    {
+      "hash": "665591a6a3bcec5435b224ea45d97d040493e2082d93c404735b30078ef3d45d",
+      "name": "Vault approved"
+    },
+    {
+      "hash": "e1b5837d4cbc5b946ca3ac18c279f4db2cb082dedcf3e887a2910251951ba966",
+      "name": "Borrower approved"
+    },
+    {
+      "hash": "20640853caff08c9b34ffb45f481ebe6bee1f9d4702a248818e054ab0054be9e",
+      "name": "Deposit"
+    },
+    {
+      "hash": "c4ca2ef1ab3fb717bccc85c787393107af7fac560b4abd98cef886874ee66240",
+      "name": "Loan"
+    },
+    {
+      "hash": "edaa91765465d0d8073e6fa8510ac13669c06b8bea79aabcfa0318e56755a530",
+      "name": "Tokens to a stranger"
+    },
+    {
+      "hash": "3c3791cd041b22cabf008bfc79d28d9766d95629b3d92e260152b96b35207d16",
+      "name": "Shares taken back"
+    },
+    {
+      "hash": "66a91c4b7dd505d88f729265715a1255f4aab4296fea4823c668920c7905f570",
+      "name": "Frozen"
+    },
+    {
+      "hash": "c5d6db619d7983f13be208e8d377c9f2f859363198e24c3b5781747262f8112c",
+      "name": "Pay back"
+    },
+    {
+      "hash": "75d4e4d9cace4eef3a327c60a75c2411352e4fbdd2e25cf72c8e04d21ead85f1",
+      "name": "Unfrozen"
+    }
+  ]
+}
