@@ -4,16 +4,28 @@
 
 A price oracle for Stellar that keeps loans backed by tokenized stocks correct when a stock splits. A new Blend v2 pool can use it with no change to Blend.
 
-In the demo, two pools on testnet get the same loan and the same 8 for 1 split. **Without SplitProof the pool is left $16,807 short if the borrower does not pay back. With SplitProof it is $0**, and it lends again as soon as the numbers match.
+**A split is not a crash.** In the demo, two Blend pools on testnet get the same loan and the same 8 for 1 split. Without SplitProof the pool lends $20,000 too much and is left **$16,807 short** if the borrower does not pay back. With SplitProof it is **$0**, and it lends again as soon as the numbers match. Then IBM really falls 22% overnight, as it did on July 14, 2026. A pool that stops on big jumps is stuck. The one with SplitProof starts the liquidation right away.
 
-Pausing on every big jump is not the answer, because a big jump can be real. In the third story IBM falls 22% overnight, as it did on July 14, 2026. A pool with a 20% price guard freezes, and a pool with SplitProof starts the liquidation right away.
+## How to run
 
-**[Try the demo in your browser](https://splitproof-oracle.vercel.app)**, with no wallet. Or run it here, with only Node 22.18 or later:
+**[In your browser](https://splitproof-oracle.vercel.app)**, with no wallet and nothing to install. **Run it live** plays the stories on testnet, and **Borrow $100** takes a real loan in the live pool. Or here, with only Node 22.18 or later and no keys:
 
 ```bash
 make demo                      # three stories on testnet, in about a minute
 cd web && npm run loan         # a real loan in a live Blend pool, at today's price
 ```
+
+Both make their own testnet accounts and print a receipt for every step. `make test` runs the contract tests, and needs Rust and stellar-cli 30.
+
+## Who it is for
+
+**Whoever opens the first Blend pool for stocks on Stellar.** That team has to choose its price oracle well, because a Blend pool can never change it.
+
+- **The stocks are here.** [SODAX](https://github.com/gosodax/sodax-sdks) issues 47 stock tokens from Robinhood Chain on Stellar. They are classic assets, so nothing there says how many shares one stands for. SanDisk's stands for 8. Another 16 have grown by up to 2.1% with reinvested dividends.
+- **People already borrow against them.** On Robinhood Chain itself, $877,184 was borrowed [on Morpho](https://morpho.org/blog/the-morpho-effect-october-2026) against these same stocks on December 28, 2026. `npm run market` reads the figure of now.
+- **More are coming.** DTCC, which settles most trades in US securities, expects the assets it tokenizes to reach Stellar in the first half of 2027, ["including relevant corporate actions and reporting"](https://www.dtcc.com/press-releases/2026/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy). A stock split is a corporate action.
+
+We found no Blend pool that takes these tokens yet, and nobody uses SplitProof yet.
 
 ## The problem
 
@@ -42,6 +54,28 @@ flowchart LR
     class hold wait
 ```
 
+## How it compares
+
+`compare.rs` runs 294 splits: 14 ratios from 50-for-1 to 1-for-25, 7 moves of the stock itself from -15% to +15%, and 3 orders of events (the price first, the share count first, and a feed that goes back to the old price once, an hour later). A result is wrong if a pool was ever told a value more than 5% off. Then the stock crashes 5 times, from -25% to -60%, with no split around.
+
+| How the token is priced | Wrong | Needs a person | Crashes it holds back |
+|---|---|---|---|
+| Latest price × latest share count | 288 of 294 | 0 | 0 |
+| Close the day before, open at the next price | 190 | 0 | 0 |
+| The same, and a person approves | 0, if they are never wrong | 294 | 0 |
+| Pause when the value jumps more than 10% | 11 | 85 | 5 of 5 |
+| Pause when the value jumps more than 20% | 22 | 7 | 5 of 5 |
+| Pause when the value jumps more than 30% | 43 | 9 | 3 of 5 |
+| **SplitProof** | **0** | **36**, all 4-for-3, 5-for-4 or 11-for-10 | **0 of 5** |
+
+A pause on big jumps is the closest rival, and with a 20% limit it is right about big splits like SanDisk's. But it cannot tell a split from a crash, which is when a pool most needs to liquidate, and it lets small splits through. No limit fixes both: a tighter one stops more often, and a looser one gives more wrong prices.
+
+Crashes are not the rare case. In the year to December 24, 2026, the 47 stocks on Stellar had **one split**. Eight times, one of them [opened 20% or more below its last close](docs/DESIGN.md#eight-crashes-one-split).
+
+SplitProof only doubts the price around an announced split. In exchange, small splits wait for the guardian more often.
+
+Closing before a split is not new. [Kamino and Fluid](docs/DESIGN.md#who-else-does-this) do it on other networks, and there an operator, a team or a vote decides when to start again. In SplitProof the contract checks the numbers, so anyone can.
+
 ## Live on testnet
 
 | | |
@@ -49,7 +83,7 @@ flowchart LR
 | [A Blend v2 pool](https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM) that stays open | [SplitProof](https://stellar.expert/explorer/testnet/contract/CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI) is its only oracle. It lends Circle's test dollars on test SNDK, and `npm run loan` takes a loan there from a new account: [borrowed](https://stellar.expert/explorer/testnet/tx/8a790adef404b62b6ebe1ae6d3f8966dd4a2c8157aac73c6ca8fe59d390864a8), [paid back](https://stellar.expert/explorer/testnet/tx/434328a40d1a72f31085729b94e8241b4b9431ca44f7171e39f4007d5cee94dd) |
 | Prices of today for 40 stocks | Bought with x402 in USDC on Stellar, and [checked by signature](https://stellar.expert/explorer/testnet/contract/CCYGXVRMPKPITHHDLE3HS3XEKJJPCZZNVWC7ZO5AJL3NM2BMWNP2VXLF) in the feed. The dollar comes from [Reflector](https://reflector.network), through [a router](https://stellar.expert/explorer/testnet/contract/CAXS4L4FRMPLDRX5QYICVQ6XKGF5EABN777GBD6466LPTKBBZ5YEVOSU) |
 | [The share counts](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) of all 47 stock tokens on Stellar | Copied from Robinhood Chain. `npm run stocks` compares both, without a key |
-| [A job](.github/workflows/live.yml) that runs every hour | Brings prices and counts, records the last price before a split, and reopens after it. [Rehearsed](scripts/rehearse.sh) with a split four minutes ahead: [recorded](https://stellar.expert/explorer/testnet/tx/596c276faf51537668d719d6ecb14f19094f09f52e08441472886e68348e0666), [reopened](https://stellar.expert/explorer/testnet/tx/f05a94acf990168706f59daaf78fa2f38493c732b8a1651e1275bc57860b1b07) |
+| [A job](.github/workflows/live.yml) on GitHub, set for every hour | Brings prices and counts, records the last price before a split, and reopens after it. [Rehearsed](scripts/rehearse.sh) with a split four minutes ahead: [recorded](https://stellar.expert/explorer/testnet/tx/596c276faf51537668d719d6ecb14f19094f09f52e08441472886e68348e0666), [reopened](https://stellar.expert/explorer/testnet/tx/f05a94acf990168706f59daaf78fa2f38493c732b8a1651e1275bc57860b1b07) |
 
 The test SNDK stands for the real token, which is on Stellar's main network and stands for the same 8 shares.
 
@@ -62,8 +96,6 @@ Borrowed $100.00
 Asked for $362.00 more, just past the limit: refused.
 Paid back, stock returned
 ```
-
-**Why Stellar, and why now.** DTCC, which settles most trades in US securities, expects the assets it tokenizes to reach Stellar in the first half of 2027, ["including relevant corporate actions and reporting"](https://www.dtcc.com/press-releases/2026/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy). A stock split is a corporate action. And the first stocks are already here: [SODAX](https://github.com/gosodax/sodax-sdks) issues 47 stock tokens from Robinhood Chain on Stellar. They are classic assets, so nothing there says how many shares one stands for. SanDisk's stands for 8. Another 16 have grown by up to 2.1% with reinvested dividends. We found no Blend pool that takes these tokens yet. SplitProof is for whoever opens the first one.
 
 ## The three stories
 
@@ -106,28 +138,6 @@ A real crash: [pools funded](https://stellar.expert/explorer/testnet/tx/9eb9983a
 The demo's [stage](https://stellar.expert/explorer/testnet/contract/CC4LUKCSXEGM3U3NWO5NYOAFKL4OYJL2PWN3RG5S2DZAT5E4QVYU6PGN) deploys a new dollar, feed, registry, oracles and pools for every visitor, from the code hashes in [deployments/testnet.json](deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
 
 </details>
-
-## How it compares
-
-`compare.rs` runs 294 splits: 14 ratios from 50-for-1 to 1-for-25, 7 moves of the stock itself from -15% to +15%, and 3 orders of events (the price first, the share count first, and a feed that goes back to the old price once, an hour later). A result is wrong if a pool was ever told a value more than 5% off. Then the stock crashes 5 times, from -25% to -60%, with no split around.
-
-| How the token is priced | Wrong | Needs a person | Crashes it holds back |
-|---|---|---|---|
-| Latest price × latest share count | 288 of 294 | 0 | 0 |
-| Close the day before, open at the next price | 190 | 0 | 0 |
-| The same, and a person approves | 0, if they are never wrong | 294 | 0 |
-| Pause when the value jumps more than 10% | 11 | 85 | 5 of 5 |
-| Pause when the value jumps more than 20% | 22 | 7 | 5 of 5 |
-| Pause when the value jumps more than 30% | 43 | 9 | 3 of 5 |
-| **SplitProof** | **0** | **36**, all 4-for-3, 5-for-4 or 11-for-10 | **0 of 5** |
-
-A pause on big jumps is the closest rival, and with a 20% limit it is right about big splits like SanDisk's. But it cannot tell a split from a crash, which is when a pool most needs to liquidate, and it lets small splits through. No limit fixes both: a tighter one stops more often, and a looser one gives more wrong prices.
-
-Crashes are not the rare case. In the year to December 24, 2026, the 47 stocks on Stellar had **one split**. Eight times, one of them [opened 20% or more below its last close](docs/DESIGN.md#eight-crashes-one-split).
-
-SplitProof only doubts the price around an announced split. In exchange, small splits wait for the guardian more often.
-
-Closing before a split is not new. [Kamino and Fluid](docs/DESIGN.md#who-else-does-this) do it on other networks, and there an operator, a team or a vote decides when to start again. In SplitProof the contract checks the numbers, so anyone can.
 
 ## How it works
 
@@ -229,7 +239,7 @@ stellar contract invoke --id splitproof --source guardian --network testnet -- l
 - **It trusts its guardian** with the price. Use an account with several signers.
 - **Some splits need the guardian:** those whose size is close to the limit, such as a 4 for 3 with a 20% limit, those announced too late or never, and a stock that really moves more than the limit across its split.
 - **While it is closed, nobody can start a liquidation.** One that was already running keeps running.
-- It runs on testnet, with tests and no external audit. Nobody uses it yet.
+- It runs on testnet, with tests and no external audit.
 
 [docs/DESIGN.md](docs/DESIGN.md#limits) has the whole list.
 

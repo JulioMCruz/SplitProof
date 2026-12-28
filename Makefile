@@ -1,6 +1,6 @@
 .PHONY: demo web build test check
 
-# Both stories on Stellar testnet, in the terminal. Needs only Node.
+# The three stories on Stellar testnet, in the terminal. Needs only Node.
 demo: web/node_modules
 	cd web && npm run -s demo
 
