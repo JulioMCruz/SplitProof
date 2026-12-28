@@ -16,7 +16,7 @@
             "value": 7551.6,
             "debt": 4000
           },
-          "hash": "adb66587e0dcb7f1fd33672dfa63ea60fb875fdeda1f0742ae076c86876ab944"
+          "hash": "275d2c9a43e47b44a7824e0193e89532a49ac3d6ca10fc8d2ffbd1c5aac41497"
         },
         {
           "step": "announced",
@@ -30,7 +30,7 @@
             "value": 7551.6,
             "debt": 4000
           },
-          "hash": "978ac2f7fe2e7cd22aa7241056d14d621c8fe9fd73a58e7fbda2d1ccd0797f61"
+          "hash": "9b203eeab8d2d8f9cd89ad58867794d92fe1775a4d06a1bf5d3927e55875a8af"
         },
         {
           "step": "changed",
@@ -44,7 +44,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "084333e8a20d9424f9690103625e8032d3a67a958b0aa8b66cec458dd039cdaf"
+          "hash": "c428a2967e28e6213297b99330bb40561ab090797c7d7ea585a23aa8216ba8e0"
         },
         {
           "step": "struck",
@@ -58,7 +58,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "dd4215a7a58a8f5e2a940775333bec219d70cb3a4ed460df0fc8083ff3629eb6",
+          "hash": "1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc",
           "outcome": {
             "careful": "went-through",
             "guarded": "no-price"
@@ -76,7 +76,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "ad3d8bd8f6f3f7dc5d5ba8248c6627676b85f6a33564f0c4426e8e27938dd1e7"
+          "hash": "70ebb0b59f0e3d4437d02dfb134cffc8a5c6c92bd1582a2eab5cc4d1eb117fb8"
         },
         {
           "step": "reopened",
@@ -90,7 +90,7 @@
             "value": 7192.8,
             "debt": 4000
           },
-          "hash": "9a9e1c1ed78e4329bc240415c34cd6d073cace1fcc7b1f47fd8e235dd56f7869"
+          "hash": "3e901040e836bc2c0b68132bb5aafaca8cba5ab836b4bcfe2bcc6e95c5da0901"
         },
         {
           "step": "retried",
@@ -104,7 +104,7 @@
             "value": 7192.8,
             "debt": 4000
           },
-          "hash": "2886698ac1657c7405e7d713db393845fee6276423e859456facd34db774aa64",
+          "hash": "6e5ebc638166d7e855842b00b65fc63676f812f3087fa3403f5d5c1ebc84304b",
           "outcome": {
             "careful": "in-liquidation",
             "guarded": "healthy-loan"
@@ -122,7 +122,7 @@
             "value": 7192.8,
             "debt": 4500
           },
-          "hash": "5a147b158b9718e60dab6005710c7927e6f44f86c9f19df5485fc4203186b03d",
+          "hash": "f515e050943041aa92a01ad30adc68e7f3f85e413681c6b1620a4b5638adf777",
           "outcome": {
             "careful": "in-liquidation",
             "guarded": "went-through"
@@ -145,7 +145,7 @@
             "value": 7551.6,
             "debt": 4000
           },
-          "hash": "3284d271f5d4bfb27f57a615e65fbd1d3397861ef45ab2a49f7df382d06c605b"
+          "hash": "9a38cdf904b1c2ae07d5a1271c794434f3e83040f6b9ff410548d142a6a6f53d"
         },
         {
           "step": "announced",
@@ -159,7 +159,7 @@
             "value": 7551.6,
             "debt": 4000
           },
-          "hash": "c5e431932a1a64d92ba43f99de10ffe03b13c15f06d2cfa5058e4294f62abfba"
+          "hash": "fa6c016b835174b03af2044fad453851218b3eeabd87d2b6684fbe42d1b7b2eb"
         },
         {
           "step": "changed",
@@ -173,7 +173,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "c3ce627188d4f3949367bd8f1cea60be8ce8903af984be7bb3bb7855990dd734"
+          "hash": "70671c88ed6b08116dff555cbaf852a14382c41b5020766ea49d3b9c0540a70f"
         },
         {
           "step": "struck",
@@ -187,7 +187,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "01b45f3c8a7f9bd03c313e759dd008d24de01e3f73ba4e5c5e91757e9a4dcb10",
+          "hash": "539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322",
           "outcome": {
             "careful": "went-through",
             "guarded": "no-price"
@@ -205,7 +205,7 @@
             "value": null,
             "debt": 4000
           },
-          "hash": "a18c214e7dc62fc4b9cb76e709eb60e744e37ef8fd898a6933bf04695d6adfb9"
+          "hash": "c2d1da323344a8ab06babb19d28aecc6dca7342859d2d5ee66117d3fd9a394bc"
         },
         {
           "step": "reopened",
@@ -219,7 +219,7 @@
             "value": 7192.8,
             "debt": 4000
           },
-          "hash": "74ce56a3fea1effcd3029541e68462cb31e1b9eda84768587ac24c4ce5d64333"
+          "hash": "04534ac55bdd663fa128da42e8e7f252674efdfee6c1a5ad96489be6a1049deb"
         },
         {
           "step": "retried",
@@ -233,7 +233,7 @@
             "value": 7192.8,
             "debt": 4000
           },
-          "hash": "2e2839b03808df6033e9878ff2c1982460cbe22ef1f846c0fa450ceabaaf34fd",
+          "hash": "54c470299cfd51021f5960b1d0e76afc0dfb21d58884061c7ffe2e6dc56c927b",
           "outcome": {
             "careful": "not-enough-collateral",
             "guarded": "not-enough-collateral"
@@ -251,7 +251,7 @@
             "value": 7192.8,
             "debt": 4500
           },
-          "hash": "96972fa94a63797483b1091ce72d72eecc1457f5b4fc5f206484fcc70daef1d9",
+          "hash": "112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c",
           "outcome": {
             "careful": "not-enough-collateral",
             "guarded": "went-through"
@@ -274,7 +274,7 @@
             "value": 2902.3,
             "debt": 1900
           },
-          "hash": "8c4b0f80be60813ba214814a3ac5b6d14970d338f7acacaccec44eb4fe0deeeb"
+          "hash": "9eb9983ae09839761247f237b1a66623751d51b1f9ba01adbde2af95a003d14d"
         },
         {
           "step": "changed",
@@ -288,7 +288,7 @@
             "value": 2263.7,
             "debt": 1900
           },
-          "hash": "016095fbab2207035aef4186db368e76d307053ff73a3a6b901cd7266280cab3"
+          "hash": "eec42a7b9e7c8102c1378be4adde4acaea0841dfa203506128a726f1847d4409"
         },
         {
           "step": "struck",
@@ -302,7 +302,7 @@
             "value": 2263.7,
             "debt": 1900
           },
-          "hash": "b3f110fb23f82b2bc7e6c5faf106a1439d4930cc84c395ce07926755c790b269",
+          "hash": "a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a",
           "outcome": {
             "careful": "no-price",
             "guarded": "went-through"
@@ -320,7 +320,7 @@
             "value": 2057.7,
             "debt": 1900
           },
-          "hash": "04d0ce94c57b61728e7a04b50011d601b62c3dd752f002a1c8649f9a5962f8d5"
+          "hash": "18fd80d09daa6f62ca76ef1ef9170d548a9e710269c5cd9a4eb2f3e98fbfe360"
         },
         {
           "step": "retried",
@@ -334,7 +334,7 @@
             "value": 2057.7,
             "debt": 1900
           },
-          "hash": "3c08ece1d75b2b50e5c0429fdfc39f9b931b9cf2f6a075a2fb0471cc30347d4a",
+          "hash": "a8e6ccaffe70b19e742275c7ebb3ef18d15afc8a7fce5d1eb2c9cb288ca86f4a",
           "outcome": {
             "careful": "no-price",
             "guarded": "in-liquidation"
