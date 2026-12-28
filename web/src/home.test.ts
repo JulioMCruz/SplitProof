@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import recorded from "./fund-recorded.json" with { type: "json" };
-import { CASES, DAY, LOAN, type Receipt } from "./fund.ts";
+import { CASES, DAY, LENT, LOAN, type Case, type Receipt } from "./fund.ts";
 import {
   ANSWERS,
   DOING,
+  NO_RECEIPT,
   ROWS,
   STEPS,
+  YEAR,
   count,
   fresh,
   kept,
@@ -18,14 +20,19 @@ import {
   nightWords,
   reached,
   sentence,
+  splitReceipts,
   tally,
   type Run,
 } from "./home-words.ts";
+import splits from "./recorded.json" with { type: "json" };
+import type { Run as SplitRun } from "./run.ts";
+import { AFTER, BEFORE, type Pool } from "./stage.ts";
+import { ending, said } from "./words.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const words = html.replace(/\s+/g, " ");
-const run: Run = recorded;
-const cases: Record<string, Receipt[]> = recorded.cases;
+const run = recorded as Run;
+const cases = recorded.cases as Record<Case, Receipt[]>;
 
 test("the page opens on a run recorded on testnet, with a receipt in every cell", () => {
   const cells = [
@@ -58,18 +65,56 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
 test("the README links the same runs", () => {
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   const hashes = ROWS.flatMap((row) => Object.values(run.receipts[row]!).flat());
-  for (const { hash } of [...hashes, ...Object.values(cases).flat()]) assert.ok(readme.includes(hash), hash);
+  hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts);
+  for (const { hash } of hashes) assert.ok(readme.includes(hash), hash);
 });
 
 test("each day has one receipt for every time somebody tried to liquidate", () => {
-  for (const one of CASES) {
-    const tried = cases[one]!.filter(({ name }) => name === "Liquidation");
-    assert.equal(tried.length, ANSWERS[one].length, one);
+  const tries = (one: Case, side: "plain" | "vault") =>
+    named(cases[one]!, side, ANSWERS[one][side]).flatMap(({ name }) => (name?.startsWith("Liq") ? name : []));
+  assert.deepEqual(tries("dividend", "plain"), ["Liquidation, done"]);
+  assert.deepEqual(tries("dividend", "vault"), ["Liquidation, refused", "Liquidation, refused"]);
+  assert.deepEqual(tries("crash", "vault"), ["Liquidation, done"]);
+  assert.deepEqual(tries("mismatch", "vault"), ["Liquidation, refused", "Liquidation, refused"]);
+  // Where Blend alone has no receipts, the page says why.
+  for (const one of CASES) assert.equal(Boolean(NO_RECEIPT[one]), named(cases[one]!, "plain").length === 0, one);
+});
+
+test("the four cases give the numbers of the recorded runs", () => {
+  const cell = (one: string, side: string) =>
+    new RegExp(`data-case="${one}".*?data-side="${side}">(.*?)</td>`).exec(words)![1];
+  const back = recorded.liquidation.ending.lender.dollars.toFixed(2).replace(/^(\d+)(\d{3})/, "$1,$2");
+  assert.ok(cell("crash", "With SplitProof")!.includes(`$${back} of $${LENT.day.toLocaleString("en-US")}`));
+
+  const split = splits.runs["count-first"] as SplitRun;
+  const short = (pool: Pool) => ending(pool, split.frames.at(-1)!, split);
+  assert.ok(cell("split", "Blend alone")!.includes(`${short("careful").amount} ${short("careful").unit}`));
+  assert.ok(cell("split", "With SplitProof")!.includes(`${short("guarded").amount} ${short("guarded").unit}`));
+  assert.ok(words.includes(`−${(100 * (1 - AFTER.price / BEFORE.price)).toFixed(2)}%`));
+  for (const [side, pool] of [["plain", "careful"], ["vault", "guarded"]] as const) {
+    const tried = split.frames.filter(({ outcome }) => outcome);
+    const names = splitReceipts(split.frames, side).map(({ name }) => name);
+    assert.deepEqual(names, ["Loan", ...tried.map((frame) => said(pool, frame, split))]);
   }
-  const names = (one: "dividend" | "crash") =>
-    named(cases[one]!, ANSWERS[one]).flatMap(({ name }) => (name?.startsWith("Liq") ? name : []));
-  assert.deepEqual(names("crash"), ["Liquidation, done"]);
-  assert.deepEqual(names("dividend"), ["Liquidation, refused", "Liquidation, refused"]);
+});
+
+test("the page gives what the lists of real dividends add up to", () => {
+  const list = (name: string) =>
+    readFileSync(new URL(`../../contracts/oracle/tests/data/${name}.txt`, import.meta.url), "utf8")
+      .split("\n")
+      .filter((line) => line && !line.startsWith("#"))
+      .map((line) => line.split(" "));
+  const year = list("benji-year");
+  const grown = year.reduce((worth, [, rate]) => worth * (1 + Number(rate) / 100), 1_000_000);
+  assert.equal(count(grown - 1_000_000, 0), YEAR);
+  assert.ok(words.includes(`<dt>$${YEAR}</dt>`));
+  assert.ok(words.includes(`in ${year.length} payments`));
+  const stocks = JSON.parse(readFileSync(new URL("./stocks.json", import.meta.url), "utf8"));
+  assert.ok(words.includes(`<dt>${(stocks.stocks ?? stocks).length}</dt>`));
+  const last = list("fund-dividends").filter(([, date]) => date!.startsWith("2025"));
+  const paid = last.reduce((sum, [, , before, , amount]) => sum + (1_000_000 * Number(amount)) / Number(before), 0);
+  const funds = new Set(last.map(([fund]) => fund)).size;
+  assert.ok(words.includes(`<dt>$${count(paid / funds, 0)}</dt><dd>is what ${funds} other funds`));
 });
 
 test("a step counts once both loans took it", () => {

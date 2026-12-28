@@ -78,6 +78,9 @@ export function tally(side: Side, step: Step | null, run: Run): { number: string
   return { number: count(shares), unit };
 }
 
+/** What 1,000,000 shares of BENJI paid in the 365 days to December 27, 2026. A test adds them up. */
+export const YEAR = "36,785";
+
 /** One sentence for the step on screen. */
 export function sentence(step: Step | null, run: Run): string {
   const extra = count(kept(run));
@@ -91,7 +94,7 @@ export function sentence(step: Step | null, run: Run): string {
     case "payback":
       return "Both loans are paid back.";
     case "compare":
-      return `You keep ${extra} more shares.`;
+      return `You keep ${extra} more shares. That is one night. A year of BENJI paid ${YEAR}.`;
   }
 }
 
@@ -116,27 +119,53 @@ export function drawing(side: Side, step: Step | null): string {
     : "Your shares are in the SplitProof vault, between you and the Blend pool.";
 }
 
+/** The three days with a fall, and the split of a stock. */
+export type Shown = Case | "split";
+
 /** How each day ended, and why. */
-export const CASE: Record<Case, string> = {
+export const CASE: Record<Shown, string> = {
   dividend:
-    "The fund announced the dividend, so SplitProof gave no price until the new shares were there. Then the loan was as safe as before. The vault takes no deposits in between, and leaving always works.",
+    "Somebody tries to liquidate the same healthy loan in both. Blend alone only sees the fall, and sells. With SplitProof there is no price until the new shares are there, and then the loan is as safe as before.",
   crash:
-    "Nobody announced a dividend, so SplitProof gave the lower value at once and the pool could liquidate.",
+    "Nobody announced a dividend, so SplitProof gives the lower value at once. A liquidator buys a part of the loan, the borrower pays the rest, and the lender gets everything back.",
   mismatch:
-    "Only a tenth of the new shares arrived, and that does not explain the fall. SplitProof gave no price, and the borrower could still pay back.",
+    "Only a tenth of the new shares arrived, and that does not explain the fall. SplitProof gives no price, and the borrower can still pay back.",
+  split:
+    "The shares in a token change first, and the price of a share is still the old one. Blend alone lends $20,000 more on that. SplitProof gives no price until both match.",
 };
 
-/** What the pool has to say in each case, every time somebody tries to liquidate the loan. */
-export const ANSWERS: Record<Case, readonly Answer[]> = {
-  dividend: ["no-price", "healthy-loan"],
-  crash: ["went-through"],
-  mismatch: ["no-price", "no-price"],
+/** Where Blend alone was not run on testnet, why. */
+export const NO_RECEIPT: Partial<Record<Shown, string>> = {
+  crash: "Not run here. A real fall is the same in both, and the tests run it in both.",
+  mismatch: "Not run here. It sees the same fall as on the day of the dividend, and never asks why.",
 };
 
-/** The receipts of one day, and what the pool said in the ones where somebody tried to liquidate. */
-export function named(receipts: readonly Receipt[], answers: readonly Answer[]): Receipt[] {
+/** The end of a crash that the visitor runs. The rest of it takes a quarter of an hour. */
+export const CRASHED =
+  "SplitProof gave the lower value at once, and a part of the loan is for sale. The recorded run goes on until the lender has everything back.";
+
+/** Each try at the split is one transaction for both pools: what it is called on each side. */
+const SPLIT: Record<string, Record<Side, string>> = {
+  opened: { plain: "Loan", vault: "Loan" },
+  struck: { plain: "Lent $20,000", vault: "Refused, no price" },
+  retried: { plain: "Refused, not enough stock", vault: "Refused, not enough stock" },
+  lent: { plain: "Refused, not enough stock", vault: "Lent $500" },
+};
+export const splitReceipts = (frames: readonly { step: string; hash: string }[], side: Side): Receipt[] =>
+  frames.flatMap(({ step, hash }) => (SPLIT[step] ? { hash, name: SPLIT[step][side] } : []));
+
+/** What each pool has to say in each case, every time somebody tries to liquidate the loan. */
+export const ANSWERS: Record<Case, Partial<Record<Side, readonly Answer[]>>> = {
+  dividend: { plain: ["went-through"], vault: ["no-price", "healthy-loan"] },
+  crash: { vault: ["went-through"] },
+  mismatch: { vault: ["no-price", "no-price"] },
+};
+
+/** The receipts of one side of a day, and what the pool said each time somebody tried to liquidate. */
+export function named(receipts: readonly Receipt[], side: Side, answers: readonly Answer[] = []): Receipt[] {
   const said = [...answers];
-  return receipts.map(({ hash, name }) => {
+  const mine = receipts.filter((receipt) => (receipt.side ?? "vault") === side);
+  return mine.map(({ hash, name }) => {
     if (name !== "Liquidation") return { hash, ...(name && { name }) };
     return { hash, name: `${name}, ${said.shift() === "went-through" ? "done" : "refused"}` };
   });

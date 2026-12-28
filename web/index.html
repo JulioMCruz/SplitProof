@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SplitProof: borrow against a fund on Stellar, and keep its dividends</title>
+    <title>SplitProof: Borrow against the funds and stocks on Stellar, and keep what they pay you.</title>
     <meta
       name="description"
-      content="A vault that keeps a fund's dividend for the borrower in a Blend pool on Stellar, and a price oracle that can tell a dividend from a crash. Try it on testnet, with no wallet."
+      content="Borrow against the funds and stocks on Stellar, and keep what they pay you."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Borrow against a fund on Stellar, and keep its dividends." />
+    <meta property="og:title" content="Borrow against the funds and stocks on Stellar, and keep what they pay you." />
     <meta
       property="og:description"
-      content="Two loans in two Blend pools, one night of dividends. See where the new shares go, with a receipt for every step."
+      content="In a lending pool, a fund's dividend goes to the pool, and a large one looks like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart."
     />
     <meta property="og:url" content="https://splitproof-oracle.vercel.app/" />
     <meta property="og:image" content="https://splitproof-oracle.vercel.app/cover.jpg" />
@@ -54,10 +54,10 @@
     <main class="wrap">
       <div class="hero">
         <div>
-          <h1>Borrow against a fund on Stellar, and keep its dividends.</h1>
+          <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
           <p class="lead">
-            Every night BENJI pays its holders in new shares. In a lending pool, the pool keeps them.
-            In SplitProof, you do.
+            In a lending pool, a fund's dividend goes to the pool, and a large one looks like a crash.
+            With SplitProof the dividend stays yours, and the pool can tell them apart.
           </p>
         </div>
         <div class="night">
@@ -109,7 +109,7 @@
         <div class="run">
           <button id="go" type="button"><span id="go-text">Pay the dividend</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
           <div class="says">
-            <p id="say" role="status" aria-live="polite">You keep 113.30 more shares.</p>
+            <p id="say" role="status" aria-live="polite">You keep 113.30 more shares. That is one night. A year of BENJI paid 36,785.</p>
             <p id="origin"></p>
           </div>
           <ol id="steps">
@@ -129,41 +129,58 @@
           a pool, that looks like a crash.
         </p>
         <fieldset class="switch" id="cases">
-          <legend>What happened to the fund</legend>
+          <legend>What happened</legend>
           <label><input type="radio" name="case" value="dividend" checked />Dividend</label>
           <label><input type="radio" name="case" value="crash" />Crash</label>
           <label><input type="radio" name="case" value="mismatch" />Mismatch</label>
+          <label><input type="radio" name="case" value="split" />Split</label>
         </fieldset>
         <table class="cases">
           <thead>
-            <tr><th scope="col">What happened</th><th scope="col">Value of a share</th><th scope="col">New shares</th><th scope="col">What the pool does</th></tr>
+            <tr><th scope="col">What happened</th><th scope="col">Value of a share</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
           </thead>
           <tbody>
             <tr data-case="dividend">
-              <th scope="row">The fund paid a dividend</th>
+              <th scope="row">It pays a dividend</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
-              <td>New shares arrive.</td>
-              <td>The loan is as safe as before.</td>
+              <td data-side="Blend alone">A healthy loan goes up for sale.</td>
+              <td data-side="With SplitProof">The loan is as safe as before.</td>
             </tr>
             <tr data-case="crash">
-              <th scope="row">The fund really fell</th>
+              <th scope="row">It really crashes</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
-              <td>No dividend.</td>
-              <td>The pool can liquidate at once.</td>
+              <td data-side="Blend alone">The pool can liquidate at once.</td>
+              <td data-side="With SplitProof">The same, at once. The lender gets back $10,700.04 of $10,700.</td>
             </tr>
             <tr data-case="mismatch">
               <th scope="row">The numbers do not match</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
-              <td>Too few shares arrive.</td>
-              <td>No price until they do. Paying back still works.</td>
+              <td data-side="Blend alone">It liquidates. It only sees the fall.</td>
+              <td data-side="With SplitProof">No price until they do. Paying back still works.</td>
+            </tr>
+            <tr data-case="split">
+              <th scope="row">A stock splits, 8 for 1</th>
+              <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −88.09%</td>
+              <td data-side="Blend alone">The pool ends $16,807 short.</td>
+              <td data-side="With SplitProof">$0 short.</td>
             </tr>
           </tbody>
         </table>
         <div class="outcome">
           <p id="case-say" role="status" aria-live="polite"></p>
-          <ul id="case-receipts"></ul>
+          <div class="two">
+            <div>
+              <h3>Blend alone</h3>
+              <ul id="case-plain"></ul>
+            </div>
+            <div>
+              <h3>With SplitProof</h3>
+              <ul id="case-vault"></ul>
+            </div>
+          </div>
           <p class="small">
             <button class="text" id="case-go" type="button">Run it on testnet</button>
+            <a id="case-more" href="./splits.html" hidden>See the split, step by step</a>
             <span id="case-from"></span>
           </p>
         </div>
@@ -173,18 +190,23 @@
         <h2>Who it is for</h2>
         <div class="who">
           <dl>
-            <div><dt>982 million</dt><dd>BENJI on Stellar, in 1,418 approved accounts</dd></div>
-            <div><dt>0</dt><dd>of them held by a smart contract</dd></div>
-            <div><dt>$41,000 a year</dt><dd>is the dividend on $1,000,000, at the rate of December 27</dd></div>
-            <div><dt>2,988 shares</dt><dd>for 1,000,000 BENJI in the 27 nights to December 27. In a pool, the borrower gets none of them</dd></div>
+            <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
+            <div><dt>982 million</dt><dd>BENJI are on Stellar, in 1,418 approved accounts. No smart contract holds any</dd></div>
+            <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments. In a pool, the borrower gets none of it</dd></div>
+            <div><dt>$36,207</dt><dd>is what 12 other funds paid on $1,000,000 in 2025, on average</dd></div>
           </dl>
           <div>
             <p>
-              For whoever opens a Blend pool for a fund that pays dividends, and the holders who would
-              borrow there.
+              For whoever owns a fund or a stock on Stellar and needs dollars without selling, and for
+              whoever opens a Blend pool for it.
             </p>
             <p>
-              The issuer has to approve the vault, as it approves every holder.
+              Any contract can hold the 47 tokens today.
+              <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet_stock.rs" target="_blank" rel="noreferrer">A test borrows against the real SanDisk token</a>,
+              on a copy of Stellar's main network, and only the borrower signs.
+            </p>
+            <p>
+              A fund that approves every holder, such as BENJI, has to approve the vault too.
               <a href="https://stellar.expert/explorer/testnet/tx/4ac64486bad37e20cee2602afcc775deb768cca4d6fa34f72a0006ef93a803d6" target="_blank" rel="noreferrer">That takes one transaction.</a>
               On Stellar's main network, a simulation with the real BENJI accepts it. What is missing is
               the signature, and
@@ -224,9 +246,9 @@
             </p>
             <p>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet.rs" target="_blank" rel="noreferrer">A test</a>
-              runs the same with the real BENJI, on a local copy of Stellar's main network: every night
-              of December at the rates it paid. The borrowers, their balances and every signature are made
-              up there.
+              runs the same with the real BENJI, on a local copy of Stellar's main network: a whole year
+              of BENJI's payments, at the rates it paid. The borrowers, their balances and every signature
+              are made up there.
             </p>
           </div>
           <div>

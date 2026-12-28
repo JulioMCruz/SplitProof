@@ -542,31 +542,31 @@ thead th {
 }
 
 .cases {
-  thead {
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-    position: absolute;
-    width: 1px;
-  }
-
-  :is(th, td) {
+  tbody :is(th, td) {
     height: 4.5rem;
     padding-block: 0.5rem;
   }
 
-  th {
+  tbody th,
+  thead th:first-child {
     padding-left: 1rem;
-    width: 27%;
   }
 
-  :is(th, td:last-child) {
+  thead :is(:first-child, :nth-child(3)) {
+    width: 25%;
+  }
+
+  tbody :is(th, td:last-child) {
     font-weight: 700;
   }
 
   .on {
     background: var(--wash);
   }
+}
+
+#case-go[hidden] {
+  display: none;
 }
 
 .fall {
@@ -589,7 +589,7 @@ thead th {
   gap: 0.375rem;
   margin-top: 1rem;
   /* Room for what the longest day says, so the page below stays where it is. */
-  min-height: 8.25rem;
+  min-height: 15rem;
 
   p:first-child {
     max-width: 56rem;
@@ -917,31 +917,43 @@ footer {
     }
   }
 
-  /* Each case is a small block: its name, the fall, and what the pool does. */
+  /* Each case is a small block: its name, the fall, and what each pool does. */
   .cases {
+    thead {
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
+
     tbody,
     tr {
       display: grid;
     }
 
     tr {
-      grid-template-columns: auto 1fr;
+      gap: 0.25rem 1rem;
+      grid-template-columns: 1fr 1fr;
       padding: 0.875rem;
     }
 
-    :is(th, td) {
+    tbody tr > :is(th, td) {
       height: auto;
       padding: 0.125rem 0;
       width: auto;
     }
 
-    :is(th, td:last-child) {
-      grid-column: 1 / -1;
+    .fall {
+      text-align: right;
     }
 
-    td:nth-of-type(2) {
-      align-self: center;
-      padding-left: 1rem;
+    [data-side]::before {
+      color: var(--soft);
+      content: attr(data-side);
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
     }
   }
 

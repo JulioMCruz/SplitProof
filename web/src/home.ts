@@ -1,11 +1,13 @@
 import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import type { Case, Receipt, Row, Side } from "./fund.ts";
-import recorded from "./fund-recorded.json";
+import fundRecorded from "./fund-recorded.json";
 import {
   ANSWERS,
   CASE,
+  CRASHED,
   DOING,
+  NO_RECEIPT,
   ROW,
   ROWS,
   STEPS,
@@ -20,11 +22,14 @@ import {
   reached,
   sentence,
   short,
+  splitReceipts,
   tally,
   type Run,
+  type Shown,
   type Step,
 } from "./home-words.ts";
 import { lastNight, type Night } from "./night.ts";
+import splits from "./recorded.json";
 import type { Answer } from "./stage.ts";
 
 const EXPLORER = "https://stellar.expert/explorer";
@@ -34,8 +39,11 @@ const PACE = 1_300;
 const MOVE = 1_000;
 /** After this long without a step, the page says that it is still trying. In milliseconds. */
 const SLOW = 25_000;
+/** What the files say, with the names of the sides. */
+const recorded = fundRecorded as Run & typeof fundRecorded & { cases: Record<Case, Receipt[]> };
 const RECORDED: Run = recorded;
-const RECORDED_ON = `Recorded on Stellar testnet on ${day(recorded.date)}.`;
+const recordedOn = (date: string) => `Recorded on Stellar testnet on ${day(date)}.`;
+const RECORDED_ON = recordedOn(recorded.date);
 const SIDES: readonly Side[] = ["plain", "vault"];
 /** The code that talks to testnet is large, so it comes after the page is on screen. */
 const fund = () => import("./fund.ts");
@@ -54,22 +62,33 @@ const state = {
   busy: "" as "" | "live" | "replay",
   slow: false,
   failed: false,
-  case: "dividend" as Case,
+  case: "dividend" as Shown,
 };
 
-/** One day with a fall: recorded, or the visitor's own. */
-type Day = { receipts: Receipt[]; say: string; from: string; button: string; busy: boolean };
-const recordedDay = (one: Case): Day => ({
-  receipts: named(recorded.cases[one], ANSWERS[one]),
+/** One of the four days: recorded, or the visitor's own. The split has a page where it runs. */
+type Day = { receipts: Record<Side, Receipt[]>; say: string; from: string; button: string; busy: boolean };
+const bothSides = (list: readonly Receipt[], one: Case): Day["receipts"] => ({
+  plain: named(list, "plain", ANSWERS[one].plain),
+  vault: named(list, "vault", ANSWERS[one].vault),
+});
+const recordedDay = (one: Shown, receipts: Day["receipts"], date = recorded.date): Day => ({
+  receipts,
   say: CASE[one],
-  from: RECORDED_ON,
-  button: "Run it on testnet",
+  from: recordedOn(date),
+  button: one === "crash" ? "Run the first minute on testnet" : "Run it on testnet",
   busy: false,
 });
-const days: Record<Case, Day> = {
-  dividend: recordedDay("dividend"),
-  crash: recordedDay("crash"),
-  mismatch: recordedDay("mismatch"),
+const { liquidation } = recorded;
+const { frames } = splits.runs["count-first"];
+const days: Record<Shown, Day> = {
+  dividend: recordedDay("dividend", bothSides(recorded.cases.dividend, "dividend")),
+  crash: recordedDay("crash", bothSides(liquidation.receipts, "crash"), liquidation.date),
+  mismatch: recordedDay("mismatch", bothSides(recorded.cases.mismatch, "mismatch")),
+  split: recordedDay(
+    "split",
+    { plain: splitReceipts(frames, "plain"), vault: splitReceipts(frames, "vault") },
+    splits.date,
+  ),
 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -255,12 +274,22 @@ function renderCase() {
   setText($("case-from"), from);
   setText($("case-go"), button);
   $<HTMLButtonElement>("case-go").disabled = busy;
-  const items = receipts.map((one) => {
-    const item = document.createElement("li");
-    item.append(link(one, state.case));
-    return item;
-  });
-  $("case-receipts").replaceChildren(...items);
+  $("case-go").hidden = state.case === "split";
+  $("case-more").hidden = state.case !== "split";
+  for (const side of SIDES) {
+    const where = side === "plain" ? "Blend alone" : "with SplitProof";
+    const items = receipts[side].map((one) => {
+      const item = document.createElement("li");
+      item.append(link(one, `${state.case}, ${where}`));
+      return item;
+    });
+    if (!items.length) {
+      const note = document.createElement("li");
+      note.textContent = (side === "plain" && NO_RECEIPT[state.case]) || "Waiting";
+      items.push(note);
+    }
+    $(`case-${side}`).replaceChildren(...items);
+  }
 }
 
 /** Play the chosen day on testnet. Another one can be chosen, and run, in the meantime. */
@@ -271,20 +300,26 @@ async function runCase(one: Case) {
     Object.assign(now, change);
     if (state.case === one) renderCase();
   };
-  const live = "Live on Stellar testnet. It takes about a minute.";
-  show({ receipts: [], say: "Opening a new pool and its loan…", from: live, button: "Working…", busy: true });
+  const minutes = one === "dividend" ? "one or two minutes" : "about a minute";
+  const live = `Live on Stellar testnet. It takes ${minutes}.`;
+  show({ receipts: { plain: [], vault: [] }, say: "Opening a new pool and its loan…", from: live, button: "Working…", busy: true });
   const patience = watch(() => show({ from: TRYING }));
-  const answers: Answer[] = [];
+  const answers: Record<Side, Answer[]> = { plain: [], vault: [] };
   const found: Receipt[] = [];
   try {
     for await (const { say, receipt, answer } of (await fund()).fundDay(one)) {
       patience.step();
       found.push(receipt);
-      if (answer) answers.push(answer);
-      show({ receipts: named(found, answers), say: `${say}.`, from: live });
+      if (answer) answers[receipt.side ?? "vault"].push(answer);
+      const receipts = {
+        plain: named(found, "plain", answers.plain),
+        vault: named(found, "vault", answers.vault),
+      };
+      show({ receipts, say: `${say}.`, from: live });
     }
-    const expected = answers.join() === ANSWERS[one].join();
-    const say = expected ? CASE[one] : "The pool gave an unexpected answer. The receipts show each step.";
+    const expected = SIDES.every((side) => answers[side].join() === (ANSWERS[one][side] ?? []).join());
+    const done = one === "crash" ? CRASHED : CASE[one];
+    const say = expected ? done : "A pool gave an unexpected answer. The receipts show each step.";
     show({ say, from: "Your run, on Stellar testnet.", button: "Run it again", busy: false });
   } catch (error) {
     console.warn(error);
@@ -316,9 +351,11 @@ function renderNight(night: Omit<Night, "rate">) {
 
 $("go").addEventListener("click", () => void run());
 $("again").addEventListener("click", () => void replay());
-$("case-go").addEventListener("click", () => void runCase(state.case));
+$("case-go").addEventListener("click", () => {
+  if (state.case !== "split") void runCase(state.case);
+});
 $("cases").addEventListener("change", (event) => {
-  state.case = (event.target as HTMLInputElement).value as Case;
+  state.case = (event.target as HTMLInputElement).value as Shown;
   renderCase();
   drawFall();
 });
