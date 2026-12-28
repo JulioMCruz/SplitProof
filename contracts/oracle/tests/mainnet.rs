@@ -4,11 +4,11 @@
 //!
 //! **Real, as on the main network:** the account that issues BENJI, with its switches. BENJI's own
 //! contract. Circle's USDC, its contract and its issuer. The code of Blend's v2 pools. The rate of
-//! every night of December 2026 until the 27th, and when it was paid.
+//! every dividend from December 28, 2025 to December 27, 2026, and when it was paid.
 //!
 //! **Made up here:** the borrowers and the lender, and the BENJI and USDC they start with. Two pools
-//! that run Blend's code, with a stand-in for its insurance fund. The value of a share, $1. The vault
-//! and SplitProof run from this folder. **Every signature is made up, the one of BENJI's issuer too:
+//! that run Blend's code, with a stand-in for its insurance fund. The value of a share, $1, and its
+//! fall in the crash. The vault and SplitProof run from this folder. **Every signature is made up, the one of BENJI's issuer too:
 //! Franklin Templeton has approved nothing.**
 
 extern crate std;
@@ -41,6 +41,7 @@ use blend::{Client as Pool, Request, ReserveConfig};
 
 const COPY: &str = "tests/data/mainnet.json";
 const NIGHTS: &str = include_str!("data/benji-nights.txt");
+const YEAR: &str = include_str!("data/benji-year.txt");
 
 const ISSUER: &str = "GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5";
 const BENJI: &str = "CCDSDPD7FXB74PFB2SYCHGQRWLXQRYRTQSPCVSRJ7FAOLOUGWEYAXQ7A";
@@ -49,16 +50,31 @@ const USDC: &str = "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75";
 const REAL_POOL: &str = "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO";
 
 const SUPPLY: u32 = 0;
+const WITHDRAW: u32 = 1;
 const SUPPLY_COLLATERAL: u32 = 2;
 const WITHDRAW_COLLATERAL: u32 = 3;
 const BORROW: u32 = 4;
 const REPAY: u32 = 5;
+const FILL_LIQUIDATION: u32 = 6;
 /// What a Stellar asset answers when its issuer has not approved one of the two sides.
 const NOT_APPROVED: u32 = 11;
+/// What Blend answers when a loan is healthy.
+const HEALTHY_LOAN: u32 = 1211;
+/// Blend keeps its interest rates with 12 decimals.
+const RATE: i128 = 1_000_000_000_000;
 
 const MILLION: i128 = 1_000_000 * UNIT;
-/// December 1, 2026, in Unix seconds.
-const DECEMBER: u64 = 1_796_083_200;
+/// January 1, 2025, in Unix seconds.
+const NEW_YEAR: u64 = 1_735_689_600;
+
+/// The crash: a loan against a million shares, and the value of a share the day after. A money fund has
+/// fallen to $0.97 in a day, the Reserve Primary Fund on September 16, 2008.
+const CRASH_LOAN: i128 = 840_000 * USD;
+const CRASH: i128 = USD * 97 / 100;
+/// How much of that loan is put up for sale, in percent. Blend takes what makes the rest healthy again.
+const PART: u32 = 60;
+/// The ledger of the sale in which the collateral is worth 1% more than the debt for the first time.
+const WORTH_IT: u32 = 189;
 
 struct Market<'a> {
     /// The vault and SplitProof, with BENJI as the fund. Ana goes through the vault.
@@ -125,7 +141,7 @@ fn open<'a>(e: Env, [ana, ben]: [Address; 2]) -> Market<'a> {
         issuer.mint(who, &MILLION);
     }
     let lender = Address::generate(&e);
-    usdc.mint(&lender, &MILLION);
+    usdc.mint(&lender, &(2 * MILLION));
 
     let name = String::from_str(&e, "Vault BENJI");
     let args = (&benji, Address::generate(&e), NIGHT, &name, &name);
@@ -205,7 +221,7 @@ impl<'a> Market<'a> {
             pool.set_reserve(asset);
         }
         pool.set_status(&0);
-        self.submit(&pool, &self.lender, SUPPLY, usdc, MILLION / 2);
+        self.submit(&pool, &self.lender, SUPPLY, usdc, MILLION);
         pool
     }
 
@@ -278,6 +294,86 @@ impl<'a> Market<'a> {
         f.issuer.mint(&plain.address, &night);
         assert_eq!(plain.gulp(&f.shares.address), night);
         night
+    }
+
+    /// Ana borrows through the vault. The day after, a share is worth less and nobody announced a
+    /// dividend. SplitProof says so at once, and somebody puts a part of her loan up for sale. Returns
+    /// the pool, and the ledger in which the sale starts.
+    fn crash(&self) -> (Pool<'a>, u32) {
+        let f = &self.f;
+        let pool = self.with_the_vault(CRASH_LOAN);
+        f.at(f.e.ledger().timestamp() + DAY);
+        self.publish();
+        assert_eq!(self.sell(&pool), None);
+
+        f.publish(CRASH);
+        assert_eq!(f.price(), Some(CRASH));
+        let start = self.sell(&pool).unwrap();
+        (pool, start)
+    }
+
+    /// Whose loan it is, and what the pool holds for it.
+    fn loan(&self, pool: &Pool) -> (&Address, TokenClient<'a>) {
+        let asset = pool.get_reserve_list().get_unchecked(0);
+        let alone = asset == self.f.shares.address;
+        let who = if alone { &self.ben } else { &self.f.ana };
+        (who, TokenClient::new(&self.f.e, &asset))
+    }
+
+    /// Put a part of the loan up for sale. Blend refuses when the loan is healthy.
+    fn sell(&self, pool: &Pool) -> Option<u32> {
+        let (e, (who, asset)) = (&self.f.e, self.loan(pool));
+        let (bid, lot) = (vec![e, self.usdc.address.clone()], vec![e, asset.address]);
+        match pool.try_new_auction(&0, who, &bid, &lot, &PART) {
+            Ok(auction) => Some(auction.unwrap().block),
+            Err(refused) => {
+                assert_eq!(refused, Ok(Error::from_contract_error(HEALTHY_LOAN)));
+                None
+            }
+        }
+    }
+
+    /// Some ledgers after the sale starts, `who` takes all of it in one transaction: takes over the
+    /// debt, pays it, and keeps the collateral. Returns the dollars paid and the vault tokens or shares.
+    fn fill(&self, pool: &Pool, start: u32, ledgers: u32, who: &Address) -> (i128, i128) {
+        let (e, usdc, (borrower, asset)) = (&self.f.e, &self.usdc, self.loan(pool));
+        e.ledger().set_sequence_number(start + ledgers);
+        self.f.at(e.ledger().timestamp() + 5 * u64::from(ledgers));
+        let dollars = 600_000 * USD;
+        usdc.mint(who, &dollars);
+        let requests = [
+            (FILL_LIQUIDATION, borrower, 100),
+            (REPAY, &usdc.address, dollars),
+            (WITHDRAW_COLLATERAL, &asset.address, 2 * MILLION),
+        ];
+        let requests = requests.map(|(request_type, address, amount)| Request {
+            request_type,
+            address: address.clone(),
+            amount,
+        });
+        pool.submit(who, who, who, &soroban_sdk::Vec::from_array(e, requests));
+        (dollars - usdc.balance(who), asset.balance(who))
+    }
+
+    /// What Ana owes, and the vault tokens she has in the pool.
+    fn position(&self, pool: &Pool) -> (i128, i128) {
+        let positions = pool.get_positions(&self.f.ana);
+        let usdc = pool.get_reserve(&self.usdc.address);
+        let tokens = pool.get_reserve(&self.f.vault.address);
+        let owed = positions.liabilities.get(usdc.config.index).unwrap_or(0);
+        let held = positions.collateral.get(tokens.config.index).unwrap_or(0);
+        (
+            owed * usdc.data.d_rate / RATE,
+            held * tokens.data.b_rate / RATE,
+        )
+    }
+
+    /// The vault holds the shares it counts, and they cover all its tokens.
+    fn the_vault_is_whole(&self) {
+        let (vault, shares) = (&self.f.vault, &self.f.shares);
+        let held = vault.total_shares();
+        assert_eq!(shares.balance(&vault.address), held);
+        assert!(vault.share_info().multiplier * vault.total_supply() <= held * ONE);
     }
 }
 
@@ -385,33 +481,189 @@ fn when_the_issuer_takes_benji_back_the_price_falls_at_once() {
     assert!(liquidate());
 }
 
-/// A loan that stays open from December 1 to 27, 2026, with the dividend of every one of those nights
-/// at its real rate and time. The clock of the copy is put back to December 1 for it.
+/// Blend's own contract, on the same loan at four moments of the sale. Nobody has to hurry: each ledger
+/// offers another 0.5% of the collateral for the same debt, and after 200 of them, the same collateral
+/// for less of the debt.
+#[test]
+fn the_sale_gets_better_for_the_buyer_every_ledger() {
+    let at = |ledgers| {
+        let m = market();
+        let (pool, start) = m.crash();
+        m.fill(&pool, start, ledgers, &Address::generate(&m.f.e))
+    };
+    let value = |tokens: i128| tokens * CRASH / UNIT;
+    // The interest of some minutes is the only difference.
+    let same = |one: i128, other: i128| (one - other).abs() < 5 * USD;
+    let (debt, all) = at(200);
+    let (paid, tokens) = at(100);
+    assert!(same(paid, debt) && tokens == all / 2);
+    let (paid, tokens) = at(300);
+    assert!(same(paid, debt / 2) && tokens == all);
+
+    // All of the collateral is worth 7.25% more than the debt. That is half of what the pool leaves
+    // out when it lends: it counts 90% of the collateral, and a dollar of debt as 1/0.95.
+    assert_eq!(value(all) * 10_000 / debt, 10_724);
+    let gain = |ledgers| {
+        let (paid, tokens) = at(ledgers);
+        (value(tokens) - paid) * 10_000 / paid
+    };
+    assert!(gain(186) < 0 && gain(187) > 0);
+    assert!(gain(WORTH_IT - 1) < 100 && gain(WORTH_IT) >= 100);
+}
+
+/// The whole way of a liquidation, until everybody is home. The issuer's approval of the liquidator is
+/// made up, like the one of the vault.
+#[test]
+fn an_approved_liquidator_goes_home_with_benji() {
+    let m = market();
+    let f = &m.f;
+    let (pool, start) = m.crash();
+    let liquidator = Address::generate(&f.e);
+    f.issuer.set_authorized(&liquidator, &true);
+    let (owed, _) = m.position(&pool);
+
+    let (paid, tokens) = m.fill(&pool, start, WORTH_IT, &liquidator);
+    let shares = f.vault.withdraw(&liquidator, &tokens);
+    m.the_vault_is_whole();
+    let (left, collateral) = m.position(&pool);
+    // The rest of her loan is healthy again. She pays it and goes home, and so does the lender.
+    assert_eq!(m.sell(&pool), None);
+    let ana = m.ana_goes_home(&pool);
+    let everything = 2 * MILLION;
+    m.submit(&pool, &m.lender, WITHDRAW, &m.usdc.address, everything);
+    let lender = m.usdc.balance(&m.lender) - MILLION;
+    m.the_vault_is_whole();
+
+    println!("If a share of BENJI fell to $0.97, in units of 0.0000001:");
+    println!("  Ana owes                   {owed}, against {MILLION} BENJI");
+    println!("  The liquidator pays        {paid}");
+    println!("    and goes home with       {shares} BENJI");
+    println!("  Ana still owes             {left}");
+    println!("    against                  {collateral} vault tokens");
+    println!("    and goes home with       {ana} BENJI");
+    println!("  The lender lent            {MILLION}");
+    println!("    and goes home with       {lender}");
+
+    // $504,175.41 for 526,789.87 BENJI, worth $510,986.18 that day: 1.35% more.
+    assert_eq!((paid, shares), (5_041_754_057_507, 5_267_898_719_473));
+    assert_eq!(shares * CRASH / UNIT, 5_109_861_757_888);
+    assert_eq!(m.usdc.balance(&liquidator), 600_000 * USD - paid);
+    assert_eq!(f.shares.balance(&liquidator), shares);
+    assert_eq!(f.vault.balance(&liquidator), 0);
+    // Between them they paid what she owed, and $3.16 of interest since then.
+    assert_eq!((left, collateral), (3_361_169_371_670, 4_732_101_279_527));
+    assert_eq!((paid + left - owed) * 100 / USD, 316);
+    assert_eq!(m.position(&pool), (0, 0));
+    assert_eq!(ana, 4_732_101_279_527);
+    // The million, and $263.11 of interest.
+    assert_eq!(lender, 10_002_631_086_260);
+    // Nobody's shares are missing. The vault keeps its 0.0001.
+    assert_eq!(f.vault.total_shares(), vault::KEPT);
+    assert_eq!(ana + shares + vault::KEPT, MILLION);
+}
+
+/// The same crash and the same loan in Blend alone. A real fall is a fall in both, and in both the
+/// lender gets everything back.
+#[test]
+fn the_lender_is_whole_after_a_crash_in_both_pools() {
+    let [alone, with] = [false, true].map(|splitproof| {
+        let m = market();
+        let f = &m.f;
+        let pool = if splitproof {
+            m.with_the_vault(CRASH_LOAN)
+        } else {
+            m.without_it(CRASH_LOAN)
+        };
+        f.at(f.e.ledger().timestamp() + DAY);
+        f.publish(CRASH);
+        let start = m.sell(&pool).unwrap();
+        let liquidator = Address::generate(&f.e);
+        f.issuer.set_authorized(&liquidator, &true);
+        m.fill(&pool, start, WORTH_IT, &liquidator);
+        if splitproof {
+            m.ana_goes_home(&pool);
+        } else {
+            m.ben_goes_home(&pool);
+        }
+        m.submit(&pool, &m.lender, WITHDRAW, &m.usdc.address, 2 * MILLION);
+        // The other million never left the lender's account.
+        m.usdc.balance(&m.lender) - MILLION
+    });
+    assert_eq!((alone, with), (10_002_631_086_260, 10_002_631_086_260));
+    let [alone, with] = [alone, with].map(|back| {
+        let (back, lent) = (amount(back), amount(MILLION));
+        std::format!("the lender gets ${back} of ${lent}")
+    });
+    proof("BENJI really falls, to $0.97", &alone, &with);
+}
+
+/// Anyone can win the vault's tokens. BENJI decides who gets shares for them.
+#[test]
+fn a_liquidator_without_approval_waits_for_the_issuer() {
+    let m = market();
+    let f = &m.f;
+    let (pool, start) = m.crash();
+    let liquidator = Address::generate(&f.e);
+    let (_, tokens) = m.fill(&pool, start, WORTH_IT, &liquidator);
+
+    assert!(f.vault.try_withdraw(&liquidator, &tokens).is_err());
+    let refused = f.shares.try_transfer(&m.ben, &liquidator, &UNIT);
+    assert_eq!(refused, Err(Ok(Error::from_contract_error(NOT_APPROVED))));
+    assert_eq!(f.shares.balance(&liquidator), 0);
+    assert_eq!(f.vault.balance(&liquidator), tokens);
+    m.the_vault_is_whole();
+
+    f.issuer.set_authorized(&liquidator, &true);
+    let shares = f.vault.withdraw(&liquidator, &tokens);
+    assert_eq!(f.shares.balance(&liquidator), shares);
+    m.the_vault_is_whole();
+}
+
+/// Every night of December 2026 until the 27th, each with its own payment.
 #[test]
 fn every_night_of_december() {
-    let nights: std::vec::Vec<_> = NIGHTS.lines().filter(|l| !l.starts_with('#')).collect();
-    assert_eq!(nights.len(), 27);
-    let nights = nights.iter().enumerate().map(|(index, line)| {
-        let [date, rate, paid, _hash] = line.split(' ').collect::<std::vec::Vec<_>>()[..] else {
-            panic!("{line}");
-        };
-        assert_eq!(
-            date,
-            std::format!("2026-12-{:02}", index + 1),
-            "a night is missing"
-        );
-        (date, percent(rate), seconds(paid))
-    });
+    let nights = payments(NIGHTS);
+    assert_eq!((nights.len(), gaps(&nights)), (27, std::vec![]));
+    let (ben, ana) = hold_through(&nights);
+    assert_eq!(ben, MILLION);
+    assert_eq!(ana, 10_029_883_808_903);
+}
 
+/// The 365 days until December 27, 2026. Six of them have no payment of their own, because the one
+/// beside them covers several nights.
+#[test]
+fn every_payment_of_a_year() {
+    let year = payments(YEAR);
+    let several = std::vec![
+        ("2025-12-31", 2),
+        ("2026-01-31", 2),
+        ("2026-02-28", 2),
+        ("2026-07-31", 3),
+        ("2026-10-31", 2),
+    ];
+    assert_eq!((year.len(), gaps(&year)), (359, several));
+    let (ben, ana) = hold_through(&year);
+    assert_eq!(ben, MILLION);
+    assert_eq!(ana, 10_367_848_289_482);
+    let [alone, with] =
+        [ben, ana].map(|shares| std::format!("the borrower gets ${}", amount(shares - MILLION)));
+    proof("BENJI, the 359 payments of a year", &alone, &with);
+}
+
+/// Two loans that stay open from the day of the first payment to the last one, with every payment at its
+/// real rate and time. The clock of the copy is put back for it. Returns the shares that Ben takes home
+/// from Blend alone, and the ones that Ana takes home from Blend with SplitProof.
+fn hold_through(payments: &[(&str, i128, u64)]) -> (i128, i128) {
+    let (first, last) = (payments[0].0, payments[payments.len() - 1].0);
     let (e, people) = copy();
-    e.ledger().set_timestamp(DECEMBER);
+    e.ledger().set_timestamp(day(first));
     let m = open(e, people);
     let f = &m.f;
     let loan = 5_000 * USD;
     let (guarded, plain) = (m.with_the_vault(loan), m.without_it(loan));
 
     let (mut worth, mut lost) = (USD, 0);
-    for (date, rate, paid) in nights {
+    for &(date, rate, paid) in payments {
         f.at(paid);
         lost += m.pay(&plain, rate);
         // The new shares do not count before there is a value from after they arrived.
@@ -429,11 +681,34 @@ fn every_night_of_december() {
     let data = plain.get_reserve(&f.shares.address).data;
     assert_eq!(data.backstop_credit, lost);
     let (ben, ana) = (m.ben_goes_home(&plain), m.ana_goes_home(&guarded));
-    println!("1,000,000 BENJI from December 1 to 27, 2026, in units of 0.0000001:");
+    println!("1,000,000 BENJI from {first} to {last}, in units of 0.0000001:");
     println!("  Blend alone                {ben}, and {lost} for the insurance fund");
     println!("  Blend with SplitProof      {ana}");
-    assert_eq!(ben, MILLION);
-    assert_eq!(ana, 10_029_883_808_903);
+    m.the_vault_is_whole();
+    (ben, ana)
+}
+
+/// The day, the rate and the moment of every payment in a list.
+fn payments(list: &str) -> std::vec::Vec<(&str, i128, u64)> {
+    let lines = list.lines().filter(|line| !line.starts_with('#'));
+    lines
+        .map(|line| {
+            let [date, rate, paid, _hash] = line.split(' ').collect::<std::vec::Vec<_>>()[..]
+            else {
+                panic!("{line}");
+            };
+            (date, percent(rate), seconds(paid))
+        })
+        .collect()
+}
+
+/// The payments that are not followed by one of the next day, and how many days later the next one is.
+fn gaps<'a>(payments: &[(&'a str, i128, u64)]) -> std::vec::Vec<(&'a str, u64)> {
+    let pairs = payments.windows(2);
+    pairs
+        .map(|pair| (pair[0].0, (day(pair[1].0) - day(pair[0].0)) / DAY))
+        .filter(|(_, days)| *days != 1)
+        .collect()
 }
 
 /// A rate as the fund writes it, in percent, with 18 decimals.
@@ -442,9 +717,17 @@ fn percent(text: &str) -> i128 {
     std::format!("{whole}{part:0<16}").parse().unwrap()
 }
 
-/// A moment of December 2026, such as `2026-12-01T23:09:31Z`, in Unix seconds.
+/// The start of a day of 2025 or 2026, such as `2026-12-01`, in Unix seconds. Neither is a leap year.
+fn day(date: &str) -> u64 {
+    let part = |from: usize, to: usize| date[from..to].parse::<u64>().unwrap();
+    let months = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let days = (part(0, 4) - 2025) * 365 + months[part(5, 7) as usize - 1] + part(8, 10) - 1;
+    NEW_YEAR + days * DAY
+}
+
+/// A moment such as `2026-12-01T23:09:31Z`, in Unix seconds.
 fn seconds(text: &str) -> u64 {
     let part = |from: usize| text[from..from + 2].parse::<u64>().unwrap();
-    assert!(text.starts_with("2026-12-") && text.ends_with('Z'));
-    DECEMBER + (part(8) - 1) * DAY + part(11) * HOUR + part(14) * 60 + part(17)
+    assert!(text.ends_with('Z'));
+    day(&text[..10]) + part(11) * HOUR + part(14) * 60 + part(17)
 }

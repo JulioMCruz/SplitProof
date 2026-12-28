@@ -154,3 +154,22 @@ impl World<'_> {
         self.share_price(self.feed.lastprice(&symbol).unwrap().price);
     }
 }
+
+/// One row of `make proof`: what happens in Blend alone, and with SplitProof.
+pub fn proof(case: &str, alone: &str, with: &str) {
+    std::println!("proof | {case} | {alone} | {with}");
+}
+
+/// An amount with 7 decimals as people write it, to the nearest cent: `36,784.83`.
+pub fn amount(units: i128) -> std::string::String {
+    let cents = (units.abs() + UNIT / 200) / (UNIT / 100);
+    let (whole, mut text) = (cents / 100, std::string::String::new());
+    for (index, digit) in std::format!("{whole}").chars().rev().enumerate() {
+        if index > 0 && index % 3 == 0 {
+            text.insert(0, ',');
+        }
+        text.insert(0, digit);
+    }
+    let sign = if units < 0 && cents > 0 { "-" } else { "" };
+    std::format!("{sign}{text}.{:02}", cents % 100)
+}
