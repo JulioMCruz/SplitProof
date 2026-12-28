@@ -6,12 +6,12 @@
     <title>SplitProof: stock splits for Stellar lending pools</title>
     <meta
       name="description"
-      content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends."
+      content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct when a stock splits."
     />
     <meta property="og:title" content="One stock split. Two outcomes." />
     <meta
       property="og:description"
-      content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits."
+      content="A price oracle for Stellar that keeps loans backed by tokenized stocks correct when a stock splits."
     />
     <meta property="og:image" content="https://splitproof-oracle.vercel.app/cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -34,45 +34,49 @@
 
     <main class="wrap">
       <div class="intro">
-        <h1>One stock split. Two&nbsp;outcomes.</h1>
+        <h1 id="title">One stock split. Two&nbsp;outcomes.</h1>
         <p>
-          A lending pool lends you dollars against your stock, and sells the stock if it is worth
-          too little. SplitProof makes sure it counts every share.
+          When a stock splits 8 for 1, its price and the shares in a token change at different
+          times. SplitProof makes lending pools on Stellar wait until both match. In a real crash,
+          it lets them act.
         </p>
       </div>
 
       <div class="settings">
-        <fieldset class="switch" id="kinds">
-          <legend>What the company does</legend>
-          <label><input type="radio" name="kind" value="split" checked />4 for 1 split</label>
-          <label><input type="radio" name="kind" value="reverse" />1 for 10 reverse</label>
+        <fieldset class="switch" id="stories">
+          <legend>What goes wrong</legend>
+          <label><input type="radio" name="story" value="count-first" checked />Lends too much</label>
+          <label><input type="radio" name="story" value="price-first" />Liquidates a healthy loan</label>
+          <label><input type="radio" name="story" value="crash" />Freezes in a real crash</label>
         </fieldset>
         <dl>
           <div>
-            <dt>Starting loan</dt>
-            <dd id="loan"></dd>
+            <dt>Shares per token</dt>
+            <dd id="token"></dd>
           </div>
           <div>
-            <dt>One share</dt>
+            <dt>Price per share</dt>
             <dd id="share"></dd>
           </div>
         </dl>
       </div>
 
       <section class="comparison" aria-label="Two pools, the same loan in each">
-        <article class="pool" id="plain">
-          <h2>Without SplitProof</h2>
+        <article class="pool" id="careful">
+          <h2 data-name="careful">Without SplitProof</h2>
+          <p class="how" data-field="how"></p>
           <div class="sheet" data-field="sheet" aria-hidden="true"></div>
           <p class="count" data-field="count"></p>
-          <p class="value" data-field="value"></p>
+          <p class="value"><span data-field="value"></span> <small data-field="unit"></small></p>
           <p class="sum" data-field="sum"></p>
           <p class="verdict" data-field="verdict"></p>
         </article>
         <article class="pool" id="guarded">
-          <h2>With SplitProof</h2>
+          <h2 data-name="guarded">With SplitProof</h2>
+          <p class="how" data-field="how"></p>
           <div class="sheet" data-field="sheet" aria-hidden="true"></div>
           <p class="count" data-field="count"></p>
-          <p class="value" data-field="value"></p>
+          <p class="value"><span data-field="value"></span> <small data-field="unit"></small></p>
           <p class="sum" data-field="sum"></p>
           <p class="verdict" data-field="verdict"></p>
         </article>
@@ -99,13 +103,52 @@
           <thead>
             <tr>
               <th scope="col">Step</th>
-              <th scope="col">Without SplitProof</th>
-              <th scope="col">With SplitProof</th>
+              <th scope="col" data-name="careful">Without SplitProof</th>
+              <th scope="col" data-name="guarded">With SplitProof</th>
               <th scope="col">Transaction</th>
             </tr>
           </thead>
           <tbody id="list"></tbody>
         </table>
+      </section>
+
+      <section class="rules">
+        <div class="heading">
+          <h2>Why not just stop on big jumps?</h2>
+          <p>From the project's tests</p>
+        </div>
+        <p>
+          Because a big jump can be real. Between December 2025 and December 2026, the 47 stocks on
+          Stellar had one split, and eight times one of them opened 20% or more below its last close.
+          A price guard cannot tell the two apart, whatever its limit. SplitProof looks at the share
+          count too. In these tests it needs a person only for small splits, like 5 for 4.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">How the pool gets its price</th>
+              <th scope="col">Wrong price, in 294 splits</th>
+              <th scope="col">Needs a person, in 294 splits</th>
+              <th scope="col">Stops in a crash, of 5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-rule="multiply"><th scope="row">Latest price × latest share count</th><td>288</td><td>0</td><td>0</td></tr>
+            <tr data-rule="pause(0)"><th scope="row">The same, with a 10% price guard</th><td>11</td><td>85</td><td>5</td></tr>
+            <tr data-rule="pause(1)"><th scope="row">The same, with a 20% price guard</th><td>22</td><td>7</td><td>5</td></tr>
+            <tr data-rule="pause(2)"><th scope="row">The same, with a 30% price guard</th><td>43</td><td>9</td><td>3</td></tr>
+            <tr data-rule="splitproof"><th scope="row">SplitProof</th><td>0</td><td>36</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="stocks">
+        <div class="heading">
+          <h2>Already on Stellar</h2>
+          <p id="checked"></p>
+        </div>
+        <p id="stocks-say"></p>
+        <ul id="stocks"></ul>
       </section>
 
       <section class="integration">
@@ -114,30 +157,36 @@
           <button class="quiet" id="copy" type="button">Copy command</button>
         </div>
         <p>
-          List the token, then create the pool with SplitProof as its oracle. It stops giving a
-          price just before a split. Anyone can start it again once the contract has checked that a
-          token is worth what it was. Paying back always works.
+          List the stock, then create a new pool with SplitProof as its oracle. When a split is
+          near, or the two numbers disagree, it stops giving a price. Anyone can start it again once
+          the contract has checked that a token is worth what it was. If the numbers cannot settle
+          it, its guardian has to. Paying back always works.
         </p>
         <pre
           tabindex="0"
         ><code id="command">stellar contract invoke --id $SPLITPROOF --source guardian -- list \
   --token $STOCK \
-  --feed_asset '{"Other":"ACME"}' \
-  --rules '{"close_before":900,"max_move_bps":2000,
-            "max_price_age":86400,"max_mark_age":3600}' \
-  --expected '{"multiplier":"1000000000000000000",
-               "price":"4000000000"}'</code></pre>
+  --feed_asset '{"Other":"SNDK"}' \
+  --source "{\"Registry\":\"$REGISTRY\"}" \
+  --rules '{"close_before":21600,"max_move_bps":2000,
+            "max_price_age":86400,"max_mark_age":86400,
+            "max_count_age":21600,"watch_for":259200}' \
+  --expected '{"multiplier":"8000000000000000000",
+               "price":"7192800000"}'</code></pre>
       </section>
     </main>
 
     <footer class="wrap">
       <p>
-        A demo on Stellar testnet with a test stock, a test dollar and a test price feed. The two
-        pools run Blend's own v2 contract. Their backstop fund is a stand-in.
+        A demo on Stellar testnet with test stocks, a test dollar and a test price feed. It replays
+        the real prices of SanDisk's 8 for 1 split of November 20, 2026, and of IBM's fall of July
+        14, 2026. The loans are made up. The two pools run Blend's own v2 contract. Their backstop
+        fund is a stand-in.
       </p>
       <p>
         This is an independent project, not affiliated with, sponsored or endorsed by the Stellar
-        Development Foundation. "Stellar" is its trademark.
+        Development Foundation, SanDisk, IBM, Robinhood or SODAX. "Stellar" is a trademark of the Stellar
+        Development Foundation.
       </p>
     </footer>
   </body>

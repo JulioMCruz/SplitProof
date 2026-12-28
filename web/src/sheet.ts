@@ -1,16 +1,15 @@
-// Draws the shares a pool counted. One square is one share. Yellow was counted, an empty square
-// was missed, a crossed one does not exist and a grey one is waiting for a price.
+// Draws the shares a pool counted, ten tokens of up to eight shares each. Yellow was counted, an empty
+// one was missed, a crossed one does not exist, a grey one is waiting for a price and a black one is lost.
 
-import type { Frame } from "./run.ts";
-import type { SplitKind } from "./stage.ts";
+import { erred, lost, real, settled, since, type Frame, type Run } from "./run.ts";
+import { AFTER, TOKENS, type Pool, type Story } from "./stage.ts";
+import { usd } from "./words.ts";
 
-/** Each pool holds 10 tokens, and every token starts as one share. */
-export const TOKENS = 10;
 const COLUMNS = 5;
+/** Shares side by side in one token. */
+const ACROSS = 4;
 
-export const usd = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`;
-
-/** Each token is four squares that touch. They come apart when the split takes effect. */
+/** Each token is eight pieces that touch. They come apart when the split takes effect. */
 export function layOut(host: HTMLElement) {
   for (let index = 0; index < TOKENS; index++) {
     const token = document.createElement("div");
@@ -18,23 +17,40 @@ export function layOut(host: HTMLElement) {
     token.style.setProperty("--col", String(index % COLUMNS));
     token.style.setProperty("--row", String(Math.floor(index / COLUMNS)));
     token.append(document.createElement("span"));
-    for (let part = 0; part < 4; part++) token.append(document.createElement("i"));
+    for (let part = 0; part < AFTER.shares; part++) token.append(document.createElement("i"));
     host.append(token);
   }
 }
 
-export function drawSheet(
-  host: HTMLElement,
-  kind: SplitKind,
-  now: Frame,
-  pool: "plain" | "guarded",
-) {
-  const changed = now.sharesPerToken !== 1;
-  host.classList.toggle("split", changed && kind === "split");
-  host.classList.toggle("reverse", changed && kind === "reverse");
-  host.classList.toggle("hold", now[pool].value === null);
-  host.querySelectorAll("span").forEach((label, index) => {
-    const gone = changed && kind === "reverse" && index > 0;
-    label.textContent = gone ? "×" : usd(now.sharePrice);
+export function drawSheet(host: HTMLElement, now: Frame, pool: Pool, run: Run) {
+  const { value } = now[pool];
+  const { story } = run;
+  const off = value === null ? 0 : misses(value, now, story);
+  host.classList.toggle("split", story !== "crash" && since("changed", now));
+  host.classList.toggle("hold", value === null);
+  host.classList.toggle("missed", off < 0);
+  host.classList.toggle("extra", off > 0);
+  for (const label of host.querySelectorAll("span")) label.textContent = usd(now.sharePrice);
+
+  const across = COLUMNS * ACROSS;
+  const wrong = settled(pool, now, story) && erred(pool, run);
+  const kept = wrong ? Math.round(across * covered(pool, now, run)) : across;
+  host.querySelectorAll(".token").forEach((token, index) => {
+    token.querySelectorAll("i").forEach((share, part) => {
+      const column = (index % COLUMNS) * ACROSS + (part % ACROSS);
+      share.classList.toggle("lost", column >= kept);
+    });
   });
+}
+
+/** How much of the sheet is still good: the covered part of a loan, or nothing of a stock on sale. */
+function covered(pool: Pool, now: Frame, run: Run): number {
+  if (run.story === "crash") return 1;
+  return run.story === "count-first" ? 1 - lost(pool, now, run) / now[pool].debt : 0;
+}
+
+/** How far a value is from the real one: under it, over it, or 0 when it is right. */
+export function misses(value: number, now: Frame, story: Story): number {
+  const off = value / real(now, story).value - 1;
+  return Math.abs(off) < 0.01 ? 0 : off;
 }

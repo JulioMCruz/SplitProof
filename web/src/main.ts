@@ -1,39 +1,35 @@
 import "@fontsource-variable/manrope/wght.css";
 import "./style.css";
 import recorded from "./recorded.json";
-import { MORE, STEPS, frame, type Frame, type Run, type Step } from "./run.ts";
-import { TOKENS, drawSheet, layOut, usd } from "./sheet.ts";
+import { erred, frame, real, settled, since, stepsOf, take, type Frame, type Run, type Step } from "./run.ts";
+import { drawSheet, layOut, misses } from "./sheet.ts";
 import {
   EXPLORER,
   StageError,
-  announce,
-  borrow,
+  TOKENS,
   ensureFunded,
   look,
   newVisitor,
-  open,
-  publish,
-  reopen,
-  strike,
-  type Answer,
-  type SplitKind,
-  type View,
+  patiently,
+  type Pool,
+  type Scene,
+  type Story,
   type Visitor,
 } from "./stage.ts";
+import { STOCKS, fromRegistry, isOne, shares } from "./stocks.ts";
 import { connectWallet, disconnectWallet, short } from "./wallet.ts";
+import { HOW, NAME, TITLE, ending, price, said, sentence, usd } from "./words.ts";
 
-/** Seconds between the announcement and the split. SplitProof goes on hold 10 before. */
-const NOTICE = 25;
 /** Pace of the recorded run, in milliseconds per step. */
-const PACE = 900;
-
-/** Where a live run is. The ledger's clock brings `held` by itself, so nothing waits there. */
-type Phase = "idle" | Exclude<Step, "held">;
-type LivePhase = Exclude<Phase, "idle">;
-type Pool = "plain" | "guarded";
+const PACE = 1_100;
+const RECORDED = recorded.runs as Record<Story, Run>;
+/** The page opens with the mistake that costs the most. */
+const ORDER: readonly Story[] = ["count-first", "price-first", "crash"];
+const FIRST = ORDER[0]!;
 
 const state = {
-  phase: "idle" as Phase,
+  /** The last step of a live run, or none while the recorded one is on screen. */
+  step: null as Step | null,
   busy: "",
   /** Waiting for the visitor to choose an account in their wallet. */
   connecting: false,
@@ -43,228 +39,94 @@ const state = {
   /** The visitor's own account, when they chose to use it. */
   wallet: null as Visitor | null,
   visitor: null as Visitor | null,
-  view: null as View | null,
-  seenAt: 0,
+  scene: undefined as Scene | undefined,
   /** A step that Stellar confirmed and the page has not read yet. */
-  landed: null as { phase: LivePhase; hash: string } | null,
+  landed: null as Awaited<ReturnType<typeof take>> | null,
   /** The recorded run until the visitor starts one. */
-  run: recorded.split as Run,
-  /** How many steps of the recorded run are on screen. */
-  shown: 0,
+  run: RECORDED[FIRST],
+  /** How many steps of the recorded run are on screen. It opens on how it ended. */
+  shown: RECORDED[FIRST].frames.length,
 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const field = (pool: Pool, name: string) =>
   $(pool).querySelector<HTMLElement>(`[data-field=${name}]`)!;
-const isSplit = () => state.run.kind === "split";
+/** The words of the story on screen. */
+const say = (priceFirst: string, countFirst: string, crash: string) =>
+  ({ "price-first": priceFirst, "count-first": countFirst, crash })[state.run.story];
+const steps = () => stepsOf(state.run.story);
 const recordedOn = new Date(`${recorded.date}T12:00:00Z`).toLocaleDateString("en-US", {
   month: "long",
   day: "numeric",
   year: "numeric",
 });
 
-const NAME: Record<SplitKind, string> = {
-  split: "4 for 1 split",
-  reverse: "1 for 10 reverse split",
-};
+/** The step after a given one, or none at the end. */
+const after = (step: Step | null) => steps()[step ? steps().indexOf(step) + 1 : 0];
 
-const UNEXPECTED = "The pools gave an unexpected answer. The run log shows what each one said.";
-
-/** One sentence for what just happened. */
-const SAY: Record<Step, (now: Frame) => string> = {
-  opened: () => "Each pool lent $2,000 against the same stock, worth $4,000.",
-  announced: () => `The company announced a ${NAME[state.run.kind]}.`,
-  held: () => "SplitProof stopped giving a price, just before the split.",
-  effective: () =>
-    isSplit()
-      ? "Each $400 share became four. The new price is not out yet."
-      : "Ten $400 shares became one. The new price is not out yet.",
-  published: ({ sharePrice }) => `The new price of a share is ${usd(sharePrice)}.`,
-  struck: () => {
-    const { first } = state.run;
-    if (first?.plain !== "went-through" || first.guarded !== "no-price") return UNEXPECTED;
-    return isSplit()
-      ? "Someone tried to liquidate both loans. Only the pool without SplitProof did it."
-      : "Someone asked both for $20,000 more. Only the pool without SplitProof lent it.";
-  },
-  reopened: ({ sharePrice }) =>
-    `The contract checked the sum: ${isSplit() ? "4 shares" : "a tenth of a share"} at ${usd(sharePrice)} is still $400 a token.`,
-  done: () => {
-    const answer = state.run.second?.guarded;
-    if (answer === "healthy-loan") return "They tried again. Refused: the loan is healthy.";
-    if (answer === "not-enough-collateral") {
-      return "They asked again. Refused: $4,000 of stock does not cover $22,000.";
-    }
-    return UNEXPECTED;
-  },
-  lent: ({ plain }) => {
-    if (state.run.third?.guarded !== "went-through") return UNEXPECTED;
-    return isSplit()
-      ? `The borrower asked for ${usd(MORE)} more. Only the pool with SplitProof lent it.`
-      : `Both lent ${usd(MORE)} more. Without SplitProof, ${usd(plain.debt - 4_000)} is not covered.`;
-  },
-};
-
-/** What the button does in each phase, and what the page says while that runs. */
-const ACTIONS: Record<
-  Phase,
-  { button: () => string; doing?: string; run?: () => void | Promise<void> }
-> = {
-  idle: {
-    button: () => "Run it live",
-    doing: "Setting up two Blend pools",
-    run: async () => {
-      clearInterval(replay);
-      state.shown = 1;
-      render();
-      const visitor = state.wallet ?? (await newVisitor());
-      if (state.wallet) await ensureFunded(visitor);
-      const { hash } = await open(visitor);
-      state.visitor = visitor;
-      await next("opened", hash);
-    },
-  },
-  opened: {
-    button: () => `Announce the ${isSplit() ? "split" : "reverse split"}`,
-    doing: "Announcing it on Stellar",
-    run: async () => {
-      await next("announced", (await announce(visitor(), state.run.kind, NOTICE)).hash);
-    },
-  },
-  announced: {
-    button: () => (secondsLeft() > 0 ? `Split in ${secondsLeft()}s` : "Splitting now"),
-  },
-  effective: {
-    button: () => "Publish the new price",
-    doing: "Publishing the new price of a share",
-    run: async () => {
-      await next("published", (await publish(visitor())).hash);
-    },
-  },
-  published: {
-    button: () => (isSplit() ? "Try to liquidate both" : "Ask both for $20,000"),
-    doing: "Trying both pools in one transaction",
-    run: async () => {
-      const sent = await strike(visitor());
-      state.run.first = sent.value;
-      await next("struck", sent.hash);
-    },
+/** What the button says before each step, and what the page says while it runs. */
+const ACTIONS: Record<Step, { button: () => string; doing: () => string }> = {
+  opened: { button: () => "Run it live", doing: () => "Setting up two Blend pools" },
+  announced: { button: () => "Announce the split", doing: () => "Announcing it on Stellar" },
+  changed: {
+    button: () => say("Change the price", "Change the share count", "Crash the stock"),
+    doing: () =>
+      say("Changing the price", "Changing the share count", "Publishing the price after the crash"),
   },
   struck: {
-    button: () => "Check the sum",
-    doing: "The contract is checking the sum",
-    run: async () => {
-      if (!state.view) return;
-      await next("reopened", (await reopen(visitor(), state.view.scene)).hash);
-    },
+    button: () => say("Try to liquidate both", "Ask both for $20,000", "Try to liquidate both"),
+    doing: () => "Trying both pools in one transaction",
   },
-  reopened: {
-    button: () => "Try again",
-    doing: "Trying both pools once more",
-    run: async () => {
-      const sent = await strike(visitor());
-      state.run.second = sent.value;
-      await next("done", sent.hash);
-    },
+  followed: {
+    button: () => say("Change the share count", "Change the price", "Let it fall further"),
+    doing: () => say("Changing the share count", "Changing the price", "Publishing a lower price"),
   },
-  done: {
-    button: () => `Borrow ${usd(MORE)} more`,
-    doing: "Asking both pools for an ordinary loan",
-    run: async () => {
-      const sent = await borrow(visitor(), MORE);
-      state.run.third = sent.value;
-      await next("lent", sent.hash);
-    },
-  },
-  lent: {
-    button: () => `See the ${isSplit() ? "reverse split" : "4 for 1 split"}`,
-    run: () => restart(isSplit() ? "reverse" : "split"),
-  },
+  reopened: { button: () => "Check the sum", doing: () => "The contract is checking the sum" },
+  retried: { button: () => "Try again", doing: () => "Trying both pools once more" },
+  lent: { button: () => "Borrow $500 more", doing: () => "Asking both pools for an ordinary loan" },
 };
-
-function visitor(): Visitor {
-  if (!state.visitor) throw new Error("Open the loans first.");
-  return state.visitor;
-}
 
 const usesWallet = () => state.visitor !== null && state.visitor === state.wallet;
 
-function secondsLeft(): number {
-  if (!state.view?.effectiveAt) return 0;
-  const ledgerNow = state.view.now + (Date.now() - state.seenAt) / 1000;
-  return Math.max(0, Math.ceil(state.view.effectiveAt - ledgerNow));
-}
-
-async function refresh() {
-  state.view = await look(visitor());
-  state.seenAt = Date.now();
-}
-
-/** The step's transaction already went through, so a slow read must not make it run twice. */
-async function next(phase: LivePhase, hash: string) {
-  state.landed = { phase, hash };
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await refresh();
-      break;
-    } catch (error) {
-      if (attempt === 5) throw error;
-      await new Promise((done) => setTimeout(done, 1_500));
-    }
+/** Take the next step, or read again what the last one left. */
+async function advance(step: Step) {
+  if (step === "opened" && !state.landed) {
+    clearInterval(replay);
+    state.shown = 1;
+    render();
+    state.visitor = state.wallet ?? (await newVisitor());
+    if (state.wallet) await ensureFunded(state.wallet);
   }
-  if (!state.view) return;
-  if (phase === "opened") {
-    state.run = { kind: state.run.kind, frames: [], first: null, second: null, third: null };
-  }
-  state.run.frames.push(frame(phase, state.view, hash));
-  state.phase = phase;
+  const { visitor, run } = state;
+  if (!visitor) throw new Error("Open the loans first.");
+  // A step's transaction went through before its reading, so a slow read must not send it twice.
+  state.landed ??= await take(step, visitor, run.story, state.scene);
+  const view = await patiently(() => look(visitor));
+  state.scene = view.scene;
+  if (step === "opened") state.run = { story: run.story, frames: [] };
+  state.run.frames.push(frame(step, view, state.landed));
+  state.step = step;
   state.landed = null;
-  if (phase === "announced") void countDown();
-}
-
-/** Follow the ledger's clock until the split is in effect. */
-async function countDown() {
-  const { run } = state;
-  const waiting = () => state.phase === "announced" && state.run === run;
-  const clock = setInterval(render, 500);
-  while (waiting()) {
-    await new Promise((done) => setTimeout(done, 2_000));
-    if (!waiting()) break;
-    await refresh().catch(() => undefined);
-    const { view } = state;
-    // The visitor may have started over while the ledger answered.
-    if (!view || !waiting()) continue;
-    if (view.status === "closing" && run.frames.at(-1)?.step === "announced") {
-      run.frames.push(frame("held", view));
-    }
-    if (view.effectiveAt && view.now >= view.effectiveAt) {
-      run.frames.push(frame("effective", view));
-      state.phase = "effective";
-    }
-  }
-  clearInterval(clock);
-  render();
 }
 
 let replay: ReturnType<typeof setInterval> | undefined;
 
-/** Back to the recorded run, played once from the start. */
-function restart(kind: SplitKind) {
+/** Back to the recorded run: how it ended, or every step from the start. */
+function restart(story: Story, play = false) {
   clearInterval(replay);
-  const run = recorded[kind] as Run;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const run = RECORDED[story];
   Object.assign(state, {
-    phase: "idle",
+    step: null,
     visitor: null,
-    view: null,
+    scene: undefined,
     landed: null,
     error: "",
     note: "",
     run,
-    shown: still ? run.frames.length : 1,
+    shown: play ? 1 : run.frames.length,
   });
   render();
-  if (still) return;
+  if (!play) return;
   replay = setInterval(() => {
     state.shown++;
     if (state.shown >= run.frames.length) clearInterval(replay);
@@ -273,18 +135,18 @@ function restart(kind: SplitKind) {
 }
 
 async function go() {
-  const { run, doing } = ACTIONS[state.phase];
-  if (state.busy || state.connecting || !run) return;
+  if (state.busy || state.connecting) return;
+  const step = after(state.step);
+  if (!step) return restart(ORDER[(ORDER.indexOf(state.run.story) + 1) % ORDER.length]!);
   state.error = "";
   state.note = "";
-  const signs = state.phase === "idle" ? state.wallet : usesWallet();
-  const { landed } = state;
-  if (landed) state.busy = "Reading the pools again…";
-  else state.busy = doing ? `${doing}${signs ? ". Confirm it in Varial" : ""}…` : "";
+  const signs = state.step ? usesWallet() : state.wallet;
+  const { doing } = ACTIONS[step];
+  if (state.landed) state.busy = "Reading the pools again…";
+  else state.busy = `${doing()}${signs ? ". Confirm it in Varial" : ""}…`;
   render();
   try {
-    if (landed) await next(landed.phase, landed.hash);
-    else await run();
+    await advance(step);
   } catch (error) {
     state.error =
       error instanceof StageError
@@ -321,171 +183,189 @@ async function toggleWallet() {
 }
 
 function render() {
-  const { phase, run, busy, connecting, error, note, wallet } = state;
-  const live = phase !== "idle" || Boolean(busy) || Boolean(error);
-  const frames = phase === "idle" ? run.frames.slice(0, state.shown) : run.frames;
-  const now = frames.at(-1);
+  const { run, busy, connecting, error, note, wallet } = state;
+  const live = Boolean(state.step || busy || error);
+  const now = (state.step ? run.frames : run.frames.slice(0, state.shown)).at(-1);
   if (!now) return;
+  const next = after(state.step);
 
   setText($("mode"), live ? "Live on testnet" : "Recorded run");
-  setText($("over"), live ? "Start over" : "Replay");
+  setText($("over"), live ? "Start over" : "See how it happened");
   $<HTMLButtonElement>("over").disabled = Boolean(busy);
 
   // While a transaction runs, or after it failed, the step is the one that comes next.
-  const at = STEPS.indexOf(now.step) + 1;
-  const step = busy || error ? (phase === "idle" ? 1 : at + 1) : at;
-  const finished = !busy && !error && now.step === "lent";
-  const place = `Step ${step} of ${STEPS.length}${finished ? " · Finished" : ""}`;
+  const at = steps().indexOf((busy || error) && next ? next : now.step) + 1;
+  const place = `Step ${at} of ${steps().length}${live && !next ? " · Finished" : ""}`;
   setText($("step"), note ? "Your wallet" : place);
-  setText($("say"), busy || error || note || SAY[now.step](now));
+  setText($("say"), busy || error || note || sentence(now, run));
 
   setText($("signer"), wallet ? "Disconnect" : "Use my wallet");
   setText($("account"), wallet ? short(wallet.address) : "");
-  $<HTMLButtonElement>("wallet").disabled =
-    Boolean(busy) || connecting || (phase !== "idle" && phase !== "lent");
+  const running = Boolean(busy) || connecting || Boolean(state.step && next);
+  $<HTMLButtonElement>("wallet").disabled = running;
 
-  const { button, run: act } = ACTIONS[phase];
-  $<HTMLButtonElement>("go").disabled = Boolean(busy) || connecting || !act;
-  setText($("go"), busy ? "Working…" : error ? "Try again" : button());
+  $<HTMLButtonElement>("go").disabled = Boolean(busy) || connecting;
+  const button = next ? ACTIONS[next].button() : "See the next case";
+  setText($("go"), busy ? "Working…" : error ? "Try again" : button);
 
-  $<HTMLFieldSetElement>("kinds").disabled = connecting || (live && phase !== "lent");
-  for (const input of document.querySelectorAll<HTMLInputElement>("#kinds input")) {
-    input.checked = input.value === run.kind;
+  $<HTMLFieldSetElement>("stories").disabled = running || Boolean(error);
+  for (const input of document.querySelectorAll<HTMLInputElement>("#stories input")) {
+    input.checked = input.value === run.story;
   }
-  setText($("loan"), usd(run.frames[0]?.plain.debt ?? 0));
-  setText($("share"), usd(now.sharePrice));
+  const event = say("split", "split", "crash");
+  setText($("title"), `One stock ${event}. Two\u00a0outcomes.`);
+  setText($("share"), price(now.sharePrice));
+  setText($("token"), String(now.sharesPerToken));
 
-  renderPool("plain", now);
+  renderPool("careful", now);
   renderPool("guarded", now);
   renderLog(live);
 }
 
-const since = (step: Step, now: Frame) => STEPS.indexOf(now.step) >= STEPS.indexOf(step);
-const isWrong = (value: number | null) => value !== null && Math.abs(value - 4_000) > 40;
-
 function renderPool(pool: Pool, now: Frame) {
   const { value } = now[pool];
-  const real = Math.round(TOKENS * now.sharesPerToken);
-  const counted = pool === "plain" ? TOKENS : real;
-  drawSheet(field(pool, "sheet"), state.run.kind, now, pool);
+  const { story } = state.run;
+  const counted = TOKENS * now.sharesPerToken;
+  const { shares } = real(now, story);
+  for (const name of document.querySelectorAll(`[data-name=${pool}]`)) {
+    setText(name as HTMLElement, NAME[pool](story));
+  }
+  setText(field(pool, "how"), HOW[pool](story));
+  drawSheet(field(pool, "sheet"), now, pool, state.run);
 
-  let count = `${counted} of ${real} ${real === 1 ? "share" : "shares"} counted`;
-  if (counted > real) count = `${counted} shares counted, ${counted - real} do not exist`;
-  setText(field(pool, "count"), value === null ? "Waiting for a price" : count);
-  setText(field(pool, "value"), value === null ? "On hold" : usd(value));
-  setText(
-    field(pool, "sum"),
-    value === null ? "No price given" : `${counted} × ${usd(now.sharePrice)} = ${usd(value)}`,
-  );
+  if (settled(pool, now, story)) {
+    const { wrong, amount, unit, count, sum, verdict } = ending(pool, now, state.run);
+    return write(pool, { count, value: amount, unit, sum, verdict }, wrong);
+  }
 
-  const [verdict, wrong] = verdictFor(pool, now);
-  setText(field(pool, "verdict"), verdict);
+  const off = value === null ? 0 : misses(value, now, story);
+  let count = `${counted} of ${shares} shares counted`;
+  if (off > 0) count = `Counts ${counted} shares at a price that fits ${TOKENS}`;
+  const [verdict, wrong] = verdictFor(pool, now, off);
+  const sum = `${counted} × ${price(now.sharePrice)} = ${usd(value ?? 0)}`;
+  const text =
+    value === null
+      ? {
+          count: say(
+            "Waiting for numbers that match",
+            "Waiting for numbers that match",
+            "The value jumped more than 20%",
+          ),
+          value: "On hold",
+          sum: "No price given",
+        }
+      : { count, value: usd(value), sum };
+  write(pool, { ...text, unit: "", verdict }, wrong);
+}
+
+function write(pool: Pool, text: Record<string, string>, wrong: boolean) {
+  for (const [name, words] of Object.entries(text)) setText(field(pool, name), words);
   field(pool, "verdict").classList.toggle("wrong", wrong);
 }
 
 /** What the pool does with its number, and whether that is a mistake. */
-function verdictFor(pool: Pool, now: Frame): [string, boolean] {
-  const { value } = now[pool];
-  if (value === null) return ["Nobody can borrow or liquidate.", false];
-  if (since("struck", now) && state.run.first?.[pool] === "went-through") {
-    return [
-      isSplit() ? "Sells the stock of a healthy loan." : "Lends on shares that do not exist.",
-      true,
-    ];
+function verdictFor(pool: Pool, now: Frame, off: number): [string, boolean] {
+  const { story } = state.run;
+  if (story === "crash") {
+    if (now[pool].value === null) return ["Stopped. Nobody can liquidate.", true];
+    if (since("struck", now)) return ["Liquidation started.", false];
+    return [since("changed", now) ? "The loan can be liquidated." : "Loan is healthy.", false];
   }
-  if (isWrong(value)) return ["Uses the wrong share count.", true];
-  return [since("reopened", now) ? "Keeps the loan safe." : "Loan is healthy.", false];
-}
-
-const TITLE: Record<Step, () => string> = {
-  opened: () => "Both loans open",
-  announced: () => "Split announced",
-  held: () => "SplitProof goes on hold",
-  effective: () => "Split takes effect",
-  published: () => "New share price published",
-  struck: () => (isSplit() ? "Someone tries to liquidate" : "Someone asks for $20,000 more"),
-  reopened: () => "SplitProof checks the sum",
-  done: () => "They try again",
-  lent: () => `The borrower asks for ${usd(MORE)} more`,
-};
-
-const REFUSED: Partial<Record<Answer, string>> = {
-  "no-price": "Refused, no price",
-  "healthy-loan": "Refused, the loan is healthy",
-  "not-enough-collateral": "Refused, not enough stock",
-  "in-liquidation": "Refused, in liquidation",
-};
-
-function said(pool: Pool, one: Frame): string {
-  const { first, second, third } = state.run;
-  const outcome = { struck: first, done: second, lent: third }[one.step as string];
-  const answer = outcome?.[pool];
-  if (answer === "went-through") {
-    if (one.step === "lent") return `Lent ${usd(MORE)}`;
-    return isSplit() ? "Liquidation started" : "Lent $20,000";
+  if (now[pool].value === null) return ["Safe. Nobody can borrow or liquidate yet.", false];
+  if (since("struck", now) && erred(pool, state.run)) {
+    const owed = `Lent ${usd(now[pool].debt)}. The stock is worth ${usd(real(now, story).value)}.`;
+    return [story === "price-first" ? "Liquidating a healthy loan." : owed, true];
   }
-  if (answer && pool === "plain" && one.step === "done" && isSplit()) {
-    return "Already in liquidation";
-  }
-  if (answer) return REFUSED[answer] ?? "Refused";
-  const { value } = one[pool];
-  return value === null ? "No price" : usd(value);
+  if (off < 0) return ["Misses 70 of the 80 shares.", true];
+  if (off > 0) return ["Would lend on stock that does not exist.", true];
+  return ["Loan is healthy.", false];
 }
 
 /** Every step as a row. The recorded run is there from the start. */
 function renderLog(live: boolean) {
-  const { kind } = state.run;
-  const frames = live && state.phase === "idle" ? [] : state.run.frames;
+  const { story } = state.run;
+  const frames = live && !state.step ? [] : state.run.frames;
   setText(
     $("origin"),
     live
-      ? `Your run, on Stellar testnet${usesWallet() ? `, signed by ${short(visitor().address)}` : ""}.`
-      : `Recorded on Stellar testnet on ${recordedOn}. ${state.wallet ? "Yours asks you to sign 7 times." : "Yours takes a minute and needs no wallet."}`,
+      ? `Your run, on Stellar testnet${usesWallet() && state.visitor ? `, signed by ${short(state.visitor.address)}` : ""}.`
+      : `Recorded on Stellar testnet on ${recordedOn}. ${state.wallet ? `Yours asks you to sign ${steps().length} times.` : "Yours takes a minute and needs no wallet."}`,
   );
   const list = $("list");
-  const drawn = `${kind} ${live} ${frames.length}`;
+  const drawn = `${story} ${live} ${frames.length}`;
   if (list.dataset.drawn === drawn) return;
   list.dataset.drawn = drawn;
-  list.replaceChildren(...STEPS.map((step, index) => row(step, index, frames[index])));
+  list.replaceChildren(...steps().map((step, index) => row(step, index, frames[index])));
 }
 
 function row(step: Step, index: number, one: Frame | undefined): HTMLTableRowElement {
   const line = document.createElement("tr");
   const title = document.createElement("th");
   const number = document.createElement("span");
+  const name = TITLE[step](state.run.story);
   number.textContent = String(index + 1).padStart(2, "0");
   title.scope = "row";
-  title.append(number, TITLE[step]());
+  title.append(number, name);
   line.append(title);
-  for (const pool of ["plain", "guarded"] as const) {
+  for (const pool of ["careful", "guarded"] as const) {
     const cell = line.insertCell();
-    cell.dataset.label = pool === "plain" ? "Without SplitProof" : "With SplitProof";
-    if (one) cell.textContent = said(pool, one);
+    cell.dataset.label = NAME[pool](state.run.story);
+    if (one) cell.textContent = said(pool, one, state.run);
   }
   const proof = line.insertCell();
-  if (one?.hash) {
+  if (one) {
     const link = document.createElement("a");
     link.href = `${EXPLORER}/tx/${one.hash}`;
     link.target = "_blank";
     link.rel = "noreferrer";
     link.textContent = "View receipt";
-    link.setAttribute("aria-label", `View receipt: ${TITLE[step]()}`);
+    link.setAttribute("aria-label", `View receipt: ${name}`);
     proof.append(link);
-  } else proof.textContent = one ? "By the clock" : "Pending";
+  } else proof.textContent = "Pending";
   return line;
+}
+
+/** The stocks whose tokens stopped standing for one share, read from the registry on testnet. */
+async function showStocks() {
+  const counts = await patiently(fromRegistry).catch(() => null);
+  if (!counts) {
+    setText($("stocks-say"), "The registry on Stellar testnet did not answer. Reload to try again.");
+    return;
+  }
+  const rows = STOCKS.map((stock, index) => ({ ...stock, ...counts[index]! }));
+  const moved = rows.filter((row) => !isOne(row)).sort((a, b) => (a.now < b.now ? 1 : -1));
+  const oldest = new Date(Math.min(...rows.map((row) => row.checkedAt)) * 1_000);
+  setText(
+    $("checked"),
+    `Read from Robinhood Chain on ${oldest.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`,
+  );
+  setText(
+    $("stocks-say"),
+    `${rows.length} stock tokens from Robinhood Chain are on Stellar today, and SODAX already takes 11 of them as collateral. ${moved.length} no longer stand for one share, and their Stellar assets do not say so. This registry on testnet does, in shares per token.`,
+  );
+  $("stocks").replaceChildren(
+    ...moved.map((row) => {
+      const item = document.createElement("li");
+      const [symbol, count] = [document.createElement("b"), document.createElement("span")];
+      symbol.textContent = row.symbol;
+      count.textContent = shares(row.now).toLocaleString("en-US", { maximumFractionDigits: 4 });
+      item.append(symbol, count);
+      return item;
+    }),
+  );
 }
 
 function setText(element: HTMLElement, text: string) {
   if (element.textContent !== text) element.textContent = text;
 }
 
-layOut(field("plain", "sheet"));
+layOut(field("careful", "sheet"));
 layOut(field("guarded", "sheet"));
 $("go").addEventListener("click", go);
-$("over").addEventListener("click", () => restart(state.run.kind));
+$("over").addEventListener("click", () => restart(state.run.story, !state.step));
 $("wallet").addEventListener("click", toggleWallet);
-$("kinds").addEventListener("change", (event) => {
-  restart((event.target as HTMLInputElement).value as SplitKind);
+$("stories").addEventListener("change", (event) => {
+  restart((event.target as HTMLInputElement).value as Story);
 });
 $("copy").addEventListener("click", async () => {
   const done = await navigator.clipboard.writeText($("command").textContent ?? "").then(
@@ -495,4 +375,5 @@ $("copy").addEventListener("click", async () => {
   setText($("copy"), done ? "Copied" : "Select the text to copy it");
   setTimeout(() => setText($("copy"), "Copy command"), 2_000);
 });
-restart("split");
+restart(FIRST);
+void showStocks();
