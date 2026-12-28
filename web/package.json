@@ -13,6 +13,7 @@
     "demo": "node src/cli.ts",
     "record": "node src/record.ts",
     "stocks": "node src/check.ts",
+    "report": "node src/report.ts",
     "prices": "node src/prices.ts"
   },
   "dependencies": {
