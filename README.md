@@ -125,7 +125,7 @@ Closing before a split and multiplying by the share count is not new, and it alr
 | [Chainlink Data Streams](https://docs.chain.link/data-streams/tokenized-asset-streams/handling-stock-splits) | Publishes the new share count and its date | Whoever integrates it, with a checklist |
 | **SplitProof**, Stellar | Closes for the time each listing sets | Anyone, once the contract has checked the numbers. Its guardian, when they fit both counts |
 
-On Robinhood Chain itself, Chainlink's feeds [already include the share count](https://docs.robinhood.com/chain/stock-token-apis/). SplitProof is for a feed that quotes one share, which is how stock prices are published almost everywhere else. On Stellar that is [Pyth](https://developers.stellar.org/docs/data/oracles/oracle-providers), with a paid plan: it covers 46 of the 47 stocks. Its prices arrive signed inside each transaction, so a small contract would have to check them and keep the last one for SplitProof to read. That contract is not built yet.
+On Robinhood Chain itself, Chainlink's feeds [already include the share count](https://docs.robinhood.com/chain/stock-token-apis/). SplitProof is for a feed that quotes one share, which is how stock prices are published almost everywhere else. [Where the price comes from](#where-the-price-comes-from) has two of them.
 
 ## How it works
 
@@ -174,6 +174,52 @@ The promise, checked in the tests for every ratio above and others: **as long as
 - **A registry**, for classic assets, which cannot answer anything. `contracts/share-registry` has a fixed set of reporters and a threshold. A change counts once enough of them say the same, with the token it was read from. They read the three numbers every [ERC-8056](https://eips.ethereum.org/EIPS/eip-8056) token publishes: the count now, the next one and its date.
 
 A [registry on testnet](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) holds the real counts of the 47 stocks. `npm run stocks` reads them there and on Robinhood Chain and compares them, without a key. `scripts/report.sh` is what its reporter runs.
+
+## Where the price comes from
+
+The three stories replay prices of the past. Real prices of today reach SplitProof on testnet too:
+
+```bash
+cd web && npm run prices
+```
+
+It needs no key. It makes a throwaway account, buys a signed price for each stock and pays with test USDC, posts them to a feed on Stellar, and asks SplitProof what a whole token is worth. On December 28, 2026 it answered for 41 of 41, and half of the answers were within 0.08% of Robinhood's own quote:
+
+```text
+           One share      x shares    SplitProof     Robinhood
+AAPL         $347.06       1.00109       $347.44       $347.47
+COST        $1059.02      1.020942      $1081.19      $1083.37
+SNDK          $84.00             8       $671.99       $670.56
+```
+
+[The payment](https://stellar.expert/explorer/testnet/tx/2d4466b6689c506cfd75b0bed0f0a0ac860fdaa2fa703d15765a7e881a49a382), [the 41 prices](https://stellar.expert/explorer/testnet/tx/235a810453b8c9baac92d9b9225011a29daa271ab041da630a55de1ee70bc763), [the feed](https://stellar.expert/explorer/testnet/contract/CAVFUSK4N7Q6LBVT6ZQBQ56ZEHK5NSLOX52UDYC5HAHALX75SESYFM4S) and [the oracle](https://stellar.expert/explorer/testnet/contract/CCWQ6OKEPKZJAVYYSRVM7ZRUDZ5BVPT55RWRW7LLNH2UIX6THH2O4YKG).
+
+```mermaid
+flowchart LR
+    pools["Uniswap pools<br>on Robinhood Chain"] --> pf["PerkOS PriceFeed<br>signs one share: $84.00"]
+    pf -->|"paid with x402<br>in USDC on Stellar"| any["Anyone"]
+    any -->|post| feed["signed-feed<br>checks the signature"]
+    feed --> sp{{"<b>SplitProof</b><br>8 shares × $84.00"}}
+    reg["Share registry"] --> sp
+    sp --> value["$672 a token"]
+
+    classDef good fill:#fdda24,stroke:#0f0f0f,color:#0f0f0f
+    class sp good
+```
+
+`contracts/signed-feed` accepts a price from anyone, because it checks who signed it. So whoever needs a fresh price can pay for it and bring it, and nobody has to be trusted to deliver it.
+
+SplitProof takes any feed that quotes one share. These two do:
+
+| | [PerkOS PriceFeed](https://pricefeed.perkos.xyz) | [Pyth Pro](https://app.pyth.com/products?audience=business) |
+|---|---|---|
+| Source | Uniswap pools on Robinhood Chain | Exchanges, banks and trading firms |
+| New price | Every minute | Every 200 ms |
+| Stocks on Stellar | 41 of 47 | 46 of 47 |
+| To use it in a product | $0.001 a price, no account | From $2,500 a month, on December 28, 2026 |
+| In SplitProof | Live on testnet | Not connected yet |
+
+For a pool with real money, Pyth is the established choice. Its prices also arrive signed, so it needs a contract like `signed-feed` that checks Pyth's format. PriceFeed is an outside service with its own code, and it has the same author as SplitProof. It runs on testnet, and its publisher is a single key.
 
 ## Use it in a Blend pool
 
@@ -226,7 +272,7 @@ These rules would have fitted SanDisk's split, which was recorded on Robinhood C
 **Where it stands**
 - It runs on testnet, with tests and no external audit. Nobody uses it yet.
 - The 47 stocks on Stellar are new and small: 292 accounts between them on December 28, 2026, and no Blend pool found that takes them. SplitProof is for whoever opens the first one.
-- In the demo, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. `contracts/share-token` shows the calls a token needs. It is not one to issue.
+- In the three stories, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. `contracts/share-token` shows the calls a token needs. It is not one to issue.
 
 ## Tests
 
@@ -241,6 +287,7 @@ GitHub runs all of it on every push, tests the page with `npm test` and builds i
 - `contracts/oracle/tests/compare.rs`: the comparison above.
 - `contracts/oracle/tests/blend.rs`: both split stories, a whole liquidation and a real crash, in Blend's own pool contract with a classic asset.
 - `contracts/share-registry/src/test.rs`: what enough reporters have to agree on.
+- `contracts/signed-feed/src/test.rs`: which prices the feed takes, with a real signature from PriceFeed.
 - `contracts/demo-stage/tests/stage.rs`: the whole demo with the compiled contracts, inside Stellar's limits for one transaction.
 
 ## Signing with a wallet
@@ -255,11 +302,12 @@ If Stellar is slow, trying again sends the same signed transaction, so a step ne
 |---|---|
 | `contracts/oracle` | **SplitProof.** The part to reuse |
 | `contracts/share-registry` | Share counts for classic assets |
+| `contracts/signed-feed` | A price feed that anyone can update with signed prices |
 | `contracts/share-token` | A SEP-41 token that keeps its own share count |
 | `contracts/demo-*` | Stand-ins and setup for the demo |
 | `vendor` | Blend's v2 pool contract as deployed on Stellar, with its MIT license |
-| `web` | The page, the terminal demo and the stock checker |
-| `scripts` | Deploy everything to testnet, and report share counts |
+| `web` | The page, the terminal demo, the stock checker and the price buyer |
+| `scripts` | Deploy everything to testnet, list the real stocks, and report share counts |
 
 Built from scratch for Stellar Hacks: Full Orbit, December 2026.
 
