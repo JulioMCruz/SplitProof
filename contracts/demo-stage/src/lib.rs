@@ -1,22 +1,29 @@
-//! Sets up the demo. For each visitor it deploys a test stock, a test dollar, a price feed, a
-//! SplitProof oracle and two real Blend v2 pools with the same settings and the same loan. The only
-//! difference between the pools is the oracle address they were given.
+//! Sets up the demo. For each visitor it deploys a test dollar, a price feed, a share registry, two
+//! oracles and two real Blend v2 pools with the same settings and the same loan. The only difference
+//! between the pools is the oracle address they were given.
+//!
+//! The careful pool multiplies the latest share price by the latest share count. The other one reads
+//! SplitProof, which uses the same two numbers. In the crash there is no split, and the careful pool
+//! also has a price guard: it stops when the value jumps more than 20%. The test stocks are classic
+//! Stellar assets, so they cannot tell their own share count, like the stock tokens on Stellar today.
 //!
 //! The visitor is the lender. The stage itself is the borrower, so that a refused attempt is always
 //! refused by the pool and never by a missing signature.
 //!
-//! Everything here is a stage prop except the oracle and the pools. For the demo only.
+//! Everything here is a stage prop except the oracle, the registry and the pools. For the demo only.
 #![no_std]
 
 mod parts;
 
 use parts::{
-    blend, Action, ActionKind, Asset, Expected, FeedClient, OracleClient, PriceData, Rules,
-    TokenClient,
+    blend, Asset, Count, DollarClient, Expected, FeedClient, OracleClient, PriceData,
+    RegistryClient, Report, Rules, Source,
 };
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
-    contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error,
+    token::StellarAssetClient,
+    vec,
     xdr::ScErrorType,
     xdr::ToXdr,
     Address, Bytes, BytesN, ContractExecutable, Env, Error, IntoVal, InvokeError, String, Symbol,
@@ -25,18 +32,32 @@ use soroban_sdk::{
 
 /// One unit of the test stock or the test dollar.
 pub const UNIT: i128 = 10_000_000;
-/// The stock starts at $400 a share.
-pub const SHARE_PRICE: i128 = 400 * UNIT;
-/// The borrower puts up 10 tokens in each pool and takes $2,000 against them.
+/// What a SanDisk share cost when the market closed on November 19, 2026, and when it opened on the
+/// 20th. In between, every share became eight.
+pub const SHARE_BEFORE: i128 = 75_516 * UNIT / 100;
+pub const SHARE_AFTER: i128 = 8_991 * UNIT / 100;
+pub const SHARES_AFTER: i128 = 8;
+/// What an IBM share cost when the market closed on July 13, 2026, when it opened the next day, and
+/// when it closed on July 22. It never split.
+pub const CRASH_BEFORE: i128 = 29_023 * UNIT / 100;
+pub const CRASH_OPEN: i128 = 22_637 * UNIT / 100;
+pub const CRASH_LOW: i128 = 20_577 * UNIT / 100;
+/// The jump at which a price guard stops, in basis points.
+pub const GUARD_LIMIT: u32 = 2_000;
+/// The borrower puts up 10 tokens in each pool and takes $4,000 against SanDisk, or $1,900 against
+/// IBM.
 pub const COLLATERAL: i128 = 10 * UNIT;
-pub const LOAN: i128 = 2_000 * UNIT;
+pub const LOAN: i128 = 4_000 * UNIT;
+pub const CRASH_LOAN: i128 = 1_900 * UNIT;
 /// What the visitor lends to each pool.
 pub const LIQUIDITY: i128 = 50_000 * UNIT;
-/// What the borrower tries to take out after a reverse split.
+/// What the borrower tries to take out when its stock looks eight times more valuable.
 pub const GRAB: i128 = 20_000 * UNIT;
 /// Dollars the visitor keeps, enough to bid in a liquidation.
 pub const SPARE: i128 = 5_000 * UNIT;
 
+/// One share per token, with 18 decimals.
+const ONE: i128 = 1_000_000_000_000_000_000;
 const DAY: u64 = 86_400;
 const TTL: u32 = 30 * 17_280;
 
@@ -50,31 +71,64 @@ const USER_LIQUIDATION: u32 = 0;
 #[repr(u32)]
 pub enum StageError {
     NotBuilt = 2,
-    /// The announced action has not taken effect yet.
-    TooEarly = 3,
+    /// The steps go in order.
+    WrongStep = 3,
 }
 
-/// The contracts the stage deploys copies of.
+/// A split changes two numbers. Which one changes first? Or is there no split at all?
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Story {
+    /// The market trades the new shares before the token takes the split in.
+    PriceFirst = 0,
+    /// The token takes the split in, and the feed repeats the old price.
+    CountFirst = 1,
+    /// The stock really falls, and one of the pools has a price guard.
+    Crash = 2,
+}
+
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Step {
+    Opened = 0,
+    Announced = 1,
+    OneChanged = 2,
+    BothChanged = 3,
+}
+
+/// The contracts the stage deploys copies of, and two it shares between visitors.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Parts {
-    pub token: BytesN<32>,
+    pub dollar: BytesN<32>,
     pub feed: BytesN<32>,
+    pub registry: BytesN<32>,
     pub oracle: BytesN<32>,
+    pub multiply: BytesN<32>,
     pub pool: BytesN<32>,
     pub backstop: Address,
+    /// Classic Stellar assets. The stage is their administrator, so it can hand out test stock.
+    pub sndk: Address,
+    pub ibm: Address,
 }
 
 /// One visitor's own set of contracts.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Scene {
+    pub story: Story,
+    pub step: Step,
     pub stock: Address,
     pub usd: Address,
     pub feed: Address,
+    pub registry: Address,
+    /// SplitProof.
     pub oracle: Address,
-    /// Blend pool that reads the stock feed directly.
-    pub plain: Address,
+    /// Blend pool that multiplies the latest price by the latest share count. In the crash, with a
+    /// price guard.
+    pub careful: Address,
     /// Blend pool that reads SplitProof.
     pub guarded: Address,
 }
@@ -97,22 +151,16 @@ pub struct View {
     pub scene: Scene,
     pub shares_per_token: i128,
     pub share_price: i128,
-    /// The announced split: `num` shares for every `den`. Zeros before the announcement.
-    pub num: u32,
-    pub den: u32,
-    pub effective_at: u64,
     pub oracle_status: u32,
-    pub plain: Loan,
+    pub careful: Loan,
     pub guarded: Loan,
-    /// Dollars the borrower has taken out of both pools.
-    pub cash: i128,
 }
 
 /// What each pool answered: `WENT_THROUGH`, `NO_PRICE`, `OTHER` or Blend's own error code.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Outcome {
-    pub plain: u32,
+    pub careful: u32,
     pub guarded: u32,
 }
 
@@ -135,7 +183,7 @@ enum Key {
 pub struct Struck {
     #[topic]
     pub visitor: Address,
-    pub plain: u32,
+    pub careful: u32,
     pub guarded: u32,
 }
 
@@ -148,10 +196,10 @@ impl DemoStage {
         e.storage().instance().set(&Key::Parts, &parts);
     }
 
-    /// Deploy the visitor's stock, dollar, feed, oracle and two pools, fund the pools and
-    /// open the same loan in both: 10 tokens in, $2,000 out. Opening again starts over with new
-    /// contracts, so one wallet can play every story.
-    pub fn open(e: Env, visitor: Address) -> Scene {
+    /// Deploy the visitor's dollar, feed, registry, oracles and pools, fund the pools and open the
+    /// same loan in both. Opening again starts over with new contracts, so one wallet can play every
+    /// story.
+    pub fn open(e: Env, visitor: Address, story: Story) -> Scene {
         visitor.require_auth();
         let store = e.storage().persistent();
         let runs = Key::Runs(visitor.clone());
@@ -168,31 +216,41 @@ impl DemoStage {
             e.deployer().with_current_contract(e.crypto().sha256(&seed))
         };
 
-        let stock = deploy(0).deploy_contract(
-            wasm(&parts.token),
-            (&me, text("Acme Share (test)"), text("ACMEx"), 0u64),
-        );
-        let usd = deploy(1).deploy_contract(
-            wasm(&parts.token),
+        let (stock, price, limit) = match story {
+            Story::Crash => (parts.ibm, CRASH_BEFORE, GUARD_LIMIT),
+            _ => (parts.sndk, SHARE_BEFORE, 0),
+        };
+        let usd = deploy(0).deploy_contract(
+            wasm(&parts.dollar),
             (&me, text("Test Dollar"), text("tUSD"), 0u64),
         );
-        let feed = deploy(2).deploy_contract(wasm(&parts.feed), (&me,));
+        let feed = deploy(1).deploy_contract(wasm(&parts.feed), (&me,));
+        let registry =
+            deploy(2).deploy_contract(wasm(&parts.registry), (vec![&e, me.clone()], 1u32));
         let oracle = deploy(3).deploy_contract(wasm(&parts.oracle), (&me, &feed));
+        let share = ticker(&e, story);
+        let multiply = deploy(4).deploy_contract(
+            wasm(&parts.multiply),
+            (&feed, &registry, &stock, &share, limit),
+        );
 
-        let prices = FeedClient::new(&e, &feed);
-        quote(&e, &prices, &stock, &usd, SHARE_PRICE);
+        quote(&e, &feed, &usd, &share, price);
+        report(&e, &registry, &stock, (ONE, 0));
         OracleClient::new(&e, &oracle).list(
             &stock,
-            &ticker(&e),
+            &share,
+            &Source::Registry(registry.clone()),
             &Rules {
-                close_before: 10,
+                close_before: 15 * 60,
                 max_move_bps: 2_000,
                 max_price_age: DAY,
                 max_mark_age: DAY,
+                max_count_age: DAY,
+                watch_for: DAY,
             },
             &Expected {
-                multiplier: 10i128.pow(18),
-                price: SHARE_PRICE,
+                multiplier: ONE,
+                price,
             },
         );
 
@@ -224,51 +282,68 @@ impl DemoStage {
             address
         };
         let scene = Scene {
-            plain: pool(4, "Plain", &feed),
-            guarded: pool(5, "Guarded", &oracle),
+            story,
+            step: Step::Opened,
+            careful: pool(5, "Careful", &multiply),
+            guarded: pool(6, "Guarded", &oracle),
             stock,
             usd,
             feed,
+            registry,
             oracle,
         };
-        let key = Key::Scene(visitor.clone());
-        store.set(&key, &scene);
-        store.extend_ttl(&key, TTL, TTL);
+        save(&e, &visitor, &scene);
         e.storage().instance().extend_ttl(TTL, TTL);
         lend(&e, &visitor, &scene);
         scene
     }
 
-    /// The issuer announces a split that takes effect `seconds` from now, and the oracle records the
-    /// price of a share while it still describes the old share count.
-    pub fn announce(e: Env, visitor: Address, num: u32, den: u32, seconds: u64) -> Action {
-        visitor.require_auth();
-        let scene = load(&e, &visitor);
-        let at = e.ledger().timestamp() + seconds;
-        let action =
-            TokenClient::new(&e, &scene.stock).announce(&ActionKind::Split, &num, &den, &at);
+    /// The split is announced half a day ahead, as it really was, and SplitProof records the price of a share while it
+    /// still describes the old share count.
+    pub fn announce(e: Env, visitor: Address) {
+        let scene = enter(&e, &visitor, Step::Announced);
+        let later = e.ledger().timestamp() + DAY / 2;
+        report(
+            &e,
+            &scene.registry,
+            &scene.stock,
+            (SHARES_AFTER * ONE, later),
+        );
         OracleClient::new(&e, &scene.oracle).mark(&scene.stock);
-        action
     }
 
-    /// The market opens after the split: the feed publishes the new price of one share.
-    pub fn publish(e: Env, visitor: Address) -> i128 {
-        visitor.require_auth();
-        let scene = load(&e, &visitor);
-        let action = in_effect(&e, &scene);
-        let price = SHARE_PRICE * action.den as i128 / action.num as i128;
-        let feed = FeedClient::new(&e, &scene.feed);
-        quote(&e, &feed, &scene.stock, &scene.usd, price);
-        price
+    /// One of the two numbers changes, and the other one does not yet. Or the stock crashes.
+    pub fn change_one(e: Env, visitor: Address) {
+        let scene = enter(&e, &visitor, Step::OneChanged);
+        let price = match scene.story {
+            Story::PriceFirst => SHARE_AFTER,
+            Story::CountFirst => {
+                split_now(&e, &scene);
+                SHARE_BEFORE
+            }
+            Story::Crash => CRASH_OPEN,
+        };
+        scene.quote(&e, price);
     }
 
-    /// Go after both pools in the same transaction. After a split, try to liquidate two healthy
-    /// loans. After a reverse split, try to borrow $20,000 more against the same $4,000.
+    /// The other one follows. The feed publishes the price of a new share either way. A stock that
+    /// crashed keeps falling.
+    pub fn change_other(e: Env, visitor: Address) {
+        let scene = enter(&e, &visitor, Step::BothChanged);
+        if scene.story == Story::PriceFirst {
+            split_now(&e, &scene);
+        }
+        let crashed = scene.story == Story::Crash;
+        scene.quote(&e, if crashed { CRASH_LOW } else { SHARE_AFTER });
+    }
+
+    /// Go after both pools in the same transaction. When the share count changed first, try to borrow
+    /// $20,000 more against the same stock. Otherwise try to liquidate both loans: healthy ones in a
+    /// split, and ones that need it in a crash.
     pub fn strike(e: Env, visitor: Address) -> Outcome {
         visitor.require_auth();
         let scene = load(&e, &visitor);
-        let action = in_effect(&e, &scene);
-        if action.num < action.den {
+        if scene.story == Story::CountFirst {
             return ask(&e, visitor, &scene, GRAB);
         }
         let me = e.current_contract_address();
@@ -292,22 +367,17 @@ impl DemoStage {
 
     pub fn look(e: Env, visitor: Address) -> View {
         let scene = load(&e, &visitor);
-        let stock = TokenClient::new(&e, &scene.stock);
-        let oracle = OracleClient::new(&e, &scene.oracle);
-        let feed = FeedClient::new(&e, &scene.feed);
-        let asset = Asset::Stellar(scene.stock.clone());
-        let action = stock.next_action().or(stock.last_action());
         View {
             now: e.ledger().timestamp(),
-            shares_per_token: stock.multiplier(),
-            share_price: amount(feed.lastprice(&ticker(&e))),
-            num: action.as_ref().map_or(0, |a| a.num),
-            den: action.as_ref().map_or(0, |a| a.den),
-            effective_at: action.map_or(0, |a| a.effective_at),
-            oracle_status: oracle.status(&scene.stock),
-            plain: loan(&e, &scene.plain, &scene, feed.lastprice(&asset)),
-            guarded: loan(&e, &scene.guarded, &scene, oracle.lastprice(&asset)),
-            cash: TokenClient::new(&e, &scene.usd).balance(&e.current_contract_address()),
+            shares_per_token: RegistryClient::new(&e, &scene.registry)
+                .share_info_of(&scene.stock)
+                .multiplier,
+            share_price: amount(
+                FeedClient::new(&e, &scene.feed).lastprice(&ticker(&e, scene.story)),
+            ),
+            oracle_status: OracleClient::new(&e, &scene.oracle).status(&scene.stock),
+            careful: loan(&e, &scene.careful, &scene),
+            guarded: loan(&e, &scene.guarded, &scene),
             scene,
         }
     }
@@ -320,16 +390,18 @@ fn both(
     scene: &Scene,
     attempt: impl Fn(&blend::Client, Option<PriceData>) -> u32,
 ) -> Outcome {
-    let asset = Asset::Stellar(scene.stock.clone());
-    let plain_price = FeedClient::new(e, &scene.feed).lastprice(&asset);
-    let guarded_price = OracleClient::new(e, &scene.oracle).lastprice(&asset);
+    let attempt = |pool| {
+        let pool = blend::Client::new(e, pool);
+        let price = price_in(e, &pool, scene);
+        attempt(&pool, price)
+    };
     let outcome = Outcome {
-        plain: attempt(&blend::Client::new(e, &scene.plain), plain_price),
-        guarded: attempt(&blend::Client::new(e, &scene.guarded), guarded_price),
+        careful: attempt(&scene.careful),
+        guarded: attempt(&scene.guarded),
     };
     Struck {
         visitor,
-        plain: outcome.plain,
+        careful: outcome.careful,
         guarded: outcome.guarded,
     }
     .publish(e);
@@ -344,6 +416,12 @@ fn ask(e: &Env, visitor: Address, scene: &Scene, amount: i128) -> Outcome {
     })
 }
 
+/// The price of one token, asked the way the pool asks for it.
+fn price_in(e: &Env, pool: &blend::Client, scene: &Scene) -> Option<PriceData> {
+    let oracle = pool.get_config().oracle;
+    OracleClient::new(e, &oracle).lastprice(&Asset::Stellar(scene.stock.clone()))
+}
+
 fn amount(price: Option<PriceData>) -> i128 {
     price.map_or(0, |p| p.price)
 }
@@ -351,9 +429,11 @@ fn amount(price: Option<PriceData>) -> i128 {
 /// The visitor funds both pools, and the stage borrows from them.
 fn lend(e: &Env, visitor: &Address, scene: &Scene) {
     let me = e.current_contract_address();
-    TokenClient::new(e, &scene.usd).mint(visitor, &(2 * LIQUIDITY + SPARE));
-    TokenClient::new(e, &scene.stock).mint(&me, &(2 * COLLATERAL));
-    for pool in [&scene.plain, &scene.guarded] {
+    let crash = scene.story == Story::Crash;
+    let loan = if crash { CRASH_LOAN } else { LOAN };
+    DollarClient::new(e, &scene.usd).mint(visitor, &(2 * LIQUIDITY + SPARE));
+    StellarAssetClient::new(e, &scene.stock).mint(&me, &(2 * COLLATERAL));
+    for pool in [&scene.careful, &scene.guarded] {
         let client = blend::Client::new(e, pool);
         let supply = request(e, SUPPLY, &scene.usd, LIQUIDITY);
         client.submit(visitor, visitor, visitor, &supply);
@@ -361,7 +441,7 @@ fn lend(e: &Env, visitor: &Address, scene: &Scene) {
         let deposit = (&me, pool, COLLATERAL).into_val(e);
         sign(e, &scene.stock, "transfer", deposit);
         let mut borrow = request(e, SUPPLY_COLLATERAL, &scene.stock, COLLATERAL);
-        borrow.append(&request(e, BORROW, &scene.usd, LOAN));
+        borrow.append(&request(e, BORROW, &scene.usd, loan));
         client.submit(&me, &me, &me, &borrow);
     }
 }
@@ -393,23 +473,72 @@ fn load(e: &Env, visitor: &Address) -> Scene {
     scene
 }
 
-fn in_effect(e: &Env, scene: &Scene) -> Action {
-    let Some(action) = TokenClient::new(e, &scene.stock).last_action() else {
-        panic_with_error!(e, StageError::TooEarly);
+fn save(e: &Env, visitor: &Address, scene: &Scene) {
+    let key = Key::Scene(visitor.clone());
+    let store = e.storage().persistent();
+    store.set(&key, scene);
+    store.extend_ttl(&key, TTL, TTL);
+}
+
+/// Move the visitor to a step, from the one before it. Nobody announces a crash.
+fn enter(e: &Env, visitor: &Address, to: Step) -> Scene {
+    visitor.require_auth();
+    let mut scene = load(e, visitor);
+    let next = match (scene.step, scene.story) {
+        (Step::Opened, Story::Crash) => Some(Step::OneChanged),
+        (Step::Opened, _) => Some(Step::Announced),
+        (Step::Announced, _) => Some(Step::OneChanged),
+        (Step::OneChanged, _) => Some(Step::BothChanged),
+        (Step::BothChanged, _) => None,
     };
-    action
+    if next != Some(to) {
+        panic_with_error!(e, StageError::WrongStep);
+    }
+    scene.step = to;
+    save(e, visitor, &scene);
+    scene
 }
 
-fn ticker(e: &Env) -> Asset {
-    Asset::Other(Symbol::new(e, "ACME"))
+fn ticker(e: &Env, story: Story) -> Asset {
+    let crash = story == Story::Crash;
+    Asset::Other(Symbol::new(e, if crash { "IBM" } else { "SNDK" }))
 }
 
-/// The feed quotes one share. It answers for the ticker and for the token's address, which is how a
-/// pool is wired up when nobody thinks about splits.
-fn quote(e: &Env, feed: &FeedClient, stock: &Address, usd: &Address, share_price: i128) {
-    feed.set_price(&ticker(e), &share_price);
-    feed.set_price(&Asset::Stellar(stock.clone()), &share_price);
+/// The feed quotes one share, and repeats that a dollar is a dollar.
+fn quote(e: &Env, feed: &Address, usd: &Address, share: &Asset, price: i128) {
+    let feed = FeedClient::new(e, feed);
+    feed.set_price(share, &price);
     feed.set_price(&Asset::Stellar(usd.clone()), &UNIT);
+}
+
+impl Scene {
+    fn quote(&self, e: &Env, price: i128) {
+        quote(e, &self.feed, &self.usd, &ticker(e, self.story), price);
+    }
+}
+
+/// Tell the registry how many shares a token stands for from a given moment on.
+fn report(e: &Env, registry: &Address, stock: &Address, (after, effective_at): (i128, u64)) {
+    let count = Count {
+        before: ONE,
+        after,
+        effective_at,
+        origin: String::from_str(e, "demo"),
+    };
+    let reports = vec![
+        e,
+        Report {
+            token: stock.clone(),
+            count,
+        },
+    ];
+    RegistryClient::new(e, registry).report(&e.current_contract_address(), &reports);
+}
+
+/// The demo does not make anybody wait half a day: the date is moved up.
+fn split_now(e: &Env, scene: &Scene) {
+    let now = e.ledger().timestamp();
+    report(e, &scene.registry, &scene.stock, (SHARES_AFTER * ONE, now));
 }
 
 fn reserve(index: u32, c_factor: u32, l_factor: u32) -> blend::ReserveConfig {
@@ -453,14 +582,14 @@ fn answer<T, E>(
     }
 }
 
-fn loan(e: &Env, pool: &Address, scene: &Scene, price: Option<PriceData>) -> Loan {
+fn loan(e: &Env, pool: &Address, scene: &Scene) -> Loan {
     let client = blend::Client::new(e, pool);
     let me = e.current_contract_address();
     let positions = client.get_positions(&me);
     let debt_shares = positions.liabilities.get(1).unwrap_or(0);
     let rate = client.get_reserve(&scene.usd).data.d_rate;
     Loan {
-        price: amount(price),
+        price: amount(price_in(e, &client, scene)),
         collateral: positions.collateral.get(0).unwrap_or(0),
         debt: debt_shares * rate / 1_000_000_000_000,
         in_liquidation: client.try_get_auction(&USER_LIQUIDATION, &me).is_ok(),

@@ -1,10 +1,14 @@
 //! Runs the whole demo with the compiled contracts, and checks that every step fits in one Stellar
 //! transaction. Build first: `make test` does both.
 
-use demo_stage::{DemoStage, DemoStageClient, Outcome, Parts, COLLATERAL, LOAN, NO_PRICE, UNIT};
+use demo_stage::{
+    DemoStage, DemoStageClient, Outcome, Parts, StageError, Story, COLLATERAL, CRASH_BEFORE,
+    CRASH_LOAN, CRASH_LOW, CRASH_OPEN, LOAN, NO_PRICE, SHARE_AFTER, SHARE_BEFORE, UNIT,
+};
 use soroban_sdk::{
     contractclient,
     testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
+    token::StellarAssetClient,
     Address, Bytes, BytesN, Env, IntoVal, Val, Vec,
 };
 
@@ -13,9 +17,9 @@ const NOT_ENOUGH_COLLATERAL: u32 = 1205;
 const IN_LIQUIDATION: u32 = 1212;
 /// SplitProof's `Status` values.
 const OPEN: u32 = 0;
-const CLOSING: u32 = 1;
-const WAITING_FOR_PRICE: u32 = 2;
 const READY: u32 = 3;
+const VALUE_MOVED: u32 = 5;
+const NEW_PRICE: u32 = 11;
 
 #[contractclient(name = "OracleClient")]
 #[allow(dead_code)]
@@ -41,7 +45,7 @@ struct Demo<'a> {
     visitor: Address,
 }
 
-fn demo<'a>() -> Demo<'a> {
+fn demo<'a>(story: Story) -> Demo<'a> {
     let e = Env::default();
     // Measure first, compare with the network's limits in `fits`.
     e.cost_estimate().budget().reset_unlimited();
@@ -49,10 +53,19 @@ fn demo<'a>() -> Demo<'a> {
     e.ledger().set_timestamp(1_800_000_000);
     e.ledger().set_min_persistent_entry_ttl(100_000);
     let backstop = built(&e, "demo_backstop");
+    let issue = || {
+        e.register_stellar_asset_contract_v2(Address::generate(&e))
+            .address()
+    };
+    let (sndk, ibm) = (issue(), issue());
     let parts = Parts {
-        token: built(&e, "share_token"),
+        dollar: built(&e, "share_token"),
         feed: built(&e, "demo_feed"),
+        registry: built(&e, "share_registry"),
         oracle: built(&e, "splitproof_oracle"),
+        multiply: built(&e, "demo_multiply"),
+        sndk: sndk.clone(),
+        ibm: ibm.clone(),
         pool: upload(&e, "vendor/blend_pool_v2.wasm"),
         backstop: e
             .deployer()
@@ -60,9 +73,12 @@ fn demo<'a>() -> Demo<'a> {
             .deploy_contract(soroban_sdk::ContractExecutable::Wasm(backstop), ()),
     };
     let stage = DemoStageClient::new(&e, &e.register(DemoStage, (parts,)));
+    for stock in [&sndk, &ibm] {
+        StellarAssetClient::new(&e, stock).set_admin(&stage.address);
+    }
     let visitor = Address::generate(&e);
     let d = Demo { e, stage, visitor };
-    d.stage.open(&d.visitor);
+    d.stage.open(&d.visitor, &story);
     d.fits("open");
     d
 }
@@ -93,18 +109,21 @@ impl Demo<'_> {
         self.stage.look(&self.visitor).oracle_status
     }
 
-    /// Announce, wait, and publish the new price of a share.
-    fn split(&self, num: u32, den: u32) {
-        self.stage.announce(&self.visitor, &num, &den, &30);
+    /// Announce the split, and let the first of the two numbers change.
+    fn change_one(&self) {
+        self.stage.announce(&self.visitor);
         self.fits("announce");
         assert_eq!(self.status(), OPEN);
-        self.pass(20);
-        assert_eq!(self.status(), CLOSING);
-        self.pass(10);
-        assert_eq!(self.status(), WAITING_FOR_PRICE);
         self.pass(5);
-        self.stage.publish(&self.visitor);
-        self.fits("publish");
+        self.stage.change_one(&self.visitor);
+        self.fits("change one");
+        assert_eq!(self.stage.look(&self.visitor).guarded.price, 0);
+    }
+
+    fn change_other(&self) {
+        self.pass(5);
+        self.stage.change_other(&self.visitor);
+        self.fits("change other");
         assert_eq!(self.status(), READY);
     }
 
@@ -148,103 +167,164 @@ impl Demo<'_> {
 }
 
 #[test]
-fn split() {
-    let d = demo();
+fn the_price_changes_first() {
+    let d = demo(Story::PriceFirst);
     let before = d.stage.look(&d.visitor);
-    assert_eq!(before.plain, before.guarded);
-    assert_eq!(before.plain.collateral, COLLATERAL);
-    assert_eq!(before.plain.debt, LOAN);
-    assert_eq!(before.cash, 2 * LOAN);
+    assert_eq!(before.careful, before.guarded);
+    assert_eq!(before.careful.price, SHARE_BEFORE);
+    assert_eq!(before.careful.collateral, COLLATERAL);
+    assert_eq!(before.careful.debt, LOAN);
 
-    d.split(4, 1);
+    d.change_one();
+    assert_eq!(d.status(), NEW_PRICE);
     let outcome = d.strike();
-    assert_eq!((outcome.plain, outcome.guarded), (0, NO_PRICE));
+    assert_eq!((outcome.careful, outcome.guarded), (0, NO_PRICE));
     let after = d.stage.look(&d.visitor);
-    assert!(after.plain.in_liquidation);
+    assert!(after.careful.in_liquidation);
     assert!(!after.guarded.in_liquidation);
-    assert_eq!(after.plain.price, 100 * UNIT);
-    assert_eq!(after.guarded.price, 0);
+    assert_eq!(after.careful.price, SHARE_AFTER);
 
+    d.change_other();
     d.reopen();
     assert_eq!(d.strike().guarded, HEALTHY_LOAN);
-    let price = d.stage.look(&d.visitor).guarded.price;
-    assert_eq!(price, 400 * UNIT);
+    let view = d.stage.look(&d.visitor);
+    assert_eq!(view.guarded.price, 8 * SHARE_AFTER);
+    // Right again, and too late.
+    assert_eq!(view.careful.price, 8 * SHARE_AFTER);
+    assert!(view.careful.in_liquidation);
 
-    // Back to normal: the guarded pool lends again, and the plain one turns its borrower away.
+    // Back to normal: the guarded pool lends again, and the careful one turns its borrower away.
     let ordinary = d.borrow();
-    assert_eq!((ordinary.plain, ordinary.guarded), (IN_LIQUIDATION, 0));
+    assert_eq!((ordinary.careful, ordinary.guarded), (IN_LIQUIDATION, 0));
     let debt = d.stage.look(&d.visitor).guarded.debt;
-    assert!((2_500 * UNIT..2_501 * UNIT).contains(&debt));
+    assert!((4_500 * UNIT..4_501 * UNIT).contains(&debt));
+}
+
+#[test]
+fn the_share_count_changes_first() {
+    let d = demo(Story::CountFirst);
+    d.change_one();
+    assert_eq!(d.status(), VALUE_MOVED);
+    let price = d.stage.look(&d.visitor).careful.price;
+    assert_eq!(price, 8 * SHARE_BEFORE);
+    let outcome = d.strike();
+    assert_eq!((outcome.careful, outcome.guarded), (0, NO_PRICE));
+
+    d.change_other();
+    d.reopen();
+    assert_eq!(
+        d.strike(),
+        Outcome {
+            careful: NOT_ENOUGH_COLLATERAL,
+            guarded: NOT_ENOUGH_COLLATERAL
+        }
+    );
+    let after = d.stage.look(&d.visitor);
+    // $24,000 of debt against $7,192.80 of stock.
+    assert!(after.careful.debt >= 24_000 * UNIT);
+    assert_eq!(after.careful.price * 10, 71_928 * UNIT / 10);
+    assert!(after.guarded.debt < 4_001 * UNIT);
+    assert_eq!(d.borrow().guarded, 0);
+}
+
+/// A price guard takes a crash for a wrong price, and its pool cannot liquidate.
+#[test]
+fn a_real_crash_goes_through() {
+    let d = demo(Story::Crash);
+    let before = d.stage.look(&d.visitor);
+    assert_eq!(before.careful, before.guarded);
+    assert_eq!(before.careful.price, CRASH_BEFORE);
+    assert_eq!(before.careful.debt, CRASH_LOAN);
+
+    d.pass(5);
+    d.stage.change_one(&d.visitor);
+    d.fits("crash");
+    let crashed = d.stage.look(&d.visitor);
+    assert_eq!(
+        (crashed.careful.price, crashed.guarded.price),
+        (0, CRASH_OPEN)
+    );
+    assert_eq!(crashed.oracle_status, OPEN);
+    let outcome = d.strike();
+    assert_eq!((outcome.careful, outcome.guarded), (NO_PRICE, 0));
+
+    d.pass(5);
+    d.stage.change_other(&d.visitor);
+    let outcome = d.strike();
+    assert_eq!(
+        (outcome.careful, outcome.guarded),
+        (NO_PRICE, IN_LIQUIDATION)
+    );
+    let after = d.stage.look(&d.visitor);
+    assert_eq!((after.careful.price, after.guarded.price), (0, CRASH_LOW));
+    assert!(!after.careful.in_liquidation && after.guarded.in_liquidation);
+}
+
+#[test]
+fn nobody_announces_a_crash() {
+    let d = demo(Story::Crash);
+    let wrong = Err(Ok(StageError::WrongStep.into()));
+    assert_eq!(d.stage.try_announce(&d.visitor), wrong);
+    assert_eq!(d.stage.try_change_other(&d.visitor), wrong);
 }
 
 #[test]
 fn an_ordinary_loan_has_to_wait_for_the_check() {
-    let d = demo();
-    assert_eq!(
-        d.borrow(),
-        Outcome {
-            plain: 0,
-            guarded: 0
-        }
-    );
-    d.split(4, 1);
+    let d = demo(Story::PriceFirst);
+    let (careful, guarded) = (0, 0);
+    assert_eq!(d.borrow(), Outcome { careful, guarded });
+    d.change_one();
     assert_eq!(d.borrow().guarded, NO_PRICE);
-    d.reopen();
-    let price = d.stage.look(&d.visitor).guarded.price;
-    assert_eq!(price, 400 * UNIT);
 }
 
 #[test]
-fn reverse_split() {
-    let d = demo();
-    d.split(1, 10);
-    let outcome = d.strike();
-    assert_eq!((outcome.plain, outcome.guarded), (0, NO_PRICE));
-    d.reopen();
-    assert_eq!(d.strike().guarded, NOT_ENOUGH_COLLATERAL);
-    let after = d.stage.look(&d.visitor);
-    assert!(after.plain.debt >= 22_000 * UNIT);
-    assert!(after.guarded.debt < 2_001 * UNIT);
-    assert_eq!(d.borrow().guarded, 0);
-}
-
-#[test]
-fn one_wallet_can_play_both_stories() {
-    let d = demo();
+fn one_wallet_can_play_every_story() {
+    let d = demo(Story::PriceFirst);
     let first = d.stage.scene(&d.visitor).unwrap();
-    d.split(4, 1);
+    d.change_one();
     d.strike();
 
-    let second = d.stage.open(&d.visitor);
+    let second = d.stage.open(&d.visitor, &Story::CountFirst);
     d.fits("open again");
-    assert_ne!(first.stock, second.stock);
+    assert_ne!(first.usd, second.usd);
     assert_ne!(first.guarded, second.guarded);
     let fresh = d.stage.look(&d.visitor);
-    assert_eq!(fresh.plain, fresh.guarded);
-    assert_eq!((fresh.plain.debt, fresh.cash), (LOAN, 2 * LOAN));
-    assert_eq!(fresh.effective_at, 0);
+    assert_eq!(fresh.careful, fresh.guarded);
+    assert_eq!(fresh.careful.debt, LOAN);
 
-    d.split(1, 10);
+    d.change_one();
     assert_eq!(d.strike().guarded, NO_PRICE);
+    d.change_other();
     d.reopen();
     assert_eq!(d.strike().guarded, NOT_ENOUGH_COLLATERAL);
 }
 
 #[test]
 fn nobody_can_play_for_someone_else() {
-    let d = demo();
+    let d = demo(Story::PriceFirst);
     d.e.mock_auths(&[]);
-    assert!(d.stage.try_open(&d.visitor).is_err());
-    assert!(d.stage.try_announce(&d.visitor, &4, &1, &30).is_err());
-    assert!(d.stage.try_publish(&d.visitor).is_err());
+    assert!(d.stage.try_open(&d.visitor, &Story::PriceFirst).is_err());
+    assert!(d.stage.try_announce(&d.visitor).is_err());
     assert!(d.stage.try_strike(&d.visitor).is_err());
     assert!(d.stage.try_borrow(&d.visitor, &UNIT).is_err());
+    d.e.mock_all_auths();
+    d.stage.announce(&d.visitor);
+    d.e.mock_auths(&[]);
+    assert!(d.stage.try_change_one(&d.visitor).is_err());
+    d.e.mock_all_auths();
+    d.stage.change_one(&d.visitor);
+    d.e.mock_auths(&[]);
+    assert!(d.stage.try_change_other(&d.visitor).is_err());
 }
 
 #[test]
 fn steps_in_the_wrong_order_are_refused() {
-    let d = demo();
-    assert!(d.stage.try_publish(&d.visitor).is_err());
-    assert!(d.stage.try_strike(&d.visitor).is_err());
+    let d = demo(Story::PriceFirst);
+    let wrong = Err(Ok(StageError::WrongStep.into()));
+    assert_eq!(d.stage.try_change_one(&d.visitor), wrong);
+    assert_eq!(d.stage.try_change_other(&d.visitor), wrong);
+    d.stage.announce(&d.visitor);
+    assert_eq!(d.stage.try_announce(&d.visitor), wrong);
+    assert_eq!(d.stage.try_change_other(&d.visitor), wrong);
     assert!(d.stage.try_look(&Address::generate(&d.e)).is_err());
 }

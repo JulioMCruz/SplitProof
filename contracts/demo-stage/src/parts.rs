@@ -1,7 +1,7 @@
 //! The calls the stage makes to the contracts it puts together.
 #![allow(dead_code)]
 
-use soroban_sdk::{contractclient, contracttype, Address, Env, MuxedAddress, Symbol, Val};
+use soroban_sdk::{contractclient, contracttype, Address, Env, String, Symbol, Val, Vec};
 
 /// Blend v2's lending pool, imported from the contract deployed on Stellar.
 #[allow(clippy::too_many_arguments)]
@@ -24,23 +24,10 @@ pub struct PriceData {
 }
 
 #[contracttype]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[repr(u32)]
-pub enum ActionKind {
-    Split = 0,
-    Dividend = 1,
-}
-
-#[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Action {
-    pub id: u32,
-    pub kind: ActionKind,
-    pub num: u32,
-    pub den: u32,
-    pub before: i128,
-    pub after: i128,
-    pub effective_at: u64,
+pub enum Source {
+    Token,
+    Registry(Address),
 }
 
 #[contracttype]
@@ -50,6 +37,8 @@ pub struct Rules {
     pub max_move_bps: u32,
     pub max_price_age: u64,
     pub max_mark_age: u64,
+    pub max_count_age: u64,
+    pub watch_for: u64,
 }
 
 #[contracttype]
@@ -59,14 +48,44 @@ pub struct Expected {
     pub price: i128,
 }
 
-#[contractclient(name = "TokenClient")]
-pub trait Token {
-    fn mint(e: Env, to: MuxedAddress, amount: i128);
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Count {
+    pub before: i128,
+    pub after: i128,
+    pub effective_at: u64,
+    pub origin: String,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Report {
+    pub token: Address,
+    pub count: Count,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ShareInfo {
+    pub multiplier: i128,
+    pub action_id: u32,
+    pub effective_at: u64,
+    pub next_action_id: u32,
+    pub next_multiplier: i128,
+    pub next_effective_at: u64,
+    pub checked_at: u64,
+}
+
+#[contractclient(name = "DollarClient")]
+pub trait Dollar {
+    fn mint(e: Env, to: Address, amount: i128);
     fn balance(e: Env, id: Address) -> i128;
-    fn announce(e: Env, kind: ActionKind, num: u32, den: u32, effective_at: u64) -> Action;
-    fn multiplier(e: Env) -> i128;
-    fn last_action(e: Env) -> Option<Action>;
-    fn next_action(e: Env) -> Option<Action>;
+}
+
+#[contractclient(name = "RegistryClient")]
+pub trait Registry {
+    fn report(e: Env, reporter: Address, reports: Vec<Report>);
+    fn share_info_of(e: Env, token: Address) -> ShareInfo;
 }
 
 #[contractclient(name = "FeedClient")]
@@ -81,6 +100,7 @@ pub trait Oracle {
         e: Env,
         token: Address,
         feed_asset: Asset,
+        source: Source,
         rules: Rules,
         expected: Expected,
     ) -> PriceData;
