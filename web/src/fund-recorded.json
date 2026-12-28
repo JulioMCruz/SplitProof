@@ -98,118 +98,213 @@
   "cases": {
     "crash": [
       {
-        "hash": "1afa103fdbd03e16dbb7b934b2af1e02eea1b9269dd13b2470a757da70593b2f",
+        "hash": "092dc0a9826694051cc691ce35d20a1c60973cd1efd9ec9d552030b61a941102",
         "name": "Approval"
       },
       {
-        "hash": "7efb2dc048d2530d8e55634e44d1c9789f0502956b76de611cdd1a6545eadc2f",
+        "hash": "b893d123673d874e6db2dbcfcddc857f92c6215939c9a75ce8977cba0896a932",
         "name": "Loan"
       },
       {
-        "hash": "de217a0cdbbdd2b33aa0e5d7d4893b16433b08df352ab418b8ead698fbf77673",
+        "hash": "3f6f022112cdf0d6d48b94cdd76e0aeba68330067ec7a549a97a79e40912e631",
         "name": "Fall"
       },
       {
-        "hash": "8ed72295dac2de62632b3e7182c06ebb37bf058076b4c41e446cd20711b60fa6",
+        "hash": "8e7df34e3e7f7d7c6d240d640e4b43d90cc53e1c2774dfba8c457eb0866f00db",
         "name": "Liquidation"
       }
     ],
     "mismatch": [
       {
-        "hash": "28bd7c419c38212f09b827bc5f65f0c580fe26fe5fc062ac86e6b26d19a0af69",
+        "hash": "432b32b68b3c678e9ab60c898a95b9aab14ca4c5016c5e485736e696e8aa4f51",
         "name": "Approval"
       },
       {
-        "hash": "12959a8d1d50338842e1eae624479b727ba699452ca3f26b68a2962368a8841b",
+        "hash": "21268ab8bd6dc4b112542f5cb45d6971a5d94e78a986cb907f5ce0d92ca8fa28",
         "name": "Loan"
       },
       {
-        "hash": "70b26ae866656cb1df5d72c81ed2687580fd8b3bb6977df59954025a0d5bc90f",
+        "hash": "b206d7297addadc5ac57ebfb0157351da5c2e9c57ebc1a8d63dd21dacf9c88c0",
         "name": "Announcement"
       },
       {
-        "hash": "ee4042de310353b9a7cf1a0fccee175c5415e6bf384ac10f95d7db288129a898",
+        "hash": "9eaa53afcf0c3a5537f29a622ab5381c6fc1c7d7d4cab03b110fb5b9422ff1a5",
         "name": "Fall"
       },
       {
-        "hash": "cf1bf1a4c428a119aaf6d1f25e9f2200e148a0ba1d841a7e553daf74afcce503",
+        "hash": "b4d7ce85b875b22528537430ef9ff3495f305135cc57ad1e7c4ba5fb10e92fc2",
         "name": "Liquidation"
       },
       {
-        "hash": "f3b2ad79ac1cee3b06755d8678c74eebb99673187e387ea20bbc632952693b3c",
+        "hash": "7916d843358d3fafa50fa81c406982e1d29d5926f3babbee07e7f6b28aa2aaac",
         "name": "Dividend"
       },
       {
-        "hash": "de23fb9472c7e6c7a266b4467e124febaa44f7f912fe5e094fe886033992b0c9",
+        "hash": "1923d5f7156341c188bc1d1261d3ee5877c189f2229dc1e545b513ea47079a12",
         "name": "Liquidation"
       },
       {
-        "hash": "e93b0d36af44bc9427c83e9e3cc773a7032bdf8e038676fd0cd14b7b14e972a9",
+        "hash": "5d7b1dfba68cbc7f94027917e742fdf835d98e1f75f38670cd95ba8c33354ed1",
         "name": "Pay back"
       }
     ],
     "dividend": [
       {
-        "hash": "f40a8799664adc54e58421103bc67dd12f3635e717fa0c8b7d33a1f14ed82d92",
+        "hash": "abaead62db099469e1cae07c0459a39cbe70dbdbdc3a6240ad5895fd98feb4ae",
         "name": "Approval"
       },
       {
-        "hash": "f8a354bd05c291997a5579e9f36eff53271a0ed06ecc505595f2d3ca1ce63d7a",
+        "hash": "25cb1c73625a8decb7d4e7ecd5cf377707bba1d6d1799562d2d2bbb663b46030",
         "name": "Loan"
       },
       {
-        "hash": "198690e8eb7fd7cc49d36e26cc677e53ef91e335594d98fee045e2466ee3ac21",
+        "hash": "e9f993c9326a1bbb65de2dd268b3824cab643d7667798566b3914ef647c4e6e0",
+        "name": "Approval",
+        "side": "plain"
+      },
+      {
+        "hash": "48477650bbcd623c8e0c6e997f14db8ef9242b691e3517f58c8c6b8444868390",
+        "name": "Pool approved",
+        "side": "plain"
+      },
+      {
+        "hash": "08c2854e3b47d515dd2b9f8c46974858e76a056e886a076d2813fa691a4b5cd9",
+        "name": "Loan",
+        "side": "plain"
+      },
+      {
+        "hash": "c187750c0cffbe0d7a9a3526b36623d486c04ab2dcb3e3657acf316d58c8dcad",
         "name": "Announcement"
       },
       {
-        "hash": "872ad2e827595e4bce45a676fa220ddb9df02e32478a50c1e928abf0850dbe98",
+        "hash": "4aef53fa2dc83f7a04e56986cf60672d64174955b9187e74aee73a71497f93b8",
         "name": "Fall"
       },
       {
-        "hash": "3ac9475448853f4398b9673f42007889e693e61f7d69f3e7830fde0e2fa9065f",
+        "hash": "e163edf1a054926ed57369a1cc0497e4e50722c449ac6f2cc0e2708e2b78e6d8",
         "name": "Liquidation"
       },
       {
-        "hash": "f7851f59db2caff2e56f7ff1474961204df73079d5cf04eabf53f0e3824ce60d",
+        "hash": "dc360bec08d67ff174c81e3fbf5bdd72a3a1055fa1e9faf09e75dc07c583c272",
+        "name": "Liquidation",
+        "side": "plain"
+      },
+      {
+        "hash": "001b22d3478366c866acc95e708b25936eec01e16d8514cf00bf8dfc72cc3ad4",
         "name": "Dividend"
       },
       {
-        "hash": "9c454aed2bfa26d723ec5143c70ff39aa1bc160743438346194525b48d3c3d68",
+        "hash": "34cf969792eebe62d0a507db5ba19ea795fbe49aeb06e326c8fef1df9cf5b9aa",
         "name": "New price"
       },
       {
-        "hash": "bd31a9f2e3e6c8ef1a3d2dccbc7a985bc2754e11918d093c45839c0496e8703f",
+        "hash": "904ef35d6c189a4739201de2f5f9799928df019646e6bf44d5b6ab38b248a947",
         "name": "Liquidation"
       },
       {
-        "hash": "66b99edc2c20dadf5d8ff3c6edb999cce8c78a4d8210d9091168c761f4234a95",
+        "hash": "07097b9f6f1384cde928b82c5b850bf5f774d82de5e27c0291f8331709885b9b",
         "name": "Pay back"
       }
     ]
   },
   "days": {
-    "mismatch": {
-      "vault": "CDZZ6GKZI7CRGHNET44E73R4NWXABGBWFU5HK24RMYWKQPALUO4SNVRE",
-      "oracle": "CALUJHIUZNEMZ22KRDDS7HBNTRASKY3LW6UHOAUXQP67NEOOAHATSL65",
-      "guarded": "CABVEDSLGQN5CZYLKT6V4CYGEPLNB34LTD6EE6FCYSNIQXASW6O7OKCK",
+    "crash": {
+      "vault": "CCKGMMWC2JTEVNK26EURDUPZQ5NF5GFGQPZADJIWHIZGRAAAGZUUZN42",
+      "oracle": "CB5RWDX3YFHI5IPQWJLJWAZDBLDBEUVOI7ECLPYGJ5N7NPRS2CNYAHTY",
+      "guarded": "CBNONWOXVZGXKOTRJQYV3VDFZY2GWON7R4XJFBU4PMOJRFS5J4ZIGZ2L",
       "borrowers": {
-        "vault": "GBMHTAZFFRV427AFWA7YUAR4QTKSP5YB276Z3LDUDTIWIP6D3YDXFTBU"
+        "vault": "GAA54GPF22OWU5BBLIWYFMJGXK53B4BIWSHOY6JTJ3ACOZLJKM4OQEB2"
       }
     },
     "dividend": {
-      "vault": "CD2FRTLSXEBN3O72GF4KSWVUHM6MPHWBDWEZFZJ2GNA44M3WK3VBSDWZ",
-      "oracle": "CB3YDSNK5YNFYUBAT7OSNHWSKGGDSSLKO36LLUIHCLMLBH7GHHADPNCN",
-      "guarded": "CDHAOMGZXYWGP44ECN2NO27TYRDZLO2GO4BQ6NRRZ6PLGDGFRYLFNBRG",
+      "vault": "CDUIOFVAKK74TKJ4GZKEY2FTDNVV5CGRHHXWM3TWTR65N4AMJRU3QKL3",
+      "oracle": "CDHAH2LQ3AGQA3INXLQICWRK5IUN2I34KIXO4XYCH22XUMF3I7GENF5J",
+      "guarded": "CBREGR5EZVNN3VRKQBMHTGK5SEZIIS43FLPTYCINS47VLRU6CS5L6ODM",
+      "plain": "CBEC22VIWWADADVBAZYPKQXRUHH4K6QH7CUTL3JLUD74Z5BD6WD2ECK5",
       "borrowers": {
-        "vault": "GCDME54S6YP4DIHBU3ZH6E47FVQYNDXING7LL5OCZ6SI2XMWPW3E2IMR"
+        "plain": "GCLUFCOFBHWM77HDF6GEVK6BXXF6WITYQPQRZGYQWZUSEA67XZJ45OEF",
+        "vault": "GCRIMKFBURP5IAZAXVEVLHJOHPTMLUJIUPRR6XHH5RH6YX2V6ZVUKQXW"
       }
     },
-    "crash": {
-      "vault": "CDEPBTLK44UZS3KSIA6AVSCVBPYIM2Q5P7H2I3WMQEAM66YIS77AB2F5",
-      "oracle": "CBY2FPFGDJ6HH3ENXYHEQ7DSPSCRG56VNIQEEUR2V4OLVTOTRAHCLCQY",
-      "guarded": "CBGZUSXNSZ7VLGAQXSM7SOXMVH6LFRHDEIFZER6D7EJGYZ5VOVWDC4NH",
+    "mismatch": {
+      "vault": "CDZVFHCCVFQ5IY64TJTI64BWF2IUEZKCJCS44QRROOUDFZKNEQCXNXXO",
+      "oracle": "CCNSMZBWWMU7NWVEZOGQHH3PDG2YIOIGGZ27CTJ4XBL7KS4IGXYGCCDJ",
+      "guarded": "CA7K4W5EXD4CZH3HIIQPXJK3XP3ZA6KACIWS2SPRO4HSJSVYTZQJLOQD",
       "borrowers": {
-        "vault": "GBVT7DVH7SBJMW3MWAENDRHK3YSVPAXK5IOA7XVAFFNVROV5N2XR4ZJD"
+        "vault": "GC3OXWB5BTH4ZEZRTRIBFYIXGQO7AILK3VRZUWXPT6WOT4I6U3ZLNAT4"
+      }
+    }
+  },
+  "liquidation": {
+    "date": "2026-12-28",
+    "contracts": {
+      "vault": "CA6JOVU3FSJIE72NVXERDAWR2YD4AD3P5Y5X3JOJK7EF2W3JAHSQJGHZ",
+      "oracle": "CDTB6NZR2QKKKEUBCYEA6GM5G5QNI2HKQE6BYC2JJFJNCJWL5NHG3XWD",
+      "guarded": "CBULTSMHTRKHJSQNZSY3PLYF2HP766RUW4LMUWON5X7XD6UBYIJXHGVW",
+      "borrower": "GBBLM35Z3MYJ2NG3ZVWXOIZQSA4PYFD4RGXXOTXADIQTFMIHYQMDREDJ",
+      "liquidator": "GCKIBXQCPYPE73JDCESACRSPX4CI7MQ2I6X73UUJNMGYHUAPTDUXX7WH",
+      "lender": "GAC6MVEWPGU33SDV2HNT2X6WVPXIH2USUJTHYFXW6A3ZGEXGABPQBGF7"
+    },
+    "receipts": [
+      {
+        "hash": "ae136f5d1fd7916dc25386a8b9847966f791d1d022289f141c0ed35d13b964cf",
+        "name": "Approval"
+      },
+      {
+        "hash": "81a5ca9d8b44385d391a9187f7bc29af486a680af2f63f7670c167b254341431",
+        "name": "Liquidator approved"
+      },
+      {
+        "hash": "cce1e078ad82245a88900c8e855f64a93466b6e0223698d1f862e409442d94dc",
+        "name": "Loan"
+      },
+      {
+        "hash": "0f09f14cd841e12e2f03f3eb2cefc2aef5f1bbf04ffa2c5a618c90dcf072d95b",
+        "name": "Fall"
+      },
+      {
+        "hash": "859e3ffde124c42039f6500b318fbe48be8695afcb3452de3fd4d0abe19fcb4f",
+        "name": "Sale"
+      },
+      {
+        "hash": "9d2737632ada39f9b268375d7b613f7dcf879d61433e7ffceaeb3ce6ba1fadf9",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "50f8e1f2f3eb71db8494d22d0794ce1c949abf580ff5673c3882e3fc89b2f0b2",
+        "name": "Shares"
+      },
+      {
+        "hash": "6a02e722009641a1bf5a3167f8f63c83d00d5f5fcb205c1245a09ba82b6dd20e",
+        "name": "Pay back"
+      },
+      {
+        "hash": "64ed63a1aba22fde59e7554e4865559833cb1b02d1b94e82587b1f225165c990",
+        "name": "Way home"
+      },
+      {
+        "hash": "afacb06d861d443f171be0b2539ff1a07ada1bcbf0cdad3cdb26ea2be43fa79f",
+        "name": "Lender"
+      }
+    ],
+    "ending": {
+      "borrower": {
+        "shares": 232.344436,
+        "tokens": 0,
+        "dollars": 6009.9819996,
+        "debts": 0,
+        "collaterals": 0
+      },
+      "liquidator": {
+        "shares": 767.655464,
+        "tokens": 0,
+        "dollars": 99.9730708
+      },
+      "lender": {
+        "dollars": 10700.0404365
+      },
+      "vault": {
+        "shares": 0.0001
       }
     }
   }

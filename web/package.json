@@ -25,6 +25,7 @@
     "approval": "node src/approval.ts",
     "dividend": "node src/dividend.ts",
     "fund-day": "node src/fund-day.ts",
+    "liquidation": "node src/liquidation.ts",
     "verify": "node src/verify.ts"
   },
   "dependencies": {

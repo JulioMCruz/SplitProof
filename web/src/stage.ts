@@ -6,6 +6,7 @@ import {
   Contract,
   Keypair,
   Networks,
+  Operation,
   type Transaction,
   TransactionBuilder,
   nativeToScVal,
@@ -195,7 +196,7 @@ export async function look(visitor: Visitor): Promise<View> {
 const READER = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
 export async function read(contract: string, method: string, args: xdr.ScVal[]) {
-  const tx = assemble(new Account(READER, "0"), contract, method, args);
+  const tx = assemble(new Account(READER, "0"), invoke(contract, method, args));
   const result = await server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(result) || !result.result) {
     throw new StageError(`Could not read "${method}" from Stellar testnet.`);
@@ -240,24 +241,49 @@ export const shares = (value: bigint) => Number((value * 1_000_000n) / ONE_SHARE
 const u32 = (value: number) => nativeToScVal(value, { type: "u32" });
 const account = (visitor: Visitor) => new Address(visitor.address).toScVal();
 
-const assemble = (source: Account, contract: string, method: string, args: xdr.ScVal[]) =>
+const assemble = (source: Account, operation: xdr.Operation) =>
   new TransactionBuilder(source, { fee: BID, networkPassphrase: Networks.TESTNET })
-    .addOperation(new Contract(contract).call(method, ...args))
+    .addOperation(operation)
     .setTimeout(TIME_TO_SIGN)
     .build();
+const invoke = (contract: string, method: string, args: xdr.ScVal[]) =>
+  new Contract(contract).call(method, ...args);
 
-/**
- * Send one call. After a problem, the same call by the same visitor picks up the transaction already
- * signed for as long as it can still land, so trying again never does a step twice.
- */
-export async function send<T>(
+/** Send one call. */
+export const send = <T>(
   visitor: Visitor,
   contract: string,
   method: string,
   args: xdr.ScVal[],
   asks = true,
+): Promise<Sent<T>> => transact(visitor, method, invoke(contract, method, args), asks);
+
+/** A new contract from code that is on the network already. The answer is its address. */
+export const create = (visitor: Visitor, wasm: string, args: xdr.ScVal[], salt: Uint8Array): Promise<Sent<string>> =>
+  transact(
+    visitor,
+    "create",
+    Operation.createCustomContract({
+      address: new Address(visitor.address),
+      wasmHash: bytes(wasm),
+      constructorArgs: args,
+      salt,
+    }),
+  );
+
+const bytes = (hex: string) => Uint8Array.from(hex.match(/../g)!, (byte) => parseInt(byte, 16));
+
+/**
+ * Send one operation. After a problem, the same one by the same visitor picks up the transaction already
+ * signed for as long as it can still land, so trying again never does a step twice.
+ */
+async function transact<T>(
+  visitor: Visitor,
+  method: string,
+  operation: xdr.Operation,
+  asks = true,
 ): Promise<Sent<T>> {
-  const call = [contract, method, ...args.map((arg) => arg.toXDR("base64"))].join();
+  const call = operation.toXDR("base64");
   const before = pending.get(visitor);
   let tx = before?.call === call ? before.tx : null;
   if (tx) {
@@ -266,7 +292,7 @@ export async function send<T>(
     if (seen.status === rpc.Api.GetTransactionStatus.FAILED || expired(tx, seen)) tx = null;
   }
   if (!tx) {
-    const draft = assemble(await server.getAccount(visitor.address), contract, method, args);
+    const draft = assemble(await server.getAccount(visitor.address), operation);
     const prepared = await server.prepareTransaction(draft).catch(() => {
       throw new StageError(`Stellar testnet refused the "${method}" step.`);
     });
@@ -299,7 +325,7 @@ export async function refusal(
   method: string,
   args: xdr.ScVal[],
 ): Promise<Answer | null> {
-  const draft = assemble(await server.getAccount(visitor.address), contract, method, args);
+  const draft = assemble(await server.getAccount(visitor.address), invoke(contract, method, args));
   const result = await server.simulateTransaction(draft);
   if (!rpc.Api.isSimulationError(result)) return null;
   return answer(Number(/Error\(Contract, #(\d+)\)/.exec(result.error)?.[1] ?? 2));
@@ -347,9 +373,14 @@ function asksOnlyFor(tx: Transaction, asks: boolean): boolean {
   if (!asks) return auth.length === 0;
   const [entry] = auth;
   const root = entry?.rootInvocation.function;
+  if (auth.length !== 1 || entry?.credentials.type !== "sorobanCredentialsSourceAccount") return false;
+  if (func.type === "hostFunctionTypeCreateContractV2") {
+    return (
+      root?.type === "sorobanAuthorizedFunctionTypeCreateContractV2HostFn" &&
+      root.createContractV2HostFn.toXDR("base64") === func.createContractV2.toXDR("base64")
+    );
+  }
   return (
-    auth.length === 1 &&
-    entry?.credentials.type === "sorobanCredentialsSourceAccount" &&
     root?.type === "sorobanAuthorizedFunctionTypeContractFn" &&
     func.type === "hostFunctionTypeInvokeContract" &&
     root.contractFn.toXDR("base64") === func.invokeContract.toXDR("base64")
