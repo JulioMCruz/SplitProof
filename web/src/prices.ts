@@ -16,7 +16,7 @@ import {
 import { decodePaymentResponseHeader, wrapFetchWithPaymentFromConfig } from "@x402/fetch";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
-import { EXPLORER, UNIT, ensureFunded, send, type Visitor } from "./stage.ts";
+import { EXPLORER, UNIT, ensureFunded, patiently, send, type Visitor } from "./stage.ts";
 import {
   LIVE_FEED,
   REGISTRY,
@@ -107,11 +107,11 @@ function post(prices: Price[]) {
 const listings = process.argv.includes("--listings");
 const say = (line: string) => (listings ? console.error(line) : console.log(line));
 
-await ensureFunded(visitor);
+await patiently(() => ensureFunded(visitor));
 await getDollars();
 const { prices, receipt } = await buy();
 say(`Bought ${prices.length} prices from ${PRICE_FEED} for $0.01: ${EXPLORER}/tx/${receipt}`);
-const posted = await post(prices);
+const posted = await patiently(() => post(prices));
 say(`Posted ${posted.value} of them to Stellar: ${EXPLORER}/tx/${posted.hash}\n`);
 
 const counts = await fromRegistry();

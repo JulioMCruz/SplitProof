@@ -3,7 +3,7 @@
 
 import { Address, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { UNIT, read, shares } from "./stage.ts";
+import { UNIT, patiently, read, shares } from "./stage.ts";
 import list from "./stocks.json" with { type: "json" };
 
 export const REGISTRY = deployment.registry;
@@ -26,7 +26,7 @@ export type Count = { now: bigint; next: bigint; effectiveAt: number };
 
 export async function fromRegistry(): Promise<(Count & { checkedAt: number })[]> {
   const tokens = xdr.ScVal.scvVec(STOCKS.map(({ stellar }) => new Address(stellar).toScVal()));
-  const infos = await read(REGISTRY, "share_infos", [tokens]);
+  const infos = await patiently(() => read(REGISTRY, "share_infos", [tokens]));
   return infos.map((info: Record<string, bigint>) => ({
     now: info.multiplier,
     next: info.next_multiplier || info.multiplier,
@@ -68,7 +68,8 @@ const BATCH = 8;
 async function inBatches<T>(stocks: Stock[], ask: (stock: Stock) => Promise<T>): Promise<T[]> {
   const answers: T[] = [];
   for (let start = 0; start < stocks.length; start += BATCH) {
-    answers.push(...(await Promise.all(stocks.slice(start, start + BATCH).map(ask))));
+    const batch = stocks.slice(start, start + BATCH);
+    answers.push(...(await Promise.all(batch.map((stock) => patiently(() => ask(stock))))));
   }
   return answers;
 }

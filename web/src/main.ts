@@ -327,7 +327,7 @@ function row(step: Step, index: number, one: Frame | undefined): HTMLTableRowEle
 
 /** The stocks whose tokens stopped standing for one share, and what SplitProof says one is worth. */
 async function showStocks() {
-  const counts = await patiently(fromRegistry).catch(() => null);
+  const counts = await fromRegistry().catch(() => null);
   if (!counts) {
     setText($("stocks-say"), "The registry on Stellar testnet did not answer. Reload to try again.");
     return;
@@ -348,7 +348,7 @@ async function showStocks() {
   });
   $("stocks").replaceChildren(...cells.map(({ item }) => item));
 
-  const values = await patiently(() => fromSplitProof(moved)).catch(() => []);
+  const values = await fromSplitProof(moved).catch(() => []);
   cells.forEach(({ value }, index) => {
     const answer = values[index];
     value.textContent = answer ? usd(answer.dollars) : "no price";

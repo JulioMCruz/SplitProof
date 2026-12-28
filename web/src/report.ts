@@ -2,7 +2,7 @@
 // `npm run report`. REPORTER_SECRET has to belong to one of its reporters.
 
 import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { EXPLORER, send, type Visitor } from "./stage.ts";
+import { EXPLORER, patiently, send, type Visitor } from "./stage.ts";
 import { REGISTRY, STOCKS, fromRobinhoodChain } from "./stocks.ts";
 
 const secret = process.env.REPORTER_SECRET;
@@ -41,8 +41,6 @@ const reports = STOCKS.map(({ stellar, origin }, index) => {
   );
 });
 
-const { hash } = await send(reporter, REGISTRY, "report", [
-  new Address(reporter.address).toScVal(),
-  xdr.ScVal.scvVec(reports),
-]);
+const args = [new Address(reporter.address).toScVal(), xdr.ScVal.scvVec(reports)];
+const { hash } = await patiently(() => send(reporter, REGISTRY, "report", args));
 console.log(`Reported ${reports.length} share counts: ${EXPLORER}/tx/${hash}`);
