@@ -117,6 +117,44 @@
         </table>
       </section>
 
+      <section class="day">
+        <div class="heading">
+          <h2>The day it really happened</h2>
+          <p>November 20, 2026, in UTC</p>
+        </div>
+        <p>
+          When SanDisk split, people already borrowed against these stocks on Robinhood Chain. The
+          issuer <a href="https://robinhoodchain.blockscout.com/tx/0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528">stopped the price by hand</a> and
+          <a href="https://robinhoodchain.blockscout.com/tx/0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e">started it again by hand</a>. On Stellar nobody has that job. SplitProof
+          puts it in a contract.
+        </p>
+        <div class="hours" aria-hidden="true">
+          <p class="split">The split, 14:30</p>
+          <p class="hand"><b>By hand</b> no price for 12 h 18 min</p>
+          <p class="contract"><b>SplitProof</b> 6 h</p>
+          <p class="clock"><span>04:00</span><span>08:00</span><span>12:00</span></p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">That day, by hand</th>
+              <th scope="col">SplitProof, with the same trades</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">No price</th><td>02:45 to 15:03</td><td>08:30 to 14:30</td></tr>
+            <tr><th scope="row">Back after the split</th><td>33 min 50 s</td><td>26 s</td></tr>
+            <tr><th scope="row">Who starts it again</th><td>The issuer</td><td>Anyone. The contract checks the numbers</td></tr>
+          </tbody>
+        </table>
+        <p class="note">
+          <code>npm run split-day</code> reads the left side from Robinhood Chain. The right side is
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_day.rs">a test</a>
+          with the 150 real trades around the split and the rules of the pool below.
+        </p>
+      </section>
+
       <section class="who">
         <div class="heading">
           <h2>Who it is for</h2>

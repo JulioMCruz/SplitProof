@@ -403,6 +403,7 @@ header {
 /* Below the demo */
 
 .log,
+.day,
 .who,
 .rules,
 .stocks,
@@ -417,6 +418,71 @@ header {
 
   p {
     color: var(--soft);
+  }
+}
+
+/* One day, from 02:00 to 16:00. An hour is a fourteenth of the width. */
+.hours {
+  --hour: calc(100% / 14);
+
+  border-bottom: 1px solid var(--line);
+  margin: 2.75rem 0 2.5rem;
+  position: relative;
+
+  p {
+    margin-bottom: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  .hand {
+    background: var(--ink);
+    color: var(--page);
+    margin-left: calc(var(--hour) * 0.754);
+    width: calc(var(--hour) * 12.31);
+  }
+
+  .contract {
+    background: var(--grey);
+    margin-left: calc(var(--hour) * 6.5);
+    width: calc(var(--hour) * 6.007);
+  }
+
+  .split {
+    border-right: 2px solid var(--ink);
+    bottom: 0;
+    font-weight: 750;
+    margin: 0;
+    padding: 0 0.5rem 0 0;
+    position: absolute;
+    right: calc(var(--hour) * 1.5);
+    top: -1.75rem;
+  }
+
+  .clock {
+    bottom: -2rem;
+    color: var(--soft);
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  .clock span {
+    position: absolute;
+    translate: -50% -100%;
+
+    &:nth-child(1) {
+      left: calc(var(--hour) * 2);
+    }
+
+    &:nth-child(2) {
+      left: calc(var(--hour) * 6);
+    }
+
+    &:nth-child(3) {
+      left: calc(var(--hour) * 10);
+    }
   }
 }
 
@@ -516,7 +582,7 @@ tbody {
   }
 }
 
-:is(.who, .rules, .stocks, .source, .integration) > p {
+:is(.day, .who, .rules, .stocks, .source, .integration) > p {
   margin-top: 0.875rem;
   max-width: 44rem;
   text-wrap: pretty;

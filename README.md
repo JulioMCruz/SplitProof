@@ -11,11 +11,26 @@ A price oracle for Stellar that keeps loans backed by tokenized stocks correct w
 **[In your browser](https://splitproof-oracle.vercel.app)**, with no wallet and nothing to install. **Run it live** plays the stories on testnet, and **Borrow $100** takes a real loan in the live pool. Or here, with only Node 22.18 or later and no keys:
 
 ```bash
-make demo                      # three stories on testnet, in about a minute
-cd web && npm run loan         # a real loan in a live Blend pool, at today's price
+make demo             # three stories on testnet, in about a minute
+cd web
+npm run loan          # a real loan in a live Blend pool, at today's price
+npm run split-day     # the real day SanDisk split, read from Robinhood Chain
+npm run market        # what people borrow against these stocks there, right now
 ```
 
-Both make their own testnet accounts and print a receipt for every step. `make test` runs the contract tests, and needs Rust and stellar-cli 30.
+The first two make their own testnet accounts and print a receipt for every step. `make test` runs 99 contract tests, among them 294 splits and the real trades of that day. It needs Rust and stellar-cli 30.
+
+## The day it really happened
+
+On November 20, 2026, SanDisk split 8 for 1. On Robinhood Chain, where people borrow against these stocks today, the issuer [stopped the token's price by hand](https://robinhoodchain.blockscout.com/tx/0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528). It [started it again by hand](https://robinhoodchain.blockscout.com/tx/0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e) 12 hours and 18 minutes later. Chainlink, which publishes that price, [describes the step](https://docs.chain.link/data-feeds/tokenized-equity-feeds/robinhood): a big change "requires a scheduled pause window and manual confirmation before unpause".
+
+| | That day, by hand | SplitProof, with the same trades |
+|---|---|---|
+| No price for | 12 h 18 min | 6 h |
+| Back after the split | 33 min 50 s | **26 s** |
+| Who starts it again | The issuer | Anyone. The contract checks the numbers |
+
+Stopping is right. But somebody has to do it, on every network where the token trades, and on Stellar nobody has that job. SplitProof puts it in a contract. The right column is [a test](contracts/oracle/tests/real_day.rs) that goes through the 150 real trades around the split, with the rules of the live pool.
 
 ## Who it is for
 
