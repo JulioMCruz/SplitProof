@@ -64,4 +64,4 @@ cat > "$FILE" <<JSON
 }
 JSON
 cat "$FILE"
-./scripts/report.sh
+./scripts/live.sh
