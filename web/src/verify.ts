@@ -161,7 +161,8 @@ const hashes = new Set(
 const found = await Promise.all([...hashes].map((hash) => get(`transactions/${hash}`)));
 check("every transaction went through", found.every(({ successful }) => successful), `${hashes.size}`);
 
-console.log(wrong ? `\n${wrong} things are wrong.` : "\nEverything matches.");
+const compared = built === running.length ? "" : " Run `make build` first to compare the code in this folder too.";
+console.log(wrong ? `\n${wrong} things are wrong.` : `\nEverything checked matches.${compared}`);
 process.exitCode = wrong ? 1 : 0;
 
 function ADMIN() {

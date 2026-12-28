@@ -125,7 +125,7 @@ export type Shown = Case | "split";
 /** How each day ended, and why. */
 export const CASE: Record<Shown, string> = {
   dividend:
-    "Somebody tries to liquidate the same healthy loan in both. Blend alone only sees the fall, and sells. With SplitProof there is no price until the new shares are there, and then the loan is as safe as before.",
+    "Somebody tries to liquidate the same healthy loan in both. Blend alone only sees the fall, and starts to sell the collateral. With SplitProof there is no price until the new shares are there, and then the loan is as safe as before.",
   crash:
     "Nobody announced a dividend, so SplitProof gives the lower value at once. A liquidator buys a part of the loan, the borrower pays the rest, and the lender gets everything back.",
   mismatch:
@@ -136,8 +136,8 @@ export const CASE: Record<Shown, string> = {
 
 /** Where Blend alone was not run on testnet, why. */
 export const NO_RECEIPT: Partial<Record<Shown, string>> = {
-  crash: "Not run here. A real fall is the same in both, and the tests run it in both.",
-  mismatch: "Not run here. It sees the same fall as on the day of the dividend, and never asks why.",
+  crash: "Expected, and not run on testnet. A real fall is the same in both, and the tests run it in both.",
+  mismatch: "Expected, and not run on testnet. It sees the same fall as with the dividend.",
 };
 
 /** The end of a crash that the visitor runs. The rest of it takes a quarter of an hour. */

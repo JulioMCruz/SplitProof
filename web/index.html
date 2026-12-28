@@ -12,7 +12,7 @@
     <meta property="og:title" content="Borrow against the funds and stocks on Stellar, and keep what they pay you." />
     <meta
       property="og:description"
-      content="In a lending pool, a fund's dividend goes to the pool, and a large one looks like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart."
+      content="In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart."
     />
     <meta property="og:url" content="https://splitproof-oracle.vercel.app/" />
     <meta property="og:image" content="https://splitproof-oracle.vercel.app/cover.jpg" />
@@ -56,8 +56,8 @@
         <div>
           <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
           <p class="lead">
-            In a lending pool, a fund's dividend goes to the pool, and a large one looks like a crash.
-            With SplitProof the dividend stays yours, and the pool can tell them apart.
+            In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks
+            like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart.
           </p>
         </div>
         <div class="night">
@@ -125,8 +125,8 @@
       <section class="part">
         <h2>A dividend or a crash?</h2>
         <p class="lead">
-          On December 26, 2025 a real fund, TECHX, fell 4.75% in a day because it paid a dividend. To
-          a pool, that looks like a crash.
+          On December 26, 2025 a real fund, TECHX, fell 4.75% in a day. A dividend had left its value,
+          to be paid four days later. To a pool, that looks like a crash.
         </p>
         <fieldset class="switch" id="cases">
           <legend>What happened</legend>
@@ -208,8 +208,8 @@
             <p>
               A fund that approves every holder, such as BENJI, has to approve the vault too.
               <a href="https://stellar.expert/explorer/testnet/tx/4ac64486bad37e20cee2602afcc775deb768cca4d6fa34f72a0006ef93a803d6" target="_blank" rel="noreferrer">That takes one transaction.</a>
-              On Stellar's main network, a simulation with the real BENJI accepts it. What is missing is
-              the signature, and
+              On Stellar's main network, a simulation with the real BENJI accepts it. BENJI's issuer has
+              not been asked, and
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ISSUER.md" target="_blank" rel="noreferrer">this page is for whoever decides</a>.
             </p>
             <p class="small">
@@ -221,7 +221,7 @@
       </section>
 
       <section class="part">
-        <h2>Every step has its receipt</h2>
+        <h2>The transactions</h2>
         <table class="receipts">
           <thead>
             <tr><th scope="col">Step</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
@@ -240,7 +240,7 @@
           <div>
             <h3>Real</h3>
             <p>
-              Blend's own v2 contract runs both pools, and lends $5,000 of Circle's test dollars in
+              Blend's own v2.1 contract runs both pools, and lends $5,000 of Circle's test dollars in
               each. The dividend is the rate BENJI paid on December 27, 2026: 0.011329949%. Every step
               is a transaction on Stellar testnet.
             </p>
@@ -289,8 +289,8 @@
       </p>
       <p>
         This is an independent project, not affiliated with, sponsored or endorsed by the Stellar
-        Development Foundation, Franklin Templeton, WisdomTree, Circle, Blend or SanDisk. "Stellar" is
-        a trademark of the Stellar Development Foundation.
+        Development Foundation, Franklin Templeton, WisdomTree, Circle, Blend, SanDisk or any other
+        company named here. "Stellar" is a trademark of the Stellar Development Foundation.
       </p>
     </footer>
   </body>
