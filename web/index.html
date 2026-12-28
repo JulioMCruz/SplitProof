@@ -112,6 +112,45 @@
         </table>
       </section>
 
+      <section class="source">
+        <div class="heading">
+          <h2>A pool that uses it at today's price</h2>
+          <p id="pool-read"></p>
+        </div>
+        <p>
+          <a id="pool-link">This Blend pool</a> on testnet stays open, and SplitProof is its only
+          oracle. It lends Circle's test dollars on a test SNDK token, which stands for the same
+          shares as the real one. Anyone can take a loan there with one command,
+          <code>npm run loan</code>. It
+          <a href="https://stellar.expert/explorer/testnet/tx/8a790adef404b62b6ebe1ae6d3f8966dd4a2c8157aac73c6ca8fe59d390864a8">borrows</a>,
+          is refused past the limit, and
+          <a href="https://stellar.expert/explorer/testnet/tx/434328a40d1a72f31085729b94e8241b4b9431ca44f7171e39f4007d5cee94dd">pays back</a>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Right now</th>
+              <th scope="col"></th>
+              <th scope="col">Who says so</th>
+            </tr>
+          </thead>
+          <tbody id="pool">
+            <tr><th scope="row">One SanDisk share</th><td data-live="share"></td><td>PerkOS PriceFeed</td></tr>
+            <tr><th scope="row">Shares in one token</th><td data-live="count"></td><td>The share registry</td></tr>
+            <tr><th scope="row">One token</th><td data-live="token"></td><td>SplitProof</td></tr>
+            <tr><th scope="row">One test dollar</th><td data-live="dollar"></td><td>Reflector</td></tr>
+            <tr><th scope="row">The pool lends up to</th><td data-live="limit"></td><td id="alone">Blend</td></tr>
+            <tr><th scope="row">Open loan</th><td data-live="debt"></td><td id="backed">Blend</td></tr>
+          </tbody>
+        </table>
+        <p class="note">
+          <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a> is an outside service by the
+          same author. It sells signed prices per request, paid in USDC on Stellar with x402. A job
+          brings new ones every hour, and takes a stock through its split when there is one.
+          SplitProof takes any SEP-40 feed that quotes one share.
+        </p>
+      </section>
+
       <section class="rules">
         <div class="heading">
           <h2>Why not just stop on big jumps?</h2>
@@ -151,42 +190,6 @@
         <ul id="stocks"></ul>
       </section>
 
-      <section class="source">
-        <div class="heading">
-          <h2>A pool that uses it at today's price</h2>
-          <p id="pool-read"></p>
-        </div>
-        <p>
-          <a id="pool-link">This Blend pool</a> on testnet stays open, and SplitProof is its only
-          oracle. It lends Circle's test dollars on a test SNDK token, which stands for the same
-          shares as the real one. Anyone can take a loan there with one command,
-          <code>npm run loan</code>.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Right now</th>
-              <th scope="col"></th>
-              <th scope="col">Who says so</th>
-            </tr>
-          </thead>
-          <tbody id="pool">
-            <tr><th scope="row">One SanDisk share</th><td data-live="share"></td><td>PerkOS PriceFeed</td></tr>
-            <tr><th scope="row">Shares in one token</th><td data-live="count"></td><td>The share registry</td></tr>
-            <tr><th scope="row">One token</th><td data-live="token"></td><td>SplitProof</td></tr>
-            <tr><th scope="row">One test dollar</th><td data-live="dollar"></td><td>Reflector</td></tr>
-            <tr><th scope="row">The pool lends up to</th><td data-live="limit"></td><td id="alone">Blend</td></tr>
-            <tr><th scope="row">Open loan</th><td data-live="debt"></td><td id="backed">Blend</td></tr>
-          </tbody>
-        </table>
-        <p class="note">
-          <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a> is an outside service by the
-          same author. It sells signed prices per request, paid in USDC on Stellar with x402. A job
-          brings new ones every hour, and takes a stock through its split when there is one.
-          SplitProof takes any SEP-40 feed that quotes one share.
-        </p>
-      </section>
-
       <section class="integration">
         <div class="heading">
           <h2>Use it in a Blend pool</h2>
@@ -201,8 +204,7 @@
         <p>
           These work on testnet as they are, with a funded identity called <code>guardian</code>.
           They carry today's price, because the contract refuses one that is more than 2% away.
-          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/scripts/pool.sh">The script
-          that opened the pool above</a> does the rest.
+          <code>ORACLE=splitproof SOURCE=guardian ./scripts/pool.sh</code> then opens a pool on it.
         </p>
         <pre tabindex="0"><code id="command">Reading today's price…</code></pre>
       </section>

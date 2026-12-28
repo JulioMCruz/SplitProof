@@ -17,7 +17,7 @@ cd web && npm run loan         # a real loan in a live Blend pool, at today's pr
 
 ## The problem
 
-A stock token stands for a number of shares. On November 20, 2026, SanDisk split 8 for 1. Two numbers had to change: a share went from $755.16 to $89.91, and a token went from 1 share to 8. They come from different places, and one of them always changes first. In between, multiplying the latest price by the latest share count is about eight times too high or too low. People got it wrong too: as the split took effect, [quote pages showed SanDisk down 87%](https://proactiveinvestors.com/companies/news/1102203).
+A stock token stands for a number of shares. On November 20, 2026, SanDisk split 8 for 1. Two numbers had to change: a share went from $755.16 to $89.91, and a token went from 1 share to 8. They come from different places, so one of them changes first. In between, multiplying the latest price by the latest share count is about eight times too high or too low. People got it wrong too: as the split took effect, [quote pages showed SanDisk down 87%](https://proactiveinvestors.com/companies/news/1102203).
 
 - **The share count changes first.** A token looks like $6,041 instead of $719. A borrower takes out far more than the stock is worth.
 - **The price changes first.** A token looks like $90. Healthy loans get liquidated.
@@ -221,7 +221,7 @@ stellar contract invoke --id splitproof --source guardian --network testnet -- l
   --expected "$(npm run -s --prefix web prices -- --listings | awk '/^SNDK/ { value = $5 } END { print value }')"
 ```
 
-`expected` is what the guardian checked outside the network: 8 shares per token, and what a token is worth today. The contract refuses it when it is more than 2% away. Assets that are not listed go straight to the feed, so one address serves the whole pool. If testnet is busy, `export STELLAR_INCLUSION_FEE=1000000` helps. [scripts/pool.sh](scripts/pool.sh) does the rest for the live pool, and [docs/DESIGN.md](docs/DESIGN.md#choosing-the-rules) explains each rule.
+`expected` is what the guardian checked outside the network: 8 shares per token, and what a token is worth today. The contract refuses it when it is more than 2% away. Assets that are not listed go straight to the feed, so one address serves the whole pool. If testnet is busy, `export STELLAR_INCLUSION_FEE=1000000` helps. `ORACLE=splitproof SOURCE=guardian ./scripts/pool.sh` then opens a Blend pool on it, with 1,000 test dollars to lend. [docs/DESIGN.md](docs/DESIGN.md#choosing-the-rules) explains each rule.
 
 ## Limits
 
