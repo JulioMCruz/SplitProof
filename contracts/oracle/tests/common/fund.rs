@@ -117,18 +117,18 @@ impl Fund<'_> {
         self.e.ledger().set_timestamp(timestamp);
     }
 
-    /// A dividend of `amount` dollars per share is announced two days ahead, and the value of a share
-    /// will be `after`. The last value before it is marked. Returns the date.
-    pub fn announce(&self, before: i128, after: i128, amount: i128) -> u64 {
-        let date = self.announce_unmarked(before, after, amount);
+    /// A dividend of `amount` dollars per share is announced two days ahead, with nothing but the value
+    /// of a share before it. That value is marked. Returns the date.
+    pub fn announce(&self, before: i128, amount: i128) -> u64 {
+        let date = self.announce_unmarked(before, amount);
         self.oracle.mark(&self.vault.address);
         date
     }
 
     /// The same, and nobody marks the last value.
-    pub fn announce_unmarked(&self, before: i128, after: i128, amount: i128) -> u64 {
+    pub fn announce_unmarked(&self, before: i128, amount: i128) -> u64 {
         let date = self.e.ledger().timestamp() + 2 * DAY;
-        let ratio = (1_000_000 * (after + amount) / after) as u32;
+        let ratio = (1_000_000 * before / (before - amount)) as u32;
         self.vault.announce(&ratio, &1_000_000, &date);
         self.at(date - 6 * HOUR - 1);
         self.publish(before);

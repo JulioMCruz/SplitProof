@@ -3,7 +3,7 @@
 //! its key, and `web/src/snapshot.ts` reads them again for whoever wants to check.
 //!
 //! **Real, as on the main network:** the account that issues BENJI, with its switches. BENJI's own
-//! contract. Circle's USDC, its contract and its issuer. The code of Blend's v2 pools. The rate of
+//! contract. Circle's USDC, its contract and its issuer. The code of Blend's v2.1 pools. The rate of
 //! every dividend from December 28, 2025 to December 27, 2026, and when it was paid.
 //!
 //! **Made up here:** the borrowers and the lender, and the BENJI and USDC they start with. Two pools
@@ -594,7 +594,7 @@ fn the_lender_is_whole_after_a_crash_in_both_pools() {
         let (back, lent) = (amount(back), amount(MILLION));
         std::format!("the lender gets ${back} of ${lent}")
     });
-    proof("BENJI really falls, to $0.97", &alone, &with);
+    proof("A stress test: BENJI at $0.97", &alone, &with);
 }
 
 /// Anyone can win the vault's tokens. BENJI decides who gets shares for them.

@@ -75,7 +75,7 @@ fn the_value_falls_first() {
     let all = days();
     for day in &all {
         let f = fund(SHARES, day.before);
-        let date = f.announce(day.before, day.after, day.amount);
+        let date = f.announce(day.before, day.amount);
         f.at(date);
         f.publish(day.after);
         // The new shares come the next day. Until then there is no price.
@@ -123,7 +123,7 @@ fn the_shares_arrive_first() {
     let all = days();
     for day in &all {
         let f = fund(SHARES, day.before);
-        let date = f.announce(day.before, day.after, day.amount);
+        let date = f.announce(day.before, day.amount);
         f.at(date);
         f.pay(day.paid());
         for hour in [0, 1, 8, 16] {
@@ -167,7 +167,7 @@ fn without_a_mark_it_waits_a_day() {
     let mut by_hand = 0;
     for day in &days() {
         let f = fund(SHARES, day.before);
-        let date = f.announce_unmarked(day.before, day.after, day.amount);
+        let date = f.announce_unmarked(day.before, day.amount);
         f.at(date);
         f.pay(day.paid());
         f.publish(day.after);
@@ -193,7 +193,7 @@ fn how_much_can_count_twice() {
     let (mut small, mut large) = ((0, ""), (0, ""));
     for day in &days() {
         let f = fund(SHARES, day.before);
-        let date = f.announce(day.before, day.after, day.amount);
+        let date = f.announce(day.before, day.amount);
         f.at(date);
         f.pay(day.paid());
         let mut value = day.before;
@@ -220,7 +220,7 @@ fn how_much_can_count_twice() {
 fn an_old_value_with_a_new_time_is_not_the_new_value() {
     let day = techx();
     let f = fund(SHARES, day.before);
-    let date = f.announce(day.before, day.after, day.amount);
+    let date = f.announce(day.before, day.amount);
     f.at(date);
     f.pay(day.paid());
     for hour in 1..=9 {
@@ -243,7 +243,7 @@ fn an_old_value_with_a_new_time_is_not_the_new_value() {
 fn sending_shares_does_not_delay_it() {
     let day = techx();
     let f = fund(SHARES, day.before);
-    let date = f.announce(day.before, day.after, day.amount);
+    let date = f.announce(day.before, day.amount);
     f.at(date);
     f.pay(day.paid());
     f.publish(day.after);
@@ -261,7 +261,7 @@ fn sending_shares_does_not_delay_it() {
 fn half_of_the_shares_never_arrive() {
     for day in &days() {
         let f = fund(SHARES, day.before);
-        let date = f.announce(day.before, day.after, day.amount);
+        let date = f.announce(day.before, day.amount);
         f.at(date);
         f.publish(day.after);
         f.pay(day.paid() / 2);

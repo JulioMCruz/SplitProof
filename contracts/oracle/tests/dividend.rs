@@ -1,9 +1,9 @@
 //! A fund that pays its dividends in new shares, inside Blend's own pool contract as deployed on
 //! Stellar.
 //!
-//! The nights are BENJI's: 0.011329949% on December 27, 2026. The large dividend is the one TECHX
-//! paid on December 26, 2025: $1.143 on a share worth $23.98, which was worth $22.84 that evening. The
-//! month is all of BENJI's nights of December 2026 in one payment.
+//! The nights are BENJI's: 0.011329949% on December 27, 2026. The large dividend is TECHX's of December
+//! 2025: $1.143 on a share worth $23.98. Its value fell to $22.84 on December 26, the ex-date, and it was
+//! payable on December 30. The month is all of BENJI's nights of December 2026 in one payment.
 
 extern crate std;
 
@@ -49,8 +49,10 @@ const PART: u32 = 60;
 /// The 27 nights that BENJI paid in December 2026, one on top of the other: 0.2988%, with 18 decimals.
 const MONTH: i128 = 2_988_380_992_009_184;
 
-/// $1,000,000 of TECHX on the day of its dividend, at $23.98 a share.
+/// $1,000,000 of TECHX on the day before its ex-date, at $23.98 a share.
 const TECHX: i128 = 417_014 * UNIT / 10;
+/// Days from the ex-date to the payment, in WisdomTree's calendar for 2025: December 26 and 30.
+const DAYS_TO_PAYMENT: u64 = 4;
 /// The same part of the value as `LOAN` is of the 500 shares. Before the dividend Blend lends up to
 /// $855,000 on the shares, and after it up to $814,353. Only a loan between the two can be sold.
 const LARGE_LOAN: i128 = 834_000 * USD;
@@ -330,7 +332,7 @@ fn shares_the_issuer_takes_back_lower_the_price_at_once() {
 fn a_dividend_of_five_percent_is_not_a_crash() {
     let m = market(SHARES, BEFORE);
     let (f, pool) = (&m.f, m.guarded(LOAN));
-    let date = f.announce(BEFORE, AFTER, AMOUNT);
+    let date = f.announce(BEFORE, AMOUNT);
     m.publish(BEFORE);
     assert_eq!(m.liquidate(&pool, PART), Err(HEALTHY_LOAN));
 
@@ -365,7 +367,7 @@ fn a_fall_and_a_payment_that_do_not_match_give_no_price() {
     for (shares, value) in [(10, AFTER), (100, BEFORE * 85 / 100)] {
         let m = market(SHARES, BEFORE);
         let (f, pool) = (&m.f, m.guarded(LOAN));
-        let date = f.announce(BEFORE, AFTER, AMOUNT);
+        let date = f.announce(BEFORE, AMOUNT);
         f.at(date);
         m.publish(value);
         f.pay(SHARES * AMOUNT / AFTER * shares / 100);
@@ -384,7 +386,7 @@ fn a_fall_and_a_payment_that_do_not_match_give_no_price() {
 fn a_dividend_that_was_called_off_leaves_the_fall() {
     let m = market(SHARES, BEFORE);
     let (f, pool) = (&m.f, m.guarded(LOAN));
-    let date = f.announce(BEFORE, AFTER, AMOUNT);
+    let date = f.announce(BEFORE, AMOUNT);
     f.vault.cancel();
     f.at(date);
     m.publish(AFTER);
@@ -398,7 +400,7 @@ fn a_dividend_that_was_called_off_leaves_the_fall() {
 fn an_announced_dividend_protects_the_loan_for_a_week() {
     let m = market(SHARES, BEFORE);
     let (f, pool) = (&m.f, m.guarded(LOAN));
-    let date = f.announce(BEFORE, AFTER, AMOUNT);
+    let date = f.announce(BEFORE, AMOUNT);
     for days in [0, 4, 7] {
         f.at(date + days * DAY);
         m.publish(AFTER);
@@ -569,7 +571,7 @@ fn an_announced_month_closes_the_pool_for_thirty_hours() {
     let m = market(MILLION, USD);
     let f = &m.f;
     let pool = m.guarded(500_000 * USD);
-    let date = f.announce(USD, USD, USD * MONTH / ONE);
+    let date = f.announce(USD, USD * MONTH / ONE);
     m.publish(USD);
     m.borrow(&pool, &f.ana, USD);
 
@@ -609,7 +611,7 @@ fn somebody_late_takes_a_part_of_a_month_that_was_not_announced() {
             f.at(T0 + 25 * DAY);
             let tokens = f.vault.deposit(&eve, &(size * MILLION));
             if announced_later {
-                f.announce_unmarked(USD, USD, USD * MONTH / ONE);
+                f.announce_unmarked(USD, USD * MONTH / ONE);
             }
             // The fund only pays for the shares that were there all month.
             f.at(T0 + 27 * DAY);
@@ -638,7 +640,7 @@ fn somebody_late_takes_a_part_of_a_month_that_was_not_announced() {
     assert!(f.vault.shares_of(&f.ana) >= MILLION + month - vault::KEPT);
 }
 
-/// What the two borrowers and the others have when the day of the dividend is over.
+/// What the two borrowers and the others have when the dividend is paid and both loans are closed.
 struct Day {
     /// Ben, in Blend alone: his shares, and the dollars left of his loan after he paid the rest back.
     ben: (i128, i128),
@@ -650,13 +652,13 @@ struct Day {
     sale: (i128, i128),
 }
 
-/// The day TECHX paid its dividend, with the same shares and the same loan in both pools, until both
-/// borrowers are home. When Blend sells Ben's loan, it is the smallest part that it accepts, and the
-/// liquidator buys as soon as it earns 1%.
+/// TECHX from its ex-date to its payment, with the same shares and the same loan in both pools, until
+/// both borrowers have paid back and taken their shares out. When Blend sells Ben's loan, it is the
+/// smallest part that it accepts, and the liquidator buys as soon as it earns 1%.
 fn dividend_day(loan: i128) -> Day {
     let m = market(TECHX, BEFORE);
     let (f, shares) = (&m.f, &m.f.shares.address);
-    let date = f.announce(BEFORE, AFTER, AMOUNT);
+    let date = f.announce(BEFORE, AMOUNT);
     m.publish(BEFORE);
     let (plain, ben) = m.plain(TECHX, loan);
     let guarded = m.guarded(loan);
@@ -677,8 +679,13 @@ fn dividend_day(loan: i128) -> Day {
         }
     };
 
-    // The new shares come an hour later, for everybody who had shares before the fall.
-    f.at(date + HOUR);
+    // The new shares come four days later, for everybody who had shares before the fall. The feed
+    // repeats the value every day, and nobody can sell Ana's loan meanwhile.
+    for days in 1..=DAYS_TO_PAYMENT {
+        f.at(date + days * DAY);
+        m.publish(AFTER);
+        assert_eq!(m.liquidate(&guarded, SMALLEST_SALE), Err(NO_PRICE));
+    }
     let new = TECHX * AMOUNT / AFTER;
     m.pay_plain(&plain, new);
     f.pay(new);
@@ -709,18 +716,18 @@ fn what_dividend_day_costs_without_splitproof() {
     let earned = worth((day.sale.1, -day.sale.0));
     // 23,935.90 of the 41,701.40 shares, against 43,788.30.
     assert_eq!((day.ben.0, day.ana.0), (239_359_041_424, 437_882_957_005));
-    // $946,975.92 against $1,000,041.82, with the loan paid back in both.
-    assert_eq!((alone, with), (9_469_759_171_825, 10_000_418_173_622));
+    // $946,771.46 against $998,917.38, with the loan paid back in both.
+    assert_eq!((alone, with), (9_467_714_577_547, 9_989_173_817_653));
     // 2,086.90 shares worth $47,664.70 for the insurance fund, and $5,408.34 for the liquidator.
     assert_eq!(day.lost, 20_868_958_056);
     assert_eq!(worth((day.lost, 0)), 476_647_001_999);
     assert_eq!(day.sale, (4_003_555_810_878, 177_654_958_576));
     assert_eq!(earned, 54_083_442_997);
-    // Nothing else is missing but some interest.
+    // The rest is interest. Ana owes the whole loan for the four days, and Ben about half of it.
     let interest = worth((day.lost, 0)) + earned - (with - alone);
-    assert!((0..100 * USD).contains(&interest), "{interest}");
+    assert!((0..1_000 * USD).contains(&interest), "{interest}");
     proof(
-        "TECHX, the day of its dividend",
+        "TECHX, from its fall to its payment",
         &std::format!(
             "the borrower has ${}, a liquidator ${}",
             amount(alone),
