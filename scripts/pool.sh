@@ -2,7 +2,8 @@
 # Open a lending pool on testnet that stays: Blend v2's own contract, with SplitProof as its only
 # oracle. Circle's test dollars are lent against test SNDK, at the price of today. SOURCE lends them.
 # Anyone can take a loan there with `cd web && npm run loan`.
-# ORACLE=C... opens one for an oracle of your own that has listed the same test stock.
+# ORACLE=C... opens one for an oracle of your own that has listed the same test stock, or the token in
+# COLLATERAL=C..., such as a vault.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,7 +13,7 @@ LENT=1000
 
 me=$(testnet keys address "$STELLAR_ACCOUNT")
 backstop=$(deployed backstop)
-stock=$(deployed live.stock)
+stock=${COLLATERAL:-$(deployed live.stock)}
 usdc=$(deployed live.usdc)
 dollars=USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
 

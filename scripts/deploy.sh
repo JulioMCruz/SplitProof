@@ -7,15 +7,6 @@ cd "$(dirname "$0")/.."
 
 source scripts/testnet.sh
 
-# Keep the code on the network for three months. Otherwise the first visitor pays for that.
-upload() {
-  local hash
-  hash=$(testnet contract upload --wasm "$1") || exit 1
-  testnet contract extend --wasm-hash "$hash" --durability persistent \
-    --ledgers-to-extend 1600000 --ttl-ledger-only >/dev/null
-  echo "$hash"
-}
-
 make build
 me=$(testnet keys address "$STELLAR_ACCOUNT")
 dollar=$(upload "$OUT/share_token.wasm")

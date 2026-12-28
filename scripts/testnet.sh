@@ -17,14 +17,24 @@ testnet() {
   return 1
 }
 
-# Read a value of the deployment, or set one of `live`.
+# Keep the code on the network for three months. Otherwise the first visitor pays for that.
+upload() {
+  local hash
+  hash=$(testnet contract upload --wasm "$1") || exit 1
+  testnet contract extend --wasm-hash "$hash" --durability persistent \
+    --ledgers-to-extend 1600000 --ttl-ledger-only >/dev/null
+  echo "$hash"
+}
+
+# Read a value of the deployment, or set some in one of its parts: `write_to live pool C...`.
 deployed() { node -p "require('./$FILE').$1"; }
-write_live() {
+write_live() { write_to live "$@"; }
+write_to() {
   node -e '
-    const [file, ...pairs] = process.argv.slice(1);
+    const [file, part, ...pairs] = process.argv.slice(1);
     const deployment = require(`./${file}`);
-    deployment.live ??= {};
-    for (let i = 0; i < pairs.length; i += 2) deployment.live[pairs[i]] = pairs[i + 1];
+    deployment[part] ??= {};
+    for (let i = 0; i < pairs.length; i += 2) deployment[part][pairs[i]] = pairs[i + 1];
     require("fs").writeFileSync(file, `${JSON.stringify(deployment, null, 2)}\n`);
   ' "$FILE" "$@"
 }
