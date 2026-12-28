@@ -17,6 +17,7 @@ import {
   type Visitor,
 } from "./stage.ts";
 import deployment from "../../deployments/testnet.json";
+import { borrow } from "./borrow.ts";
 import { commands, lends, livePool } from "./pool.ts";
 import { LIVE, STOCKS, fromRegistry, fromSplitProof, isOne, shares } from "./stocks.ts";
 import { connectWallet, disconnectWallet, short } from "./wallet.ts";
@@ -390,6 +391,40 @@ async function showPool() {
   setText($("alone"), `Blend. Counting one share, ${price(lends(token / count))}`);
   setText($("pool-read"), `Price of ${moment(pool.time)}`);
   setText($("command"), commands(deployment.wasm.splitproof_oracle, count, token));
+  const button = $<HTMLButtonElement>("borrow");
+  button.addEventListener("click", () => void takeLoan(button, token));
+  button.disabled = false;
+}
+
+/** A whole loan in the live pool, step by step. */
+async function takeLoan(button: HTMLButtonElement, token: number) {
+  const list = $("loan");
+  const line = (text: string, hash?: string) => {
+    const item = create("li");
+    item.textContent = text;
+    if (hash) {
+      const link = document.createElement("a");
+      Object.assign(link, { href: `${EXPLORER}/tx/${hash}`, target: "_blank", rel: "noreferrer" });
+      link.textContent = "View receipt";
+      item.append(" ", link);
+    }
+    return item;
+  };
+  button.disabled = true;
+  const wait = line("Making a test account and buying one SNDK token. This takes half a minute…");
+  list.replaceChildren(wait);
+  try {
+    for await (const { say, hash } of borrow(token, 100)) {
+      wait.before(line(`${say}.`, hash));
+      setText(wait, "Next step…");
+    }
+    wait.remove();
+  } catch {
+    setText(wait, "Stellar testnet did not take this step. Try again in a moment.");
+  } finally {
+    setText(button, "Borrow again");
+    button.disabled = false;
+  }
 }
 
 const moment = (seconds: number) =>
