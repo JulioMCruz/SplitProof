@@ -218,7 +218,7 @@ function loan(raw: {
 }
 
 /** The stage reports 0, 1, 2 or one of Blend's own error codes. */
-function answer(code: number): Answer {
+export function answer(code: number): Answer {
   switch (code) {
     case 0:
       return "went-through";

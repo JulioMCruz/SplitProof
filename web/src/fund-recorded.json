@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-28",
+  "deposited": 1000000,
+  "returned": {
+    "plain": 1000000,
+    "vault": 1000113.2993899
+  },
+  "receipts": {
+    "deposit": {
+      "vault": [
+        {
+          "hash": "4ac64486bad37e20cee2602afcc775deb768cca4d6fa34f72a0006ef93a803d6",
+          "name": "Vault approved"
+        },
+        {
+          "hash": "63c67729c781c59040b8a17c5dc08b657f1c9b8e18b4aabc52179c27e6e9ed28",
+          "name": "Approval"
+        },
+        {
+          "hash": "bd5a120e47ef163855ab1c9154d88cebaea8e7b9a7c42665a4d6aae663a406a1",
+          "name": "Deposit"
+        }
+      ],
+      "plain": [
+        {
+          "hash": "63c67729c781c59040b8a17c5dc08b657f1c9b8e18b4aabc52179c27e6e9ed28",
+          "name": "Approval"
+        },
+        {
+          "hash": "b987b39003b5b44fca40010a90ad2a1d8379052de3abf973532a5aee857b065b",
+          "name": "Deposit"
+        }
+      ]
+    },
+    "borrow": {
+      "vault": [
+        {
+          "hash": "88788e21dd86b1c4b67a1a074ea6b93bdb836cc360046acc0274a757cdbac526"
+        }
+      ],
+      "plain": [
+        {
+          "hash": "792616f2d284817f9cee7a3b03d99059340d332f4c92b011077670f10fcb30e6"
+        }
+      ]
+    },
+    "dividend": {
+      "plain": [
+        {
+          "hash": "ab35d3e7a333b909e756f59fe79935d1843d7603711b2df3951bb7a6eb1986a1"
+        }
+      ],
+      "vault": [
+        {
+          "hash": "ab35d3e7a333b909e756f59fe79935d1843d7603711b2df3951bb7a6eb1986a1"
+        },
+        {
+          "hash": "bd8e0b45584a3a96278b10a1346c64017a9d71d168598609b81394c9840c384d",
+          "name": "New price"
+        }
+      ]
+    },
+    "payback": {
+      "plain": [
+        {
+          "hash": "b5e61dff1db0a585e0a6871fb81c6f2f2b66d6304b35e4065e234472711ccf94"
+        }
+      ],
+      "vault": [
+        {
+          "hash": "f8c866c047e333c139618c3d18d823801d2d5486ea26c35f8bbcde363709646d"
+        }
+      ]
+    },
+    "withdraw": {
+      "plain": [
+        {
+          "hash": "a3a2c6c66d2339997e953f0a6efe1c79970c3968cf04813215594c2c548485c5"
+        }
+      ],
+      "vault": [
+        {
+          "hash": "28a9a9a6349ea281d1cf87f4b44fe3ca9e6a44a7838fe0b8f15059abd333a5ce"
+        }
+      ]
+    }
+  },
+  "contracts": {
+    "vault": "CDBZBQWY4ALKMPLHC6UCXQP33RSDHKCBDGWIJTGTLZ6VUPZAX6B2VFLG",
+    "oracle": "CCIV2MIPOCK5UBEKQJ56CFSL626VDBPZQ7OU25YQ2WTEWNPEM4YUQYMI",
+    "guarded": "CDM4TINAKXRMQ2AIHM5NCM2SFMUFQ5AYT3W67IQB2ZIU2YOWMBS3CI3S",
+    "plain": "CALPCBLXN4VVBZS67AL6DUJ6ODT37V3735YY5GNRIRPMNIHQTQWNOFTY",
+    "borrowers": {
+      "plain": "GD2TARKDRQQLYDXXHQZ5BCVKWRXN4F5PFG7WHCKYI3IDU32UADUOTV7Q",
+      "vault": "GCIFKGCHKZYTI7S4RVAXLEGS5JCNHRMY6MQP7ZKZ7EC7YEF6BTJGWOLI"
+    }
+  },
+  "cases": {
+    "crash": [
+      {
+        "hash": "1afa103fdbd03e16dbb7b934b2af1e02eea1b9269dd13b2470a757da70593b2f",
+        "name": "Approval"
+      },
+      {
+        "hash": "7efb2dc048d2530d8e55634e44d1c9789f0502956b76de611cdd1a6545eadc2f",
+        "name": "Loan"
+      },
+      {
+        "hash": "de217a0cdbbdd2b33aa0e5d7d4893b16433b08df352ab418b8ead698fbf77673",
+        "name": "Fall"
+      },
+      {
+        "hash": "8ed72295dac2de62632b3e7182c06ebb37bf058076b4c41e446cd20711b60fa6",
+        "name": "Liquidation"
+      }
+    ],
+    "mismatch": [
+      {
+        "hash": "28bd7c419c38212f09b827bc5f65f0c580fe26fe5fc062ac86e6b26d19a0af69",
+        "name": "Approval"
+      },
+      {
+        "hash": "12959a8d1d50338842e1eae624479b727ba699452ca3f26b68a2962368a8841b",
+        "name": "Loan"
+      },
+      {
+        "hash": "70b26ae866656cb1df5d72c81ed2687580fd8b3bb6977df59954025a0d5bc90f",
+        "name": "Announcement"
+      },
+      {
+        "hash": "ee4042de310353b9a7cf1a0fccee175c5415e6bf384ac10f95d7db288129a898",
+        "name": "Fall"
+      },
+      {
+        "hash": "cf1bf1a4c428a119aaf6d1f25e9f2200e148a0ba1d841a7e553daf74afcce503",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "f3b2ad79ac1cee3b06755d8678c74eebb99673187e387ea20bbc632952693b3c",
+        "name": "Dividend"
+      },
+      {
+        "hash": "de23fb9472c7e6c7a266b4467e124febaa44f7f912fe5e094fe886033992b0c9",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "e93b0d36af44bc9427c83e9e3cc773a7032bdf8e038676fd0cd14b7b14e972a9",
+        "name": "Pay back"
+      }
+    ],
+    "dividend": [
+      {
+        "hash": "f40a8799664adc54e58421103bc67dd12f3635e717fa0c8b7d33a1f14ed82d92",
+        "name": "Approval"
+      },
+      {
+        "hash": "f8a354bd05c291997a5579e9f36eff53271a0ed06ecc505595f2d3ca1ce63d7a",
+        "name": "Loan"
+      },
+      {
+        "hash": "198690e8eb7fd7cc49d36e26cc677e53ef91e335594d98fee045e2466ee3ac21",
+        "name": "Announcement"
+      },
+      {
+        "hash": "872ad2e827595e4bce45a676fa220ddb9df02e32478a50c1e928abf0850dbe98",
+        "name": "Fall"
+      },
+      {
+        "hash": "3ac9475448853f4398b9673f42007889e693e61f7d69f3e7830fde0e2fa9065f",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "f7851f59db2caff2e56f7ff1474961204df73079d5cf04eabf53f0e3824ce60d",
+        "name": "Dividend"
+      },
+      {
+        "hash": "9c454aed2bfa26d723ec5143c70ff39aa1bc160743438346194525b48d3c3d68",
+        "name": "New price"
+      },
+      {
+        "hash": "bd31a9f2e3e6c8ef1a3d2dccbc7a985bc2754e11918d093c45839c0496e8703f",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "66b99edc2c20dadf5d8ff3c6edb999cce8c78a4d8210d9091168c761f4234a95",
+        "name": "Pay back"
+      }
+    ]
+  },
+  "days": {
+    "mismatch": {
+      "vault": "CDZZ6GKZI7CRGHNET44E73R4NWXABGBWFU5HK24RMYWKQPALUO4SNVRE",
+      "oracle": "CALUJHIUZNEMZ22KRDDS7HBNTRASKY3LW6UHOAUXQP67NEOOAHATSL65",
+      "guarded": "CABVEDSLGQN5CZYLKT6V4CYGEPLNB34LTD6EE6FCYSNIQXASW6O7OKCK",
+      "borrowers": {
+        "vault": "GBMHTAZFFRV427AFWA7YUAR4QTKSP5YB276Z3LDUDTIWIP6D3YDXFTBU"
+      }
+    },
+    "dividend": {
+      "vault": "CD2FRTLSXEBN3O72GF4KSWVUHM6MPHWBDWEZFZJ2GNA44M3WK3VBSDWZ",
+      "oracle": "CB3YDSNK5YNFYUBAT7OSNHWSKGGDSSLKO36LLUIHCLMLBH7GHHADPNCN",
+      "guarded": "CDHAOMGZXYWGP44ECN2NO27TYRDZLO2GO4BQ6NRRZ6PLGDGFRYLFNBRG",
+      "borrowers": {
+        "vault": "GCDME54S6YP4DIHBU3ZH6E47FVQYNDXING7LL5OCZ6SI2XMWPW3E2IMR"
+      }
+    },
+    "crash": {
+      "vault": "CDEPBTLK44UZS3KSIA6AVSCVBPYIM2Q5P7H2I3WMQEAM66YIS77AB2F5",
+      "oracle": "CBY2FPFGDJ6HH3ENXYHEQ7DSPSCRG56VNIQEEUR2V4OLVTOTRAHCLCQY",
+      "guarded": "CBGZUSXNSZ7VLGAQXSM7SOXMVH6LFRHDEIFZER6D7EJGYZ5VOVWDC4NH",
+      "borrowers": {
+        "vault": "GBVT7DVH7SBJMW3MWAENDRHK3YSVPAXK5IOA7XVAFFNVROV5N2XR4ZJD"
+      }
+    }
+  }
+}

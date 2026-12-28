@@ -19,7 +19,13 @@
     "loan": "node src/loan.ts",
     "market": "node src/market.ts",
     "split-day": "node src/split-day.ts",
-    "split-history": "node src/split-history.ts"
+    "split-history": "node src/split-history.ts",
+    "night": "node src/last-night.ts",
+    "nights": "node src/nights.ts",
+    "approval": "node src/approval.ts",
+    "dividend": "node src/dividend.ts",
+    "fund-day": "node src/fund-day.ts",
+    "verify": "node src/verify.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
