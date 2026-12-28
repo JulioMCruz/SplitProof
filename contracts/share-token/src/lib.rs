@@ -81,6 +81,8 @@ pub struct ShareInfo {
     pub next_action_id: u32,
     pub next_multiplier: i128,
     pub next_effective_at: u64,
+    /// When these numbers were last confirmed. This token keeps its own, so always now.
+    pub checked_at: u64,
 }
 
 #[contracttype]
@@ -258,6 +260,7 @@ impl ShareToken {
             next_action_id: next.as_ref().map_or(0, |a| a.id),
             next_multiplier: next.as_ref().map_or(0, |a| a.after),
             next_effective_at: next.as_ref().map_or(0, |a| a.effective_at),
+            checked_at: e.ledger().timestamp(),
         }
     }
 
