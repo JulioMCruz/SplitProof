@@ -72,7 +72,8 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 **What it trusts**
 - The feed itself. SplitProof does not notice a wrong price when there is no split around. Comparing several feeds does, and it can sit in front of SplitProof.
 - The feed has to quote one share. If it already quotes a token, the listing closes at the first split and stays closed.
-- The reporters are trusted together. The registry on testnet has one, so use it to look, not to lend. A real one needs several that do not depend on each other.
+- The reporters are trusted together. The registry on testnet has one, so use it to look, not to lend. A real one needs several that do not depend on each other. A change of 2% or less enters without a mark, so reporters who agree to lie could move the count in many small steps.
+- A signed price names the stock, the price and the time. It does not name the network or the feed's contract, so it is valid in every feed that trusts the same publisher.
 - The guardian is trusted with the price. `list` catches its mistakes, not a stolen key. Use an account with several signers.
 - The check bounds a wrong share count, it does not catch every one. If a source says 4.5 instead of 4, that is 12.5% off, it looks like a move of the stock, and it passes a 20% limit.
 
@@ -85,7 +86,8 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 **What stays open**
 - A stock that moves more than the limit just before a split can be taken for a price that is early. The listing then stays closed until the split.
 - Only the last split is watched. If there are two within `watch_for`, a price from before the first one can go unnoticed.
-- For changes of 2% or less, such as reinvested dividends, a mix-up of old and new prices can pass. It costs no more than the change itself.
+- For changes of 2% or less, such as reinvested dividends, a mix-up of old and new prices can pass. Each one costs no more than the change itself.
+- A listing or a vault that nobody writes to for 90 days is archived. Stellar restores it in the next transaction that uses it, which pays the fee.
 - While a listing is closed nobody can start a liquidation. One that was already running keeps running, and in Blend its price reaches zero after 400 ledgers.
 - Blend refuses prices older than 24 hours, so weekends need a feed that keeps publishing.
 - Dividends paid in cash are out of scope. The vault keeps the ones paid in new shares.
@@ -94,7 +96,7 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 - If the issuer takes shares back by mistake and returns them, the price goes down at once, and needs several new values to climb back.
 - If the fund takes back a payment it made by mistake, those who stayed also pay for what the ones who left took.
 - In the three stories, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. In the live pool, the stock and the backstop fund are. `contracts/share-token` shows the calls a token needs, in the shape of [an open proposal for Stellar tokens](https://github.com/orgs/stellar/discussions/2073). It is not one to issue.
-- The 47 stocks on Stellar are new and small: 292 accounts between them on December 28, 2026.
+- The 47 stocks on Stellar are new and small: about 300 accounts between them in December 2026.
 
 ## Signing with a wallet
 

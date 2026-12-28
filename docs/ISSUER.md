@@ -2,14 +2,14 @@
 
 Your holders can borrow against their shares and keep every dividend. A vault holds the shares and gives a token for them, and a Blend lending pool on Stellar takes that token as collateral. You decide who may hold your fund, so the vault needs your approval.
 
-BENJI is the example here because its data is public. Franklin Templeton has no part in this project, and nobody has asked it for anything.
+BENJI is the example here because its data is public. Franklin Templeton has no part in this project, and I have not contacted it.
 
 ## What you would sign
 
 One call on your fund's own contract: `set_authorized(<vault>, true)`. It moves no shares.
 
 ```bash
-cd web && npm install
+cd web && npm ci
 npm run approval -- <vault> <CODE:ISSUER>
 ```
 
@@ -33,7 +33,7 @@ A dividend above 0.1% also has to be announced to the vault before you count you
 
 ## What your holders get
 
-We played a whole year of BENJI's real payments, December 28, 2025 to December 27, 2026, on a copy of the main network. Somebody borrows against 1,000,000 shares and pays back at the end:
+I replayed a whole year of BENJI's real payments, December 28, 2025 to December 27, 2026, on a copy of the main network. Somebody borrows against 1,000,000 shares and pays back at the end:
 
 | | Shares at the end |
 |---|---|

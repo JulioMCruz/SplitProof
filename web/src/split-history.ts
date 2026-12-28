@@ -27,7 +27,7 @@ async function splits(symbol: string): Promise<string[]> {
   const until = Math.floor(Date.now() / 1000);
   const response = await fetch(
     `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?period1=0&period2=${until}&interval=1d&events=split`,
-    { headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20_000) },
+    { headers: { "user-agent": "splitproof" }, signal: AbortSignal.timeout(20_000) },
   );
   if (!response.ok) throw new Error(`Yahoo Finance answers ${response.status} for ${symbol}`);
   const { chart } = (await response.json()) as { chart: { result: [Chart] } };

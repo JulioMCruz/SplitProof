@@ -1,6 +1,6 @@
 # Stock splits
 
-The first story SplitProof was built for. A stock token stands for a number of shares, and on the day of a split the price of a share and the number of shares change at different moments. [The README](../README.md) tells the same problem for funds and their dividends.
+How SplitProof handles stocks. [The README](../README.md) covers funds and their dividends.
 
 ## The problem
 
@@ -33,13 +33,13 @@ flowchart LR
 
 On November 20, 2026, SanDisk split 8 for 1. On Robinhood Chain, where people borrow against these stocks today, the issuer [stopped the token's price by hand](https://robinhoodchain.blockscout.com/tx/0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528). It [started it again by hand](https://robinhoodchain.blockscout.com/tx/0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e) 12 hours and 18 minutes later. Chainlink, which publishes that price, [describes the step](https://docs.chain.link/data-feeds/tokenized-equity-feeds/robinhood): a big change "requires a scheduled pause window and manual confirmation before unpause".
 
-| | That day, by hand | SplitProof, with the same trades |
+| | That day, by hand | SplitProof, replaying the same trades |
 |---|---|---|
-| No price for | 12 h 18 min | 6 h |
+| Price stopped for | 12 h 18 min | 6 h |
 | Back after the split | 33 min 50 s | **26 s** |
 | Who starts it again | The issuer | Anyone. The contract checks the numbers |
 
-Stopping is right. But somebody has to do it, on every network where the token is used. SplitProof puts that job in a contract, so a pool on Stellar does not wait for anybody. The right column is [a test](../contracts/oracle/tests/real_day.rs) that goes through the 150 real trades around the split, with the rules of the live pool.
+Stopping is right. But somebody has to do it, on every network where the token is used. SplitProof puts that job in a contract, so a pool on Stellar does not wait for anybody. The right column is [a replay in a test](../contracts/oracle/tests/real_day.rs), offline, of the 150 real trades around the split, with the rules of the live pool. It reopens with the first trade that fits. On testnet, a job tries once an hour, and anyone can do it sooner.
 
 ## How it compares
 
@@ -59,7 +59,7 @@ A pause on big jumps is the closest rival, and with a 20% limit it is right abou
 
 Crashes are not the rare case. In the year to December 24, 2026, the 47 stocks on Stellar had **one split**. Eight times, one of them [opened 20% or more below its last close](DESIGN.md#eight-crashes-one-split).
 
-SplitProof only doubts the price around a split. In exchange, it needs its guardian when a split is too small to tell from a move of the stock. **That is rare in real life.** Yahoo Finance knows of [85 splits and stock dividends](../contracts/oracle/tests/data/splits.txt) of these 47 stocks since 1970. With the move that each stock really made that night, [the contract](../contracts/oracle/tests/real_splits.rs) gives no wrong price, and in 76 of them anyone can reopen it. The other 9 gave 1.28 shares or less for each one, and 8 of those were before 2007. [On testnet](#live-on-testnet), the guardian has done its part too.
+SplitProof only doubts the price around a split. In exchange, it needs its guardian when a split is too small to tell from a move of the stock. **That is rare in real life.** Yahoo Finance knows of [85 splits and stock dividends](../contracts/oracle/tests/data/splits.txt) of these 47 stocks since 1970. With the move that each stock really made that night, [the contract](../contracts/oracle/tests/real_splits.rs) never gives a price more than 5% off, and in 76 of them anyone can reopen it. The other 9 gave 1.28 shares or less for each one, and 8 of those were before 2007. [On testnet](#live-on-testnet), the guardian has done its part too.
 
 Closing before a split is not new. [Kamino and Fluid](DESIGN.md#who-else-does-this) do it on other networks, and there an operator, a team or a vote decides when to start again. In SplitProof the contract checks the numbers, so anyone can.
 
@@ -67,7 +67,7 @@ Closing before a split is not new. [Kamino and Fluid](DESIGN.md#who-else-does-th
 
 | | |
 |---|---|
-| [A Blend v2 pool](https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM) that stays open | [SplitProof](https://stellar.expert/explorer/testnet/contract/CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI) is its only oracle. It lends Circle's test dollars on test SNDK, and `npm run loan` takes a loan there from a new account: [borrowed](https://stellar.expert/explorer/testnet/tx/8a790adef404b62b6ebe1ae6d3f8966dd4a2c8157aac73c6ca8fe59d390864a8), [paid back](https://stellar.expert/explorer/testnet/tx/434328a40d1a72f31085729b94e8241b4b9431ca44f7171e39f4007d5cee94dd) |
+| [A Blend v2.1 pool](https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM) that stays open | [SplitProof](https://stellar.expert/explorer/testnet/contract/CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI) is its only oracle. It lends Circle's test dollars on test SNDK, and `npm run loan` takes a loan there from a new account: [borrowed](https://stellar.expert/explorer/testnet/tx/8a790adef404b62b6ebe1ae6d3f8966dd4a2c8157aac73c6ca8fe59d390864a8), [paid back](https://stellar.expert/explorer/testnet/tx/434328a40d1a72f31085729b94e8241b4b9431ca44f7171e39f4007d5cee94dd) |
 | Prices of today for 40 stocks | Bought with x402 in USDC on Stellar, and [checked by signature](https://stellar.expert/explorer/testnet/contract/CCYGXVRMPKPITHHDLE3HS3XEKJJPCZZNVWC7ZO5AJL3NM2BMWNP2VXLF) in the feed. The dollar comes from [Reflector](https://reflector.network), through [a router](https://stellar.expert/explorer/testnet/contract/CAXS4L4FRMPLDRX5QYICVQ6XKGF5EABN777GBD6466LPTKBBZ5YEVOSU) |
 | [The share counts](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) of all 47 stock tokens on Stellar | Copied from Robinhood Chain. `npm run stocks` compares both, without a key |
 | [A job](../api/refresh.mjs) on Vercel, set for every hour | Brings prices and counts, records the last price before a split, and reopens after it. [Rehearsed](../scripts/rehearse.sh) with a split four minutes ahead: [recorded](https://stellar.expert/explorer/testnet/tx/596c276faf51537668d719d6ecb14f19094f09f52e08441472886e68348e0666), [reopened](https://stellar.expert/explorer/testnet/tx/f05a94acf990168706f59daaf78fa2f38493c732b8a1651e1275bc57860b1b07) |
@@ -87,7 +87,7 @@ Paid back, stock returned
 
 ## The three stories
 
-Each one sets up two real Blend v2 pools with the same settings and the same loan, at real prices. The only difference is the oracle address each pool was given.
+Each one sets up two real Blend v2.1 pools with the same settings and the same loan, at real prices. The only difference is the oracle address each pool was given.
 
 **When the stock splits**, both pools have lent $4,000 against 10 tokens worth $7,552. The pool without SplitProof does count the shares. It multiplies the latest price by the latest share count, from the same feed and the same registry that SplitProof reads.
 
@@ -123,7 +123,7 @@ IBM's real price was not back within 20% of $290.23 until August 4, three weeks 
 
 A real crash: [pools funded](https://stellar.expert/explorer/testnet/tx/9eb9983ae09839761247f237b1a66623751d51b1f9ba01adbde2af95a003d14d), [IBM opens 22% lower](https://stellar.expert/explorer/testnet/tx/eec42a7b9e7c8102c1378be4adde4acaea0841dfa203506128a726f1847d4409), [someone tries to liquidate both](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a), [the price falls further](https://stellar.expert/explorer/testnet/tx/18fd80d09daa6f62ca76ef1ef9170d548a9e710269c5cd9a4eb2f3e98fbfe360), [they try again](https://stellar.expert/explorer/testnet/tx/a8e6ccaffe70b19e742275c7ebb3ef18d15afc8a7fce5d1eb2c9cb288ca86f4a).
 
-The demo's [stage](https://stellar.expert/explorer/testnet/contract/CC4LUKCSXEGM3U3NWO5NYOAFKL4OYJL2PWN3RG5S2DZAT5E4QVYU6PGN) deploys a new dollar, feed, registry, oracles and pools for every visitor, from the code hashes in [deployments/testnet.json](../deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
+The demo's [stage](https://stellar.expert/explorer/testnet/contract/CC4LUKCSXEGM3U3NWO5NYOAFKL4OYJL2PWN3RG5S2DZAT5E4QVYU6PGN) deploys a new dollar, feed, registry, oracles and pools for every visitor, from the code hashes in [deployments/testnet.json](../deployments/testnet.json). The pool's hash is the one that open Blend v2.1 pools have on the main network.
 
 </details>
 
@@ -193,14 +193,7 @@ SplitProof gives a price for 40 of 40.
 Half of them are within 0.11% of Robinhood's own quote.
 ```
 
-| | [PerkOS PriceFeed](https://pricefeed.perkos.xyz) | [Pyth Pro](https://app.pyth.com/products?audience=business) |
-|---|---|---|
-| Source | Uniswap pools on Robinhood Chain | Exchanges, banks and trading firms |
-| Stocks on Stellar | 40 of 47, on December 28, 2026. It gives none while a market is too thin | 46 of 47 |
-| To use it in a product | $0.001 a price, no account | From $2,500 a month, on the same day |
-| In SplitProof | Live on testnet | Not connected yet |
-
-For a pool with real money, a feed with many independent sources is the better choice. PriceFeed is an outside service with its own code, it has the same author as SplitProof, and its publisher is a single key.
+[PerkOS PriceFeed](https://pricefeed.perkos.xyz) is a separate service of mine, and its code is not in this repository. It reads Uniswap pools on Robinhood Chain, had 40 of the 47 stocks on December 28, 2026, and signs with a single key. That is enough for testnet. A pool with real money needs a feed with many independent sources, such as [Pyth Pro](https://app.pyth.com/products?audience=business), and SplitProof can sit in front of it in the same way.
 
 ## Use it in a Blend pool
 

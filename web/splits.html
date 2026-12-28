@@ -131,7 +131,7 @@
         </p>
         <div class="hours" aria-hidden="true">
           <p class="split">The split, 14:30</p>
-          <p class="hand"><b>By hand</b> no price for 12 h 18 min</p>
+          <p class="hand"><b>By hand</b> stopped for 12 h 18 min</p>
           <p class="contract"><b>SplitProof</b> 6 h</p>
           <p class="clock"><span>04:00</span><span>08:00</span><span>12:00</span></p>
         </div>
@@ -140,18 +140,18 @@
             <tr>
               <th scope="col"></th>
               <th scope="col">That day, by hand</th>
-              <th scope="col">SplitProof, with the same trades</th>
+              <th scope="col">SplitProof, replaying the same trades</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">No price</th><td>02:45 to 15:03</td><td>08:30 to 14:30</td></tr>
+            <tr><th scope="row">Price stopped</th><td>02:45 to 15:03</td><td>08:30 to 14:30</td></tr>
             <tr><th scope="row">Back after the split</th><td>33 min 50 s</td><td>26 s</td></tr>
             <tr><th scope="row">Who starts it again</th><td>The issuer</td><td>Anyone. The contract checks the numbers</td></tr>
           </tbody>
         </table>
         <p class="note">
           <code>npm run split-day</code> reads the left side from Robinhood Chain. The right side is
-          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_day.rs">a test</a>
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_day.rs">an offline test</a>
           with the 150 real trades around the split and the rules of the pool below.
         </p>
       </section>
@@ -165,11 +165,12 @@
           price oracle, so that choice has to be right on the first day.
         </p>
         <p>
-          47 of these stocks are on Stellar, and people there can already borrow against 11 of them
+          47 of these stocks are on Stellar, and people there can already borrow against some of them
           through <a href="https://docs.sodax.com/money-market">SODAX</a>, with the loan on another
-          network. On Robinhood Chain, where they started, $877,184 was borrowed against them
-          <a href="https://morpho.org/blog/the-morpho-effect-october-2026">on Morpho</a> on
-          December 28, 2026. We found no Blend pool that takes them yet.
+          network. On Robinhood Chain, where they started, people borrow against them
+          <a href="https://morpho.org/blog/the-morpho-effect-october-2026">on Morpho</a>:
+          <code>npm run market</code> added up about $877,000 on December 28, 2026. I found no Blend pool that
+          takes them yet.
         </p>
       </section>
 
@@ -206,10 +207,9 @@
           </tbody>
         </table>
         <p class="note">
-          <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a> is an outside service by the
-          same author. It sells signed prices per request, paid in USDC on Stellar with x402. A job
-          brings new ones, and takes a stock through its split when there is one.
-          SplitProof takes any SEP-40 feed that quotes one share.
+          The price of a share comes signed from PerkOS PriceFeed, a service I run that is not part of
+          this repository. A job brings new prices, and takes a stock through its split
+          when there is one. SplitProof takes any SEP-40 feed that quotes one share.
         </p>
       </section>
 
@@ -224,7 +224,7 @@
           A price guard cannot tell the two apart, whatever its limit. SplitProof looks at the share
           count too. It needs a person when a split is too small to tell from a move of the stock. That
           is rare: in the 85 splits and stock dividends these stocks have really had since 1970, with
-          the move of each night, it gives no wrong price and needs a person in 9. Eight of those were
+          the move of each night, it never gives a price more than 5% off, and needs a person in 9. Eight of those were
           before 2007. On testnet, the pool
           waited and then lent again after a <a href="https://stellar.expert/explorer/testnet/tx/a470b7de272752c0eb4c3dd7e6af182dec3e7e075335ff0db94f87eb04c86d2a">5 for 4 split</a>, and after
           <a href="https://stellar.expert/explorer/testnet/tx/95e278e6f802e7eb8362edf61c7a1b1119a424444f94357dabcf3df13b7c6c1a">one that nobody announced</a>.
@@ -281,14 +281,13 @@
       <p>
         Everything here is on Stellar testnet, and every loan is made up. The three stories replay the
         real prices of SanDisk's 8 for 1 split of November 20, 2026, and of IBM's fall of July 14,
-        2026, with test stocks and a test dollar. All pools run Blend's own v2 contract. Their
+        2026, with test stocks and a test dollar. All pools run Blend's own v2.1 contract. Their
         backstop fund is a stand-in.
       </p>
       <p>
         This is an independent project, not affiliated with, sponsored or endorsed by the Stellar
-        Development Foundation, SanDisk, IBM, Robinhood, SODAX, Blend or
-        Reflector. "Stellar" is a trademark of the Stellar
-        Development Foundation.
+        Development Foundation, SanDisk, IBM, Robinhood, SODAX, Morpho, Circle, Blend, Reflector or
+        any other company named here. "Stellar" is a trademark of the Stellar Development Foundation.
       </p>
     </footer>
   </body>

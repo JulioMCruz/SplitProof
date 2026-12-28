@@ -354,7 +354,7 @@ async function showStocks() {
   const most = Math.max(...grown.map((row) => 100 * (shares(row.now) - 1))).toFixed(1);
   setText(
     $("stocks-say"),
-    `${rows.length} stock tokens from Robinhood Chain are on Stellar, as assets that do not say how many shares they stand for. SanDisk's became 8 shares in its split. Another ${grown.length} grew by up to ${most}% with reinvested dividends. SplitProof on testnet knows each count, so it can say what a whole token is worth. We found no Blend pool that takes them yet.`,
+    `${rows.length} stock tokens from Robinhood Chain are on Stellar, as assets that do not say how many shares they stand for. SanDisk's became 8 shares in its split. Another ${grown.length} grew by up to ${most}% with reinvested dividends. SplitProof on testnet knows each count, so it can say what a whole token is worth.`,
   );
   const cells = moved.map((row) => {
     const [item, name, symbol, value] = ["li", "span", "b", "span"].map(create);
