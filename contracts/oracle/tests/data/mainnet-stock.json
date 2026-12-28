@@ -1,0 +1,179 @@
+{
+ "about": "Read from Stellar's main network by web/src/snapshot.ts, at ledger 66240868.",
+ "protocol_version": 30,
+ "sequence_number": 66240868,
+ "timestamp": 1798495830,
+ "network_id": "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979",
+ "base_reserve": 5000000,
+ "min_persistent_entry_ttl": 2073600,
+ "min_temp_entry_ttl": 17280,
+ "max_entry_ttl": 3110400,
+ "ledger_entries": [
+  {
+   "what": "The account that issues the stock tokens",
+   "key": "AAAAAAAAAADxSZ8f6D9qZTAb3P94od6C7Bsxue07O5Dy4TA2fb7r0w==",
+   "entry": {
+    "last_modified_ledger_seq": 66106939,
+    "data": {
+     "account": {
+      "account_id": "GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA",
+      "balance": "56751741",
+      "seq_num": "242274389293269262",
+      "num_sub_entries": 3,
+      "inflation_dest": null,
+      "flags": 0,
+      "home_domain": "www.sodax.com",
+      "thresholds": "01020202",
+      "signers": [
+       {
+        "key": "GBQEI4D3E2XTO74TR25QYLR4I7QDZGSXWSANT5KIUYN5KFJFF27KORQL",
+        "weight": 1
+       },
+       {
+        "key": "GBRGT64WXMTTSSLAHKEIOX2JNZ5W2C5V5NZHEL7VEOEGQVRYAI7MZYZP",
+        "weight": 1
+       },
+       {
+        "key": "GCF3DZX3OWDWATBIAGHTFRAJPQUJCLETOMKYY25UFO2KDJMGQO7IWI2A",
+        "weight": 1
+       }
+      ],
+      "ext": {
+       "v1": {
+        "liabilities": {
+         "buying": "0",
+         "selling": "0"
+        },
+        "ext": {
+         "v2": {
+          "num_sponsored": 0,
+          "num_sponsoring": 0,
+          "signer_sponsoring_i_ds": [
+           null,
+           null,
+           null
+          ],
+          "ext": {
+           "v3": {
+            "ext": "v0",
+            "seq_ledger": 65573340,
+            "seq_time": "1795152744"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "ext": "v0"
+   },
+   "live_until": null
+  },
+  {
+   "what": "SNDK's own contract",
+   "key": "AAAABgAAAAHu2ZysNBm90NAMl5RsNe0tb2oGysRFOulTCt1baoZUTQAAABQAAAAB",
+   "entry": {
+    "last_modified_ledger_seq": 65160017,
+    "data": {
+     "contract_data": {
+      "ext": "v0",
+      "contract": "CDXNTHFMGQM33UGQBSLZI3BV5UWW62QGZLCEKOXJKMFN2W3KQZKE3LTQ",
+      "key": "ledger_key_contract_instance",
+      "durability": "persistent",
+      "val": {
+       "contract_instance": {
+        "executable": "stellar_asset",
+        "storage": [
+         {
+          "key": {
+           "symbol": "METADATA"
+          },
+          "val": {
+           "map": [
+            {
+             "key": {
+              "symbol": "decimal"
+             },
+             "val": {
+              "u32": 7
+             }
+            },
+            {
+             "key": {
+              "symbol": "name"
+             },
+             "val": {
+              "string": "SNDK:GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA"
+             }
+            },
+            {
+             "key": {
+              "symbol": "symbol"
+             },
+             "val": {
+              "string": "SNDK"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "key": {
+           "vec": [
+            {
+             "symbol": "Admin"
+            }
+           ]
+          },
+          "val": {
+           "address": "GDNTVBAY3SDT4G5WKUFXASZJROUVPPDJQOH4A6C6DSLGTSZ7LJ6AHGBJ"
+          }
+         },
+         {
+          "key": {
+           "vec": [
+            {
+             "symbol": "AssetInfo"
+            }
+           ]
+          },
+          "val": {
+           "vec": [
+            {
+             "symbol": "AlphaNum4"
+            },
+            {
+             "map": [
+              {
+               "key": {
+                "symbol": "asset_code"
+               },
+               "val": {
+                "string": "SNDK"
+               }
+              },
+              {
+               "key": {
+                "symbol": "issuer"
+               },
+               "val": {
+                "bytes": "f1499f1fe83f6a65301bdcff78a1de82ec1b31b9ed3b3b90f2e130367dbeebd3"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ext": "v0"
+   },
+   "live_until": 66327287
+  }
+ ]
+}

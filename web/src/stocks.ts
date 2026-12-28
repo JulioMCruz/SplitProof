@@ -48,6 +48,27 @@ export async function listedStocks(oracle = LIVE.oracle): Promise<string[]> {
   );
 }
 
+/** The one account that issues all of them on Stellar's main network. */
+const ISSUER = "GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA";
+const ASSETS = `https://horizon.stellar.org/assets?asset_issuer=${ISSUER}&limit=200`;
+
+/** How many of them a contract can hold with nobody's approval, how many are in some contract today, and
+    in how many balances. One question to a public server answers it for all. */
+export async function inContracts(): Promise<{ open: number; held: number; balances: number }> {
+  const response = await fetch(ASSETS, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Stellar's main network answered ${response.status}.`);
+  type Asset = { contract_id: string; num_contracts: number; flags: { auth_required: boolean } };
+  const { _embedded } = (await response.json()) as { _embedded: { records: Asset[] } };
+  const assets = _embedded.records.filter(({ contract_id }) =>
+    STOCKS.some(({ stellar }) => stellar === contract_id),
+  );
+  return {
+    open: assets.filter(({ flags }) => !flags.auth_required).length,
+    held: assets.filter(({ num_contracts }) => num_contracts > 0).length,
+    balances: assets.reduce((sum, { num_contracts }) => sum + num_contracts, 0),
+  };
+}
+
 /** What one token is worth in dollars, and when. */
 export type Value = { dollars: number; time: number };
 
