@@ -2,6 +2,7 @@
 # Open a lending pool on testnet that stays: Blend v2's own contract, with SplitProof as its only
 # oracle. Circle's test dollars are lent against test SNDK, at the price of today. SOURCE lends them.
 # Anyone can take a loan there with `cd web && npm run loan`.
+# ORACLE=C... opens one for an oracle of your own that has listed the same test stock.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,8 +16,9 @@ stock=$(deployed live.stock)
 usdc=$(deployed live.usdc)
 dollars=USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
 
+oracle=${ORACLE:-$(deployed live.oracle)}
 pool=$(testnet contract deploy --wasm-hash "$(deployed wasm.blend_pool_v2)" -- --admin "$me" \
-  --name "SplitProof" --oracle "$(deployed live.oracle)" --bstop_rate 1000000 --max_positions 4 \
+  --name "SplitProof" --oracle "$oracle" --bstop_rate 1000000 --max_positions 4 \
   --min_collateral 0 --backstop_id "$backstop" --blnd_id "$backstop")
 pool() { testnet contract invoke --id "$pool" -- "$@" >/dev/null; }
 
@@ -32,12 +34,16 @@ reserve "$stock" 0 7000000 0
 reserve "$usdc" 1 0 9500000
 pool set_status --pool_status 0
 
-# Test dollars from Stellar's own exchange, and test stock for sale there at 100 XLM.
+# Test dollars from Stellar's own exchange.
 testnet tx new change-trust --line "$dollars" >/dev/null
 testnet tx new path-payment-strict-receive --send-asset native --send-max $((2 * LENT * UNIT)) \
   --destination "$me" --dest-asset "$dollars" --dest-amount $((LENT * UNIT)) >/dev/null
 pool submit --from "$me" --spender "$me" --to "$me" \
   --requests "[{\"address\":\"$usdc\",\"amount\":\"$((LENT * UNIT))\",\"request_type\":0}]"
+echo "Pool $pool"
+[ -z "${ORACLE:-}" ] || exit 0
+
+# Test stock for sale at 100 XLM, for whoever wants a loan.
 testnet tx new manage-sell-offer --selling "SNDK:$me" --buying native --amount $((1000 * UNIT)) \
   --price 100:1 >/dev/null
 
@@ -45,4 +51,3 @@ testnet tx new manage-sell-offer --selling "SNDK:$me" --buying native --amount $
 write_live pool "$pool" borrower "$me"
 borrower=$(npm run -s --prefix web loan -- --keep | tee /dev/stderr | sed -n 's/^Borrower //p')
 write_live borrower "$borrower"
-echo "Pool $pool"
