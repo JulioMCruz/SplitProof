@@ -209,9 +209,41 @@ fn reverse_split() {
 }
 
 #[test]
+fn one_wallet_can_play_both_stories() {
+    let d = demo();
+    let first = d.stage.scene(&d.visitor).unwrap();
+    d.split(4, 1);
+    d.strike();
+
+    let second = d.stage.open(&d.visitor);
+    d.fits("open again");
+    assert_ne!(first.stock, second.stock);
+    assert_ne!(first.guarded, second.guarded);
+    let fresh = d.stage.look(&d.visitor);
+    assert_eq!(fresh.plain, fresh.guarded);
+    assert_eq!((fresh.plain.debt, fresh.cash), (LOAN, 2 * LOAN));
+    assert_eq!(fresh.effective_at, 0);
+
+    d.split(1, 10);
+    assert_eq!(d.strike().guarded, NO_PRICE);
+    d.reopen();
+    assert_eq!(d.strike().guarded, NOT_ENOUGH_COLLATERAL);
+}
+
+#[test]
+fn nobody_can_play_for_someone_else() {
+    let d = demo();
+    d.e.mock_auths(&[]);
+    assert!(d.stage.try_open(&d.visitor).is_err());
+    assert!(d.stage.try_announce(&d.visitor, &4, &1, &30).is_err());
+    assert!(d.stage.try_publish(&d.visitor).is_err());
+    assert!(d.stage.try_strike(&d.visitor).is_err());
+    assert!(d.stage.try_borrow(&d.visitor, &UNIT).is_err());
+}
+
+#[test]
 fn steps_in_the_wrong_order_are_refused() {
     let d = demo();
-    assert!(d.stage.try_open(&d.visitor).is_err());
     assert!(d.stage.try_publish(&d.visitor).is_err());
     assert!(d.stage.try_strike(&d.visitor).is_err());
     assert!(d.stage.try_look(&Address::generate(&d.e)).is_err());

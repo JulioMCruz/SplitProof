@@ -49,7 +49,6 @@ const USER_LIQUIDATION: u32 = 0;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum StageError {
-    AlreadyBuilt = 1,
     NotBuilt = 2,
     /// The announced action has not taken effect yet.
     TooEarly = 3,
@@ -128,6 +127,8 @@ pub const OTHER: u32 = 2;
 enum Key {
     Parts,
     Scene(Address),
+    /// How many times this visitor has opened the demo.
+    Runs(Address),
 }
 
 #[contractevent(topics = ["struck"])]
@@ -148,18 +149,21 @@ impl DemoStage {
     }
 
     /// Deploy the visitor's stock, dollar, feed, oracle and two pools, fund the pools and
-    /// open the same loan in both: 10 tokens in, $2,000 out.
+    /// open the same loan in both: 10 tokens in, $2,000 out. Opening again starts over with new
+    /// contracts, so one wallet can play every story.
     pub fn open(e: Env, visitor: Address) -> Scene {
         visitor.require_auth();
-        let key = Key::Scene(visitor.clone());
-        if e.storage().persistent().has(&key) {
-            panic_with_error!(&e, StageError::AlreadyBuilt);
-        }
+        let store = e.storage().persistent();
+        let runs = Key::Runs(visitor.clone());
+        let run = store.get(&runs).unwrap_or(0u32) + 1;
+        store.set(&runs, &run);
+        store.extend_ttl(&runs, TTL, TTL);
         let parts: Parts = e.storage().instance().get(&Key::Parts).unwrap();
         let me = e.current_contract_address();
         let text = |s: &str| String::from_str(&e, s);
         let deploy = |label: u8| {
             let mut seed: Bytes = visitor.clone().to_xdr(&e);
+            seed.extend_from_array(&run.to_be_bytes());
             seed.push_back(label);
             e.deployer().with_current_contract(e.crypto().sha256(&seed))
         };
@@ -227,8 +231,9 @@ impl DemoStage {
             feed,
             oracle,
         };
-        e.storage().persistent().set(&key, &scene);
-        e.storage().persistent().extend_ttl(&key, TTL, TTL);
+        let key = Key::Scene(visitor.clone());
+        store.set(&key, &scene);
+        store.extend_ttl(&key, TTL, TTL);
         e.storage().instance().extend_ttl(TTL, TTL);
         lend(&e, &visitor, &scene);
         scene
