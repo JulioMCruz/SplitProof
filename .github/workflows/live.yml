@@ -29,4 +29,6 @@ jobs:
         env:
           REPORTER_SECRET: ${{ secrets.REPORTER_SECRET }}
       - run: npm run prices
+      # Even when there was nothing to buy: a split does not wait for that.
       - run: npm run keep
+        if: ${{ !cancelled() }}

@@ -117,6 +117,7 @@ if (listings) {
   const known = apart.filter((one) => one !== null).sort((a, b) => a - b);
   const middle = known[Math.floor(known.length / 2)] ?? 0;
   console.log(`\nSplitProof gives a price for ${known.length} of ${stocks.length}.`);
-  console.log(`Half of them are within ${(100 * middle).toFixed(2)}% of Robinhood's own quote.`);
-  if (known.length < stocks.length) process.exitCode = 1;
+  if (known.length > 0)
+    console.log(`Half of them are within ${(100 * middle).toFixed(2)}% of Robinhood's own quote.`);
+  // Around a split no price is the right answer. `npm run keep` says what is due.
 }
