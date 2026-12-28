@@ -221,7 +221,10 @@
           Because a big jump can be real. Between December 2025 and December 2026, the 47 stocks on
           Stellar had one split, and eight times one of them opened 20% or more below its last close.
           A price guard cannot tell the two apart, whatever its limit. SplitProof looks at the share
-          count too. In these tests it needs a person only for small splits, like 5 for 4.
+          count too. In these tests it needs a person only for small splits, like 5 for 4. When an example
+          stock split 5 for 4 on testnet, the pool stopped lending until
+          <a href="https://stellar.expert/explorer/testnet/tx/b96a9fb6e47a5c893d61e59c60d87f9715cdad709923155c2adba650cb78b647">the guardian said</a> what a token was worth, and then it
+          <a href="https://stellar.expert/explorer/testnet/tx/9ee07ae4cca6233da15b66d71b14af1f117492ee132c7b5b62065044803bbe44">lent again</a>.
         </p>
         <table>
           <thead>

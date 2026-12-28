@@ -88,7 +88,7 @@ A pause on big jumps is the closest rival, and with a 20% limit it is right abou
 
 Crashes are not the rare case. In the year to December 24, 2026, the 47 stocks on Stellar had **one split**. Eight times, one of them [opened 20% or more below its last close](docs/DESIGN.md#eight-crashes-one-split).
 
-SplitProof only doubts the price around an announced split. In exchange, small splits wait for the guardian more often.
+SplitProof only doubts the price around an announced split. In exchange, small splits wait for the guardian more often. [An example 5 for 4 split](scripts/small-split.sh) did on testnet: the pool stopped lending and still [took money back](https://stellar.expert/explorer/testnet/tx/126fc60215d0d579c32b8c3203bb0588a5c56d9d34899b83a1bb32bacd129530), [the guardian said](https://stellar.expert/explorer/testnet/tx/b96a9fb6e47a5c893d61e59c60d87f9715cdad709923155c2adba650cb78b647) what a token is worth, and the pool [lent again](https://stellar.expert/explorer/testnet/tx/9ee07ae4cca6233da15b66d71b14af1f117492ee132c7b5b62065044803bbe44).
 
 Closing before a split is not new. [Kamino and Fluid](docs/DESIGN.md#who-else-does-this) do it on other networks, and there an operator, a team or a vote decides when to start again. In SplitProof the contract checks the numbers, so anyone can.
 
