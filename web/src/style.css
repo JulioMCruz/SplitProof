@@ -138,6 +138,13 @@ header {
     color: var(--soft);
     max-width: 25.625rem;
   }
+
+  .terms {
+    color: var(--ink);
+    font-weight: 750;
+    margin-top: 0.375rem;
+    max-width: none;
+  }
 }
 
 .settings {
@@ -332,6 +339,12 @@ header {
   }
 }
 
+.proof {
+  color: var(--soft);
+  display: inline-block;
+  margin-top: 0.625rem;
+}
+
 /* The run */
 
 .control {
@@ -385,6 +398,7 @@ header {
 /* Below the demo */
 
 .log,
+.who,
 .rules,
 .stocks,
 .source,
@@ -497,7 +511,7 @@ tbody {
   }
 }
 
-:is(.rules, .stocks, .source, .integration) > p {
+:is(.who, .rules, .stocks, .source, .integration) > p {
   margin-top: 0.875rem;
   max-width: 44rem;
   text-wrap: pretty;

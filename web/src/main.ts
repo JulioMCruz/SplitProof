@@ -235,6 +235,7 @@ function renderPool(pool: Pool, now: Frame) {
   }
   setText(field(pool, "how"), HOW[pool](story));
   drawSheet(field(pool, "sheet"), now, pool, state.run);
+  renderProof(pool, now);
 
   if (settled(pool, now, story)) {
     const { wrong, amount, unit, count, sum, verdict } = ending(pool, now, state.run);
@@ -259,6 +260,18 @@ function renderPool(pool: Pool, now: Frame) {
         }
       : { count, value: usd(value), sum };
   write(pool, { ...text, unit: "", verdict }, wrong);
+}
+
+/** The transaction behind what the pool says: its mistake, or the last thing it did right. */
+function renderProof(pool: Pool, now: Frame) {
+  const done = state.run.frames.slice(0, state.run.frames.indexOf(now) + 1);
+  const answered = done.filter(({ outcome }) => outcome?.[pool] === "went-through");
+  const proof = pool === "careful" ? answered[0] : answered.at(-1);
+  const link = field(pool, "proof") as HTMLAnchorElement;
+  link.hidden = !proof;
+  if (!proof) return;
+  link.href = `${EXPLORER}/tx/${proof.hash}`;
+  setText(link, `See it on Stellar: ${said(pool, proof, state.run).toLowerCase()}`);
 }
 
 function write(pool: Pool, text: Record<string, string>, wrong: boolean) {

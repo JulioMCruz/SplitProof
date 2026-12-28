@@ -34,7 +34,10 @@
 
     <main class="wrap">
       <div class="intro">
-        <h1 id="title">One stock split. Two&nbsp;outcomes.</h1>
+        <div>
+          <h1 id="title">One stock split. Two&nbsp;outcomes.</h1>
+          <p class="terms">Stellar testnet. Real prices, example loans, no wallet needed.</p>
+        </div>
         <p>
           When a stock splits 8 for 1, its price and the shares in a token change at different
           times. SplitProof makes lending pools on Stellar wait until both match. In a real crash,
@@ -70,6 +73,7 @@
           <p class="value"><span data-field="value"></span> <small data-field="unit"></small></p>
           <p class="sum" data-field="sum"></p>
           <p class="verdict" data-field="verdict"></p>
+          <a class="proof" data-field="proof" target="_blank" rel="noreferrer"></a>
         </article>
         <article class="pool" id="guarded">
           <h2 data-name="guarded">With SplitProof</h2>
@@ -79,6 +83,7 @@
           <p class="value"><span data-field="value"></span> <small data-field="unit"></small></p>
           <p class="sum" data-field="sum"></p>
           <p class="verdict" data-field="verdict"></p>
+          <a class="proof" data-field="proof" target="_blank" rel="noreferrer"></a>
         </article>
       </section>
 
@@ -112,6 +117,20 @@
         </table>
       </section>
 
+      <section class="who">
+        <div class="heading">
+          <h2>Who it is for</h2>
+        </div>
+        <p>
+          Whoever opens the first Blend pool for stocks on Stellar. A Blend pool can never change its
+          price oracle, so that choice has to be right on the first day. On Robinhood Chain, people
+          already borrow against these same stocks: $877,184
+          <a href="https://morpho.org/blog/the-morpho-effect-october-2026">on Morpho</a>, on
+          December 28, 2026. 47 of them are on Stellar too, and we found no Blend pool that takes them
+          yet.
+        </p>
+      </section>
+
       <section class="source">
         <div class="heading">
           <h2>A pool that uses it at today's price</h2>
@@ -120,11 +139,8 @@
         <p>
           <a id="pool-link">This Blend pool</a> on testnet stays open, and SplitProof is its only
           oracle. It lends Circle's test dollars on a test SNDK token, which stands for the same
-          shares as the real one. Anyone can take a loan there with one command,
-          <code>npm run loan</code>. It
-          <a href="https://stellar.expert/explorer/testnet/tx/8a790adef404b62b6ebe1ae6d3f8966dd4a2c8157aac73c6ca8fe59d390864a8">borrows</a>,
-          is refused past the limit, and
-          <a href="https://stellar.expert/explorer/testnet/tx/434328a40d1a72f31085729b94e8241b4b9431ca44f7171e39f4007d5cee94dd">pays back</a>.
+          shares as the real one. Take a loan there yourself. It borrows $100, asks for more than the
+          stock covers, and pays back, all from a new test account.
         </p>
         <div class="try">
           <button id="borrow" type="button" disabled>Borrow $100</button>
@@ -150,7 +166,7 @@
         <p class="note">
           <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a> is an outside service by the
           same author. It sells signed prices per request, paid in USDC on Stellar with x402. A job
-          brings new ones every hour, and takes a stock through its split when there is one.
+          brings new ones, and takes a stock through its split when there is one.
           SplitProof takes any SEP-40 feed that quotes one share.
         </p>
       </section>
