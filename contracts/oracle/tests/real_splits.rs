@@ -58,7 +58,7 @@ fn guard_is_wrong(last: i128, values: [i128; 4], worth: i128) -> bool {
 #[test]
 fn every_split_these_stocks_have_had() {
     let mut by_hand = Vec::new();
-    let mut guard_wrong = 0;
+    let (mut guard_wrong, mut latest_wrong) = (0, 0);
     let all = splits();
     for split in &all {
         let w = world();
@@ -85,6 +85,7 @@ fn every_split_these_stocks_have_had() {
         assert_eq!(see(after), opened, "{}", split.line);
         let repeated = before * split.new as i128 / split.old as i128;
         guard_wrong += guard_is_wrong(before, [repeated, worth, repeated, worth], worth) as u32;
+        latest_wrong += is_wrong(repeated, worth) as u32;
         if !opened {
             by_hand.push(split);
         }
@@ -95,4 +96,12 @@ fn every_split_these_stocks_have_had() {
     }
     println!("A pause on jumps of 20% is wrong in {guard_wrong}.");
     assert_eq!((all.len(), by_hand.len(), guard_wrong), (85, 9, 5));
+    // The other three are so small that the old price is less than 5% away.
+    assert_eq!(latest_wrong, 82);
+    let alone = all.len() - by_hand.len();
+    proof(
+        "All 85 splits of the stocks on Stellar",
+        &std::format!("a wrong price in {latest_wrong} of {}", all.len()),
+        &std::format!("0 wrong: {alone} open alone, {} wait", by_hand.len()),
+    );
 }

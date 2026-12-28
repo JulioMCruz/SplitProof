@@ -7,6 +7,8 @@
 //! Both multiply the price of a share by the shares in a token. `careful` always uses the latest of
 //! each. `guarded` reads SplitProof.
 
+extern crate std;
+
 mod common;
 
 use common::*;
@@ -227,6 +229,15 @@ impl Market<'_> {
         positions.collateral.get(0).unwrap_or(0)
     }
 
+    /// The dollars that are gone if Ana does not pay back: what she owes, less what her shares are
+    /// worth after the split.
+    fn short(&self, pool: &Pool) -> i128 {
+        let owed = pool.get_positions(&self.ana).liabilities.get(1).unwrap();
+        let rate = pool.get_reserve(&self.usd.address).data.d_rate;
+        let worth = self.collateral(pool) * 8 * AFTER / UNIT;
+        (owed * rate / 1_000_000_000_000 - worth).max(0)
+    }
+
     fn give_stock(&self, to: &Address, amount: i128) {
         StellarAssetClient::new(&self.e, &self.stock).mint(to, &amount);
     }
@@ -365,6 +376,11 @@ fn when_the_share_count_changes_first_a_careful_pool_lends_too_much() {
     assert_eq!(m.borrow(&m.guarded, 20_000 * USD), refused);
     // What she could borrow before, she can still borrow.
     assert_eq!(m.borrow(&m.guarded, 500 * USD), Ok(()));
+    let short = [&m.careful, &m.guarded].map(|pool| m.short(pool));
+    // $24,000 and half a day of interest, against $7,192.80.
+    assert_eq!(short, [168_072_443_836, 0]);
+    let [alone, with] = short.map(|short| std::format!("the pool ends ${} short", amount(short)));
+    proof("SanDisk splits 8 for 1", &alone, &with);
 }
 
 #[test]

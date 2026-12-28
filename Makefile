@@ -1,4 +1,4 @@
-.PHONY: demo web build test check
+.PHONY: demo web build test check proof
 
 # The three stories on Stellar testnet, in the terminal. Needs only Node.
 demo: web/node_modules
@@ -17,6 +17,10 @@ build:
 
 test: build
 	cargo test
+
+# The numbers of the README, printed by the tests that measure them. Needs only Rust.
+proof:
+	@scripts/proof.sh
 
 check:
 	cargo fmt --check

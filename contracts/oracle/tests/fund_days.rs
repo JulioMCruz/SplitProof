@@ -99,6 +99,20 @@ fn the_value_falls_first() {
         println!("{} {status:?}", day.line);
     }
     assert_eq!((all.len(), by_hand.len()), (184, 0));
+
+    // What $1,000,000 of each fund paid in 2025, on average.
+    let last_year = all.iter().filter(|day| day.line.contains(" 2025-"));
+    let paid: i128 = last_year
+        .map(|day| 1_000_000 * USD * day.amount / day.before)
+        .sum();
+    let average = paid / 12;
+    assert_eq!(amount(average), "36,206.67");
+    let right = all.len() - by_hand.len();
+    proof(
+        "12 funds, all 184 dividends since 2022",
+        &std::format!("${} a year to the insurance fund", amount(average)),
+        &std::format!("theirs, and the right price after {right} of {}", all.len()),
+    );
 }
 
 /// The new shares arrive on the day, and the feed repeats the old value with new timestamps. There is
