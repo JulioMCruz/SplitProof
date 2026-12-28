@@ -2,15 +2,13 @@
 
 import {
   Asset,
-  Horizon,
   Networks,
   Operation,
   type Transaction,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
-import type { Visitor } from "./stage.ts";
+import { patiently, server, type Visitor } from "./stage.ts";
 
-const horizon = new Horizon.Server("https://horizon-testnet.stellar.org");
 /** Circle's test dollar. */
 export const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
 
@@ -18,7 +16,7 @@ export const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4
 type Order = { asset: Asset; amount: string; most: string };
 
 export async function buyOnStellar({ address, sign }: Visitor, orders: Order[]) {
-  const builder = new TransactionBuilder(await horizon.loadAccount(address), {
+  const builder = new TransactionBuilder(await patiently(() => server.getAccount(address)), {
     fee: "100000",
     networkPassphrase: Networks.TESTNET,
   });
@@ -36,5 +34,12 @@ export async function buyOnStellar({ address, sign }: Visitor, orders: Order[]) 
     );
   }
   const signed = (await sign(builder.setTimeout(60).build())) as Transaction;
-  await horizon.submitTransaction(signed);
+  // The same signed transaction only counts once, however often it is sent.
+  const { hash } = await patiently(async () => {
+    const sent = await server.sendTransaction(signed);
+    if (sent.status === "TRY_AGAIN_LATER") throw new Error("Stellar testnet is busy.");
+    return sent;
+  });
+  const { status } = await server.pollTransaction(hash, { attempts: 30 });
+  if (status !== "SUCCESS") throw new Error("Stellar's exchange did not take the order. Try again.");
 }

@@ -111,7 +111,7 @@ const BID = "1000000";
 /** The most a step may cost, in stroops: 20 test XLM. Opening the pools takes about 10. */
 const MAX_FEE = 200_000_000;
 
-const server = new rpc.Server(RPC_URL, { timeout: PATIENCE });
+export const server = new rpc.Server(RPC_URL, { timeout: PATIENCE });
 
 /** A throwaway testnet account, created in memory and funded by Stellar's faucet. */
 export async function newVisitor(): Promise<Visitor> {
