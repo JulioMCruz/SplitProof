@@ -15,7 +15,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "11dc75a36782afa2db98186afa13821c1d480841eb43f6f2b6fc77a0d9d35ad1"
+        "hash": "e7e1c7151ba5ca7f0f824aaba7c774a6bc99fb8a33267cfc08bd4c5ab3ff23b3"
       },
       {
         "step": "announced",
@@ -29,7 +29,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "9bf757756770a20eb27e9c89f859565be40e0e2b555c2e5b101fa7357511a0dc"
+        "hash": "cb6163857ed08c003a07bfc62a85a369535b20b283711ae1e785862f450cf879"
       },
       {
         "step": "held",
@@ -69,7 +69,7 @@
           "value": null,
           "debt": 2000
         },
-        "hash": "4d9f25360ca05d81c21204e76195630c2ab597579f124f928b3d437652f156de"
+        "hash": "03635855cb638cc0161657af1a965e37be60601c74d639a6c197cea6eb937ecf"
       },
       {
         "step": "struck",
@@ -83,7 +83,7 @@
           "value": null,
           "debt": 2000
         },
-        "hash": "529f03676e61959c27a565efdf260e218cd9a7666a11e47ee6f6a5b363797bcb"
+        "hash": "6923694dd1aae53fa81a9fddaba7092370810e852546a6f93e6e27222b329dc9"
       },
       {
         "step": "reopened",
@@ -97,7 +97,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "618007440f3b99c51c3cec5e8cb6c9e670110c7e49188cc60442083a4bf6a5fd"
+        "hash": "45673dc742645dc6fdab0d7ae5629afd7167d4a8c73275331a30df295826e369"
       },
       {
         "step": "done",
@@ -111,7 +111,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "617eb0dab32fe8831c6b54ecd6b37cbd4b93d40d644bed43786ed75dd1dd801d"
+        "hash": "ae2e81a01e3763c82f6028f5c1f0dbce46afc554c87857a26dc03f8506bc1870"
       },
       {
         "step": "lent",
@@ -125,7 +125,7 @@
           "value": 4000,
           "debt": 2500
         },
-        "hash": "982eca2a7f8dd743b6b5baa5dab6dc89d9e50f3a23efd228631dc3f9851a1c62"
+        "hash": "995d0b9b9055c8de7353cddb8f02ba13b52915d4b9eb0128037017caf004f2f4"
       }
     ],
     "first": {
@@ -156,7 +156,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "ce0faac8bf761d47061a2f6f179b5ebf226c03f85506a7a0463ef8457e502faf"
+        "hash": "686e0373fd9f39dd5900dab526473cf8781a39acff58deb9c431e20dd7b760eb"
       },
       {
         "step": "announced",
@@ -170,7 +170,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "9f279fddb114c025ef82c9efb2143c835cd3cc3b0c14b834bc393445182e0459"
+        "hash": "5f8ce42493c4f566ee781be917fc63c9a1d7259b3e5033c9361bfda3bacb0c92"
       },
       {
         "step": "held",
@@ -210,7 +210,7 @@
           "value": null,
           "debt": 2000
         },
-        "hash": "8907e2a0787b2eb84c417f05a4710bd003053c9ff7239d39e2f06d9ce7826a39"
+        "hash": "54bbe3f68c4b32c63ac63c9ac384917b13e3be7a0a9a71e48a3195c89e90824d"
       },
       {
         "step": "struck",
@@ -224,7 +224,7 @@
           "value": null,
           "debt": 2000
         },
-        "hash": "cf96ca0a7e340d94295e566176f87bb927f1460e862ae0f5ba02c4936d4883f9"
+        "hash": "2b04928b2fd4c21ffcca80d4551aa581dd2274e2abf398ebafed8dfbb48f1f0e"
       },
       {
         "step": "reopened",
@@ -238,7 +238,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "d9753c123a46d735eea4676059fb9e497ca51f2df3c8d3305b5ef3a2eaf18932"
+        "hash": "ac998a9901862feecdeeba213e72879cef0950e74a7e0dbf44490a7a58f0096f"
       },
       {
         "step": "done",
@@ -252,7 +252,7 @@
           "value": 4000,
           "debt": 2000
         },
-        "hash": "384873cefb7053db641406cdf899a7e4a7cce898258e1e9ecf2887c73f891111"
+        "hash": "7ea9296d3f0d93c23895869b80690c22b0c6a30e6d942fe6c002e24080443c3e"
       },
       {
         "step": "lent",
@@ -266,7 +266,7 @@
           "value": 4000,
           "debt": 2500
         },
-        "hash": "47ebbfaf02fef72ecabceef8d6844ed40d3ab445bb3a9f56e07150a11eb22209"
+        "hash": "7f963179dc02a9681c2719fd2b52c7d880498b16ab5a9f86b14c371a600c06f0"
       }
     ],
     "first": {
