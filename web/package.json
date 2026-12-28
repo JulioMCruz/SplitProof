@@ -14,7 +14,9 @@
     "record": "node src/record.ts",
     "stocks": "node src/check.ts",
     "report": "node src/report.ts",
-    "prices": "node src/prices.ts"
+    "prices": "node src/prices.ts",
+    "keep": "node src/keep.ts",
+    "loan": "node src/loan.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
