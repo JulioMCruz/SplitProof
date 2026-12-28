@@ -2,7 +2,18 @@
 // reopen after it. The contract checks both, so anyone can do this from any account.
 
 import { Address, xdr } from "@stellar/stellar-sdk";
-import { type Sent, STATUS, type Status, type Visitor, patiently, read, send } from "./stage.ts";
+import {
+  EXPLORER,
+  type Sent,
+  STATUS,
+  type Status,
+  type Visitor,
+  newVisitor,
+  patiently,
+  read,
+  send,
+} from "./stage.ts";
+import { LIVE, REGISTRY, STAND_IN, STOCKS, listedStocks } from "./stocks.ts";
 
 /** What there is to do for one stock now. `call` means that only its guardian can go on. */
 export type Duty = "nothing" | "mark" | "wait" | "reopen" | "call";
@@ -52,4 +63,27 @@ export async function keep(
     done.push({ token, status, duty: due, ...(sent && { sent }) });
   }
   return done;
+}
+
+/** Look after every stock of an oracle, and say what was due. Returns how many need their guardian. */
+export async function lookAfter(
+  say: (line: string) => void,
+  oracle = LIVE.oracle,
+  registry = REGISTRY,
+): Promise<number> {
+  const tokens = await listedStocks(oracle);
+  const done = await keep(await patiently(newVisitor), oracle, registry, tokens);
+  for (const { token, status, duty, sent } of done) {
+    if (duty === "nothing") continue;
+    const stock = [...STOCKS, STAND_IN].find(({ stellar }) => stellar === token);
+    const what = sent
+      ? `Sent "${duty}": ${EXPLORER}/tx/${sent.hash}`
+      : duty === "call"
+        ? "It needs its guardian."
+        : "Nothing to do but wait.";
+    say(`${stock?.symbol ?? token} was "${status}". ${what}`);
+  }
+  const count = (duty: Duty) => done.filter((one) => one.duty === duty).length;
+  say(`${tokens.length} stocks, ${count("nothing")} of them open with nothing to do.`);
+  return count("call");
 }
