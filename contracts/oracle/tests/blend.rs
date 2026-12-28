@@ -1,24 +1,39 @@
-//! The same corporate actions against Blend's own pool contract, as deployed on Stellar.
+//! The same split against Blend's own pool contract, as deployed on Stellar.
 //!
-//! Every test runs two pools with the same code, the same loan and the same feed. The only
-//! difference is the oracle address: `plain` reads the stock feed directly, `guarded` reads
-//! SplitProof.
+//! The stock is a classic Stellar asset, like the stock tokens on Stellar today, so a registry keeps
+//! its share count. The numbers are those of SanDisk's 8-for-1 split of November 20, 2026.
+//!
+//! Every test runs two pools with the same code, the same loan, the same feed and the same registry.
+//! Both multiply the price of a share by the shares in a token. `careful` always uses the latest of
+//! each. `guarded` reads SplitProof.
 
 mod common;
 
 use common::*;
 use demo_backstop::DemoBackstop;
+use demo_feed::{DemoFeed, DemoFeedClient};
+use demo_multiply::DemoMultiply;
+use share_registry::{Count, Report, ShareRegistry, ShareRegistryClient};
 use share_token::{ShareToken, ShareTokenClient};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
-    vec, Address, Env, Error, InvokeError, String, Vec,
+    token::{StellarAssetClient, TokenClient},
+    vec, Address, Env, Error, InvokeError, String, Symbol, Vec,
 };
+use splitproof_oracle::{Asset, Source, SplitProofOracle, SplitProofOracleClient};
 
 #[allow(clippy::too_many_arguments)]
 mod blend {
     soroban_sdk::contractimport!(file = "../../vendor/blend_pool_v2.wasm");
 }
 use blend::{Client as Pool, Request, ReserveConfig};
+
+/// What a share cost when the market closed on November 19, and when it opened on the 20th.
+const BEFORE: i128 = 75_516 * USD / 100;
+const AFTER: i128 = 8_991 * USD / 100;
+/// 10 tokens are worth $7,551.60, and Ana borrows $4,000 against them.
+const TOKENS: i128 = 10 * UNIT;
+const LOAN: i128 = 4_000 * USD;
 
 const SUPPLY: u32 = 0;
 const SUPPLY_COLLATERAL: u32 = 2;
@@ -40,21 +55,29 @@ const HEALTHY_LOAN: Refused = Refused::Code(1211);
 /// The loan would not have enough collateral.
 const NOT_ENOUGH_COLLATERAL: Refused = Refused::Code(1205);
 
-fn reason<T, E>(result: Result<Result<T, E>, Result<Error, InvokeError>>) -> Result<T, Refused> {
+type Answer<T, E> = Result<Result<T, E>, Result<Error, InvokeError>>;
+
+fn reason<T, E>(result: Answer<T, E>, has_price: bool) -> Result<T, Refused> {
     match result {
         Ok(Ok(value)) => Ok(value),
         Err(Ok(error)) if error.is_type(soroban_sdk::xdr::ScErrorType::Contract) => {
             Err(Refused::Code(error.get_code()))
         }
-        _ => Err(Refused::NoPrice),
+        // Blend stops without a code of its own when its oracle answers `None`.
+        _ if !has_price => Err(Refused::NoPrice),
+        _ => panic!("the pool stopped, and its oracle has a price"),
     }
 }
 
 struct Market<'a> {
-    w: World<'a>,
+    e: Env,
+    stock: Address,
     usd: ShareTokenClient<'a>,
+    feed: DemoFeedClient<'a>,
+    registry: ShareRegistryClient<'a>,
+    oracle: SplitProofOracleClient<'a>,
     ana: Address,
-    plain: Pool<'a>,
+    careful: Pool<'a>,
     guarded: Pool<'a>,
 }
 
@@ -101,51 +124,57 @@ fn pool<'a>(e: &Env, oracle: &Address, stock: &Address, usd: &Address) -> Pool<'
     pool
 }
 
-/// Ana has 10 tokens worth $4,000 in each pool and owes $2,000. Lenders put in $50,000.
+/// Ana put 10 tokens in each pool and owes $4,000 to each. Lenders put in $50,000.
 fn market<'a>() -> Market<'a> {
-    let w = world();
-    let e = &w.e;
+    let e = Env::default();
     // Blend's constructor asks its admin to sign from inside the deployment.
     e.mock_all_auths_allowing_non_root_auth();
-    let usd_id = e.register(
-        ShareToken,
-        (
-            Address::generate(e),
-            String::from_str(e, "Test Dollar"),
-            String::from_str(e, "tUSD"),
-            0u64,
-        ),
-    );
-    let usd = ShareTokenClient::new(e, &usd_id);
-    w.feed
-        .set_price(&demo_feed::Asset::Stellar(usd_id.clone()), &USD);
-    let plain = pool(e, &w.feed.address, &w.token.address, &usd_id);
-    let guarded = pool(e, &w.oracle.address, &w.token.address, &usd_id);
+    e.ledger().set_timestamp(T0);
+    let stock = e
+        .register_stellar_asset_contract_v2(Address::generate(&e))
+        .address();
+    let dollar = String::from_str(&e, "Test Dollar");
+    let usd = e.register(ShareToken, (Address::generate(&e), &dollar, &dollar, 0u64));
+    let feed = e.register(DemoFeed, (Address::generate(&e),));
+    let reporters = vec![&e, Address::generate(&e)];
+    let registry = e.register(ShareRegistry, (reporters, 1u32));
+    let guardian = Address::generate(&e);
+    let oracle = e.register(SplitProofOracle, (guardian, &feed));
+    let share = demo_feed::Asset::Other(Symbol::new(&e, "SNDK"));
+    let multiply = e.register(DemoMultiply, (&feed, &registry, &stock, &share, 0u32));
 
-    let ana = Address::generate(e);
-    let lender = Address::generate(e);
-    w.token.mint(&ana, &(20 * UNIT));
-    usd.mint(&lender, &(100_000 * USD));
     let m = Market {
-        usd,
-        ana,
-        plain,
-        guarded,
-        w,
+        careful: pool(&e, &multiply, &stock, &usd),
+        guarded: pool(&e, &oracle, &stock, &usd),
+        usd: ShareTokenClient::new(&e, &usd),
+        feed: DemoFeedClient::new(&e, &feed),
+        registry: ShareRegistryClient::new(&e, &registry),
+        oracle: SplitProofOracleClient::new(&e, &oracle),
+        ana: Address::generate(&e),
+        stock,
+        e,
     };
-    for pool in [&m.plain, &m.guarded] {
-        m.submit(pool, &lender, SUPPLY, &m.usd.address, 50_000 * USD)
-            .unwrap();
-        m.submit(
-            pool,
-            &m.ana,
-            SUPPLY_COLLATERAL,
-            &m.w.token.address,
-            10 * UNIT,
-        )
-        .unwrap();
-        m.submit(pool, &m.ana, BORROW, &m.usd.address, 2_000 * USD)
-            .unwrap();
+    m.publish(BEFORE);
+    m.report(ONE, ONE, 0);
+    m.oracle.list(
+        &m.stock,
+        &Asset::Other(Symbol::new(&m.e, "SNDK")),
+        &Source::Registry(registry),
+        &rules(),
+        &expect(ONE, BEFORE),
+    );
+
+    let lender = Address::generate(&m.e);
+    m.usd.mint(&lender, &(100_000 * USD));
+    m.give_stock(&m.ana, 2 * TOKENS);
+    for pool in [&m.careful, &m.guarded] {
+        for (who, kind, asset, amount) in [
+            (&lender, SUPPLY, &m.usd.address, 50_000 * USD),
+            (&m.ana, SUPPLY_COLLATERAL, &m.stock, TOKENS),
+            (&m.ana, BORROW, &m.usd.address, LOAN),
+        ] {
+            m.submit(pool, who, kind, asset, amount).unwrap();
+        }
     }
     m
 }
@@ -160,70 +189,132 @@ impl Market<'_> {
         amount: i128,
     ) -> Result<(), Refused> {
         let requests = vec![
-            &self.w.e,
+            &self.e,
             Request {
                 request_type,
                 address: asset.clone(),
                 amount,
             },
         ];
-        reason(pool.try_submit(who, who, who, &requests)).map(|_| ())
+        let answer = pool.try_submit(who, who, who, &requests);
+        reason(answer, self.has_price(pool)).map(|_| ())
     }
 
     fn liquidate(&self, pool: &Pool) -> Result<(), Refused> {
-        let bid: Vec<Address> = vec![&self.w.e, self.usd.address.clone()];
-        let lot: Vec<Address> = vec![&self.w.e, self.w.token.address.clone()];
-        reason(pool.try_new_auction(&0, &self.ana, &bid, &lot, &100)).map(|_| ())
+        let bid: Vec<Address> = vec![&self.e, self.usd.address.clone()];
+        let lot: Vec<Address> = vec![&self.e, self.stock.clone()];
+        let answer = pool.try_new_auction(&0, &self.ana, &bid, &lot, &100);
+        reason(answer, self.has_price(pool)).map(|_| ())
     }
 
     fn borrow(&self, pool: &Pool, amount: i128) -> Result<(), Refused> {
         self.submit(pool, &self.ana, BORROW, &self.usd.address, amount)
     }
 
-    /// Time moves on, so every price in the feed is published again.
+    /// The careful pool always has one.
+    fn has_price(&self, pool: &Pool) -> bool {
+        pool.address != self.guarded.address || self.value().is_some()
+    }
+
+    /// What SplitProof says a token is worth.
+    fn value(&self) -> Option<i128> {
+        let asset = Asset::Stellar(self.stock.clone());
+        self.oracle.lastprice(&asset).map(|p| p.price)
+    }
+
+    fn collateral(&self, pool: &Pool) -> i128 {
+        let positions = pool.get_positions(&self.ana);
+        positions.collateral.get(0).unwrap_or(0)
+    }
+
+    fn give_stock(&self, to: &Address, amount: i128) {
+        StellarAssetClient::new(&self.e, &self.stock).mint(to, &amount);
+    }
+
+    /// The feed publishes the price of one share, and repeats the price of a dollar.
     fn publish(&self, share_price: i128) {
-        self.w.share_price(share_price);
-        self.w
-            .feed
-            .set_price(&demo_feed::Asset::Stellar(self.usd.address.clone()), &USD);
+        let share = demo_feed::Asset::Other(Symbol::new(&self.e, "SNDK"));
+        let dollar = demo_feed::Asset::Stellar(self.usd.address.clone());
+        self.feed.set_price(&share, &share_price);
+        self.feed.set_price(&dollar, &USD);
+    }
+
+    fn report(&self, before: i128, after: i128, effective_at: u64) {
+        let count = Count {
+            before,
+            after,
+            effective_at,
+            origin: String::from_str(&self.e, "test"),
+        };
+        let token = self.stock.clone();
+        let reporter = self.registry.reporters().get_unchecked(0);
+        let reports = vec![&self.e, Report { token, count }];
+        self.registry.report(&reporter, &reports);
+    }
+
+    fn at(&self, timestamp: u64) {
+        self.e.ledger().set_timestamp(timestamp);
+    }
+
+    /// The split is announced half a day ahead and marked right away. Returns when it takes effect.
+    fn announce(&self, num: i128, den: i128) -> u64 {
+        let at = T0 + DAY / 2;
+        self.report(ONE, ONE * num / den, at);
+        self.at(at - 90 * 60);
+        self.publish(BEFORE);
+        self.oracle.mark(&self.stock);
+        at
+    }
+
+    /// Announced, in effect, and with the new price published.
+    fn split(&self) -> u64 {
+        let at = self.announce(8, 1);
+        self.at(at);
+        self.publish(AFTER);
+        at
     }
 }
 
 #[test]
 fn a_healthy_loan_cannot_be_liquidated_in_either_pool() {
     let m = market();
-    assert_eq!(m.liquidate(&m.plain), Err(HEALTHY_LOAN));
+    assert_eq!(m.liquidate(&m.careful), Err(HEALTHY_LOAN));
     assert_eq!(m.liquidate(&m.guarded), Err(HEALTHY_LOAN));
 }
 
+/// The market trades the new shares before the token takes the split in.
 #[test]
-fn after_a_split_the_plain_pool_liquidates_a_healthy_loan() {
+fn when_the_price_changes_first_a_careful_pool_liquidates_a_healthy_loan() {
     let m = market();
-    m.w.split(4, 1);
-    m.publish(100 * USD);
+    let at = m.announce(8, 1);
+    m.at(at - 80 * 60);
+    m.publish(AFTER);
 
-    // Ana's tokens are worth exactly what they were worth yesterday.
-    assert_eq!(m.liquidate(&m.plain), Ok(()));
-
+    assert_eq!(m.liquidate(&m.careful), Ok(()));
     assert_eq!(m.liquidate(&m.guarded), Err(Refused::NoPrice));
-    m.w.oracle.reopen(&m.w.token.address);
+
+    m.at(at);
+    m.publish(AFTER);
+    assert_eq!(m.oracle.reopen(&m.stock).price, 8 * AFTER);
     assert_eq!(m.liquidate(&m.guarded), Err(HEALTHY_LOAN));
+    assert_eq!(m.collateral(&m.guarded), TOKENS);
 }
 
 #[test]
-fn what_the_plain_pool_costs_the_borrower() {
+fn what_that_costs_the_borrower() {
     let m = market();
-    m.w.split(4, 1);
-    m.publish(100 * USD);
-    m.liquidate(&m.plain).unwrap();
+    let at = m.announce(8, 1);
+    m.at(at - 80 * 60);
+    m.publish(AFTER);
+    m.liquidate(&m.careful).unwrap();
 
     // Blend's auction offers the whole position at par 200 ledgers after it starts.
-    let start = m.w.e.ledger().sequence() + 1;
-    m.w.e.ledger().set_sequence_number(start + 200);
-    let bidder = Address::generate(&m.w.e);
-    m.usd.mint(&bidder, &(2_100 * USD));
+    let start = m.e.ledger().sequence() + 1;
+    m.e.ledger().set_sequence_number(start + 200);
+    let bidder = Address::generate(&m.e);
+    m.usd.mint(&bidder, &(4_100 * USD));
     let requests = vec![
-        &m.w.e,
+        &m.e,
         Request {
             request_type: FILL_LIQUIDATION,
             address: m.ana.clone(),
@@ -232,45 +323,46 @@ fn what_the_plain_pool_costs_the_borrower() {
         Request {
             request_type: REPAY,
             address: m.usd.address.clone(),
-            amount: 2_100 * USD,
+            amount: 4_100 * USD,
         },
         Request {
             request_type: WITHDRAW_COLLATERAL,
-            address: m.w.token.address.clone(),
-            amount: 10 * UNIT,
+            address: m.stock.clone(),
+            amount: TOKENS,
         },
     ];
-    m.plain.submit(&bidder, &bidder, &bidder, &requests);
+    m.careful.submit(&bidder, &bidder, &bidder, &requests);
 
-    // The bidder paid the $2,000 loan plus two days of interest, and got 10 tokens. They stand for
-    // 40 shares at $100: $4,000 of stock.
-    let paid = 2_100 * USD - m.usd.balance(&bidder);
-    assert!(paid > 2_000 * USD && paid < 2_001 * USD, "{paid}");
-    assert_eq!(m.w.token.balance(&bidder), 10 * UNIT);
-    assert_eq!(m.w.token.shares_of(&bidder), 40 * UNIT);
-    assert!(m.plain.get_positions(&m.ana).collateral.is_empty());
+    // The bidder paid the $4,000 loan plus interest, and got 80 shares worth $7,192.80.
+    let paid = 4_100 * USD - m.usd.balance(&bidder);
+    assert!(paid > LOAN && paid < LOAN + USD, "{paid}");
+    assert_eq!(TokenClient::new(&m.e, &m.stock).balance(&bidder), TOKENS);
+    assert_eq!(TOKENS / UNIT * 8 * AFTER, 71_928 * USD / 10);
+    assert_eq!(m.collateral(&m.careful), 0);
 
     // The same loan in the other pool is untouched.
-    let kept = m.guarded.get_positions(&m.ana).collateral.get(0);
-    assert_eq!(kept, Some(10 * UNIT));
+    assert_eq!(m.collateral(&m.guarded), TOKENS);
 }
 
+/// The token takes the split in, and the feed repeats the old price with a new timestamp.
 #[test]
-fn after_a_reverse_split_the_plain_pool_can_be_drained() {
+fn when_the_share_count_changes_first_a_careful_pool_lends_too_much() {
     let m = market();
-    m.w.split(1, 10);
-    m.publish(4_000 * USD);
+    let at = m.announce(8, 1);
+    m.at(at);
+    m.publish(BEFORE);
 
-    // $4,000 of stock now backs $22,000 of debt.
-    assert_eq!(m.borrow(&m.plain, 20_000 * USD), Ok(()));
-    assert_eq!(m.usd.balance(&m.ana), 24_000 * USD);
-
+    // 80 shares at the price of 10: $60,412.80.
+    assert_eq!(m.borrow(&m.careful, 20_000 * USD), Ok(()));
     assert_eq!(m.borrow(&m.guarded, 20_000 * USD), Err(Refused::NoPrice));
-    m.w.oracle.reopen(&m.w.token.address);
-    assert_eq!(
-        m.borrow(&m.guarded, 20_000 * USD),
-        Err(NOT_ENOUGH_COLLATERAL)
-    );
+    assert!(m.oracle.try_reopen(&m.stock).is_err());
+
+    // The right price comes, and $7,192.80 of stock backs $24,000 of debt in the careful pool.
+    m.publish(AFTER);
+    m.oracle.reopen(&m.stock);
+    let refused = Err(NOT_ENOUGH_COLLATERAL);
+    assert_eq!(m.borrow(&m.careful, USD), refused);
+    assert_eq!(m.borrow(&m.guarded, 20_000 * USD), refused);
     // What she could borrow before, she can still borrow.
     assert_eq!(m.borrow(&m.guarded, 500 * USD), Ok(()));
 }
@@ -278,45 +370,54 @@ fn after_a_reverse_split_the_plain_pool_can_be_drained() {
 #[test]
 fn while_closed_a_borrower_can_add_collateral_and_repay() {
     let m = market();
-    m.w.split(4, 1);
-    let (ana, stock, usd) = (&m.ana, &m.w.token.address, &m.usd.address);
+    let at = m.announce(8, 1);
+    m.at(at);
+    let (ana, usd) = (&m.ana, &m.usd.address);
     let submit = |kind, asset, amount| m.submit(&m.guarded, ana, kind, asset, amount);
     assert_eq!(submit(BORROW, usd, USD), Err(Refused::NoPrice));
     assert_eq!(
-        submit(WITHDRAW_COLLATERAL, stock, UNIT),
+        submit(WITHDRAW_COLLATERAL, &m.stock, UNIT),
         Err(Refused::NoPrice)
     );
     assert_eq!(submit(REPAY, usd, 500 * USD), Ok(()));
-    m.w.token.mint(ana, &UNIT);
-    assert_eq!(submit(SUPPLY_COLLATERAL, stock, UNIT), Ok(()));
+    m.give_stock(ana, UNIT);
+    assert_eq!(submit(SUPPLY_COLLATERAL, &m.stock, UNIT), Ok(()));
 }
 
 #[test]
 fn a_real_crash_after_a_split_can_still_be_liquidated() {
     let m = market();
-    let at = m.w.split(4, 1);
-    m.publish(100 * USD);
-    m.w.oracle.reopen(&m.w.token.address);
-    // The stock then halves. $2,000 of collateral no longer covers a $2,000 loan.
-    m.w.at(at + HOUR);
-    m.publish(50 * USD);
+    let at = m.split();
+    m.oracle.reopen(&m.stock);
+    // The stock then halves. $3,596.40 of collateral no longer covers a $4,000 loan.
+    m.at(at + HOUR);
+    m.publish(AFTER / 2);
     assert_eq!(m.liquidate(&m.guarded), Ok(()));
 }
 
 #[test]
-fn after_a_small_reverse_split_a_repeated_price_does_not_liquidate() {
+fn a_feed_that_goes_back_to_the_old_price_lends_nothing() {
     let m = market();
-    // Ana owes $2,600 of the $2,660 her collateral allows.
-    m.borrow(&m.guarded, 600 * USD).unwrap();
-    let at = m.w.split(4, 5);
-    m.w.at(at + 60);
-    // The share is worth $500 now and the feed still says $400.
-    m.publish(400 * USD);
-    assert!(m.w.oracle.try_reopen(&m.w.token.address).is_err());
+    let at = m.split();
+    m.oracle.reopen(&m.stock);
+    m.at(at + HOUR);
+    m.publish(BEFORE);
+    assert_eq!(m.borrow(&m.careful, 20_000 * USD), Ok(()));
+    assert_eq!(m.borrow(&m.guarded, 20_000 * USD), Err(Refused::NoPrice));
+}
+
+#[test]
+fn a_repeated_old_price_does_not_liquidate_after_a_reverse_split() {
+    let m = market();
+    let at = m.announce(1, 10);
+    m.at(at);
+    // The share is worth $7,551.60 now and the feed still says $755.16.
+    m.publish(BEFORE);
+    assert_eq!(m.liquidate(&m.careful), Ok(()));
+    assert!(m.oracle.try_reopen(&m.stock).is_err());
     assert_eq!(m.liquidate(&m.guarded), Err(Refused::NoPrice));
 
-    m.w.at(at + 120);
-    m.publish(500 * USD);
-    m.w.oracle.reopen(&m.w.token.address);
+    m.publish(10 * BEFORE);
+    m.oracle.reopen(&m.stock);
     assert_eq!(m.liquidate(&m.guarded), Err(HEALTHY_LOAN));
 }

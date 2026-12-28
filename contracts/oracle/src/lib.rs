@@ -1,15 +1,20 @@
 //! SplitProof: a SEP-40 price oracle that keeps a tokenized stock correctly priced through stock
 //! splits, reverse splits and reinvested dividends.
 //!
-//! Stock feeds quote one share. Lending pools ask for the price of one token. The two are the same
-//! number until the first corporate action, and different ever after. SplitProof sits between them:
+//! Stock feeds quote one share. Lending pools ask for the price of one token. A split changes both
+//! the price of a share and the number of shares in a token, and one of them always changes first.
+//! SplitProof sits between the feed and the pool:
 //!
 //! 1. While nothing is happening it answers `share price x shares per token`.
 //! 2. Shortly before an announced action it closes: `lastprice` returns `None`, which a pool such as
 //!    Blend already treats as "do not borrow, withdraw or liquidate".
 //! 3. After the action it stays closed until anyone calls `reopen`, and `reopen` only works when the
-//!    numbers add up: a price published after the action, times the new multiplier, has to land close
-//!    to the value of one token just before it, and closer than it would with the old multiplier.
+//!    new price fits the new share count and does not fit the old one.
+//!
+//! "Fits" means that a token is worth what it was just before the action, give or take
+//! `max_move_bps`. So as long as the stock itself moved less than that, a price that still counts the
+//! old shares cannot reopen a listing. When a price fits both counts, nobody can tell from the
+//! numbers, and the oracle says so (`Ambiguous`) instead of picking one.
 //!
 //! A pool uses it by setting this contract as its oracle. No pool code changes.
 #![no_std]
@@ -22,8 +27,8 @@ use soroban_sdk::{
 /// One share per token, with 18 decimals.
 pub const ONE: i128 = 1_000_000_000_000_000_000;
 const BPS: i128 = 10_000;
-/// Two values this close count as the same. For a corporate action this small, the old and the new
-/// price are too close to tell apart, and too close for a mix-up to matter.
+/// Two values this close count as the same. For a corporate action this small, a mix-up between the
+/// old and the new price costs no more than the action itself.
 const SAME_BPS: u32 = 200;
 
 const DAY_IN_LEDGERS: u32 = 17_280;
@@ -57,7 +62,17 @@ pub trait PriceFeed {
     fn lastprice(e: Env, asset: Asset) -> Option<PriceData>;
 }
 
-// ---- The part of a share token this oracle reads ----
+// ---- Where the share count comes from ----
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Source {
+    /// The token answers `share_info` itself.
+    Token,
+    /// A contract that keeps the share counts of assets that cannot answer, such as every classic
+    /// Stellar asset. See `share-registry`.
+    Registry(Address),
+}
 
 /// Zeros mean "none".
 #[contracttype]
@@ -72,11 +87,18 @@ pub struct ShareInfo {
     pub next_action_id: u32,
     pub next_multiplier: i128,
     pub next_effective_at: u64,
+    /// When these numbers were last confirmed. A token that keeps its own answers the current time.
+    pub checked_at: u64,
 }
 
-#[contractclient(name = "ShareClient")]
-pub trait Share {
+#[contractclient(name = "TokenClient")]
+pub trait ShareToken {
     fn share_info(e: Env) -> ShareInfo;
+}
+
+#[contractclient(name = "RegistryClient")]
+pub trait ShareRegistry {
+    fn share_info_of(e: Env, token: Address) -> ShareInfo;
 }
 
 // ---- SplitProof ----
@@ -106,9 +128,14 @@ pub struct Rules {
     pub max_move_bps: u32,
     /// Oldest price that is still served, in seconds.
     pub max_price_age: u64,
-    /// Oldest mark that still counts when the action takes effect, in seconds. Longer than
-    /// `close_before`, and not by much: the mark should be the last price that was served.
+    /// How old the marked price may be when the action takes effect, in seconds, counted from when
+    /// the feed published it. Longer than `close_before`.
     pub max_mark_age: u64,
+    /// Oldest confirmation of the share count that is still trusted, in seconds. Keep it shorter
+    /// than the notice issuers give, or an action can take effect before anyone reports it.
+    pub max_count_age: u64,
+    /// Seconds after reopening during which a price that fits the old share count is refused.
+    pub watch_for: u64,
 }
 
 #[contracttype]
@@ -116,12 +143,32 @@ pub struct Rules {
 pub struct Listing {
     /// What the feed calls the underlying share.
     pub feed_asset: Asset,
+    pub source: Source,
     pub rules: Rules,
     /// Shares per token this oracle has checked, with 18 decimals.
     pub multiplier: i128,
     /// The time of the price it was checked against. Older ones may belong to the old share count.
     pub since: u64,
+    /// What it was before the last action this oracle checked.
+    pub before: Before,
 }
+
+/// One token just before an action. Zeros mean "none".
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Before {
+    pub multiplier: i128,
+    /// The price of one share.
+    pub price: i128,
+    /// Prices published after this moment are no longer compared with the old share count.
+    pub watch_until: u64,
+}
+
+const NOTHING_BEFORE: Before = Before {
+    multiplier: 0,
+    price: 0,
+    watch_until: 0,
+};
 
 /// What the guardian has verified outside the network before listing a token.
 #[contracttype]
@@ -139,7 +186,8 @@ pub struct Expected {
 pub struct Mark {
     pub action_id: u32,
     pub price: i128,
-    pub marked_at: u64,
+    /// When the feed published it, not when someone called `mark`.
+    pub priced_at: u64,
 }
 
 #[contracttype]
@@ -154,16 +202,25 @@ pub enum Status {
     WaitingForPrice = 2,
     /// The numbers add up. Anyone can call `reopen`.
     Ready = 3,
-    /// Nobody marked a price before the action, so there is nothing to compare with.
+    /// Nobody marked a recent price before the action, so there is nothing to compare with.
     NoMark = 4,
-    /// Price and multiplier do not add up to the value the token had before.
+    /// The price does not fit the new share count.
     ValueMoved = 5,
     /// The multiplier changed without an announced action.
     Unannounced = 6,
     /// The feed has no usable price.
     NoPrice = 7,
-    /// The token does not answer.
-    NoToken = 8,
+    /// The share count cannot be read.
+    NoCount = 8,
+    /// Nobody confirmed the share count lately.
+    StaleCount = 9,
+    /// The price fits the new share count and the old one. Once the action took effect, only the
+    /// guardian can tell.
+    Ambiguous = 10,
+    /// The feed seems to count the new shares already, and the token does not yet.
+    NewPrice = 11,
+    /// After reopening, the feed went back to a price that fits the old share count.
+    OldPrice = 12,
 }
 
 #[contracttype]
@@ -190,7 +247,7 @@ pub struct Marked {
     pub token: Address,
     pub action_id: u32,
     pub price: i128,
-    pub marked_at: u64,
+    pub priced_at: u64,
 }
 
 #[contractevent(topics = ["reopened"])]
@@ -230,6 +287,7 @@ impl SplitProofOracle {
         e: Env,
         token: Address,
         feed_asset: Asset,
+        source: Source,
         rules: Rules,
         expected: Expected,
     ) -> PriceData {
@@ -237,32 +295,53 @@ impl SplitProofOracle {
         if rules.max_move_bps == 0
             || rules.max_move_bps as i128 >= BPS
             || rules.max_price_age == 0
+            || rules.max_count_age == 0
             || rules.max_mark_age <= rules.close_before
         {
             panic_with_error!(&e, OracleError::InvalidRules);
         }
-        // What the token is worth to a pool right now, if it is already listed.
-        let served = match listed(&e, &Asset::Stellar(token.clone())) {
-            Some((_, view)) if view.status == Status::Closing => {
-                panic_with_error!(&e, OracleError::NotReady)
-            }
-            Some((old, view)) if view.status == Status::Open => {
-                view.price.and_then(|price| per_token(&e, &old, &price))
-            }
-            _ => None,
+        let Some(info) = read_count(&e, &token, &source) else {
+            panic_with_error!(&e, OracleError::NotReady);
         };
-        let info = ShareClient::new(&e, &token).share_info();
-        let listing = Listing {
+        // What the token is worth to a pool right now, if it is already listed, and what the oracle
+        // is still watching for.
+        let (mut served, mut before) = (None, NOTHING_BEFORE);
+        if let Some(old) = listed(&e, &Asset::Stellar(token.clone())) {
+            if old.status == Status::Closing {
+                panic_with_error!(&e, OracleError::NotReady);
+            }
+            if let (Status::Open, Some(price)) = (old.status, old.price) {
+                served = per_token(&e, &old.listing, &price);
+            }
+            // Action numbers only mean something next to the source they came from.
+            if old.listing.source != source {
+                drop_mark(&e, &token);
+            }
+            before = if is_small(&e, old.listing.multiplier, info.multiplier) {
+                old.listing.before
+            } else {
+                let mark = load_mark(&e, &token).filter(|mark| mark.action_id == info.action_id);
+                watch(&e, old.listing.multiplier, mark, &rules)
+            };
+        }
+        let mut listing = Listing {
             feed_asset,
+            source,
             rules,
             multiplier: info.multiplier,
             since: info.effective_at,
+            before,
         };
-        let view = inspect(&e, &token, &listing);
+        // The guardian can say that a price which also fits the old count is right. Then there is
+        // nothing left to watch for.
+        if inspect(&e, &token, listing.clone()).status == Status::OldPrice {
+            listing.before = NOTHING_BEFORE;
+        }
+        let view = inspect(&e, &token, listing);
         let (Status::Open, Some(price)) = (view.status, view.price) else {
             panic_with_error!(&e, OracleError::NotReady);
         };
-        let price = settle(&e, &token, listing, &price);
+        let price = settle(&e, &token, view.listing, &price);
         if info.multiplier != expected.multiplier
             || !within(&e, expected.price, price.price, SAME_BPS)
             || served.is_some_and(|old| !within(&e, old.price, price.price, SAME_BPS))
@@ -293,20 +372,20 @@ impl SplitProofOracle {
     }
 
     /// Record the share price before an announced action. Anyone can call it, as often as they want,
-    /// until the listing closes. The latest price wins, so the best time is right before that.
+    /// until the listing closes. The latest price wins, so the best time is right before that. What
+    /// counts is when the feed published the price: marking an old one late does not make it recent.
     pub fn mark(e: Env, token: Address) -> Mark {
-        let listing = load_listing(&e, &token);
-        let view = inspect(&e, &token, &listing);
-        let (Status::Open, Some(price)) = (view.status, view.price) else {
+        let view = inspect(&e, &token, load_listing(&e, &token));
+        let (Status::Open, Some(price), Some(info)) = (view.status, view.price, view.info) else {
             panic_with_error!(&e, OracleError::NothingToMark);
         };
-        if view.info.next_action_id == 0 {
+        if info.next_action_id == 0 {
             panic_with_error!(&e, OracleError::NothingToMark);
         }
         let mark = Mark {
-            action_id: view.info.next_action_id,
+            action_id: info.next_action_id,
             price: price.price,
-            marked_at: e.ledger().timestamp(),
+            priced_at: price.timestamp,
         };
         let key = Key::Mark(token.clone());
         let store = e.storage().persistent();
@@ -316,25 +395,31 @@ impl SplitProofOracle {
             token,
             action_id: mark.action_id,
             price: mark.price,
-            marked_at: mark.marked_at,
+            priced_at: mark.priced_at,
         }
         .publish(&e);
         mark
     }
 
     /// Serve prices again after an action. Anyone can call it, and it only works when the new price
-    /// times the new multiplier is close to the value one token had before.
+    /// fits the new share count and does not fit the old one.
     pub fn reopen(e: Env, token: Address) -> PriceData {
-        let mut listing = load_listing(&e, &token);
-        let view = inspect(&e, &token, &listing);
-        let (Status::Ready, Some(price)) = (view.status, view.price) else {
+        let view = inspect(&e, &token, load_listing(&e, &token));
+        let (Status::Ready, Some(price), Some(info)) = (view.status, view.price, view.info) else {
             panic_with_error!(&e, OracleError::NotReady);
         };
-        listing.multiplier = view.info.multiplier;
+        let mut listing = view.listing;
+        // A small change, such as a reinvested dividend, does not end the watch of a recent split.
+        if !is_small(&e, listing.multiplier, info.multiplier) {
+            let mark = load_mark(&e, &token);
+            listing.before = watch(&e, listing.multiplier, mark, &listing.rules);
+        }
+        listing.multiplier = info.multiplier;
+        drop_mark(&e, &token);
         let price = settle(&e, &token, listing, &price);
         Reopened {
             token,
-            multiplier: view.info.multiplier,
+            multiplier: info.multiplier,
             price: price.price,
         }
         .publish(&e);
@@ -343,7 +428,7 @@ impl SplitProofOracle {
 
     /// Why the price is or is not being served.
     pub fn status(e: Env, token: Address) -> Status {
-        inspect(&e, &token, &load_listing(&e, &token)).status
+        inspect(&e, &token, load_listing(&e, &token)).status
     }
 
     pub fn listing(e: Env, token: Address) -> Listing {
@@ -351,7 +436,7 @@ impl SplitProofOracle {
     }
 
     pub fn last_mark(e: Env, token: Address) -> Option<Mark> {
-        e.storage().persistent().get(&Key::Mark(token))
+        load_mark(&e, &token)
     }
 
     pub fn guardian(e: Env) -> Address {
@@ -393,26 +478,26 @@ impl PriceFeed for SplitProofOracle {
 
     /// Past prices are only served from the moment the current share count was checked.
     fn price(e: Env, asset: Asset, timestamp: u64) -> Option<PriceData> {
-        let Some((listing, view)) = listed(&e, &asset) else {
+        let Some(view) = listed(&e, &asset) else {
             return feed(&e).price(&asset, &timestamp);
         };
         if view.status != Status::Open {
             return None;
         }
-        let price = feed(&e).price(&listing.feed_asset, &timestamp)?;
-        per_token(&e, &listing, &price)
+        let price = feed(&e).price(&view.listing.feed_asset, &timestamp)?;
+        past(&e, &view, &price)
     }
 
     fn prices(e: Env, asset: Asset, records: u32) -> Option<Vec<PriceData>> {
-        let Some((listing, view)) = listed(&e, &asset) else {
+        let Some(view) = listed(&e, &asset) else {
             return feed(&e).prices(&asset, &records);
         };
         if view.status != Status::Open {
             return None;
         }
         let mut out = Vec::new(&e);
-        for price in feed(&e).prices(&listing.feed_asset, &records)? {
-            if let Some(price) = per_token(&e, &listing, &price) {
+        for price in feed(&e).prices(&view.listing.feed_asset, &records)? {
+            if let Some(price) = past(&e, &view, &price) {
                 out.push_back(price);
             }
         }
@@ -424,42 +509,39 @@ impl PriceFeed for SplitProofOracle {
     }
 
     fn lastprice(e: Env, asset: Asset) -> Option<PriceData> {
-        let Some((listing, view)) = listed(&e, &asset) else {
+        let Some(view) = listed(&e, &asset) else {
             return feed(&e).lastprice(&asset);
         };
         if view.status != Status::Open {
             return None;
         }
-        per_token(&e, &listing, &view.price?)
+        per_token(&e, &view.listing, &view.price?)
     }
 }
 
 struct View {
+    token: Address,
+    listing: Listing,
     status: Status,
     /// Price of one share, when the feed has a usable one.
     price: Option<PriceData>,
-    /// What the token says now, checked or not.
-    info: ShareInfo,
+    /// The share count as reported now, checked or not. `None` when nobody answers.
+    info: Option<ShareInfo>,
 }
 
-fn inspect(e: &Env, token: &Address, listing: &Listing) -> View {
-    let Ok(Ok(info)) = ShareClient::new(e, token).try_share_info() else {
-        return View {
-            status: Status::NoToken,
-            price: None,
-            info: ShareInfo {
-                multiplier: 0,
-                action_id: 0,
-                effective_at: 0,
-                next_action_id: 0,
-                next_multiplier: 0,
-                next_effective_at: 0,
-            },
-        };
+fn inspect(e: &Env, token: &Address, listing: Listing) -> View {
+    let (status, price, info) = match read_count(e, token, &listing.source) {
+        Some(info) => {
+            let price = usable_price(e, &listing);
+            let status = decide(e, token, &listing, &info, price.as_ref());
+            (status, price, Some(info))
+        }
+        None => (Status::NoCount, None, None),
     };
-    let price = usable_price(e, listing);
     View {
-        status: decide(e, token, listing, &info, price.as_ref()),
+        token: token.clone(),
+        listing,
+        status,
         price,
         info,
     }
@@ -473,22 +555,23 @@ fn decide(
     info: &ShareInfo,
     price: Option<&PriceData>,
 ) -> Status {
-    let closes_at = info
-        .next_effective_at
-        .saturating_sub(listing.rules.close_before);
-    if info.next_action_id != 0 && e.ledger().timestamp() >= closes_at {
+    let (now, rules) = (e.ledger().timestamp(), &listing.rules);
+    let closes_at = info.next_effective_at.saturating_sub(rules.close_before);
+    if info.next_action_id != 0 && now >= closes_at {
         return Status::Closing;
+    }
+    if info.checked_at.saturating_add(rules.max_count_age) < now {
+        return Status::StaleCount;
     }
     let Some(price) = price else {
         return Status::NoPrice;
     };
 
     if info.multiplier == listing.multiplier && info.effective_at <= listing.since {
-        return if price.timestamp >= listing.since {
-            Status::Open
-        } else {
-            Status::WaitingForPrice
-        };
+        if price.timestamp < listing.since {
+            return Status::WaitingForPrice;
+        }
+        return out_of_step(e, token, listing, info, price).unwrap_or(Status::Open);
     }
 
     // The token stands for a different number of shares than the one this oracle checked.
@@ -498,36 +581,103 @@ fn decide(
     if price.timestamp < info.effective_at {
         return Status::WaitingForPrice;
     }
-    let mark: Option<Mark> = e.storage().persistent().get(&Key::Mark(token.clone()));
-    let Some(mark) = mark.filter(|m| {
-        m.action_id == info.action_id
-            && m.marked_at.saturating_add(listing.rules.max_mark_age) >= info.effective_at
+    let Some(mark) = load_mark(e, token).filter(|mark| {
+        mark.action_id == info.action_id
+            && mark.priced_at.saturating_add(rules.max_mark_age) >= info.effective_at
     }) else {
         return Status::NoMark;
     };
 
-    if adds_up(e, listing, info, &mark, price) {
-        Status::Ready
-    } else {
+    let before = (mark.price, listing.multiplier);
+    let fits = |multiplier| same_value(e, before, (price.price, multiplier), rules.max_move_bps);
+    if !fits(info.multiplier) {
         Status::ValueMoved
+    } else if fits(listing.multiplier) && !is_small(e, listing.multiplier, info.multiplier) {
+        Status::Ambiguous
+    } else {
+        Status::Ready
     }
 }
 
-/// Is the new price a price for the new share count?
-fn adds_up(e: &Env, listing: &Listing, info: &ShareInfo, mark: &Mark, price: &PriceData) -> bool {
-    let value = |price: i128, multiplier: i128| mul_div(e, price, multiplier, ONE);
-    let (Some(before), Some(after), Some(unchanged)) = (
-        value(mark.price, listing.multiplier),
-        value(price.price, info.multiplier),
-        value(price.price, listing.multiplier),
-    ) else {
-        return false;
+/// Does the price count other shares than the token does? The feed can be early, with a price for the
+/// share count that was only announced. Or it can go back to one for the old share count, with a new
+/// timestamp.
+fn out_of_step(
+    e: &Env,
+    token: &Address,
+    listing: &Listing,
+    info: &ShareInfo,
+    price: &PriceData,
+) -> Option<Status> {
+    let (now, next) = (listing.multiplier, info.next_multiplier);
+    let fits = |before, multiplier| {
+        let limit = listing.rules.max_move_bps;
+        same_value(e, before, (price.price, multiplier), limit)
     };
-    // After a 5-for-4 split, a feed that repeats the old price is only 25% off. So the new share
-    // count also has to explain the new price better than the old one does.
-    let small = within(e, listing.multiplier, info.multiplier, SAME_BPS);
-    within(e, before, after, listing.rules.max_move_bps)
-        && (small || before.abs_diff(after) < before.abs_diff(unchanged))
+    if info.next_action_id != 0 && !is_small(e, now, next) {
+        let mark = load_mark(e, token).filter(|mark| mark.action_id == info.next_action_id);
+        if let Some(mark) = mark {
+            let before = (mark.price, now);
+            // Only a mark that will still count on the day can hold a doubtful price back, so
+            // marking weeks ahead does not close a listing for weeks.
+            let useful_until = mark.priced_at.saturating_add(listing.rules.max_mark_age);
+            let useful = useful_until >= info.next_effective_at;
+            match (fits(before, now), fits(before, next)) {
+                (false, true) => return Some(Status::NewPrice),
+                (true, true) if useful => return Some(Status::Ambiguous),
+                (false, false) if useful && is_nearer(e, before, price.price, next) => {
+                    return Some(Status::NewPrice)
+                }
+                _ => {}
+            }
+        }
+    }
+    let before = &listing.before;
+    let old = before.multiplier;
+    (price.timestamp <= before.watch_until
+        && !is_small(e, old, now)
+        && fits((before.price, old), old))
+    .then_some(Status::OldPrice)
+}
+
+/// Is a token worth the same, give or take `max_move_bps`? Each side is a share price and a number
+/// of shares per token.
+fn same_value(e: &Env, before: (i128, i128), after: (i128, i128), max_move_bps: u32) -> bool {
+    let value = |(price, multiplier)| mul_div(e, price, multiplier, ONE);
+    match (value(before), value(after)) {
+        (Some(before), Some(after)) => within(e, before, after, max_move_bps),
+        _ => false,
+    }
+}
+
+/// Is this price nearer to what the next share count would give than to what the current one does?
+/// Nearer as a ratio: half is as far as double.
+fn is_nearer(e: &Env, (price, now): (i128, i128), seen: i128, next: i128) -> bool {
+    let times = |a, b| I256::from_i128(e, a).mul(&I256::from_i128(e, b));
+    let (seen_squared, price_squared) = (times(seen, seen), times(price, price));
+    // The two prices to choose from are `price` and `price * now / next`.
+    let seen_side = seen_squared.mul(&I256::from_i128(e, next));
+    let halfway = price_squared.mul(&I256::from_i128(e, now));
+    if next > now {
+        seen_side < halfway
+    } else {
+        seen_side > halfway
+    }
+}
+
+fn is_small(e: &Env, before: i128, after: i128) -> bool {
+    within(e, before, after, SAME_BPS)
+}
+
+fn read_count(e: &Env, token: &Address, source: &Source) -> Option<ShareInfo> {
+    let answer = match source {
+        Source::Token => TokenClient::new(e, token).try_share_info(),
+        Source::Registry(registry) => RegistryClient::new(e, registry).try_share_info_of(token),
+    };
+    match answer {
+        Ok(Ok(info)) => Some(info),
+        _ => None,
+    }
 }
 
 fn usable_price(e: &Env, listing: &Listing) -> Option<PriceData> {
@@ -537,6 +687,15 @@ fn usable_price(e: &Env, listing: &Listing) -> Option<PriceData> {
     };
     let fresh = price.timestamp <= now && now - price.timestamp <= listing.rules.max_price_age;
     (price.price > 0 && fresh).then_some(price)
+}
+
+/// A price from before now, unless it counts other shares than the current ones.
+fn past(e: &Env, view: &View, price: &PriceData) -> Option<PriceData> {
+    let info = view.info.as_ref()?;
+    match out_of_step(e, &view.token, &view.listing, info, price) {
+        Some(_) => None,
+        None => per_token(e, &view.listing, price),
+    }
 }
 
 fn per_token(e: &Env, listing: &Listing, price: &PriceData) -> Option<PriceData> {
@@ -575,7 +734,6 @@ fn mul_div(e: &Env, a: i128, b: i128, d: i128) -> Option<i128> {
 fn settle(e: &Env, token: &Address, mut listing: Listing, price: &PriceData) -> PriceData {
     listing.since = price.timestamp;
     save_listing(e, token, &listing);
-    e.storage().persistent().remove(&Key::Mark(token.clone()));
     let Some(price) = per_token(e, &listing, price) else {
         panic_with_error!(e, OracleError::NotReady);
     };
@@ -587,13 +745,12 @@ fn feed(e: &Env) -> FeedClient<'_> {
     FeedClient::new(e, &address)
 }
 
-fn listed(e: &Env, asset: &Asset) -> Option<(Listing, View)> {
+fn listed(e: &Env, asset: &Asset) -> Option<View> {
     let Asset::Stellar(token) = asset else {
         return None;
     };
-    let listing: Listing = e.storage().persistent().get(&Key::Listing(token.clone()))?;
-    let view = inspect(e, token, &listing);
-    Some((listing, view))
+    let listing = e.storage().persistent().get(&Key::Listing(token.clone()))?;
+    Some(inspect(e, token, listing))
 }
 
 fn load_listing(e: &Env, token: &Address) -> Listing {
@@ -602,6 +759,23 @@ fn load_listing(e: &Env, token: &Address) -> Listing {
         panic_with_error!(e, OracleError::NotListed);
     };
     listing
+}
+
+/// What to keep watching for after an action: the old share count at the marked price.
+fn watch(e: &Env, multiplier: i128, mark: Option<Mark>, rules: &Rules) -> Before {
+    Before {
+        multiplier,
+        price: mark.map_or(0, |mark| mark.price),
+        watch_until: e.ledger().timestamp().saturating_add(rules.watch_for),
+    }
+}
+
+fn load_mark(e: &Env, token: &Address) -> Option<Mark> {
+    e.storage().persistent().get(&Key::Mark(token.clone()))
+}
+
+fn drop_mark(e: &Env, token: &Address) {
+    e.storage().persistent().remove(&Key::Mark(token.clone()));
 }
 
 fn save_listing(e: &Env, token: &Address, listing: &Listing) {

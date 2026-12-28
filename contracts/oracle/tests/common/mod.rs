@@ -8,7 +8,7 @@ use soroban_sdk::{
     Address, Env, Error, String, Symbol,
 };
 use splitproof_oracle::{
-    Asset, Expected, PriceData, Rules, SplitProofOracle, SplitProofOracleClient,
+    Asset, Expected, PriceData, Rules, Source, SplitProofOracle, SplitProofOracleClient, Status,
 };
 
 pub const T0: u64 = 1_800_000_000;
@@ -32,7 +32,14 @@ pub fn rules() -> Rules {
         max_move_bps: 2_000,
         max_price_age: 4 * DAY,
         max_mark_age: 2 * HOUR,
+        max_count_age: DAY,
+        watch_for: 3 * DAY,
     }
+}
+
+/// A move of the stock itself, in percent.
+pub fn moved(price: i128, percent: i128) -> i128 {
+    price * (100 + percent) / 100
 }
 
 pub fn expect(multiplier: i128, price: i128) -> Expected {
@@ -66,6 +73,7 @@ pub fn world<'a>() -> World<'a> {
     w.oracle.list(
         &w.token.address,
         &w.acme(),
+        &Source::Token,
         &rules(),
         &expect(ONE, 400 * USD),
     );
@@ -81,13 +89,19 @@ impl World<'_> {
         Asset::Stellar(self.token.address.clone())
     }
 
-    /// Publish the price of one share. The plain feed answers it for the stock symbol and for the
-    /// token address alike, which is how a pool is wired up without SplitProof.
+    /// Publish the price of one share.
     pub fn share_price(&self, price: i128) {
         let symbol = demo_feed::Asset::Other(Symbol::new(&self.e, "ACME"));
         self.feed.set_price(&symbol, &price);
-        let address = demo_feed::Asset::Stellar(self.token.address.clone());
-        self.feed.set_price(&address, &price);
+    }
+
+    pub fn status(&self) -> Status {
+        self.oracle.status(&self.token.address)
+    }
+
+    /// Reopen, and say what a token is worth.
+    pub fn reopen(&self) -> i128 {
+        self.oracle.reopen(&self.token.address).price
     }
 
     pub fn token_price(&self) -> Option<i128> {
@@ -102,6 +116,7 @@ impl World<'_> {
             .try_list(
                 &self.token.address,
                 &self.acme(),
+                &Source::Token,
                 &rules(),
                 &expect(multiplier, price),
             )
@@ -114,13 +129,26 @@ impl World<'_> {
     }
 
     /// Announce a split two days out, mark the price right before the listing closes, and move to the
-    /// second it takes effect.
+    /// second it takes effect. The feed repeats its price until then.
     pub fn split(&self, num: u32, den: u32) -> u64 {
+        let at = self.announce(num, den);
+        self.at(at);
+        at
+    }
+
+    /// The same, stopping at the mark.
+    pub fn announce(&self, num: u32, den: u32) -> u64 {
         let at = self.e.ledger().timestamp() + 2 * DAY;
         self.token.announce(&ActionKind::Split, &num, &den, &at);
         self.at(at - HOUR - 1);
+        self.repeat_price();
         self.oracle.mark(&self.token.address);
-        self.at(at);
         at
+    }
+
+    /// The feed says the same again, with a new timestamp.
+    pub fn repeat_price(&self) {
+        let symbol = demo_feed::Asset::Other(Symbol::new(&self.e, "ACME"));
+        self.share_price(self.feed.lastprice(&symbol).unwrap().price);
     }
 }
