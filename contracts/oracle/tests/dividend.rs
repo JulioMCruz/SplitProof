@@ -2,7 +2,8 @@
 //! Stellar.
 //!
 //! The nights are BENJI's: 0.011329949% on December 27, 2026. The large dividend is the one TECHX
-//! paid on December 26, 2025: $1.143 on a share worth $23.98, which was worth $22.84 that evening.
+//! paid on December 26, 2025: $1.143 on a share worth $23.98, which was worth $22.84 that evening. The
+//! month is all of BENJI's nights of December 2026 in one payment.
 
 extern crate std;
 
@@ -11,7 +12,10 @@ mod common;
 use common::{fund::*, *};
 use demo_backstop::DemoBackstop;
 use share_token::{ShareToken, ShareTokenClient};
-use soroban_sdk::{testutils::Address as _, vec, Address, String, Symbol, Vec};
+use soroban_sdk::{
+    testutils::{Address as _, Ledger},
+    vec, Address, String, Symbol, Vec,
+};
 use splitproof_oracle::{Asset, Source, Status};
 
 #[allow(clippy::too_many_arguments)]
@@ -25,6 +29,7 @@ const SUPPLY_COLLATERAL: u32 = 2;
 const WITHDRAW_COLLATERAL: u32 = 3;
 const BORROW: u32 = 4;
 const REPAY: u32 = 5;
+const FILL_LIQUIDATION: u32 = 6;
 /// Blend's own words for "the loan has enough collateral".
 const HEALTHY_LOAN: u32 = 1211;
 /// Blend stops without a code of its own when its oracle has no price.
@@ -40,6 +45,22 @@ const SHARES: i128 = 500 * UNIT;
 const LOAN: i128 = 10_000 * USD;
 /// Blend only lets a bidder take as much of the loan as it needs to be healthy again, in percent.
 const PART: u32 = 60;
+
+/// The 27 nights that BENJI paid in December 2026, one on top of the other: 0.2988%, with 18 decimals.
+const MONTH: i128 = 2_988_380_992_009_184;
+
+/// $1,000,000 of TECHX on the day of its dividend, at $23.98 a share.
+const TECHX: i128 = 417_014 * UNIT / 10;
+/// The same part of the value as `LOAN` is of the 500 shares. Before the dividend Blend lends up to
+/// $855,000 on the shares, and after it up to $814,353. Only a loan between the two can be sold.
+const LARGE_LOAN: i128 = 834_000 * USD;
+/// The smallest part of `LARGE_LOAN` that Blend sells after the fall, in percent. With less, the rest of
+/// the loan is not healthy again.
+const SMALLEST_SALE: u32 = 48;
+/// The ledger of the sale in which the collateral is worth 1% more than the debt for the first time.
+const WORTH_IT: u32 = 189;
+/// What each borrower adds to pay the interest.
+const EXTRA: i128 = 10_000 * USD;
 
 struct Market<'a> {
     f: Fund<'a>,
@@ -120,6 +141,26 @@ impl<'a> Market<'a> {
         pool
     }
 
+    /// Ben's shares go into a pool as they are. It reads the feed, and he takes a loan.
+    fn plain(&self, shares: i128, loan: i128) -> (Pool<'a>, Address) {
+        let (f, fund) = (&self.f, &self.f.shares.address);
+        let ben = Address::generate(&f.e);
+        let pool = self.pool(&f.feed.address, fund);
+        f.issuer.set_authorized(&pool.address, &true);
+        f.give(&ben, shares);
+        self.submit(&pool, &ben, SUPPLY_COLLATERAL, fund, shares);
+        self.borrow(&pool, &ben, loan);
+        (pool, ben)
+    }
+
+    /// The fund pays `shares` to the pool that holds them. The pool gives them to its insurance fund.
+    fn pay_plain(&self, pool: &Pool, shares: i128) {
+        let fund = &self.f.shares.address;
+        self.f.issuer.mint(&pool.address, &shares);
+        assert_eq!(pool.gulp(fund), shares);
+        assert_eq!(pool.get_reserve(fund).data.backstop_credit, shares);
+    }
+
     fn submit(&self, pool: &Pool, who: &Address, kind: u32, asset: &Address, amount: i128) {
         pool.submit(who, who, who, &self.request(kind, asset, amount));
     }
@@ -140,23 +181,43 @@ impl<'a> Market<'a> {
         self.submit(pool, who, BORROW, &self.usd.address, amount);
     }
 
-    /// Pay everything back. The interest comes on top of the loan.
-    fn repay(&self, pool: &Pool, who: &Address) {
-        self.usd.mint(who, &(100 * USD));
+    /// Pay everything back. The interest comes on top of the loan. Returns the dollars left of it.
+    fn repay(&self, pool: &Pool, who: &Address) -> i128 {
+        self.usd.mint(who, &EXTRA);
         self.submit(pool, who, REPAY, &self.usd.address, self.usd.balance(who));
+        self.usd.balance(who) - EXTRA
     }
 
-    /// Anyone may try to sell off part of the loan. Blend's reason when it says no.
+    /// Anyone may try to sell off part of Ana's loan. Blend's reason when it says no.
     fn liquidate(&self, pool: &Pool, percent: u32) -> Result<(), u32> {
+        self.sell(pool, &self.f.ana, &self.f.vault.address, percent)
+    }
+
+    fn sell(&self, pool: &Pool, who: &Address, asset: &Address, percent: u32) -> Result<(), u32> {
         let bid = vec![&self.f.e, self.usd.address.clone()];
-        let lot = vec![&self.f.e, self.f.vault.address.clone()];
-        match pool.try_new_auction(&0, &self.f.ana, &bid, &lot, &percent) {
+        let lot = vec![&self.f.e, asset.clone()];
+        match pool.try_new_auction(&0, who, &bid, &lot, &percent) {
             Ok(_) => Ok(()),
             Err(Ok(error)) if error.is_type(soroban_sdk::xdr::ScErrorType::Contract) => {
                 Err(error.get_code())
             }
             Err(_) => Err(NO_PRICE),
         }
+    }
+
+    /// `who` takes all of Ben's sale in one transaction: takes over the debt, pays it, and keeps the
+    /// shares. Returns the dollars paid and the shares.
+    fn buy(&self, pool: &Pool, ben: &Address, who: &Address) -> (i128, i128) {
+        let (e, fund) = (&self.f.e, &self.f.shares);
+        let ledger = e.ledger().sequence() + 1 + WORTH_IT;
+        e.ledger().set_sequence_number(ledger);
+        self.f.at(e.ledger().timestamp() + 5 * u64::from(WORTH_IT));
+        self.usd.mint(who, &MILLION);
+        let mut requests = self.request(FILL_LIQUIDATION, ben, 100);
+        requests.append(&self.request(REPAY, &self.usd.address, MILLION));
+        requests.append(&self.request(WITHDRAW_COLLATERAL, &fund.address, MILLION));
+        pool.submit(who, who, who, &requests);
+        (MILLION - self.usd.balance(who), fund.balance(who))
     }
 
     fn publish(&self, value: i128) {
@@ -183,21 +244,13 @@ fn one_night_with_and_without_the_vault() {
     let (f, shares) = (&m.f, &m.f.shares.address);
     let night = MILLION * NIGHT / ONE;
     assert_eq!(night, 1_132_994_900);
-
-    let plain = m.pool(&f.feed.address, shares);
-    let ben = Address::generate(&f.e);
-    f.issuer.set_authorized(&plain.address, &true);
-    f.give(&ben, MILLION);
-    m.submit(&plain, &ben, SUPPLY_COLLATERAL, shares, MILLION);
-    m.borrow(&plain, &ben, 500_000 * USD);
+    let (plain, ben) = m.plain(MILLION, 500_000 * USD);
     let guarded = m.guarded(500_000 * USD);
 
     // The fund pays whoever holds the shares: the pool, and the vault.
     f.at(T0 + DAY);
-    f.issuer.mint(&plain.address, &night);
-    assert_eq!(plain.gulp(shares), night);
+    m.pay_plain(&plain, night);
     f.pay(night);
-    assert_eq!(plain.get_reserve(shares).data.backstop_credit, night);
 
     m.repay(&plain, &ben);
     m.repay(&guarded, &f.ana);
@@ -467,4 +520,224 @@ fn a_cancelled_announcement_does_not_need_the_guardian() {
     f.at(date + DAY);
     f.publish(BEFORE * 100 / 101);
     assert_eq!(f.status(), Status::Ready);
+}
+
+/// A fund that pays once a month, and whose share stays at $1. Nobody announced the payment. The pool
+/// never closes, and the whole month reaches the borrower who was there for it.
+#[test]
+fn a_month_in_one_payment_with_and_without_the_vault() {
+    let m = market(MILLION, USD);
+    let (f, shares) = (&m.f, &m.f.shares.address);
+    let month = MILLION * MONTH / ONE;
+    let (plain, ben) = m.plain(MILLION, 500_000 * USD);
+    let guarded = m.guarded(500_000 * USD);
+
+    let date = T0 + 27 * DAY;
+    f.at(date);
+    m.publish(USD);
+    m.pay_plain(&plain, month);
+    f.pay(month);
+    assert_eq!(f.price(), Some(USD));
+    m.borrow(&guarded, &f.ana, USD);
+    // The next value is $1 too, and it is enough to take the new shares in.
+    f.at(date + HOUR);
+    m.publish(USD);
+    assert_eq!(f.reopen(), 10_029_883);
+    m.borrow(&guarded, &f.ana, USD);
+
+    m.repay(&plain, &ben);
+    m.repay(&guarded, &f.ana);
+    m.submit(&plain, &ben, WITHDRAW_COLLATERAL, shares, 2 * MILLION);
+    let (ben, ana) = (f.shares.balance(&ben), m.go_home(&guarded));
+    assert_eq!(ben, MILLION);
+    assert_eq!(ana, 10_029_883_808_917);
+    proof(
+        "A fund that pays once a month, one month",
+        &std::format!(
+            "the borrower gets ${} of ${}",
+            amount(ben - MILLION),
+            amount(month)
+        ),
+        &std::format!("the borrower gets ${}", amount(ana - MILLION)),
+    );
+}
+
+/// The same month, announced. The value of a share does not fall, so for a day nothing shows that the
+/// dividend is in it. The pool is closed for 30 hours, and then until somebody calls `reopen`.
+#[test]
+fn an_announced_month_closes_the_pool_for_thirty_hours() {
+    let m = market(MILLION, USD);
+    let f = &m.f;
+    let pool = m.guarded(500_000 * USD);
+    let date = f.announce(USD, USD, USD * MONTH / ONE);
+    m.publish(USD);
+    m.borrow(&pool, &f.ana, USD);
+
+    f.at(date - 6 * HOUR);
+    assert_eq!((f.status(), f.price()), (Status::Closing, None));
+    f.at(date);
+    f.pay(MILLION * MONTH / ONE);
+    let more = m.request(BORROW, &m.usd.address, USD);
+    for hours in [0, 1, 12, 23] {
+        f.at(date + hours * HOUR);
+        m.publish(USD);
+        assert_eq!(f.status(), Status::WaitingForPrice, "{hours}");
+        assert!(f.oracle.try_reopen(&f.vault.address).is_err());
+        assert!(pool.try_submit(&f.ana, &f.ana, &f.ana, &more).is_err());
+    }
+    for hours in [24, 48] {
+        f.at(date + hours * HOUR);
+        m.publish(USD);
+        assert_eq!((f.status(), f.price()), (Status::Ready, None));
+    }
+    assert_eq!(f.reopen(), 10_029_883);
+    m.borrow(&pool, &f.ana, USD);
+}
+
+/// Coming in costs 0.1% at most, and a month is worth three times as much. Whoever comes in when the
+/// month is nearly over takes a part of it from the others, unless it was announced before. Announcing
+/// it later does not help.
+#[test]
+fn somebody_late_takes_a_part_of_a_month_that_was_not_announced() {
+    let month = MILLION * MONTH / ONE;
+    // As much as Ana has, and ten times as much. They take 994 and 1,807 of the 2,988 shares.
+    for (size, taken) in [(1, 9_936_936_491), (10, 18_074_547_695)] {
+        for announced_later in [false, true] {
+            let f = fund(MILLION, USD);
+            let eve = Address::generate(&f.e);
+            f.give(&eve, size * MILLION);
+            f.at(T0 + 25 * DAY);
+            let tokens = f.vault.deposit(&eve, &(size * MILLION));
+            if announced_later {
+                f.announce_unmarked(USD, USD, USD * MONTH / ONE);
+            }
+            // The fund only pays for the shares that were there all month.
+            f.at(T0 + 27 * DAY);
+            f.pay(month);
+            f.vault.withdraw(&eve, &tokens);
+            assert_eq!(f.shares.balance(&eve), size * MILLION + taken);
+            let ana = f.vault.shares_of(&f.ana);
+            assert!((MILLION + month - taken - ana).abs() < UNIT / 100);
+        }
+    }
+
+    // Announced when the month starts: nobody comes in until a week after it is paid.
+    let f = fund(MILLION, USD);
+    let (eve, date) = (Address::generate(&f.e), T0 + 27 * DAY);
+    f.give(&eve, MILLION);
+    f.vault.announce(&1_002_988, &1_000_000, &date);
+    for day in [0, 26, 27, 34] {
+        f.at(T0 + day * DAY);
+        if day == 27 {
+            f.pay(month);
+        }
+        assert!(f.vault.try_deposit(&eve, &MILLION).is_err(), "{day}");
+    }
+    f.at(date + 7 * DAY + 1);
+    f.vault.deposit(&eve, &MILLION);
+    assert!(f.vault.shares_of(&f.ana) >= MILLION + month - vault::KEPT);
+}
+
+/// What the two borrowers and the others have when the day of the dividend is over.
+struct Day {
+    /// Ben, in Blend alone: his shares, and the dollars left of his loan after he paid the rest back.
+    ben: (i128, i128),
+    /// Ana, in Blend with SplitProof.
+    ana: (i128, i128),
+    /// The shares that Blend gave to its insurance fund.
+    lost: i128,
+    /// What the liquidator paid, and the shares it took.
+    sale: (i128, i128),
+}
+
+/// The day TECHX paid its dividend, with the same shares and the same loan in both pools, until both
+/// borrowers are home. When Blend sells Ben's loan, it is the smallest part that it accepts, and the
+/// liquidator buys as soon as it earns 1%.
+fn dividend_day(loan: i128) -> Day {
+    let m = market(TECHX, BEFORE);
+    let (f, shares) = (&m.f, &m.f.shares.address);
+    let date = f.announce(BEFORE, AFTER, AMOUNT);
+    m.publish(BEFORE);
+    let (plain, ben) = m.plain(TECHX, loan);
+    let guarded = m.guarded(loan);
+    assert_eq!(m.sell(&plain, &ben, shares, PART), Err(HEALTHY_LOAN));
+    assert_eq!(m.liquidate(&guarded, PART), Err(HEALTHY_LOAN));
+
+    // The value of a share falls by the dividend, and somebody tries to sell both loans.
+    f.at(date);
+    m.publish(AFTER);
+    assert_eq!(m.liquidate(&guarded, SMALLEST_SALE), Err(NO_PRICE));
+    let liquidator = Address::generate(&f.e);
+    f.issuer.set_authorized(&liquidator, &true);
+    let sale = match m.sell(&plain, &ben, shares, SMALLEST_SALE) {
+        Ok(()) => m.buy(&plain, &ben, &liquidator),
+        Err(refused) => {
+            assert_eq!(refused, HEALTHY_LOAN);
+            (0, 0)
+        }
+    };
+
+    // The new shares come an hour later, for everybody who had shares before the fall.
+    f.at(date + HOUR);
+    let new = TECHX * AMOUNT / AFTER;
+    m.pay_plain(&plain, new);
+    f.pay(new);
+    f.reopen();
+    assert_eq!(m.liquidate(&guarded, PART), Err(HEALTHY_LOAN));
+
+    let left = (m.repay(&plain, &ben), m.repay(&guarded, &f.ana));
+    m.submit(&plain, &ben, WITHDRAW_COLLATERAL, shares, 2 * MILLION);
+    Day {
+        ben: (f.shares.balance(&ben), left.0),
+        ana: (m.go_home(&guarded), left.1),
+        lost: new,
+        sale,
+    }
+}
+
+/// What shares and dollars are worth together after the dividend.
+fn worth((shares, dollars): (i128, i128)) -> i128 {
+    shares * AFTER / UNIT + dollars
+}
+
+/// The dividend, and what the liquidator earned. The second part needs a loan as large as this one, and
+/// it grows with the part of the loan that is sold and with every ledger the liquidator waits.
+#[test]
+fn what_dividend_day_costs_without_splitproof() {
+    let day = dividend_day(LARGE_LOAN);
+    let (alone, with) = (worth(day.ben), worth(day.ana));
+    let earned = worth((day.sale.1, -day.sale.0));
+    // 23,935.90 of the 41,701.40 shares, against 43,788.30.
+    assert_eq!((day.ben.0, day.ana.0), (239_359_041_424, 437_882_957_005));
+    // $946,975.92 against $1,000,041.82, with the loan paid back in both.
+    assert_eq!((alone, with), (9_469_759_171_825, 10_000_418_173_622));
+    // 2,086.90 shares worth $47,664.70 for the insurance fund, and $5,408.34 for the liquidator.
+    assert_eq!(day.lost, 20_868_958_056);
+    assert_eq!(worth((day.lost, 0)), 476_647_001_999);
+    assert_eq!(day.sale, (4_003_555_810_878, 177_654_958_576));
+    assert_eq!(earned, 54_083_442_997);
+    // Nothing else is missing but some interest.
+    let interest = worth((day.lost, 0)) + earned - (with - alone);
+    assert!((0..100 * USD).contains(&interest), "{interest}");
+    proof(
+        "TECHX, the day of its dividend",
+        &std::format!(
+            "the borrower has ${}, a liquidator ${}",
+            amount(alone),
+            amount(earned)
+        ),
+        &std::format!("the borrower has ${}", amount(with)),
+    );
+}
+
+/// Up to the loan that Blend allows after the fall, nobody can sell anything. Only the dividend is lost.
+#[test]
+fn a_smaller_loan_only_loses_the_dividend() {
+    for loan in [500_000 * USD, 814_000 * USD] {
+        let day = dividend_day(loan);
+        assert_eq!(day.sale, (0, 0));
+        assert_eq!((day.ben.0, day.ana.0), (TECHX, 437_882_957_005));
+        assert_eq!(day.ben.1, day.ana.1);
+        assert_eq!(TECHX + day.lost - day.ana.0, vault::KEPT + 51);
+    }
 }
