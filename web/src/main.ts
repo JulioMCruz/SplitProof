@@ -1,4 +1,3 @@
-import type { Keypair } from "@stellar/stellar-sdk";
 import "@fontsource-variable/manrope/wght.css";
 import "./style.css";
 import recorded from "./recorded.json";
@@ -9,6 +8,7 @@ import {
   StageError,
   announce,
   borrow,
+  ensureFunded,
   look,
   newVisitor,
   open,
@@ -18,7 +18,9 @@ import {
   type Answer,
   type SplitKind,
   type View,
+  type Visitor,
 } from "./stage.ts";
+import { connectWallet, disconnectWallet, short } from "./wallet.ts";
 
 /** Seconds between the announcement and the split. SplitProof goes on hold 10 before. */
 const NOTICE = 25;
@@ -27,15 +29,24 @@ const PACE = 900;
 
 /** Where a live run is. The ledger's clock brings `held` by itself, so nothing waits there. */
 type Phase = "idle" | Exclude<Step, "held">;
+type LivePhase = Exclude<Phase, "idle">;
 type Pool = "plain" | "guarded";
 
 const state = {
   phase: "idle" as Phase,
   busy: "",
+  /** Waiting for the visitor to choose an account in their wallet. */
+  connecting: false,
   error: "",
-  visitor: null as Keypair | null,
+  /** Something to say that is not about a step, such as what the wallet answered. */
+  note: "",
+  /** The visitor's own account, when they chose to use it. */
+  wallet: null as Visitor | null,
+  visitor: null as Visitor | null,
   view: null as View | null,
   seenAt: 0,
+  /** A step that Stellar confirmed and the page has not read yet. */
+  landed: null as { phase: LivePhase; hash: string } | null,
   /** The recorded run until the visitor starts one. */
   run: recorded.split as Run,
   /** How many steps of the recorded run are on screen. */
@@ -101,15 +112,15 @@ const ACTIONS: Record<
 > = {
   idle: {
     button: () => "Run it live",
-    doing: "Creating a test account and two Blend pools",
+    doing: "Setting up two Blend pools",
     run: async () => {
       clearInterval(replay);
       state.shown = 1;
       render();
-      const visitor = await newVisitor();
+      const visitor = state.wallet ?? (await newVisitor());
+      if (state.wallet) await ensureFunded(visitor);
       const { hash } = await open(visitor);
       state.visitor = visitor;
-      state.run = { kind: state.run.kind, frames: [], first: null, second: null, third: null };
       await next("opened", hash);
     },
   },
@@ -118,7 +129,6 @@ const ACTIONS: Record<
     doing: "Announcing it on Stellar",
     run: async () => {
       await next("announced", (await announce(visitor(), state.run.kind, NOTICE)).hash);
-      void countDown();
     },
   },
   announced: {
@@ -172,10 +182,12 @@ const ACTIONS: Record<
   },
 };
 
-function visitor(): Keypair {
+function visitor(): Visitor {
   if (!state.visitor) throw new Error("Open the loans first.");
   return state.visitor;
 }
+
+const usesWallet = () => state.visitor !== null && state.visitor === state.wallet;
 
 function secondsLeft(): number {
   if (!state.view?.effectiveAt) return 0;
@@ -189,7 +201,8 @@ async function refresh() {
 }
 
 /** The step's transaction already went through, so a slow read must not make it run twice. */
-async function next(phase: Exclude<Phase, "idle">, hash?: string) {
+async function next(phase: LivePhase, hash: string) {
+  state.landed = { phase, hash };
   for (let attempt = 1; ; attempt++) {
     try {
       await refresh();
@@ -199,8 +212,14 @@ async function next(phase: Exclude<Phase, "idle">, hash?: string) {
       await new Promise((done) => setTimeout(done, 1_500));
     }
   }
-  if (state.view) state.run.frames.push(frame(phase, state.view, hash));
+  if (!state.view) return;
+  if (phase === "opened") {
+    state.run = { kind: state.run.kind, frames: [], first: null, second: null, third: null };
+  }
+  state.run.frames.push(frame(phase, state.view, hash));
   state.phase = phase;
+  state.landed = null;
+  if (phase === "announced") void countDown();
 }
 
 /** Follow the ledger's clock until the split is in effect. */
@@ -238,7 +257,9 @@ function restart(kind: SplitKind) {
     phase: "idle",
     visitor: null,
     view: null,
+    landed: null,
     error: "",
+    note: "",
     run,
     shown: still ? run.frames.length : 1,
   });
@@ -253,12 +274,17 @@ function restart(kind: SplitKind) {
 
 async function go() {
   const { run, doing } = ACTIONS[state.phase];
-  if (state.busy || !run) return;
+  if (state.busy || state.connecting || !run) return;
   state.error = "";
-  state.busy = doing ?? "";
+  state.note = "";
+  const signs = state.phase === "idle" ? state.wallet : usesWallet();
+  const { landed } = state;
+  if (landed) state.busy = "Reading the pools again…";
+  else state.busy = doing ? `${doing}${signs ? ". Confirm it in Varial" : ""}…` : "";
   render();
   try {
-    await run();
+    if (landed) await next(landed.phase, landed.hash);
+    else await run();
   } catch (error) {
     state.error =
       error instanceof StageError
@@ -270,8 +296,32 @@ async function go() {
   }
 }
 
+/** Use the visitor's own account from now on, or go back to throwaway ones. */
+async function toggleWallet() {
+  if (state.busy || state.connecting) return;
+  const leaving = Boolean(state.wallet);
+  state.note = leaving ? "" : "Asking Varial for your account…";
+  state.connecting = true;
+  render();
+  try {
+    if (leaving) {
+      state.wallet = null;
+      await disconnectWallet();
+    } else {
+      state.wallet = await connectWallet();
+      state.note =
+        "Connected. Run it live and confirm each step in Varial. Your address will show on public receipts.";
+    }
+  } catch (error) {
+    state.note = error instanceof StageError ? error.message : "Varial did not answer. Try again.";
+  } finally {
+    state.connecting = false;
+    render();
+  }
+}
+
 function render() {
-  const { phase, run, busy, error } = state;
+  const { phase, run, busy, connecting, error, note, wallet } = state;
   const live = phase !== "idle" || Boolean(busy) || Boolean(error);
   const frames = phase === "idle" ? run.frames.slice(0, state.shown) : run.frames;
   const now = frames.at(-1);
@@ -285,14 +335,20 @@ function render() {
   const at = STEPS.indexOf(now.step) + 1;
   const step = busy || error ? (phase === "idle" ? 1 : at + 1) : at;
   const finished = !busy && !error && now.step === "lent";
-  setText($("step"), `Step ${step} of ${STEPS.length}${finished ? " · Finished" : ""}`);
-  setText($("say"), busy ? `${busy}…` : error || SAY[now.step](now));
+  const place = `Step ${step} of ${STEPS.length}${finished ? " · Finished" : ""}`;
+  setText($("step"), note ? "Your wallet" : place);
+  setText($("say"), busy || error || note || SAY[now.step](now));
+
+  setText($("signer"), wallet ? "Disconnect" : "Use my wallet");
+  setText($("account"), wallet ? short(wallet.address) : "");
+  $<HTMLButtonElement>("wallet").disabled =
+    Boolean(busy) || connecting || (phase !== "idle" && phase !== "lent");
 
   const { button, run: act } = ACTIONS[phase];
-  $<HTMLButtonElement>("go").disabled = Boolean(busy) || !act;
+  $<HTMLButtonElement>("go").disabled = Boolean(busy) || connecting || !act;
   setText($("go"), busy ? "Working…" : error ? "Try again" : button());
 
-  $<HTMLFieldSetElement>("kinds").disabled = live && phase !== "lent";
+  $<HTMLFieldSetElement>("kinds").disabled = connecting || (live && phase !== "lent");
   for (const input of document.querySelectorAll<HTMLInputElement>("#kinds input")) {
     input.checked = input.value === run.kind;
   }
@@ -383,8 +439,8 @@ function renderLog(live: boolean) {
   setText(
     $("origin"),
     live
-      ? "Your run, on Stellar testnet."
-      : `Recorded on Stellar testnet on ${recordedOn}. Yours takes a minute and needs no wallet.`,
+      ? `Your run, on Stellar testnet${usesWallet() ? `, signed by ${short(visitor().address)}` : ""}.`
+      : `Recorded on Stellar testnet on ${recordedOn}. ${state.wallet ? "Yours asks you to sign 7 times." : "Yours takes a minute and needs no wallet."}`,
   );
   const list = $("list");
   const drawn = `${kind} ${live} ${frames.length}`;
@@ -427,6 +483,7 @@ layOut(field("plain", "sheet"));
 layOut(field("guarded", "sheet"));
 $("go").addEventListener("click", go);
 $("over").addEventListener("click", () => restart(state.run.kind));
+$("wallet").addEventListener("click", toggleWallet);
 $("kinds").addEventListener("change", (event) => {
   restart((event.target as HTMLInputElement).value as SplitKind);
 });

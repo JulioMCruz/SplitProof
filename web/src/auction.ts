@@ -2,7 +2,7 @@
 // SplitProof allows, waits for Blend's auction to reach full price and takes it: `npm run auction`,
 // about 20 minutes.
 
-import { Address, nativeToScVal, xdr, type Keypair } from "@stellar/stellar-sdk";
+import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import {
   EXPLORER,
   STAGE,
@@ -14,6 +14,7 @@ import {
   publish,
   send,
   strike,
+  type Visitor,
 } from "./stage.ts";
 
 const FILL_LIQUIDATION = 6;
@@ -42,8 +43,8 @@ async function ledger(): Promise<number> {
   return ((await response.json()) as { core_latest_ledger: number }).core_latest_ledger;
 }
 
-async function take(bidder: Keypair, pool: string, stock: string, usd: string) {
-  const who = new Address(bidder.publicKey()).toScVal();
+async function take(bidder: Visitor, pool: string, stock: string, usd: string) {
+  const who = new Address(bidder.address).toScVal();
   const requests = xdr.ScVal.scvVec([
     request(FILL_LIQUIDATION, STAGE, 100n),
     request(REPAY, usd, BigInt(2_100 * UNIT)),
@@ -52,8 +53,8 @@ async function take(bidder: Keypair, pool: string, stock: string, usd: string) {
   return send(bidder, pool, "submit", [who, who, who, requests]);
 }
 
-async function balance(who: Keypair, token: string): Promise<number> {
-  const id = new Address(who.publicKey()).toScVal();
+async function balance(who: Visitor, token: string): Promise<number> {
+  const id = new Address(who.address).toScVal();
   const { value } = await send<bigint>(who, token, "balance", [id]);
   return Number(value) / UNIT;
 }
@@ -74,7 +75,7 @@ while ((await ledger()) < start + LEDGERS_TO_PAR) await sleep(15_000);
 const taken = await take(bidder, scene.plain, scene.stock, scene.usd);
 const paid = dollarsBefore - (await balance(bidder, scene.usd));
 const shares = await send<bigint>(bidder, scene.stock, "shares_of", [
-  new Address(bidder.publicKey()).toScVal(),
+  new Address(bidder.address).toScVal(),
 ]);
 const got = (Number(shares.value) / UNIT) * (await look(bidder)).sharePrice;
 console.log(`Liquidation taken:   ${link(taken.hash)}`);

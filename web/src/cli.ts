@@ -1,6 +1,5 @@
 // The whole demo in a terminal, with real transactions on Stellar testnet: `npm run demo`.
 
-import type { Keypair } from "@stellar/stellar-sdk";
 import { MORE } from "./run.ts";
 import {
   EXPLORER,
@@ -14,6 +13,7 @@ import {
   strike,
   type Loan,
   type SplitKind,
+  type Visitor,
 } from "./stage.ts";
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -21,7 +21,7 @@ const usd = (value: number) => `$${value.toLocaleString("en-US", { maximumFracti
 const value = (loan: Loan) =>
   loan.price === null ? "no price, pool on hold" : usd(loan.price * loan.collateral);
 
-async function untilEffective(visitor: Keypair, at: number) {
+async function untilEffective(visitor: Visitor, at: number) {
   while ((await look(visitor)).now < at) await sleep(2_000);
 }
 
