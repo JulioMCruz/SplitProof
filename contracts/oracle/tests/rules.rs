@@ -65,6 +65,45 @@ fn reverse_splits_and_dividends_work_the_same_way() {
     assert_eq!(w.reopen(), 403_2000000);
 }
 
+/// Robinhood gave SPY's dividend of December 18, 2026 a notice of ten minutes. Nobody marks in time.
+#[test]
+fn a_dividend_with_ten_minutes_of_notice_needs_nobody_special() {
+    let w = world();
+    let (registry, token, id) = registry(&w);
+    report(&registry, &token, (ONE, ONE, 0));
+    let (source, expected) = (Source::Registry(id), expect(ONE, 400 * USD));
+    w.oracle
+        .list(&token, &w.acme(), &source, &rules(), &expected);
+
+    let (paid, at) = (ONE * 1_004 / 1_000, T0 + DAY / 2);
+    w.at(at - 590);
+    report(&registry, &token, (ONE, paid, at));
+    assert_eq!(w.oracle.status(&token), Status::Closing);
+    w.at(at);
+    assert_eq!(w.oracle.status(&token), Status::WaitingForPrice);
+    w.share_price(402 * USD);
+    assert_eq!(w.oracle.status(&token), Status::Ready);
+    assert_eq!(w.oracle.reopen(&token).price, 402 * USD * 1_004 / 1_000);
+}
+
+/// Up to 2% no mark is needed. One step further, it is.
+#[test]
+fn only_a_small_change_does_without_a_mark() {
+    for (after, status) in [(1_020, Status::Ready), (1_021, Status::NoMark)] {
+        let w = world();
+        let (registry, token, id) = registry(&w);
+        report(&registry, &token, (ONE, ONE, 0));
+        let (source, expected) = (Source::Registry(id), expect(ONE, 400 * USD));
+        w.oracle
+            .list(&token, &w.acme(), &source, &rules(), &expected);
+        w.at(T0 + HOUR);
+        w.share_price(400 * USD);
+        let count = ONE * after / 1_000;
+        report(&registry, &token, (count, count, T0 + HOUR / 2));
+        assert_eq!(w.oracle.status(&token), status);
+    }
+}
+
 #[test]
 fn closes_before_the_action_and_not_earlier() {
     let w = world();

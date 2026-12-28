@@ -28,7 +28,8 @@ use soroban_sdk::{
 pub const ONE: i128 = 1_000_000_000_000_000_000;
 const BPS: i128 = 10_000;
 /// Two values this close count as the same. For a corporate action this small, a mix-up between the
-/// old and the new price costs no more than the action itself.
+/// old and the new price costs no more than the action itself, so it needs no mark either. Nobody could
+/// make one in time: Robinhood writes a reinvested dividend ten minutes before it takes effect.
 const SAME_BPS: u32 = 200;
 
 const DAY_IN_LEDGERS: u32 = 17_280;
@@ -147,6 +148,8 @@ pub struct Listing {
     pub rules: Rules,
     /// Shares per token this oracle has checked, with 18 decimals.
     pub multiplier: i128,
+    /// The last action it has checked.
+    pub action_id: u32,
     /// The time of the price it was checked against. Older ones may belong to the old share count.
     pub since: u64,
     /// What it was before the last action this oracle checked.
@@ -329,6 +332,7 @@ impl SplitProofOracle {
             source,
             rules,
             multiplier: info.multiplier,
+            action_id: info.action_id,
             since: info.effective_at,
             before,
         };
@@ -402,7 +406,8 @@ impl SplitProofOracle {
     }
 
     /// Serve prices again after an action. Anyone can call it, and it only works when the new price
-    /// fits the new share count and does not fit the old one.
+    /// fits the new share count and does not fit the old one. After a change of 2% or less, such as a
+    /// reinvested dividend, any new price will do.
     pub fn reopen(e: Env, token: Address) -> PriceData {
         let view = inspect(&e, &token, load_listing(&e, &token));
         let (Status::Ready, Some(price), Some(info)) = (view.status, view.price, view.info) else {
@@ -415,6 +420,7 @@ impl SplitProofOracle {
             listing.before = watch(&e, listing.multiplier, mark, &listing.rules);
         }
         listing.multiplier = info.multiplier;
+        listing.action_id = info.action_id;
         drop_mark(&e, &token);
         let price = settle(&e, &token, listing, &price);
         Reopened {
@@ -580,6 +586,11 @@ fn decide(
     }
     if price.timestamp < info.effective_at {
         return Status::WaitingForPrice;
+    }
+    // One small change. Two big ones can also add up to almost nothing, and those need their mark.
+    let only_one = info.action_id == listing.action_id + 1;
+    if only_one && is_small(e, listing.multiplier, info.multiplier) {
+        return Status::Ready;
     }
     let Some(mark) = load_mark(e, token).filter(|mark| {
         mark.action_id == info.action_id
