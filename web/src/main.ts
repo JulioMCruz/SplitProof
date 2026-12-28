@@ -16,7 +16,9 @@ import {
   type Story,
   type Visitor,
 } from "./stage.ts";
-import { STOCKS, fromRegistry, fromSplitProof, isOne, shares } from "./stocks.ts";
+import deployment from "../../deployments/testnet.json";
+import { commands, lends, livePool } from "./pool.ts";
+import { LIVE, STOCKS, fromRegistry, fromSplitProof, isOne, shares } from "./stocks.ts";
 import { connectWallet, disconnectWallet, short } from "./wallet.ts";
 import { HOW, NAME, TITLE, ending, price, said, sentence, usd } from "./words.ts";
 
@@ -334,9 +336,11 @@ async function showStocks() {
   }
   const rows = STOCKS.map((stock, index) => ({ ...stock, ...counts[index]! }));
   const moved = rows.filter((row) => !isOne(row)).sort((a, b) => (a.now < b.now ? 1 : -1));
+  const grown = moved.filter((row) => shares(row.now) < 1.1);
+  const most = Math.max(...grown.map((row) => 100 * (shares(row.now) - 1))).toFixed(1);
   setText(
     $("stocks-say"),
-    `${rows.length} stock tokens from Robinhood Chain are on Stellar today, and SODAX already takes 11 of them as collateral. ${moved.length} no longer stand for one share, and their Stellar assets do not say so. SplitProof on testnet knows how many shares each one stands for, so it can say what a whole token is worth.`,
+    `${rows.length} stock tokens from Robinhood Chain are on Stellar, as assets that do not say how many shares they stand for. SanDisk's became 8 shares in its split. Another ${grown.length} grew by up to ${most}% with reinvested dividends. SplitProof on testnet knows each count, so it can say what a whole token is worth. We found no Blend pool that takes them yet.`,
   );
   const cells = moved.map((row) => {
     const [item, name, symbol, value] = ["li", "span", "b", "span"].map(create);
@@ -357,11 +361,39 @@ async function showStocks() {
   setText(
     $("checked"),
     times.length
-      ? `Value of one token, ${new Date(Math.max(...times) * 1_000).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}`
+      ? `Value of one token, ${moment(Math.max(...times))}`
       : "SplitProof gives no price older than a day",
   );
 }
 
+/** The pool that stays open, at the price of now. */
+async function showPool() {
+  $<HTMLAnchorElement>("pool-link").href = `${EXPLORER}/contract/${LIVE.pool}`;
+  const pool = await livePool().catch(() => null);
+  if (!pool) return setText($("pool-read"), "Stellar testnet did not answer. Reload to try again.");
+  const { count, token, dollar, collateral, debt } = pool;
+  const show = (name: string, value: string) =>
+    setText(document.querySelector<HTMLElement>(`[data-live=${name}]`)!, value);
+  show("count", String(count));
+  show("dollar", dollar === null ? "No price" : `$${dollar.toFixed(4)}`);
+  show("debt", price(debt));
+  setText($("backed"), `Blend, against ${collateral.toFixed(0)} token`);
+  if (token === null) {
+    for (const name of ["share", "token", "limit"]) show(name, "On hold");
+    setText($("pool-read"), "SplitProof gives no price right now, so the pool waits");
+    setText($("command"), "SplitProof gives no price for SNDK right now. Reload later.");
+    return;
+  }
+  show("share", price(token / count));
+  show("token", price(token));
+  show("limit", price(lends(token)));
+  setText($("alone"), `Blend. Counting one share, ${price(lends(token / count))}`);
+  setText($("pool-read"), `Price of ${moment(pool.time)}`);
+  setText($("command"), commands(deployment.wasm.splitproof_oracle, count, token));
+}
+
+const moment = (seconds: number) =>
+  new Date(seconds * 1_000).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
 const create = (tag: string) => document.createElement(tag);
 
 function setText(element: HTMLElement, text: string) {
@@ -382,7 +414,8 @@ $("copy").addEventListener("click", async () => {
     () => false,
   );
   setText($("copy"), done ? "Copied" : "Select the text to copy it");
-  setTimeout(() => setText($("copy"), "Copy command"), 2_000);
+  setTimeout(() => setText($("copy"), "Copy commands"), 2_000);
 });
 restart(FIRST);
 void showStocks();
+void showPool();

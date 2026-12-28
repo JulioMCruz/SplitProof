@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import recorded from "./recorded.json" with { type: "json" };
+import deployment from "../../deployments/testnet.json" with { type: "json" };
+import { commands } from "./pool.ts";
 import { real, stepsOf, type Run, type Step } from "./run.ts";
 import type { Story } from "./stage.ts";
 import { asExpected, ending, said, sentence } from "./words.ts";
@@ -98,14 +100,23 @@ test("the page and the README give the numbers that compare.rs checks", () => {
   assert.equal(cells("**SplitProof** |"), numbers.splitproof);
 });
 
-test("the README links these runs and lists a stock with the same rules as the page", () => {
+test("the README links these runs and the contracts that are live", () => {
   const readme = file("../../README.md");
   for (const { frames } of Object.values(runs)) {
     for (const { hash } of frames) assert.ok(readme.includes(hash), hash);
   }
-  const rules = (text: string) => {
-    const found = /--rules '(\{[^']*\})'/.exec(text.replaceAll("&quot;", '"'));
-    return JSON.parse(found![1]!);
-  };
-  assert.deepEqual(rules(file("../index.html")), rules(readme));
+  const { pool, oracle, router, feed, stock } = deployment.live;
+  for (const id of [pool, oracle, router, feed, stock]) assert.ok(readme.includes(id), id);
+});
+
+test("the page, the README and the scripts list a stock with the same rules", () => {
+  const rules = (text: string) => JSON.parse(/--rules '(\{[^']*\})'/.exec(text)![1]!);
+  const shown = rules(commands("", 8, 700));
+  assert.deepEqual(shown, rules(file("../../README.md")));
+  assert.deepEqual(shown, rules(file("../../scripts/live.sh")));
+});
+
+test("the page states today's value as the contract keeps it", () => {
+  assert.match(commands("", 8, 671.9), /"multiplier":"8000000000000000000"/);
+  assert.match(commands("", 8, 671.9), /"price":"6719000000"/);
 });

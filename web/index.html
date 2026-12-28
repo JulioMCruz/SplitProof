@@ -153,74 +153,72 @@
 
       <section class="source">
         <div class="heading">
-          <h2>Where the price comes from</h2>
-          <p>SplitProof takes any feed that quotes one share</p>
+          <h2>A pool that uses it at today's price</h2>
+          <p id="pool-read"></p>
         </div>
         <p>
-          The values above start with <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a>, an
-          outside service that sells signed prices per request, paid in USDC on Stellar with x402.
-          Anyone can buy one and bring it, because the feed contract checks who signed it. For a
-          pool with real money, Pyth is the established choice. PriceFeed is the one to start with
-          today.
+          <a id="pool-link">This Blend pool</a> on testnet stays open, and SplitProof is its only
+          oracle. It lends Circle's test dollars on a test SNDK token, which stands for the same
+          shares as the real one. Anyone can take a loan there with one command,
+          <code>npm run loan</code>.
         </p>
         <table>
           <thead>
             <tr>
+              <th scope="col">Right now</th>
               <th scope="col"></th>
-              <th scope="col">PerkOS PriceFeed</th>
-              <th scope="col">Pyth Pro</th>
+              <th scope="col">Who says so</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><th scope="row">Source</th><td>Uniswap pools on Robinhood Chain</td><td>Exchanges, banks and trading firms</td></tr>
-            <tr><th scope="row">New price</th><td>Every minute</td><td>Every 200 ms</td></tr>
-            <tr><th scope="row">Stocks on Stellar</th><td>41 of 47</td><td>46 of 47</td></tr>
-            <tr><th scope="row">To use it in a product</th><td>$0.001 a price, no account</td><td>From $2,500 a month</td></tr>
-            <tr><th scope="row">In SplitProof</th><td>Live on testnet</td><td>Not connected yet</td></tr>
+          <tbody id="pool">
+            <tr><th scope="row">One SanDisk share</th><td data-live="share"></td><td>PerkOS PriceFeed</td></tr>
+            <tr><th scope="row">Shares in one token</th><td data-live="count"></td><td>The share registry</td></tr>
+            <tr><th scope="row">One token</th><td data-live="token"></td><td>SplitProof</td></tr>
+            <tr><th scope="row">One test dollar</th><td data-live="dollar"></td><td>Reflector</td></tr>
+            <tr><th scope="row">The pool lends up to</th><td data-live="limit"></td><td id="alone">Blend</td></tr>
+            <tr><th scope="row">Open loan</th><td data-live="debt"></td><td id="backed">Blend</td></tr>
           </tbody>
         </table>
         <p class="note">
-          Pyth's <a href="https://app.pyth.com/products?audience=business">prices for business</a>
-          as of December 28, 2026. PriceFeed does not cover UPS, so SplitProof gives no
-          price for it. PriceFeed and SplitProof have the same author.
+          <a href="https://pricefeed.perkos.xyz">PerkOS PriceFeed</a> is an outside service by the
+          same author. It sells signed prices per request, paid in USDC on Stellar with x402. A job
+          brings new ones every hour, and takes a stock through its split when there is one.
+          SplitProof takes any SEP-40 feed that quotes one share.
         </p>
       </section>
 
       <section class="integration">
         <div class="heading">
           <h2>Use it in a Blend pool</h2>
-          <button class="quiet" id="copy" type="button">Copy command</button>
+          <button class="quiet" id="copy" type="button">Copy commands</button>
         </div>
         <p>
-          List the stock, then create a new pool with SplitProof as its oracle. When a split is
-          near, or the two numbers disagree, it stops giving a price. Anyone can start it again once
-          the contract has checked that a token is worth what it was. If the numbers cannot settle
-          it, its guardian has to. Paying back always works.
+          Put SplitProof in front of a feed, list the stock, and create a new pool with SplitProof as
+          its oracle. When a split is near, or the two numbers disagree, it stops giving a price.
+          Anyone can start it again once the contract has checked that a token is worth what it was.
+          If the numbers cannot settle it, its guardian has to. Paying back a loan works all along.
         </p>
-        <pre
-          tabindex="0"
-        ><code id="command">stellar contract invoke --id $SPLITPROOF --source guardian -- list \
-  --token $STOCK \
-  --feed_asset '{"Other":"SNDK"}' \
-  --source "{\"Registry\":\"$REGISTRY\"}" \
-  --rules '{"close_before":21600,"max_move_bps":2000,
-            "max_price_age":86400,"max_mark_age":86400,
-            "max_count_age":21600,"watch_for":259200}' \
-  --expected '{"multiplier":"8000000000000000000",
-               "price":"7192800000"}'</code></pre>
+        <p>
+          These work on testnet as they are, with a funded identity called <code>guardian</code>.
+          They carry today's price, because the contract refuses one that is more than 2% away.
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/scripts/pool.sh">The script
+          that opened the pool above</a> does the rest.
+        </p>
+        <pre tabindex="0"><code id="command">Reading today's price…</code></pre>
       </section>
     </main>
 
     <footer class="wrap">
       <p>
-        A demo on Stellar testnet with test stocks, a test dollar and a test price feed. It replays
-        the real prices of SanDisk's 8 for 1 split of November 20, 2026, and of IBM's fall of July
-        14, 2026. The loans are made up. The two pools run Blend's own v2 contract. Their backstop
-        fund is a stand-in.
+        Everything here is on Stellar testnet, and every loan is made up. The three stories replay the
+        real prices of SanDisk's 8 for 1 split of November 20, 2026, and of IBM's fall of July 14,
+        2026, with test stocks and a test dollar. All pools run Blend's own v2 contract. Their
+        backstop fund is a stand-in.
       </p>
       <p>
         This is an independent project, not affiliated with, sponsored or endorsed by the Stellar
-        Development Foundation, SanDisk, IBM, Robinhood or SODAX. "Stellar" is a trademark of the Stellar
+        Development Foundation, SanDisk, IBM, Robinhood, SODAX, Blend or
+        Reflector. "Stellar" is a trademark of the Stellar
         Development Foundation.
       </p>
     </footer>
