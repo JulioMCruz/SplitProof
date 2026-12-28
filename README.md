@@ -30,17 +30,18 @@ On November 20, 2026, SanDisk split 8 for 1. On Robinhood Chain, where people bo
 | Back after the split | 33 min 50 s | **26 s** |
 | Who starts it again | The issuer | Anyone. The contract checks the numbers |
 
-Stopping is right. But somebody has to do it, on every network where the token trades, and on Stellar nobody has that job. SplitProof puts it in a contract. The right column is [a test](contracts/oracle/tests/real_day.rs) that goes through the 150 real trades around the split, with the rules of the live pool.
+Stopping is right. But somebody has to do it, on every network where the token is used. SplitProof puts that job in a contract, so a pool on Stellar does not wait for anybody. The right column is [a test](contracts/oracle/tests/real_day.rs) that goes through the 150 real trades around the split, with the rules of the live pool.
 
 ## Who it is for
 
 **Whoever opens the first Blend pool for stocks on Stellar.** That team has to choose its price oracle well, because a Blend pool can never change it.
 
+- **From Stellar, people can already borrow against them.** Since November 2026, [SODAX's money market](https://docs.sodax.com/money-market) takes 11 of these stocks from Stellar as collateral: AAPL, MSFT, NVDA, TSLA, SPY and six more. The loan itself is made on another network, Sonic. It has just started, with about $1,000 of stock in it on December 28, 2026. A Blend pool would keep both on Stellar.
 - **The stocks are here.** [SODAX](https://github.com/gosodax/sodax-sdks) issues 47 stock tokens from Robinhood Chain on Stellar. They are classic assets, so nothing there says how many shares one stands for. SanDisk's stands for 8. Another 16 have grown by up to 2.1% with reinvested dividends.
-- **People already borrow against them.** On Robinhood Chain itself, $877,184 was borrowed [on Morpho](https://morpho.org/blog/the-morpho-effect-october-2026) against these same stocks on December 28, 2026. `npm run market` reads the figure of now.
+- **Where they started, it is a real market.** On Robinhood Chain, $877,184 was borrowed [on Morpho](https://morpho.org/blog/the-morpho-effect-october-2026) against these same stocks on December 28, 2026. `npm run market` reads the figure of now.
 - **More are coming.** DTCC, which settles most trades in US securities, expects the assets it tokenizes to reach Stellar in the first half of 2027, ["including relevant corporate actions and reporting"](https://www.dtcc.com/press-releases/2026/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy). A stock split is a corporate action.
 
-We found no Blend pool that takes these tokens yet, and nobody uses SplitProof yet.
+SplitProof is new, and nobody uses it yet. We found no Blend pool that takes these tokens yet either, which is the moment to choose the oracle.
 
 ## The problem
 
