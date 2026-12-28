@@ -20,3 +20,4 @@ share-registry = { path = "../share-registry" }
 demo-multiply = { path = "../demo-multiply" }
 demo-feed = { path = "../demo-feed" }
 demo-backstop = { path = "../demo-backstop" }
+vault = { path = "../vault" }

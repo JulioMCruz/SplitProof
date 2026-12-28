@@ -1,6 +1,8 @@
 #![allow(dead_code)]
 //! One stock token, one feed that quotes the share at $400, and a SplitProof oracle between them.
 
+pub mod fund;
+
 use demo_feed::{DemoFeed, DemoFeedClient};
 use share_token::{ActionKind, ShareToken, ShareTokenClient};
 use soroban_sdk::{

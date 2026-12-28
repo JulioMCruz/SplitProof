@@ -29,8 +29,11 @@ pub const ONE: i128 = 1_000_000_000_000_000_000;
 const BPS: i128 = 10_000;
 /// Two values this close count as the same. For a corporate action this small, a mix-up between the
 /// old and the new price costs no more than the action itself, so it needs no mark either. Nobody could
-/// make one in time: Robinhood writes a reinvested dividend ten minutes before it takes effect.
+/// make one in time: Robinhood writes a reinvested dividend ten minutes before it takes effect. The
+/// dividend of a fund in a vault is announced days ahead, so there the value has to show it for a day.
 const SAME_BPS: u32 = 200;
+/// A fund publishes its value once every business day.
+const DAY: u64 = 86_400;
 
 const DAY_IN_LEDGERS: u32 = 17_280;
 const TTL_EXTEND_TO: u32 = 90 * DAY_IN_LEDGERS;
@@ -73,6 +76,10 @@ pub enum Source {
     /// A contract that keeps the share counts of assets that cannot answer, such as every classic
     /// Stellar asset. See `share-registry`.
     Registry(Address),
+    /// The token is a vault that answers `share_info` itself and counts the shares it holds. See
+    /// `vault`. Its count can change with no corporate action, when a fund pays its dividend in new
+    /// shares or takes shares back.
+    Vault,
 }
 
 /// Zeros mean "none".
@@ -201,7 +208,8 @@ pub enum Status {
     Open = 0,
     /// An action is about to take effect.
     Closing = 1,
-    /// The action took effect and the feed has not published a price since.
+    /// The action took effect and the feed has not published a price since. Or the vault got its
+    /// dividend, and the value of the fund does not show it yet.
     WaitingForPrice = 2,
     /// The numbers add up. Anyone can call `reopen`.
     Ready = 3,
@@ -213,7 +221,7 @@ pub enum Status {
     Unannounced = 6,
     /// The feed has no usable price.
     NoPrice = 7,
-    /// The share count cannot be read.
+    /// The share count cannot be read. A vault does not tell it while its fund keeps it frozen.
     NoCount = 8,
     /// Nobody confirmed the share count lately.
     StaleCount = 9,
@@ -222,7 +230,8 @@ pub enum Status {
     Ambiguous = 10,
     /// The feed seems to count the new shares already, and the token does not yet.
     NewPrice = 11,
-    /// After reopening, the feed went back to a price that fits the old share count.
+    /// After reopening, the feed went back to a price that fits the old share count, or to the value
+    /// that a fund had before its dividend.
     OldPrice = 12,
 }
 
@@ -306,6 +315,8 @@ impl SplitProofOracle {
         let Some(info) = read_count(&e, &token, &source) else {
             panic_with_error!(&e, OracleError::NotReady);
         };
+        // Every deposit changes the count of a vault a little.
+        let count_slack = if source == Source::Vault { SAME_BPS } else { 0 };
         // What the token is worth to a pool right now, if it is already listed, and what the oracle
         // is still watching for.
         let (mut served, mut before) = (None, NOTHING_BEFORE);
@@ -346,7 +357,7 @@ impl SplitProofOracle {
             panic_with_error!(&e, OracleError::NotReady);
         };
         let price = settle(&e, &token, view.listing, &price);
-        if info.multiplier != expected.multiplier
+        if !within(&e, expected.multiplier, info.multiplier, count_slack)
             || !within(&e, expected.price, price.price, SAME_BPS)
             || served.is_some_and(|old| !within(&e, old.price, price.price, SAME_BPS))
         {
@@ -379,12 +390,17 @@ impl SplitProofOracle {
     /// until the listing closes. The latest price wins, so the best time is right before that. What
     /// counts is when the feed published the price: marking an old one late does not make it recent.
     pub fn mark(e: Env, token: Address) -> Mark {
-        let view = inspect(&e, &token, load_listing(&e, &token));
+        let listing = load_listing(&e, &token);
+        let view = inspect(&e, &token, listing.clone());
         let (Status::Open, Some(price), Some(info)) = (view.status, view.price, view.info) else {
             panic_with_error!(&e, OracleError::NothingToMark);
         };
         if info.next_action_id == 0 {
             panic_with_error!(&e, OracleError::NothingToMark);
+        }
+        // The dividend of a vault that lost shares has to be compared with the ones that are left.
+        if view.listing != listing {
+            save_listing(&e, &token, &view.listing);
         }
         let mark = Mark {
             action_id: info.next_action_id,
@@ -407,29 +423,38 @@ impl SplitProofOracle {
 
     /// Serve prices again after an action. Anyone can call it, and it only works when the new price
     /// fits the new share count and does not fit the old one. After a change of 2% or less, such as a
-    /// reinvested dividend, any new price will do.
+    /// reinvested dividend, any new price will do. The announced dividend of a vault is stricter: for
+    /// a day, only a value that shows it will do.
+    ///
+    /// A vault that got or lost a few shares does not close its listing. Then this takes them into the
+    /// price: up to 2% more with every price that is newer than the last one taken in. A loss goes in
+    /// whole, so if the issuer took shares back by mistake and returns them, the price needs several
+    /// new ones to climb back.
     pub fn reopen(e: Env, token: Address) -> PriceData {
-        let view = inspect(&e, &token, load_listing(&e, &token));
+        let listing = load_listing(&e, &token);
+        let counted = listing.multiplier;
+        let view = inspect(&e, &token, listing);
+        if let Some((multiplier, price)) = moved_shares(&e, &view, counted) {
+            let listing = Listing {
+                multiplier,
+                ..view.listing
+            };
+            return reopened(&e, token, listing, &price);
+        }
         let (Status::Ready, Some(price), Some(info)) = (view.status, view.price, view.info) else {
             panic_with_error!(&e, OracleError::NotReady);
         };
         let mut listing = view.listing;
-        // A small change, such as a reinvested dividend, does not end the watch of a recent split.
-        if !is_small(&e, listing.multiplier, info.multiplier) {
+        // A small change, such as a reinvested dividend, does not end the watch of a recent split. A
+        // vault watches every dividend for a day.
+        if listing.source == Source::Vault || !is_small(&e, listing.multiplier, info.multiplier) {
             let mark = load_mark(&e, &token);
             listing.before = watch(&e, listing.multiplier, mark, &listing.rules);
         }
         listing.multiplier = info.multiplier;
         listing.action_id = info.action_id;
         drop_mark(&e, &token);
-        let price = settle(&e, &token, listing, &price);
-        Reopened {
-            token,
-            multiplier: info.multiplier,
-            price: price.price,
-        }
-        .publish(&e);
-        price
+        reopened(&e, token, listing, &price)
     }
 
     /// Why the price is or is not being served.
@@ -535,9 +560,13 @@ struct View {
     info: Option<ShareInfo>,
 }
 
-fn inspect(e: &Env, token: &Address, listing: Listing) -> View {
+fn inspect(e: &Env, token: &Address, mut listing: Listing) -> View {
     let (status, price, info) = match read_count(e, token, &listing.source) {
         Some(info) => {
+            // Shares that left a vault stop counting at once.
+            if follows_holdings(&listing, &info) {
+                listing.multiplier = listing.multiplier.min(info.multiplier);
+            }
             let price = usable_price(e, &listing);
             let status = decide(e, token, &listing, &info, price.as_ref());
             (status, price, Some(info))
@@ -573,7 +602,8 @@ fn decide(
         return Status::NoPrice;
     };
 
-    if info.multiplier == listing.multiplier && info.effective_at <= listing.since {
+    let same_count = info.multiplier == listing.multiplier && info.effective_at <= listing.since;
+    if same_count || follows_holdings(listing, info) {
         if price.timestamp < listing.since {
             return Status::WaitingForPrice;
         }
@@ -587,15 +617,23 @@ fn decide(
     if price.timestamp < info.effective_at {
         return Status::WaitingForPrice;
     }
-    // One small change. Two big ones can also add up to almost nothing, and those need their mark.
-    let only_one = info.action_id == listing.action_id + 1;
+    let mark = load_mark(e, token).filter(|mark| {
+        mark.action_id == info.action_id
+            && mark.priced_at.saturating_add(rules.max_mark_age) >= info.effective_at
+    });
+    let marked = mark.as_ref().map_or(0, |mark| mark.price);
+    if listing.source == Source::Vault
+        && !shows_dividend(e, info, (marked, listing.multiplier), price)
+    {
+        return Status::WaitingForPrice;
+    }
+    // One small change. Two big ones can also add up to almost nothing, and those need their mark. Not
+    // in a vault: a dividend only adds shares.
+    let only_one = listing.source == Source::Vault || info.action_id == listing.action_id + 1;
     if only_one && is_small(e, listing.multiplier, info.multiplier) {
         return Status::Ready;
     }
-    let Some(mark) = load_mark(e, token).filter(|mark| {
-        mark.action_id == info.action_id
-            && mark.priced_at.saturating_add(rules.max_mark_age) >= info.effective_at
-    }) else {
+    let Some(mark) = mark else {
         return Status::NoMark;
     };
 
@@ -608,6 +646,45 @@ fn decide(
     } else {
         Status::Ready
     }
+}
+
+/// Is this a vault whose count only changed because shares arrived or left? Until somebody calls
+/// `reopen`, its price goes by the count that was checked or by the current one, whichever is lower.
+fn follows_holdings(listing: &Listing, info: &ShareInfo) -> bool {
+    listing.source == Source::Vault && info.action_id == listing.action_id
+}
+
+/// Does the value of a fund already show the dividend that its vault got? For a day after its date the
+/// value has to be nearer to what the new shares explain than to the one before, which is the marked
+/// one. Without a mark nobody knows the one before, so the whole day has to pass. After that day this
+/// no longer looks: a fund publishes a new value every business day, and the market can really have
+/// moved back by as much. A feed that still repeats the old value then goes unnoticed here.
+fn shows_dividend(e: &Env, info: &ShareInfo, before: (i128, i128), price: &PriceData) -> bool {
+    let known = before.0 > 0;
+    e.ledger().timestamp() >= info.effective_at.saturating_add(DAY)
+        || (known && is_nearer(e, before, price.price, info.multiplier))
+}
+
+/// The count to take in when the shares of a vault changed with no announced dividend, and the price to
+/// do it with. Fewer than the `counted` ones already lower the price, and writing them down keeps a
+/// later dividend from hiding the loss. More shares need a price that is newer than the last one taken
+/// in, which can still be from before they arrived. More than 2% take several, because nobody announced
+/// them.
+fn moved_shares(e: &Env, view: &View, counted: i128) -> Option<(i128, PriceData)> {
+    let (listing, info) = (&view.listing, view.info.as_ref()?);
+    let price = view.price.clone()?;
+    if view.status != Status::Open || !follows_holdings(listing, info) {
+        return None;
+    }
+    if listing.multiplier < counted {
+        return Some((listing.multiplier, price));
+    }
+    let new = price.timestamp > listing.since;
+    if !new || info.next_action_id != 0 || info.multiplier <= listing.multiplier {
+        return None;
+    }
+    let most = mul_div(e, listing.multiplier, BPS + SAME_BPS as i128, BPS)?;
+    Some((info.multiplier.min(most), price))
 }
 
 /// Does the price count other shares than the token does? The feed can be early, with a price for the
@@ -645,10 +722,13 @@ fn out_of_step(
     }
     let before = &listing.before;
     let old = before.multiplier;
-    (price.timestamp <= before.watch_until
+    let went_back = price.timestamp <= before.watch_until
         && !is_small(e, old, now)
-        && fits((before.price, old), old))
-    .then_some(Status::OldPrice)
+        && fits((before.price, old), old);
+    let undone = listing.source == Source::Vault
+        && before.price > 0
+        && !shows_dividend(e, info, (before.price, old), price);
+    (went_back || undone).then_some(Status::OldPrice)
 }
 
 /// Is a token worth the same, give or take `max_move_bps`? Each side is a share price and a number
@@ -682,7 +762,7 @@ fn is_small(e: &Env, before: i128, after: i128) -> bool {
 
 fn read_count(e: &Env, token: &Address, source: &Source) -> Option<ShareInfo> {
     let answer = match source {
-        Source::Token => TokenClient::new(e, token).try_share_info(),
+        Source::Token | Source::Vault => TokenClient::new(e, token).try_share_info(),
         Source::Registry(registry) => RegistryClient::new(e, registry).try_share_info_of(token),
     };
     match answer {
@@ -748,6 +828,19 @@ fn settle(e: &Env, token: &Address, mut listing: Listing, price: &PriceData) -> 
     let Some(price) = per_token(e, &listing, price) else {
         panic_with_error!(e, OracleError::NotReady);
     };
+    price
+}
+
+/// The same, after `reopen`.
+fn reopened(e: &Env, token: Address, listing: Listing, price: &PriceData) -> PriceData {
+    let multiplier = listing.multiplier;
+    let price = settle(e, &token, listing, price);
+    Reopened {
+        token,
+        multiplier,
+        price: price.price,
+    }
+    .publish(e);
     price
 }
 
