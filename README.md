@@ -4,7 +4,7 @@
 
 A price oracle for Stellar that keeps loans backed by tokenized stocks correct through stock splits, reverse splits and reinvested dividends. Blend v2 pools can use it as they are.
 
-**[Try the demo in your browser](https://splitproof-oracle.vercel.app)**. It takes a minute, needs no wallet, and every step is a real testnet transaction.
+**[Try the demo in your browser](https://splitproof-oracle.vercel.app)**. It takes a minute, needs no wallet, and every step is a real testnet transaction. You can also sign the steps yourself with [Varial](https://varialwallet.com), the wallet that used to be called Freighter.
 
 **The problem.** After a 4-for-1 split, one token stands for four shares and each share costs a quarter. The token is worth the same. A lending pool that reads only the share price sees a 75% crash and liquidates healthy loans. Nobody attacked anything and the price is right. After a reverse split it sees the price multiply by ten, and lets a borrower take out far more than the stock is worth.
 
@@ -48,17 +48,17 @@ Every link opens the transaction on Stellar Expert.
 
 | Step | 4-for-1 split | 1-for-10 reverse split |
 |---|---|---|
-| Two pools funded, the same loan in each | [open](https://stellar.expert/explorer/testnet/tx/11dc75a36782afa2db98186afa13821c1d480841eb43f6f2b6fc77a0d9d35ad1) | [open](https://stellar.expert/explorer/testnet/tx/ce0faac8bf761d47061a2f6f179b5ebf226c03f85506a7a0463ef8457e502faf) |
-| Issuer announces the split | [announce](https://stellar.expert/explorer/testnet/tx/9bf757756770a20eb27e9c89f859565be40e0e2b555c2e5b101fa7357511a0dc) | [announce](https://stellar.expert/explorer/testnet/tx/9f279fddb114c025ef82c9efb2143c835cd3cc3b0c14b834bc393445182e0459) |
-| Feed publishes the new share price | [publish](https://stellar.expert/explorer/testnet/tx/4d9f25360ca05d81c21204e76195630c2ab597579f124f928b3d437652f156de) | [publish](https://stellar.expert/explorer/testnet/tx/8907e2a0787b2eb84c417f05a4710bd003053c9ff7239d39e2f06d9ce7826a39) |
-| Liquidate both loans, or borrow $20,000 more from both | [without: done, with: no price](https://stellar.expert/explorer/testnet/tx/529f03676e61959c27a565efdf260e218cd9a7666a11e47ee6f6a5b363797bcb) | [without: done, with: no price](https://stellar.expert/explorer/testnet/tx/cf96ca0a7e340d94295e566176f87bb927f1460e862ae0f5ba02c4936d4883f9) |
-| SplitProof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/618007440f3b99c51c3cec5e8cb6c9e670110c7e49188cc60442083a4bf6a5fd) | [reopen](https://stellar.expert/explorer/testnet/tx/d9753c123a46d735eea4676059fb9e497ca51f2df3c8d3305b5ef3a2eaf18932) |
-| Try again | [healthy loan](https://stellar.expert/explorer/testnet/tx/617eb0dab32fe8831c6b54ecd6b37cbd4b93d40d644bed43786ed75dd1dd801d) | [not enough collateral](https://stellar.expert/explorer/testnet/tx/384873cefb7053db641406cdf899a7e4a7cce898258e1e9ecf2887c73f891111) |
-| Borrow $500 more, an ordinary loan | [with: lends, without: in liquidation](https://stellar.expert/explorer/testnet/tx/982eca2a7f8dd743b6b5baa5dab6dc89d9e50f3a23efd228631dc3f9851a1c62) | [both lend](https://stellar.expert/explorer/testnet/tx/47ebbfaf02fef72ecabceef8d6844ed40d3ab445bb3a9f56e07150a11eb22209) |
+| Two pools funded, the same loan in each | [open](https://stellar.expert/explorer/testnet/tx/e7e1c7151ba5ca7f0f824aaba7c774a6bc99fb8a33267cfc08bd4c5ab3ff23b3) | [open](https://stellar.expert/explorer/testnet/tx/686e0373fd9f39dd5900dab526473cf8781a39acff58deb9c431e20dd7b760eb) |
+| Issuer announces the split | [announce](https://stellar.expert/explorer/testnet/tx/cb6163857ed08c003a07bfc62a85a369535b20b283711ae1e785862f450cf879) | [announce](https://stellar.expert/explorer/testnet/tx/5f8ce42493c4f566ee781be917fc63c9a1d7259b3e5033c9361bfda3bacb0c92) |
+| Feed publishes the new share price | [publish](https://stellar.expert/explorer/testnet/tx/03635855cb638cc0161657af1a965e37be60601c74d639a6c197cea6eb937ecf) | [publish](https://stellar.expert/explorer/testnet/tx/54bbe3f68c4b32c63ac63c9ac384917b13e3be7a0a9a71e48a3195c89e90824d) |
+| Liquidate both loans, or borrow $20,000 more from both | [without: done, with: no price](https://stellar.expert/explorer/testnet/tx/6923694dd1aae53fa81a9fddaba7092370810e852546a6f93e6e27222b329dc9) | [without: done, with: no price](https://stellar.expert/explorer/testnet/tx/2b04928b2fd4c21ffcca80d4551aa581dd2274e2abf398ebafed8dfbb48f1f0e) |
+| SplitProof checks the numbers | [reopen](https://stellar.expert/explorer/testnet/tx/45673dc742645dc6fdab0d7ae5629afd7167d4a8c73275331a30df295826e369) | [reopen](https://stellar.expert/explorer/testnet/tx/ac998a9901862feecdeeba213e72879cef0950e74a7e0dbf44490a7a58f0096f) |
+| Try again | [healthy loan](https://stellar.expert/explorer/testnet/tx/ae2e81a01e3763c82f6028f5c1f0dbce46afc554c87857a26dc03f8506bc1870) | [not enough collateral](https://stellar.expert/explorer/testnet/tx/7ea9296d3f0d93c23895869b80690c22b0c6a30e6d942fe6c002e24080443c3e) |
+| Borrow $500 more, an ordinary loan | [with: lends, without: in liquidation](https://stellar.expert/explorer/testnet/tx/995d0b9b9055c8de7353cddb8f02ba13b52915d4b9eb0128037017caf004f2f4) | [both lend](https://stellar.expert/explorer/testnet/tx/7f963179dc02a9681c2719fd2b52c7d880498b16ab5a9f86b14c371a600c06f0) |
 
 What the mistake costs, carried to the end with `cd web && npm run auction` (about 17 minutes): the loan is [put up for liquidation](https://stellar.expert/explorer/testnet/tx/ad1a087448988f4a7f76f1e8950679dc0c76e7cfbf8f37ad4640dcf2fd4f213a), and 200 ledgers later [a bidder pays $1,970 and leaves with $4,000 of stock](https://stellar.expert/explorer/testnet/tx/44e8663ae0c816bc10385a345a8438f23d795990e4eee6efbf40d3e9c1dcf48f). The same loan in the pool with SplitProof is untouched.
 
-Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/CCVKO66S5CNLA4XER4OYHEFFN6C6VSC3DB2OPJYOM3G3QMJGT4U2JELW) is `CCVKO66S5CNLA4XER4OYHEFFN6C6VSC3DB2OPJYOM3G3QMJGT4U2JELW`. It deploys a new stock, dollar, feed, oracle and two pools for every visitor, from the code hashes in [deployments/testnet.json](deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
+Contracts: the demo's [stage](https://stellar.expert/explorer/testnet/contract/CCVUG72IISVFKDXHSJ2IIREARU5EQOQ2BVDICFNPIGKDNGYKT32WNOJR) is `CCVUG72IISVFKDXHSJ2IIREARU5EQOQ2BVDICFNPIGKDNGYKT32WNOJR`. It deploys a new stock, dollar, feed, oracle and two pools for every visitor, from the code hashes in [deployments/testnet.json](deployments/testnet.json). The Blend pool's hash is the one of Blend's own v2 pools on testnet.
 <!-- proof:end -->
 
 ## How it works
@@ -198,6 +198,7 @@ A limit on price jumps, or asking several oracles, does not solve it. After a sp
 - Dividends paid in cash are out of scope.
 - No stock issuer on Stellar answers `share_info` yet. The proposal above is still under discussion.
 - The code has tests and no external audit. It runs on testnet only.
+- `contracts/share-token` shows the calls SplitProof needs. It is not a token to issue: one key can mint without limit and cannot be replaced, and `correct` can change the ratio until the last second, whatever notice was promised.
 - In the demo, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. The two pools run Blend's own v2 contract.
 
 ## Tests
@@ -212,6 +213,16 @@ GitHub runs all of it on every push, and builds the page.
 - `contracts/oracle/tests/rules.rs`: when a price is served and when it is not.
 - `contracts/oracle/tests/blend.rs`: splits, reverse splits, a full liquidation and a real crash, in Blend's own pool contract.
 - `contracts/demo-stage/tests/stage.rs`: the whole demo with the compiled contracts, inside Stellar's limits for one transaction.
+
+## Signing with a wallet
+
+The page signs with a throwaway account unless you choose your own. With a wallet, it refuses to continue if:
+
+- Varial is not on testnet, or signs with another account.
+- Stellar's server adds a permission this step does not need, or a fee above 20 test XLM. This is checked before you are asked to sign.
+- The transaction that comes back is not the one it asked for.
+
+If Stellar is slow, trying again sends the same signed transaction, so a step never happens twice. The page loads nothing from other sites and only talks to Stellar's testnet.
 
 ## What is where
 
