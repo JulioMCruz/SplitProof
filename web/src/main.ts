@@ -16,7 +16,7 @@ import {
   type Story,
   type Visitor,
 } from "./stage.ts";
-import { STOCKS, fromRegistry, isOne, shares } from "./stocks.ts";
+import { STOCKS, fromRegistry, fromSplitProof, isOne, shares } from "./stocks.ts";
 import { connectWallet, disconnectWallet, short } from "./wallet.ts";
 import { HOW, NAME, TITLE, ending, price, said, sentence, usd } from "./words.ts";
 
@@ -325,7 +325,7 @@ function row(step: Step, index: number, one: Frame | undefined): HTMLTableRowEle
   return line;
 }
 
-/** The stocks whose tokens stopped standing for one share, read from the registry on testnet. */
+/** The stocks whose tokens stopped standing for one share, and what SplitProof says one is worth. */
 async function showStocks() {
   const counts = await patiently(fromRegistry).catch(() => null);
   if (!counts) {
@@ -334,26 +334,35 @@ async function showStocks() {
   }
   const rows = STOCKS.map((stock, index) => ({ ...stock, ...counts[index]! }));
   const moved = rows.filter((row) => !isOne(row)).sort((a, b) => (a.now < b.now ? 1 : -1));
-  const oldest = new Date(Math.min(...rows.map((row) => row.checkedAt)) * 1_000);
-  setText(
-    $("checked"),
-    `Read from Robinhood Chain on ${oldest.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`,
-  );
   setText(
     $("stocks-say"),
-    `${rows.length} stock tokens from Robinhood Chain are on Stellar today, and SODAX already takes 11 of them as collateral. ${moved.length} no longer stand for one share, and their Stellar assets do not say so. This registry on testnet does, in shares per token.`,
+    `${rows.length} stock tokens from Robinhood Chain are on Stellar today, and SODAX already takes 11 of them as collateral. ${moved.length} no longer stand for one share, and their Stellar assets do not say so. SplitProof on testnet knows how many shares each one stands for, so it can say what a whole token is worth.`,
   );
-  $("stocks").replaceChildren(
-    ...moved.map((row) => {
-      const item = document.createElement("li");
-      const [symbol, count] = [document.createElement("b"), document.createElement("span")];
-      symbol.textContent = row.symbol;
-      count.textContent = shares(row.now).toLocaleString("en-US", { maximumFractionDigits: 4 });
-      item.append(symbol, count);
-      return item;
-    }),
+  const cells = moved.map((row) => {
+    const [item, name, symbol, value] = ["li", "span", "b", "span"].map(create);
+    symbol!.textContent = row.symbol;
+    const count = shares(row.now).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    name!.append(symbol!, ` ${count} shares`);
+    item!.append(name!, value!);
+    return { item: item!, value: value! };
+  });
+  $("stocks").replaceChildren(...cells.map(({ item }) => item));
+
+  const values = await patiently(() => fromSplitProof(moved)).catch(() => []);
+  cells.forEach(({ value }, index) => {
+    const answer = values[index];
+    value.textContent = answer ? usd(answer.dollars) : "no price";
+  });
+  const times = values.flatMap((answer) => answer?.time ?? []);
+  setText(
+    $("checked"),
+    times.length
+      ? `Value of one token, ${new Date(Math.max(...times) * 1_000).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}`
+      : "SplitProof gives no price older than a day",
   );
 }
+
+const create = (tag: string) => document.createElement(tag);
 
 function setText(element: HTMLElement, text: string) {
   if (element.textContent !== text) element.textContent = text;

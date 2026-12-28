@@ -387,6 +387,7 @@ header {
 .log,
 .rules,
 .stocks,
+.source,
 .integration {
   margin-top: 2.75rem;
 }
@@ -466,7 +467,7 @@ tbody {
   }
 }
 
-:is(.rules, .stocks, .integration) > p {
+:is(.rules, .stocks, .source, .integration) > p {
   margin-top: 0.875rem;
   max-width: 44rem;
   text-wrap: pretty;
@@ -476,7 +477,7 @@ tbody {
   border-top: 1px solid var(--line);
   column-gap: 2.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   list-style: none;
   margin-top: 0.875rem;
   padding: 0;
@@ -488,8 +489,18 @@ tbody {
     padding: 0.625rem 0;
   }
 
-  b + span {
+  span {
     font-variant-numeric: tabular-nums;
+  }
+
+  span:first-child {
+    color: var(--soft);
+  }
+
+  b {
+    color: var(--ink);
+    display: inline-block;
+    min-width: 4rem;
   }
 }
 
@@ -520,6 +531,10 @@ footer {
   h1 {
     flex: none;
   }
+}
+
+.source :is(th, td):last-child {
+  text-align: left;
 }
 
 /* Laptops: the pools and the button stay on screen together. */
@@ -663,6 +678,10 @@ footer {
   #stocks {
     column-gap: 1.25rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    b {
+      display: block;
+    }
   }
 
   .sum {
