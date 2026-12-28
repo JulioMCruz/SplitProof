@@ -22,6 +22,30 @@ These would have fitted SanDisk's split, which was recorded on Robinhood Chain 1
 | `max_move_bps` | 20% | How far the stock may move overnight. A tighter one tells smaller splits apart |
 | `watch_for` | 3 days | How long a feed might still slip back |
 
+## A fund's vault
+
+SplitProof reads a vault with `Source::Vault`. It works like any other listing, with two differences, because the shares of a vault also change with no announcement:
+
+- **More shares never close it.** A nightly dividend, or a gift, only counts after a new value of the share, and after somebody calls `reopen`. Up to 2% enters with each new value. Until then the price goes by the lower count.
+- **Fewer shares count at once.** If the issuer takes shares back, the price falls in the same ledger.
+
+A dividend that was announced works like a split: the listing closes on its date, and opens when nine tenths of the shares are there and the new value fits them. **When the shares come first,** a feed can repeat the old value, and counting it with the new shares would count the dividend twice. So for a day after the date, the value has to be nearer to what the new shares explain than to the one before. Tried on the 184 real dividends, with a value between both:
+
+| For a day after the date, the value has to be | Open the same day | Worst price, for a dividend of 2% or less |
+|---|---|---|
+| anything new | 184 | 1.89% too high |
+| lower than before | 163 | 1.79% |
+| **nearer to the new one** | **156** | **0.87%** |
+| three quarters of the way | 143 | 0.46% |
+
+The rest open the next day, and none needs the guardian. Without a mark, nobody knows the value before, so it always waits the day, and a dividend over 2% needs the guardian.
+
+**What coming in costs.** Whoever comes in pays for the nights since the last payment, at least one, each as good as the best one of the last one or two weeks, and never more than 0.1% in all. Without that, somebody could come in a minute before the payment, leave a minute later, and take a part of a night they did not wait for. The vault learns the rate from the payments it gets, and never charges less for a night than the one it was created with, so two tiny gifts cannot erase the charge. A larger gift makes coming in dearer for some weeks, by 0.1% at most.
+
+**What the announcer can do.** `announce`, up to 30 days ahead, and `correct` and `cancel` before the date. Nothing else. From the announcement until a week after its date nobody can come in, because funds count their holders before the value of a share falls, and because somebody could send the vault a gift that looks like the payment. A wrong announcement keeps deposits out, and the pool without a price, until a week after its date, and one after another keeps them out for as long as it goes on. Use an account with several signers.
+
+**These rules would fit a fund like BENJI:** `max_move_bps` 200, because its value stays at $1, `close_before` 6 hours, and one day for `max_price_age`, `max_mark_age` and `max_count_age`. Blend itself refuses a price older than 24 hours, so a longer `max_price_age` changes nothing there.
+
 ## Why there is no price
 
 `status` answers with one of these: `Closing`, `WaitingForPrice`, `NoMark`, `ValueMoved`, `Ambiguous`, `NewPrice`, `OldPrice`, `StaleCount`, `NoCount`, `Unannounced` or `NoPrice`. `Ready` means that anyone can call `reopen`. `npm run keep` reads it for every stock, does what anyone can do, and fails when only the guardian can go on.
@@ -64,7 +88,11 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 - For changes of 2% or less, such as reinvested dividends, a mix-up of old and new prices can pass. It costs no more than the change itself.
 - While a listing is closed nobody can start a liquidation. One that was already running keeps running, and in Blend its price reaches zero after 400 ledgers.
 - Blend refuses prices older than 24 hours, so weekends need a feed that keeps publishing.
-- Dividends paid in cash are out of scope.
+- Dividends paid in cash are out of scope. The vault keeps the ones paid in new shares.
+- If about 30% of the holders leave a vault between the date of a dividend and its payment, the shares no longer match the fall, and the guardian has to open it again.
+- A dividend that arrives more than a week after its date counts as one that nobody announced.
+- If the issuer takes shares back by mistake and returns them, the price goes down at once, and needs several new values to climb back.
+- If the fund takes back a payment it made by mistake, those who stayed also pay for what the ones who left took.
 - In the three stories, the stock, the dollar, the price feed and Blend's backstop fund are stand-ins. In the live pool, the stock and the backstop fund are. `contracts/share-token` shows the calls a token needs, in the shape of [an open proposal for Stellar tokens](https://github.com/orgs/stellar/discussions/2073). It is not one to issue.
 - The 47 stocks on Stellar are new and small: 292 accounts between them on December 28, 2026.
 
