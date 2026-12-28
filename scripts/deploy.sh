@@ -5,22 +5,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SOURCE="${SOURCE:-splitproof}"
-OUT=target/wasm32v1-none/release
-FILE=deployments/testnet.json
+source scripts/testnet.sh
 
-testnet() { stellar "$@" --source "$SOURCE" --network testnet 2>/dev/null; }
 # Keep the code on the network for three months. Otherwise the first visitor pays for that.
 upload() {
   local hash
-  hash=$(testnet contract upload --wasm "$1")
+  hash=$(testnet contract upload --wasm "$1") || exit 1
   testnet contract extend --wasm-hash "$hash" --durability persistent \
     --ledgers-to-extend 1600000 --ttl-ledger-only >/dev/null
   echo "$hash"
 }
 
 make build
-me=$(stellar keys address "$SOURCE" 2>/dev/null)
+me=$(testnet keys address "$STELLAR_ACCOUNT")
 dollar=$(upload "$OUT/share_token.wasm")
 feed=$(upload "$OUT/demo_feed.wasm")
 shares=$(upload "$OUT/share_registry.wasm")
@@ -33,17 +30,16 @@ backstop=$(testnet contract deploy --wasm "$OUT/demo_backstop.wasm")
 now=$(date -u +%m%d%H%M)
 sndk=$(testnet contract asset deploy --asset "SNDK$now:$me")
 ibm=$(testnet contract asset deploy --asset "IBM$now:$me")
-stage=$(stellar contract deploy --wasm "$OUT/demo_stage.wasm" --source "$SOURCE" --network testnet -- \
+stage=$(testnet contract deploy --wasm "$OUT/demo_stage.wasm" -- \
   --parts "{\"dollar\":\"$dollar\",\"feed\":\"$feed\",\"registry\":\"$shares\",\"oracle\":\"$oracle\",
-            \"multiply\":\"$multiply\",\"pool\":\"$pool\",\"backstop\":\"$backstop\",\"sndk\":\"$sndk\",\"ibm\":\"$ibm\"}" 2>/dev/null)
+            \"multiply\":\"$multiply\",\"pool\":\"$pool\",\"backstop\":\"$backstop\",\"sndk\":\"$sndk\",\"ibm\":\"$ibm\"}")
 for stock in "$sndk" "$ibm"; do
-  stellar contract invoke --id "$stock" --source "$SOURCE" --network testnet -- \
-    set_admin --new_admin "$stage" >/dev/null 2>&1
+  testnet contract invoke --id "$stock" -- set_admin --new_admin "$stage" >/dev/null
 done
 
 # REGISTRY=C... keeps a registry that already has the share counts.
-registry=${REGISTRY:-$(stellar contract deploy --wasm-hash "$shares" --source "$SOURCE" \
-  --network testnet -- --reporters "[\"$me\"]" --threshold 1 2>/dev/null)}
+registry=${REGISTRY:-$(testnet contract deploy --wasm-hash "$shares" -- \
+  --reporters "[\"$me\"]" --threshold 1)}
 
 cat > "$FILE" <<JSON
 {
