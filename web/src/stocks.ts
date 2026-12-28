@@ -7,8 +7,8 @@ import { UNIT, patiently, read, shares } from "./stage.ts";
 import list from "./stocks.json" with { type: "json" };
 
 export const REGISTRY = deployment.registry;
-/** A SplitProof between that registry and prices of today, and the feed it reads. */
-export const { oracle: LIVE_ORACLE, feed: LIVE_FEED } = deployment.live;
+/** A SplitProof between that registry and prices of today, what it reads, and a pool that reads it. */
+export const LIVE = deployment.live;
 const ROBINHOOD_RPC = "https://rpc.mainnet.chain.robinhood.com";
 /** What every ERC-8056 token answers: `uiMultiplier()`, `newUIMultiplier()` and `effectiveAt()`. */
 const CALLS = ["0xa60bf13d", "0xdc767007", "0x97a4064f"];
@@ -20,6 +20,11 @@ export type Stock = {
   origin: string;
 };
 export const STOCKS: Stock[] = list;
+/** The test stock in that pool. It stands for as many shares as the real SanDisk token. */
+export const STAND_IN: Stock = {
+  ...STOCKS.find(({ symbol }) => symbol === "SNDK")!,
+  stellar: LIVE.stock,
+};
 
 /** Shares per token have 18 decimals, and dates are in seconds. */
 export type Count = { now: bigint; next: bigint; effectiveAt: number };
@@ -35,6 +40,14 @@ export async function fromRegistry(): Promise<(Count & { checkedAt: number })[]>
   }));
 }
 
+/** The tokens that a SplitProof has listed. Dollars are not one of them. */
+export async function listedStocks(oracle = LIVE.oracle): Promise<string[]> {
+  const assets: [kind: string, name: string][] = await patiently(() => read(oracle, "assets", []));
+  return assets.flatMap(([kind, name]) =>
+    kind === "Stellar" && name !== LIVE.usdc ? [name] : [],
+  );
+}
+
 /** What one token is worth in dollars, and when. */
 export type Value = { dollars: number; time: number };
 
@@ -45,7 +58,7 @@ export const fromSplitProof = (stocks: Stock[]): Promise<(Value | null)[]> =>
       xdr.ScVal.scvSymbol("Stellar"),
       new Address(stellar).toScVal(),
     ]);
-    const answer = await read(LIVE_ORACLE, "lastprice", [asset]);
+    const answer = await read(LIVE.oracle, "lastprice", [asset]);
     if (!answer) return null;
     return { dollars: Number(answer.price) / UNIT, time: Number(answer.timestamp) };
   });

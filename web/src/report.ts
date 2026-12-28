@@ -3,7 +3,7 @@
 
 import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { EXPLORER, patiently, send, type Visitor } from "./stage.ts";
-import { REGISTRY, STOCKS, fromRobinhoodChain } from "./stocks.ts";
+import { REGISTRY, STAND_IN, STOCKS, fromRobinhoodChain } from "./stocks.ts";
 
 const secret = process.env.REPORTER_SECRET;
 if (!secret) throw new Error("REPORTER_SECRET is missing.");
@@ -17,8 +17,8 @@ const reporter: Visitor = {
 };
 
 const counts = await fromRobinhoodChain();
-const reports = STOCKS.map(({ stellar, origin }, index) => {
-  const { now, next, effectiveAt } = counts[index]!;
+const reports = [...STOCKS, STAND_IN].map(({ symbol, stellar, origin }) => {
+  const { now, next, effectiveAt } = counts[STOCKS.findIndex((stock) => stock.symbol === symbol)]!;
   const count = nativeToScVal(
     {
       after: next,
@@ -43,4 +43,4 @@ const reports = STOCKS.map(({ stellar, origin }, index) => {
 
 const args = [new Address(reporter.address).toScVal(), xdr.ScVal.scvVec(reports)];
 const { hash } = await patiently(() => send(reporter, REGISTRY, "report", args));
-console.log(`Reported ${reports.length} share counts: ${EXPLORER}/tx/${hash}`);
+console.log(`Reported ${STOCKS.length} share counts: ${EXPLORER}/tx/${hash}`);

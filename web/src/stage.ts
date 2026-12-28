@@ -292,6 +292,19 @@ export async function send<T>(
   throw new StageError(`The "${method}" transaction did not go through: ${EXPLORER}/tx/${hash}`);
 }
 
+/** Blend's own reason to refuse a call, without sending it. `null` when it would go through. */
+export async function refusal(
+  visitor: Visitor,
+  contract: string,
+  method: string,
+  args: xdr.ScVal[],
+): Promise<Answer | null> {
+  const draft = assemble(await server.getAccount(visitor.address), contract, method, args);
+  const result = await server.simulateTransaction(draft);
+  if (!rpc.Api.isSimulationError(result)) return null;
+  return answer(Number(/Error\(Contract, #(\d+)\)/.exec(result.error)?.[1] ?? 2));
+}
+
 /** Testnet turns some calls away. A step that is sent again never happens twice. */
 export async function patiently<T>(call: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {

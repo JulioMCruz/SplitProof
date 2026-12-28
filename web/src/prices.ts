@@ -3,33 +3,26 @@
 // asks SplitProof what a whole token is worth, and compares that with Robinhood's own quote. Anyone can
 // run it, and it needs no key.
 
-import {
-  Asset,
-  Horizon,
-  Keypair,
-  Networks,
-  Operation,
-  TransactionBuilder,
-  nativeToScVal,
-  xdr,
-} from "@stellar/stellar-sdk";
+import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { decodePaymentResponseHeader, wrapFetchWithPaymentFromConfig } from "@x402/fetch";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
+import { USDC, buyOnStellar } from "./exchange.ts";
 import { EXPLORER, UNIT, ensureFunded, patiently, send, type Visitor } from "./stage.ts";
 import {
-  LIVE_FEED,
+  LIVE,
   REGISTRY,
+  STAND_IN,
   STOCKS,
   fromRegistry,
   fromSplitProof,
+  listedStocks,
   quotes,
   shares,
 } from "./stocks.ts";
 
 const PRICE_FEED = process.env.PRICE_FEED_URL ?? "https://pricefeed.perkos.xyz";
 const NETWORK = "stellar:testnet";
-const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
 /** Never pay more than this for one answer. */
 const MOST = "$0.02";
 
@@ -47,29 +40,6 @@ const visitor: Visitor = {
     return tx;
   },
 };
-
-/** Trade a little test XLM for the test dollars the price is paid in. */
-async function getDollars() {
-  const horizon = new Horizon.Server("https://horizon-testnet.stellar.org");
-  const swap = Operation.pathPaymentStrictReceive({
-    sendAsset: Asset.native(),
-    sendMax: "10",
-    destination: visitor.address,
-    destAsset: USDC,
-    destAmount: "0.1",
-    path: [],
-  });
-  const tx = new TransactionBuilder(await horizon.loadAccount(visitor.address), {
-    fee: "100000",
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(Operation.changeTrust({ asset: USDC }))
-    .addOperation(swap)
-    .setTimeout(60)
-    .build();
-  tx.sign(key);
-  await horizon.submitTransaction(tx);
-}
 
 async function buy(): Promise<{ prices: Price[]; receipt: string }> {
   const client = new ExactStellarScheme(createEd25519Signer(key.secret(), NETWORK));
@@ -101,28 +71,32 @@ function post(prices: Price[]) {
       },
     });
   });
-  return send<number>(visitor, LIVE_FEED, "post", [xdr.ScVal.scvVec(signed)], false);
+  return send<number>(visitor, LIVE.feed, "post", [xdr.ScVal.scvVec(signed)], false);
 }
 
 const listings = process.argv.includes("--listings");
 const say = (line: string) => (listings ? console.error(line) : console.log(line));
 
 await patiently(() => ensureFunded(visitor));
-await getDollars();
+// Trade a little test XLM for the test dollars the price is paid in.
+await buyOnStellar(visitor, [{ asset: USDC, amount: "0.1", most: "10" }]);
 const { prices, receipt } = await buy();
 say(`Bought ${prices.length} prices from ${PRICE_FEED} for $0.01: ${EXPLORER}/tx/${receipt}`);
 const posted = await patiently(() => post(prices));
 say(`Posted ${posted.value} of them to Stellar: ${EXPLORER}/tx/${posted.hash}\n`);
 
 const counts = await fromRegistry();
+const listed = listings ? [] : await listedStocks();
 const stocks = STOCKS.flatMap((stock, index) => {
   const price = prices.find(({ symbol }) => symbol === stock.symbol);
-  return price ? [{ ...stock, price, count: counts[index]!.now }] : [];
+  return price && (listings || listed.includes(stock.stellar)) ? [{ ...stock, price, count: counts[index]!.now }] : [];
 });
 
 if (listings) {
   // What the guardian has to say to list each stock, for scripts/live.sh.
-  for (const { symbol, stellar, price, count } of stocks) {
+  const sndk = stocks.find(({ symbol }) => symbol === STAND_IN.symbol);
+  const all = sndk ? [...stocks, { ...sndk, stellar: STAND_IN.stellar }] : stocks;
+  for (const { symbol, stellar, price, count } of all) {
     const token = (BigInt(price.signed.price) * count) / 10n ** 18n;
     const expected = { multiplier: String(count), price: String(token) };
     const parts = [{ Other: price.signed.asset }, { Registry: REGISTRY }, expected];
