@@ -1,0 +1,30 @@
+name: Real prices
+
+# SplitProof gives no price from a day ago. This keeps the one on testnet supplied.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: live
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run report
+        env:
+          REPORTER_SECRET: ${{ secrets.REPORTER_SECRET }}
+      - run: npm run prices

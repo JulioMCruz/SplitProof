@@ -173,7 +173,7 @@ The promise, checked in the tests for every ratio above and others: **as long as
 - **The token itself**, if it answers `share_info`. `contracts/share-token` is a working example, in the shape of [an open proposal for Stellar tokens](https://github.com/orgs/stellar/discussions/2073).
 - **A registry**, for classic assets, which cannot answer anything. `contracts/share-registry` has a fixed set of reporters and a threshold. A change counts once enough of them say the same, with the token it was read from. They read the three numbers every [ERC-8056](https://eips.ethereum.org/EIPS/eip-8056) token publishes: the count now, the next one and its date.
 
-A [registry on testnet](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) holds the real counts of the 47 stocks. `npm run stocks` reads them there and on Robinhood Chain and compares them, without a key. `scripts/report.sh` is what its reporter runs.
+A [registry on testnet](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) holds the real counts of the 47 stocks. `npm run stocks` reads them there and on Robinhood Chain and compares them, without a key. `npm run report` is what its reporter runs.
 
 ## Where the price comes from
 
@@ -207,7 +207,7 @@ flowchart LR
     class sp good
 ```
 
-`contracts/signed-feed` accepts a price from anyone, because it checks who signed it. So whoever needs a fresh price can pay for it and bring it, and nobody has to be trusted to deliver it.
+`contracts/signed-feed` accepts a price from anyone, because it checks who signed it. So whoever needs a fresh price can pay for it and bring it, and nobody has to be trusted to deliver it. On testnet, [a scheduled job](.github/workflows/live.yml) does it every six hours, and copies the share counts again.
 
 SplitProof takes any feed that quotes one share. These two do:
 
