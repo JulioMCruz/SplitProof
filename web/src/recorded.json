@@ -1,285 +1,346 @@
 {
-  "date": "2026-12-27",
-  "split": {
-    "kind": "split",
-    "frames": [
-      {
-        "step": "opened",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+  "date": "2026-12-28",
+  "runs": {
+    "price-first": {
+      "story": "price-first",
+      "frames": [
+        {
+          "step": "opened",
+          "sharesPerToken": 1,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "hash": "adb66587e0dcb7f1fd33672dfa63ea60fb875fdeda1f0742ae076c86876ab944"
         },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "announced",
+          "sharesPerToken": 1,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "hash": "978ac2f7fe2e7cd22aa7241056d14d621c8fe9fd73a58e7fbda2d1ccd0797f61"
         },
-        "hash": "e7e1c7151ba5ca7f0f824aaba7c774a6bc99fb8a33267cfc08bd4c5ab3ff23b3"
-      },
-      {
-        "step": "announced",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "changed",
+          "sharesPerToken": 1,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 899.1,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "084333e8a20d9424f9690103625e8032d3a67a958b0aa8b66cec458dd039cdaf"
         },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "struck",
+          "sharesPerToken": 1,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 899.1,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "dd4215a7a58a8f5e2a940775333bec219d70cb3a4ed460df0fc8083ff3629eb6",
+          "outcome": {
+            "careful": "went-through",
+            "guarded": "no-price"
+          }
         },
-        "hash": "cb6163857ed08c003a07bfc62a85a369535b20b283711ae1e785862f450cf879"
-      },
-      {
-        "step": "held",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "followed",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "ad3d8bd8f6f3f7dc5d5ba8248c6627676b85f6a33564f0c4426e8e27938dd1e7"
         },
-        "guarded": {
-          "value": null,
-          "debt": 2000
+        {
+          "step": "reopened",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "hash": "9a9e1c1ed78e4329bc240415c34cd6d073cace1fcc7b1f47fd8e235dd56f7869"
+        },
+        {
+          "step": "retried",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "hash": "2886698ac1657c7405e7d713db393845fee6276423e859456facd34db774aa64",
+          "outcome": {
+            "careful": "in-liquidation",
+            "guarded": "healthy-loan"
+          }
+        },
+        {
+          "step": "lent",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4500
+          },
+          "hash": "5a147b158b9718e60dab6005710c7927e6f44f86c9f19df5485fc4203186b03d",
+          "outcome": {
+            "careful": "in-liquidation",
+            "guarded": "went-through"
+          }
         }
-      },
-      {
-        "step": "effective",
-        "sharesPerToken": 4,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+      ]
+    },
+    "count-first": {
+      "story": "count-first",
+      "frames": [
+        {
+          "step": "opened",
+          "sharesPerToken": 1,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "hash": "3284d271f5d4bfb27f57a615e65fbd1d3397861ef45ab2a49f7df382d06c605b"
         },
-        "guarded": {
-          "value": null,
-          "debt": 2000
+        {
+          "step": "announced",
+          "sharesPerToken": 1,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": 7551.6,
+            "debt": 4000
+          },
+          "hash": "c5e431932a1a64d92ba43f99de10ffe03b13c15f06d2cfa5058e4294f62abfba"
+        },
+        {
+          "step": "changed",
+          "sharesPerToken": 8,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 60412.8,
+            "debt": 4000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "c3ce627188d4f3949367bd8f1cea60be8ce8903af984be7bb3bb7855990dd734"
+        },
+        {
+          "step": "struck",
+          "sharesPerToken": 8,
+          "sharePrice": 755.16,
+          "careful": {
+            "value": 60412.8,
+            "debt": 24000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "01b45f3c8a7f9bd03c313e759dd008d24de01e3f73ba4e5c5e91757e9a4dcb10",
+          "outcome": {
+            "careful": "went-through",
+            "guarded": "no-price"
+          }
+        },
+        {
+          "step": "followed",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 24000
+          },
+          "guarded": {
+            "value": null,
+            "debt": 4000
+          },
+          "hash": "a18c214e7dc62fc4b9cb76e709eb60e744e37ef8fd898a6933bf04695d6adfb9"
+        },
+        {
+          "step": "reopened",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 24000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "hash": "74ce56a3fea1effcd3029541e68462cb31e1b9eda84768587ac24c4ce5d64333"
+        },
+        {
+          "step": "retried",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 24000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4000
+          },
+          "hash": "2e2839b03808df6033e9878ff2c1982460cbe22ef1f846c0fa450ceabaaf34fd",
+          "outcome": {
+            "careful": "not-enough-collateral",
+            "guarded": "not-enough-collateral"
+          }
+        },
+        {
+          "step": "lent",
+          "sharesPerToken": 8,
+          "sharePrice": 89.91,
+          "careful": {
+            "value": 7192.8,
+            "debt": 24000
+          },
+          "guarded": {
+            "value": 7192.8,
+            "debt": 4500
+          },
+          "hash": "96972fa94a63797483b1091ce72d72eecc1457f5b4fc5f206484fcc70daef1d9",
+          "outcome": {
+            "careful": "not-enough-collateral",
+            "guarded": "went-through"
+          }
         }
-      },
-      {
-        "step": "published",
-        "sharesPerToken": 4,
-        "sharePrice": 100,
-        "plain": {
-          "value": 1000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
-        },
-        "hash": "03635855cb638cc0161657af1a965e37be60601c74d639a6c197cea6eb937ecf"
-      },
-      {
-        "step": "struck",
-        "sharesPerToken": 4,
-        "sharePrice": 100,
-        "plain": {
-          "value": 1000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
-        },
-        "hash": "6923694dd1aae53fa81a9fddaba7092370810e852546a6f93e6e27222b329dc9"
-      },
-      {
-        "step": "reopened",
-        "sharesPerToken": 4,
-        "sharePrice": 100,
-        "plain": {
-          "value": 1000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "hash": "45673dc742645dc6fdab0d7ae5629afd7167d4a8c73275331a30df295826e369"
-      },
-      {
-        "step": "done",
-        "sharesPerToken": 4,
-        "sharePrice": 100,
-        "plain": {
-          "value": 1000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "hash": "ae2e81a01e3763c82f6028f5c1f0dbce46afc554c87857a26dc03f8506bc1870"
-      },
-      {
-        "step": "lent",
-        "sharesPerToken": 4,
-        "sharePrice": 100,
-        "plain": {
-          "value": 1000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2500
-        },
-        "hash": "995d0b9b9055c8de7353cddb8f02ba13b52915d4b9eb0128037017caf004f2f4"
-      }
-    ],
-    "first": {
-      "plain": "went-through",
-      "guarded": "no-price"
+      ]
     },
-    "second": {
-      "plain": "in-liquidation",
-      "guarded": "healthy-loan"
-    },
-    "third": {
-      "plain": "in-liquidation",
-      "guarded": "went-through"
-    }
-  },
-  "reverse": {
-    "kind": "reverse",
-    "frames": [
-      {
-        "step": "opened",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+    "crash": {
+      "story": "crash",
+      "frames": [
+        {
+          "step": "opened",
+          "sharesPerToken": 1,
+          "sharePrice": 290.23,
+          "careful": {
+            "value": 2902.3,
+            "debt": 1900
+          },
+          "guarded": {
+            "value": 2902.3,
+            "debt": 1900
+          },
+          "hash": "8c4b0f80be60813ba214814a3ac5b6d14970d338f7acacaccec44eb4fe0deeeb"
         },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "changed",
+          "sharesPerToken": 1,
+          "sharePrice": 226.37,
+          "careful": {
+            "value": null,
+            "debt": 1900
+          },
+          "guarded": {
+            "value": 2263.7,
+            "debt": 1900
+          },
+          "hash": "016095fbab2207035aef4186db368e76d307053ff73a3a6b901cd7266280cab3"
         },
-        "hash": "686e0373fd9f39dd5900dab526473cf8781a39acff58deb9c431e20dd7b760eb"
-      },
-      {
-        "step": "announced",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "struck",
+          "sharesPerToken": 1,
+          "sharePrice": 226.37,
+          "careful": {
+            "value": null,
+            "debt": 1900
+          },
+          "guarded": {
+            "value": 2263.7,
+            "debt": 1900
+          },
+          "hash": "b3f110fb23f82b2bc7e6c5faf106a1439d4930cc84c395ce07926755c790b269",
+          "outcome": {
+            "careful": "no-price",
+            "guarded": "went-through"
+          }
         },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
+        {
+          "step": "followed",
+          "sharesPerToken": 1,
+          "sharePrice": 205.77,
+          "careful": {
+            "value": null,
+            "debt": 1900
+          },
+          "guarded": {
+            "value": 2057.7,
+            "debt": 1900
+          },
+          "hash": "04d0ce94c57b61728e7a04b50011d601b62c3dd752f002a1c8649f9a5962f8d5"
         },
-        "hash": "5f8ce42493c4f566ee781be917fc63c9a1d7259b3e5033c9361bfda3bacb0c92"
-      },
-      {
-        "step": "held",
-        "sharesPerToken": 1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
+        {
+          "step": "retried",
+          "sharesPerToken": 1,
+          "sharePrice": 205.77,
+          "careful": {
+            "value": null,
+            "debt": 1900
+          },
+          "guarded": {
+            "value": 2057.7,
+            "debt": 1900
+          },
+          "hash": "3c08ece1d75b2b50e5c0429fdfc39f9b931b9cf2f6a075a2fb0471cc30347d4a",
+          "outcome": {
+            "careful": "no-price",
+            "guarded": "in-liquidation"
+          }
         }
-      },
-      {
-        "step": "effective",
-        "sharesPerToken": 0.1,
-        "sharePrice": 400,
-        "plain": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
-        }
-      },
-      {
-        "step": "published",
-        "sharesPerToken": 0.1,
-        "sharePrice": 4000,
-        "plain": {
-          "value": 40000,
-          "debt": 2000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
-        },
-        "hash": "54bbe3f68c4b32c63ac63c9ac384917b13e3be7a0a9a71e48a3195c89e90824d"
-      },
-      {
-        "step": "struck",
-        "sharesPerToken": 0.1,
-        "sharePrice": 4000,
-        "plain": {
-          "value": 40000,
-          "debt": 22000
-        },
-        "guarded": {
-          "value": null,
-          "debt": 2000
-        },
-        "hash": "2b04928b2fd4c21ffcca80d4551aa581dd2274e2abf398ebafed8dfbb48f1f0e"
-      },
-      {
-        "step": "reopened",
-        "sharesPerToken": 0.1,
-        "sharePrice": 4000,
-        "plain": {
-          "value": 40000,
-          "debt": 22000
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "hash": "ac998a9901862feecdeeba213e72879cef0950e74a7e0dbf44490a7a58f0096f"
-      },
-      {
-        "step": "done",
-        "sharesPerToken": 0.1,
-        "sharePrice": 4000,
-        "plain": {
-          "value": 40000,
-          "debt": 22000
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2000
-        },
-        "hash": "7ea9296d3f0d93c23895869b80690c22b0c6a30e6d942fe6c002e24080443c3e"
-      },
-      {
-        "step": "lent",
-        "sharesPerToken": 0.1,
-        "sharePrice": 4000,
-        "plain": {
-          "value": 40000,
-          "debt": 22500
-        },
-        "guarded": {
-          "value": 4000,
-          "debt": 2500
-        },
-        "hash": "7f963179dc02a9681c2719fd2b52c7d880498b16ab5a9f86b14c371a600c06f0"
-      }
-    ],
-    "first": {
-      "plain": "went-through",
-      "guarded": "no-price"
-    },
-    "second": {
-      "plain": "not-enough-collateral",
-      "guarded": "not-enough-collateral"
-    },
-    "third": {
-      "plain": "went-through",
-      "guarded": "went-through"
+      ]
     }
   }
 }

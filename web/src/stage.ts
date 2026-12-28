@@ -1,8 +1,8 @@
 // Talks to the demo stage on Stellar testnet. Used by the page and by `npm run demo`.
 
 import {
+  Account,
   Address,
-  BASE_FEE,
   Contract,
   Keypair,
   Networks,
@@ -23,16 +23,25 @@ export const STAGE = deployment.stage;
 /** Test stock and test dollar both use 7 decimals. */
 export const UNIT = 10_000_000;
 /** Shares per token come with 18 decimals. */
-const ONE_SHARE = 10n ** 18n;
+export const ONE_SHARE = 10n ** 18n;
+
+/** What a SanDisk share cost before and after its 8-for-1 split of November 20, 2026. */
+export const BEFORE = { price: 755.16, shares: 1 };
+export const AFTER = { price: 89.91, shares: 8 };
+/** What an IBM share cost before, right after and days after its fall of July 14, 2026. No split. */
+export const CRASH = { before: 290.23, open: 226.37, low: 205.77 };
+/** Tokens in each pool. */
+export const TOKENS = 10;
+
+/**
+ * A split changes the price of a share and the shares in a token. Which one changes first? Or does
+ * the stock really crash, with no split at all? In the same order as the contract.
+ */
+export const STORIES = ["price-first", "count-first", "crash"] as const;
+export type Story = (typeof STORIES)[number];
+
 /** Seconds a transaction stays valid. A person with a wallet needs time to read it. */
 const TIME_TO_SIGN = 180;
-
-export type SplitKind = "split" | "reverse";
-/** Shares after the split for every `den` shares before it. */
-export const RATIO: Record<SplitKind, { num: number; den: number }> = {
-  split: { num: 4, den: 1 },
-  reverse: { num: 1, den: 10 },
-};
 
 /** SplitProof's `Status`, in the same order as the contract. */
 export const STATUS = [
@@ -44,7 +53,11 @@ export const STATUS = [
   "value-moved",
   "unannounced",
   "no-price",
-  "no-token",
+  "no-count",
+  "stale-count",
+  "ambiguous",
+  "new-price",
+  "old-price",
 ] as const;
 export type Status = (typeof STATUS)[number];
 
@@ -58,7 +71,8 @@ export type Loan = {
   inLiquidation: boolean;
 };
 
-export type Scene = Record<"stock" | "usd" | "feed" | "oracle" | "plain" | "guarded", string>;
+export type Pool = "careful" | "guarded";
+export type Scene = Record<"stock" | "usd" | "feed" | "registry" | "oracle" | Pool, string>;
 
 export type View = {
   /** Ledger time, in seconds. */
@@ -66,13 +80,8 @@ export type View = {
   scene: Scene;
   sharesPerToken: number;
   sharePrice: number;
-  /** When the announced split takes effect, in seconds. `null` before the announcement. */
-  effectiveAt: number | null;
   status: Status;
-  plain: Loan;
-  guarded: Loan;
-  cash: number;
-};
+} & Record<Pool, Loan>;
 
 export type Answer =
   | "went-through"
@@ -81,7 +90,7 @@ export type Answer =
   | "not-enough-collateral"
   | "in-liquidation"
   | "other";
-export type Outcome = { plain: Answer; guarded: Answer };
+export type Outcome = Record<Pool, Answer>;
 /** Whoever runs the demo: a throwaway account, or the visitor's own wallet. */
 export type Visitor = {
   address: string;
@@ -94,7 +103,12 @@ export class StageError extends Error {}
 
 /** How long to wait for one answer, in milliseconds. */
 const PATIENCE = 20_000;
-/** The most a step may cost, in stroops: 20 test XLM. Opening the pools takes about 7. */
+/**
+ * What a step offers to get into a ledger, in stroops: 0.1 test XLM. Stellar charges only what is
+ * needed. At the minimum, 2 of 5 transactions never got in on a busy day on testnet.
+ */
+const BID = "1000000";
+/** The most a step may cost, in stroops: 20 test XLM. Opening the pools takes about 10. */
 const MAX_FEE = 200_000_000;
 
 const server = new rpc.Server(RPC_URL, { timeout: PATIENCE });
@@ -128,26 +142,20 @@ export async function ensureFunded({ address }: Visitor) {
 }
 
 /** Deploy this visitor's contracts and open the same loan in both pools. */
-export async function open(visitor: Visitor): Promise<Sent<Scene>> {
-  return send(visitor, STAGE, "open", [account(visitor)]);
-}
+export const open = (visitor: Visitor, story: Story): Promise<Sent<Scene>> =>
+  send(visitor, STAGE, "open", [account(visitor), u32(STORIES.indexOf(story))]);
 
 /** Announce the split and record the price of a share before it. */
-export async function announce(
-  visitor: Visitor,
-  kind: SplitKind,
-  seconds: number,
-): Promise<Sent<number>> {
-  const { num, den } = RATIO[kind];
-  const args = [account(visitor), u32(num), u32(den), nativeToScVal(seconds, { type: "u64" })];
-  const sent = await send<{ effective_at: bigint }>(visitor, STAGE, "announce", args);
-  return { hash: sent.hash, value: Number(sent.value.effective_at) };
-}
+export const announce = (visitor: Visitor): Promise<Sent<void>> =>
+  send(visitor, STAGE, "announce", [account(visitor)]);
 
-/** The feed publishes the price of one share after the split. */
-export async function publish(visitor: Visitor): Promise<Sent<bigint>> {
-  return send(visitor, STAGE, "publish", [account(visitor)]);
-}
+/** One of the two numbers changes. Which one depends on the story. */
+export const changeOne = (visitor: Visitor): Promise<Sent<void>> =>
+  send(visitor, STAGE, "change_one", [account(visitor)]);
+
+/** And the other one follows. */
+export const changeOther = (visitor: Visitor): Promise<Sent<void>> =>
+  send(visitor, STAGE, "change_other", [account(visitor)]);
 
 /** Go after both pools in one transaction. */
 export const strike = (visitor: Visitor) => both(visitor, "strike", [account(visitor)]);
@@ -160,9 +168,8 @@ export const borrow = (visitor: Visitor, dollars: number) =>
   ]);
 
 async function both(visitor: Visitor, method: string, args: xdr.ScVal[]): Promise<Sent<Outcome>> {
-  const sent = await send<{ plain: number; guarded: number }>(visitor, STAGE, method, args);
-  const { plain, guarded } = sent.value;
-  return { hash: sent.hash, value: { plain: answer(plain), guarded: answer(guarded) } };
+  const { hash, value } = await send<Record<Pool, number>>(visitor, STAGE, method, args);
+  return { hash, value: { careful: answer(value.careful), guarded: answer(value.guarded) } };
 }
 
 /** Ask SplitProof to check the numbers and serve prices again. Anyone can, so it needs no permission. */
@@ -172,23 +179,28 @@ export async function reopen(visitor: Visitor, scene: Scene): Promise<Sent<unkno
 
 /** Read everything the page shows. Costs nothing and changes nothing. */
 export async function look(visitor: Visitor): Promise<View> {
-  const tx = await build(visitor, STAGE, "look", [account(visitor)]);
-  const result = await server.simulateTransaction(tx);
-  if (rpc.Api.isSimulationError(result) || !result.result) {
-    throw new StageError("Could not read the pools from Stellar testnet.");
-  }
-  const raw = scValToNative(result.result.retval);
+  const raw = await read(STAGE, "look", [account(visitor)]);
   return {
     now: Number(raw.now),
     scene: raw.scene,
-    sharesPerToken: Number((raw.shares_per_token * 1_000_000n) / ONE_SHARE) / 1_000_000,
+    sharesPerToken: shares(raw.shares_per_token),
     sharePrice: units(raw.share_price),
-    effectiveAt: raw.effective_at > 0n ? Number(raw.effective_at) : null,
-    status: STATUS[raw.oracle_status] ?? "no-token",
-    plain: loan(raw.plain),
+    status: STATUS[raw.oracle_status] ?? "no-price",
+    careful: loan(raw.careful),
     guarded: loan(raw.guarded),
-    cash: units(raw.cash),
   };
+}
+
+/** Any account can read. This one is all zeros and nobody has its key. */
+const READER = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+
+export async function read(contract: string, method: string, args: xdr.ScVal[]) {
+  const tx = assemble(new Account(READER, "0"), contract, method, args);
+  const result = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(result) || !result.result) {
+    throw new StageError(`Could not read "${method}" from Stellar testnet.`);
+  }
+  return scValToNative(result.result.retval);
 }
 
 function loan(raw: {
@@ -224,16 +236,15 @@ function answer(code: number): Answer {
 }
 
 const units = (value: bigint) => Number(value) / UNIT;
+export const shares = (value: bigint) => Number((value * 1_000_000n) / ONE_SHARE) / 1_000_000;
 const u32 = (value: number) => nativeToScVal(value, { type: "u32" });
 const account = (visitor: Visitor) => new Address(visitor.address).toScVal();
 
-async function build(visitor: Visitor, contract: string, method: string, args: xdr.ScVal[]) {
-  const source = await server.getAccount(visitor.address);
-  return new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+const assemble = (source: Account, contract: string, method: string, args: xdr.ScVal[]) =>
+  new TransactionBuilder(source, { fee: BID, networkPassphrase: Networks.TESTNET })
     .addOperation(new Contract(contract).call(method, ...args))
     .setTimeout(TIME_TO_SIGN)
     .build();
-}
 
 /**
  * Send one call. After a problem, the same call by the same visitor picks up the transaction already
@@ -255,7 +266,7 @@ export async function send<T>(
     if (seen.status === rpc.Api.GetTransactionStatus.FAILED || expired(tx, seen)) tx = null;
   }
   if (!tx) {
-    const draft = await build(visitor, contract, method, args);
+    const draft = assemble(await server.getAccount(visitor.address), contract, method, args);
     const prepared = await server.prepareTransaction(draft).catch(() => {
       throw new StageError(`Stellar testnet refused the "${method}" step.`);
     });
@@ -279,6 +290,18 @@ export async function send<T>(
   }
   pending.delete(visitor);
   throw new StageError(`The "${method}" transaction did not go through: ${EXPLORER}/tx/${hash}`);
+}
+
+/** Testnet turns some calls away. A step that is sent again never happens twice. */
+export async function patiently<T>(call: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await call();
+    } catch (error) {
+      if (attempt === 5) throw error;
+      await new Promise((done) => setTimeout(done, 1_500));
+    }
+  }
 }
 
 /** The last transaction each visitor signed, until Stellar confirms it. */
