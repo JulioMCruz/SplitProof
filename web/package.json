@@ -9,9 +9,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test": "node --test src/*.test.ts",
     "demo": "node src/cli.ts",
-    "auction": "node src/auction.ts",
-    "record": "node src/record.ts"
+    "record": "node src/record.ts",
+    "stocks": "node src/check.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
