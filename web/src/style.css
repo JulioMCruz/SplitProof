@@ -343,6 +343,11 @@ header {
   color: var(--soft);
   display: inline-block;
   margin-top: 0.625rem;
+
+  /* Its place stays, so the page does not move when it appears. */
+  &[hidden] {
+    visibility: hidden;
+  }
 }
 
 /* The run */
