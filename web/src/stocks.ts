@@ -3,10 +3,12 @@
 
 import { Address, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { read, shares } from "./stage.ts";
+import { UNIT, read, shares } from "./stage.ts";
 import list from "./stocks.json" with { type: "json" };
 
 export const REGISTRY = deployment.registry;
+/** A SplitProof between that registry and prices of today, and the feed it reads. */
+export const { oracle: LIVE_ORACLE, feed: LIVE_FEED } = deployment.live;
 const ROBINHOOD_RPC = "https://rpc.mainnet.chain.robinhood.com";
 /** What every ERC-8056 token answers: `uiMultiplier()`, `newUIMultiplier()` and `effectiveAt()`. */
 const CALLS = ["0xa60bf13d", "0xdc767007", "0x97a4064f"];
@@ -33,8 +35,43 @@ export async function fromRegistry(): Promise<(Count & { checkedAt: number })[]>
   }));
 }
 
-/** How many stocks to ask about at a time. The public server turns bigger requests away. */
+/** What one token is worth in dollars, and when. */
+export type Value = { dollars: number; time: number };
+
+/** The value of each token, or `null` while SplitProof gives no price. */
+export const fromSplitProof = (stocks: Stock[]): Promise<(Value | null)[]> =>
+  inBatches(stocks, async ({ stellar }) => {
+    const asset = xdr.ScVal.scvVec([
+      xdr.ScVal.scvSymbol("Stellar"),
+      new Address(stellar).toScVal(),
+    ]);
+    const answer = await read(LIVE_ORACLE, "lastprice", [asset]);
+    if (!answer) return null;
+    return { dollars: Number(answer.price) / UNIT, time: Number(answer.timestamp) };
+  });
+
+/** https://docs.robinhood.com/chain/stock-token-apis/ */
+const PRICES = "https://api.robinhood.com/rhj/prices";
+export type Quote = { bid: string; tokenBid: string };
+
+/** What Robinhood bids for one share and for one token, from the same answer. */
+export const quotes = (stocks: Stock[]): Promise<Quote[]> =>
+  inBatches(stocks, async ({ symbol }) => {
+    const response = await fetch(`${PRICES}/${symbol}`, { signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) throw new Error(`The price of ${symbol} answered ${response.status}.`);
+    return ((await response.json()) as { quotes: Quote[] }).quotes[0]!;
+  });
+
+/** How many stocks to ask about at a time. The public servers turn bigger requests away. */
 const BATCH = 8;
+
+async function inBatches<T>(stocks: Stock[], ask: (stock: Stock) => Promise<T>): Promise<T[]> {
+  const answers: T[] = [];
+  for (let start = 0; start < stocks.length; start += BATCH) {
+    answers.push(...(await Promise.all(stocks.slice(start, start + BATCH).map(ask))));
+  }
+  return answers;
+}
 
 export async function fromRobinhoodChain(): Promise<Count[]> {
   const counts: Count[] = [];

@@ -12,7 +12,8 @@
     "test": "node --test src/*.test.ts",
     "demo": "node src/cli.ts",
     "record": "node src/record.ts",
-    "stocks": "node src/check.ts"
+    "stocks": "node src/check.ts",
+    "prices": "node src/prices.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
@@ -21,6 +22,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@x402/core": "^2.35.0",
+    "@x402/fetch": "^2.35.0",
+    "@x402/stellar": "^2.35.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },

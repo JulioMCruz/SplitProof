@@ -3,26 +3,7 @@
 // Robinhood says a whole token is worth. With `--reports` it prints what a reporter has to say
 // instead, for scripts/report.sh.
 
-import { STOCKS, fromRegistry, fromRobinhoodChain, isOne, shares } from "./stocks.ts";
-
-/** https://docs.robinhood.com/chain/stock-token-apis/ */
-const PRICES = "https://api.robinhood.com/rhj/prices";
-
-type Quote = { bid: string; tokenBid: string };
-
-/** The bid for one share and for one token, from the same answer. */
-async function quotes(): Promise<Quote[]> {
-  const all: Quote[] = [];
-  for (let start = 0; start < STOCKS.length; start += 8) {
-    const batch = STOCKS.slice(start, start + 8).map(async ({ symbol }) => {
-      const response = await fetch(`${PRICES}/${symbol}`, { signal: AbortSignal.timeout(20_000) });
-      if (!response.ok) throw new Error(`The price of ${symbol} answered ${response.status}.`);
-      return ((await response.json()) as { quotes: Quote[] }).quotes[0]!;
-    });
-    all.push(...(await Promise.all(batch)));
-  }
-  return all;
-}
+import { STOCKS, fromRegistry, fromRobinhoodChain, isOne, quotes, shares } from "./stocks.ts";
 
 const origin = await fromRobinhoodChain();
 
@@ -39,7 +20,7 @@ if (process.argv.includes("--reports")) {
   });
   console.log(JSON.stringify(reports));
 } else {
-  const [registry, prices] = await Promise.all([fromRegistry(), quotes()]);
+  const [registry, prices] = await Promise.all([fromRegistry(), quotes(STOCKS)]);
   let different = 0;
   let furthest = 0;
   const line = (cells: string[]) =>
