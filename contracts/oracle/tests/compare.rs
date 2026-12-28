@@ -3,7 +3,7 @@
 //! Every case is one split, one real move of the stock overnight, and one order in which the two
 //! numbers change. An answer is wrong when it is more than 5% away from what a token is worth. Then
 //! the stock crashes with no split around, and a good oracle has to say so.
-//! `cargo test --test compare -- --nocapture` prints the table that is in the README.
+//! `cargo test --test compare -- --nocapture` prints the table of docs/SPLITS.md.
 
 extern crate std;
 

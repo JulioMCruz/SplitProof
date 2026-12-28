@@ -3,7 +3,7 @@
 
 use soroban_sdk::{contractclient, contracttype, Address, Env, String, Symbol, Val, Vec};
 
-/// Blend v2's lending pool, imported from the contract deployed on Stellar.
+/// The lending pool of Blend v2.1, imported from the contract deployed on Stellar.
 #[allow(clippy::too_many_arguments)]
 pub mod blend {
     soroban_sdk::contractimport!(file = "../../vendor/blend_pool_v2.wasm");

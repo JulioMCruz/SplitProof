@@ -1,5 +1,5 @@
 //! Sets up the demo. For each visitor it deploys a test dollar, a price feed, a share registry, two
-//! oracles and two real Blend v2 pools with the same settings and the same loan. The only difference
+//! oracles and two real Blend v2.1 pools with the same settings and the same loan. The only difference
 //! between the pools is the oracle address they were given.
 //!
 //! The careful pool multiplies the latest share price by the latest share count. The other one reads

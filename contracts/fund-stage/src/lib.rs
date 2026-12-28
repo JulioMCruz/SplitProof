@@ -5,7 +5,7 @@
 //! only does what its functions say: approve the accounts and contracts of one demo, hand out its
 //! shares, and pay its dividend. Nobody has a key that can do more.
 //!
-//! Each visitor gets a vault, a price feed, a SplitProof and one or two Blend v2 pools. The visitor's
+//! Each visitor gets a vault, a price feed, a SplitProof and one or two Blend v2.1 pools. The visitor's
 //! own accounts put the shares in, borrow Circle's test dollars, pay them back and go home with the
 //! shares. They call the vault and the pools directly, not through here.
 //!
@@ -35,8 +35,8 @@ pub const SHARES: i128 = 1_000_000 * UNIT;
 /// What BENJI paid per share on the night of December 27, 2026: 0.011329949%, with 18 decimals.
 pub const NIGHT: i128 = 113_299_490_000_000;
 
-/// The day that TECHX paid its dividend, December 26, 2025: the value of a share the day before and
-/// that day, and what it paid per share.
+/// The day that a dividend left the value of TECHX, December 26, 2025: the value of a share the day
+/// before and that day, and what it paid per share four days later.
 pub const DAY_SHARES: i128 = 500 * UNIT;
 pub const BEFORE: i128 = 2_398 * UNIT / 100;
 pub const AFTER: i128 = 2_284 * UNIT / 100;

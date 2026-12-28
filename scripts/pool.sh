@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open a lending pool on testnet that stays: Blend v2's own contract, with SplitProof as its only
+# Open a lending pool on testnet that stays: Blend v2.1's own contract, with SplitProof as its only
 # oracle. Circle's test dollars are lent against test SNDK, at the price of today. SOURCE lends them.
 # Anyone can take a loan there with `cd web && npm run loan`.
 # ORACLE=C... opens one for an oracle of your own that has listed the same test stock, or the token in

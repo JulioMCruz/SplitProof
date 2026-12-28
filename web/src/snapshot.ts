@@ -41,7 +41,7 @@ const FILES: Record<string, Wanted> = {
     ["The account that issues USDC, Circle", account(USDC)],
     ["USDC's own contract", contract(asset("USDC", USDC))],
     ["Fixed v2.1, a Blend pool that is open", contract(POOL)],
-    ["The code of Blend's v2 pools", xdr.LedgerKey.fromJson({ contract_code: { hash: POOL_CODE } })],
+    ["The code of Blend's v2.1 pools", xdr.LedgerKey.fromJson({ contract_code: { hash: POOL_CODE } })],
   ],
   "mainnet-stock.json": [
     ["The account that issues the stock tokens", account(STOCKS)],

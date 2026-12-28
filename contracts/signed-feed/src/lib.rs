@@ -10,7 +10,7 @@ use soroban_sdk::{
     xdr::ToXdr, Address, BytesN, Env, Symbol, Vec,
 };
 
-/// What the publisher signs, so that a signature is good for nothing else.
+/// Goes first in every signed message, so that nothing else the publisher signs passes for a price.
 const KIND: &str = "stock_price_v1";
 
 const DAY_IN_LEDGERS: u32 = 17_280;

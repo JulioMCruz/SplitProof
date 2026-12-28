@@ -5,7 +5,7 @@
 //! hold the entries, and `web/src/snapshot.ts` reads them again for whoever wants to check.
 //!
 //! **Real, as on the main network:** the account that issues the 47 stock tokens, with its switches.
-//! SNDK's own contract. Circle's USDC, its contract and its issuer. The code of Blend's v2 pools. The 8
+//! SNDK's own contract. Circle's USDC, its contract and its issuer. The code of Blend's v2.1 pools. The 8
 //! shares in a token, and the second they took effect. What a share cost before and after the split.
 //!
 //! **Made up here:** Ana and the lender, and the SNDK and USDC they start with. Pools that run Blend's
