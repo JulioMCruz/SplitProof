@@ -15,6 +15,7 @@ make demo             # three stories on testnet, in about a minute
 cd web
 npm run loan          # a real loan in a live Blend pool, at today's price
 npm run split-day     # the real day SanDisk split, read from Robinhood Chain
+npm run split-history # every split of these 47 stocks since 1970
 npm run market        # what people borrow against these stocks there, right now
 ```
 
@@ -88,7 +89,7 @@ A pause on big jumps is the closest rival, and with a 20% limit it is right abou
 
 Crashes are not the rare case. In the year to December 24, 2026, the 47 stocks on Stellar had **one split**. Eight times, one of them [opened 20% or more below its last close](docs/DESIGN.md#eight-crashes-one-split).
 
-SplitProof only doubts the price around an announced split. In exchange, small splits wait for the guardian more often. [An example 5 for 4 split](scripts/small-split.sh) did on testnet: the pool stopped lending and still [took money back](https://stellar.expert/explorer/testnet/tx/126fc60215d0d579c32b8c3203bb0588a5c56d9d34899b83a1bb32bacd129530), [the guardian said](https://stellar.expert/explorer/testnet/tx/b96a9fb6e47a5c893d61e59c60d87f9715cdad709923155c2adba650cb78b647) what a token is worth, and the pool [lent again](https://stellar.expert/explorer/testnet/tx/9ee07ae4cca6233da15b66d71b14af1f117492ee132c7b5b62065044803bbe44).
+SplitProof only doubts the price around a split. In exchange, it needs its guardian when a split is too small to tell from a move of the stock. **That is rare in real life.** Yahoo Finance knows of [85 splits and stock dividends](contracts/oracle/tests/data/splits.txt) of these 47 stocks since 1970. With the move that each stock really made that night, [the contract](contracts/oracle/tests/real_splits.rs) gives no wrong price, and in 76 of them anyone can reopen it. The other 9 gave 1.28 shares or less for each one, and 8 of those were before 2007. [On testnet](#live-on-testnet), the guardian has done its part too.
 
 Closing before a split is not new. [Kamino and Fluid](docs/DESIGN.md#who-else-does-this) do it on other networks, and there an operator, a team or a vote decides when to start again. In SplitProof the contract checks the numbers, so anyone can.
 
@@ -100,6 +101,7 @@ Closing before a split is not new. [Kamino and Fluid](docs/DESIGN.md#who-else-do
 | Prices of today for 40 stocks | Bought with x402 in USDC on Stellar, and [checked by signature](https://stellar.expert/explorer/testnet/contract/CCYGXVRMPKPITHHDLE3HS3XEKJJPCZZNVWC7ZO5AJL3NM2BMWNP2VXLF) in the feed. The dollar comes from [Reflector](https://reflector.network), through [a router](https://stellar.expert/explorer/testnet/contract/CAXS4L4FRMPLDRX5QYICVQ6XKGF5EABN777GBD6466LPTKBBZ5YEVOSU) |
 | [The share counts](https://stellar.expert/explorer/testnet/contract/CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX) of all 47 stock tokens on Stellar | Copied from Robinhood Chain. `npm run stocks` compares both, without a key |
 | [A job](.github/workflows/live.yml) on GitHub, set for every hour | Brings prices and counts, records the last price before a split, and reopens after it. [Rehearsed](scripts/rehearse.sh) with a split four minutes ahead: [recorded](https://stellar.expert/explorer/testnet/tx/596c276faf51537668d719d6ecb14f19094f09f52e08441472886e68348e0666), [reopened](https://stellar.expert/explorer/testnet/tx/f05a94acf990168706f59daaf78fa2f38493c732b8a1651e1275bc57860b1b07) |
+| Two splits that need the guardian | [5 for 4](scripts/small-split.sh), where the new price fits both share counts: [paid back while closed](https://stellar.expert/explorer/testnet/tx/ca0d8c62783dc11de043a9eb0e273c88e00a1746c65d0d8cb4a0c43e8282ac1d), [the guardian spoke](https://stellar.expert/explorer/testnet/tx/845f36023091bcbaf95a1b382d8343368130d0bad75e3b3df3d4f8f6b2474aa2), [lent again](https://stellar.expert/explorer/testnet/tx/a470b7de272752c0eb4c3dd7e6af182dec3e7e075335ff0db94f87eb04c86d2a). [8 for 1, without notice](scripts/surprise-split.sh): [paid back while closed](https://stellar.expert/explorer/testnet/tx/c1eabd9f9681a37a8e4f9eb6ef374a5e0ca0a8c8b2336a39e75840d859a9f756), [the guardian spoke](https://stellar.expert/explorer/testnet/tx/928c3661f4c28a3daf0e55ed536df641563b1e4b14e001641b80fb4ca61c20d9), [lent again](https://stellar.expert/explorer/testnet/tx/95e278e6f802e7eb8362edf61c7a1b1119a424444f94357dabcf3df13b7c6c1a) |
 
 The test SNDK stands for the real token, which is on Stellar's main network and stands for the same 8 shares.
 
