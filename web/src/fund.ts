@@ -354,7 +354,7 @@ export const liquidation = (opened: (sale: Sale) => void = () => {}, offered: (o
       [WITHDRAW_COLLATERAL, vault, EVERYTHING],
     );
     tell("Pay back", "The borrower pays the rest of the loan", paid);
-    tell("Way home", "And leaves the vault with the shares that were not sold", await withdraw(ana, scene));
+    tell("Withdraw", "And leaves the vault with the shares that were not sold", await withdraw(ana, scene));
     const repaid = await submit(lender, guarded, [WITHDRAW, FUND.usdc, EVERYTHING]);
     tell("Lender", "The lender takes everything out of the pool, with interest", repaid);
   });

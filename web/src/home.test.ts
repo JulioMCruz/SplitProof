@@ -62,11 +62,11 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
   assert.ok(html.includes(`testnet/tx/${run.receipts.deposit!.vault![0]!.hash}`));
 });
 
-test("the README links the same runs", () => {
-  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+test("docs/RECEIPTS.md links the same runs", () => {
+  const receipts = readFileSync(new URL("../../docs/RECEIPTS.md", import.meta.url), "utf8");
   const hashes = ROWS.flatMap((row) => Object.values(run.receipts[row]!).flat());
   hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts);
-  for (const { hash } of hashes) assert.ok(readme.includes(hash), hash);
+  for (const { hash } of hashes) assert.ok(receipts.includes(hash), hash);
 });
 
 test("each day has one receipt for every time somebody tried to liquidate", () => {
