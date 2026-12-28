@@ -21,6 +21,10 @@ The runs on testnet use smaller amounts and test shares. Each of their transacti
 
 **It works with assets that are on Stellar today.** There are 47 stock and fund tokens, brought over from Robinhood Chain, that any contract can hold without asking. SPY, QQQ, SGOV and SanDisk are among them, and for 17 of them a token already stands for more than one share. [A test](contracts/oracle/tests/mainnet_stock.rs) borrows against the real SanDisk token on a local copy of the main network, and only the borrower signs. A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through. It has not been sent, and there is no vault on the main network yet.
 
+## Why I built it
+
+Most lending in crypto was built for tokens whose price just goes up and down. Funds and stocks also pay dividends and split, and a contract that only looks at the price can close a healthy loan. They are already on Stellar, so I wanted to build the piece that understands them.
+
 ## How it works
 
 ```mermaid
