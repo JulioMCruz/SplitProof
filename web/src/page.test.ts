@@ -1,4 +1,4 @@
-// What the page says has to match what the pools did, and the README has to match the page.
+// What the page says has to match what the pools did, and docs/SPLITS.md has to match the page.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -75,9 +75,9 @@ test("an answer nobody expected is never told as a success", () => {
   assert.equal(asExpected(run), false);
 });
 
-test("the page and the README give the numbers that compare.rs checks", () => {
+test("the page and docs/SPLITS.md give the numbers that compare.rs checks", () => {
   const tests = file("../../contracts/oracle/tests/compare.rs");
-  const [html, readme] = [file("../index.html"), file("../../README.md")];
+  const [html, splits] = [file("../splits.html"), file("../../docs/SPLITS.md")];
   const checked = (pattern: RegExp) => pattern.exec(tests)!.slice(1).join(" ");
   const numbers: Record<string, string> = {
     multiply: `${checked(/\(multiply\.wrong, freeze\.wrong\), \((\d+)/)} 0 0`,
@@ -91,7 +91,7 @@ test("the page and the README give the numbers that compare.rs checks", () => {
     const row = html.split("\n").find((line) => line.includes(`data-rule="${rule}"`))!;
     assert.equal(digits(row.match(/<td>\d+/g)!), expected);
   }
-  const row = (name: string) => readme.split("\n").find((line) => line.startsWith(`| ${name}`))!;
+  const row = (name: string) => splits.split("\n").find((line) => line.startsWith(`| ${name}`))!;
   const cells = (name: string) => digits(row(name).replaceAll("*", "").split("|").slice(2, 5));
   assert.equal(cells("Latest price ×"), numbers.multiply);
   for (const [i, limit] of [10, 20, 30].entries()) {
@@ -100,19 +100,19 @@ test("the page and the README give the numbers that compare.rs checks", () => {
   assert.equal(cells("**SplitProof** |"), numbers.splitproof);
 });
 
-test("the README links these runs and the contracts that are live", () => {
-  const readme = file("../../README.md");
+test("docs/SPLITS.md links these runs and the contracts that are live", () => {
+  const splits = file("../../docs/SPLITS.md");
   for (const { frames } of Object.values(runs)) {
-    for (const { hash } of frames) assert.ok(readme.includes(hash), hash);
+    for (const { hash } of frames) assert.ok(splits.includes(hash), hash);
   }
   const { pool, oracle, router, feed, stock } = deployment.live;
-  for (const id of [pool, oracle, router, feed, stock]) assert.ok(readme.includes(id), id);
+  for (const id of [pool, oracle, router, feed, stock]) assert.ok(splits.includes(id), id);
 });
 
-test("the page, the README and the scripts list a stock with the same rules", () => {
+test("the page, docs/SPLITS.md and the scripts list a stock with the same rules", () => {
   const rules = (text: string) => JSON.parse(/--rules '(\{[^']*\})'/.exec(text)![1]!);
   const shown = rules(commands("", 8, 700));
-  assert.deepEqual(shown, rules(file("../../README.md")));
+  assert.deepEqual(shown, rules(file("../../docs/SPLITS.md")));
   assert.deepEqual(shown, rules(file("../../scripts/live.sh")));
 });
 
