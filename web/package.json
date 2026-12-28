@@ -17,7 +17,8 @@
     "prices": "node src/prices.ts",
     "keep": "node src/keep.ts",
     "loan": "node src/loan.ts",
-    "market": "node src/market.ts"
+    "market": "node src/market.ts",
+    "split-day": "node src/split-day.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",

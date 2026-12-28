@@ -9,7 +9,7 @@ import list from "./stocks.json" with { type: "json" };
 export const REGISTRY = deployment.registry;
 /** A SplitProof between that registry and prices of today, what it reads, and a pool that reads it. */
 export const LIVE = deployment.live;
-const ROBINHOOD_RPC = "https://rpc.mainnet.chain.robinhood.com";
+export const ROBINHOOD_RPC = "https://rpc.mainnet.chain.robinhood.com";
 /** What every ERC-8056 token answers: `uiMultiplier()`, `newUIMultiplier()` and `effectiveAt()`. */
 const CALLS = ["0xa60bf13d", "0xdc767007", "0x97a4064f"];
 
