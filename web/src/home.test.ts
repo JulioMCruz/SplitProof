@@ -119,7 +119,7 @@ test("the page shows the same numbers before its code runs", () => {
 test("the page gives the loan, the fall and the approval of the real runs", () => {
   const loan = `$${LOAN.toLocaleString("en-US")}`;
   for (const text of [words, DOING.borrow!, sentence("borrow", run)]) assert.ok(text.includes(loan));
-  assert.ok(words.includes(`The days with a fall lend $${DAY.loan.toLocaleString("en-US")}`));
+  assert.ok(words.includes(`The days when the fund falls lend $${DAY.loan.toLocaleString("en-US")}`));
   const fall = `${(100 * (1 - DAY.after / DAY.before)).toFixed(2)}%`;
   assert.equal(words.split(`−${fall}`).length - 1, CASES.length);
   assert.ok(words.includes(`fell ${fall} in a day`) || words.includes(`fell ${fall} in one day`));
