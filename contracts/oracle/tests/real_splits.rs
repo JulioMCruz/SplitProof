@@ -100,7 +100,7 @@ fn every_split_these_stocks_have_had() {
     assert_eq!(latest_wrong, 82);
     let alone = all.len() - by_hand.len();
     proof(
-        "All 85 splits of the stocks on Stellar",
+        "85 splits, stock dividends and a spin-off",
         &std::format!(
             "price times shares is wrong in {latest_wrong} of {}",
             all.len()

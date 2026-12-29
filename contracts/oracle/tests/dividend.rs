@@ -11,9 +11,11 @@ mod common;
 
 use common::{fund::*, *};
 use demo_backstop::DemoBackstop;
+use no_wait::NoWait;
 use share_token::{ShareToken, ShareTokenClient};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
+    token::TokenClient,
     vec, Address, String, Symbol, Vec,
 };
 use splitproof_oracle::{Asset, Source, Status};
@@ -23,6 +25,40 @@ mod blend {
     soroban_sdk::contractimport!(file = "../../vendor/blend_pool_v2.wasm");
 }
 use blend::{Client as Pool, Request, ReserveConfig};
+
+/// The usual price of a vault's token: the value of a share, times the shares in a token. It never waits.
+mod no_wait {
+    use demo_feed::{Asset, DemoFeedClient, PriceData};
+    use soroban_sdk::{contract, contractimpl, symbol_short, Address, Env, Symbol};
+
+    #[contract]
+    pub struct NoWait;
+
+    #[contractimpl]
+    impl NoWait {
+        pub fn __constructor(e: Env, feed: Address, vault: Address) {
+            let parts = (feed, vault);
+            e.storage().instance().set(&symbol_short!("parts"), &parts);
+        }
+
+        pub fn decimals(_e: Env) -> u32 {
+            7
+        }
+
+        pub fn lastprice(e: Env, asset: Asset) -> Option<PriceData> {
+            let parts = e.storage().instance().get(&symbol_short!("parts"));
+            let (feed, vault): (Address, Address) = parts.unwrap();
+            let feed = DemoFeedClient::new(&e, &feed);
+            if asset != Asset::Stellar(vault.clone()) {
+                return feed.lastprice(&asset);
+            }
+            let mut price = feed.lastprice(&Asset::Other(Symbol::new(&e, "FUND")))?;
+            let shares = vault::VaultClient::new(&e, &vault).share_info().multiplier;
+            price.price = price.price * shares / super::ONE;
+            Some(price)
+        }
+    }
+}
 
 const SUPPLY: u32 = 0;
 const SUPPLY_COLLATERAL: u32 = 2;
@@ -129,8 +165,13 @@ impl<'a> Market<'a> {
 
     /// Ana's vault tokens go into a pool that reads SplitProof, and she takes a loan.
     fn guarded(&self, loan: i128) -> Pool<'a> {
+        self.with_vault(&self.f.oracle.address, loan)
+    }
+
+    /// The same, in a pool that reads another oracle.
+    fn with_vault(&self, oracle: &Address, loan: i128) -> Pool<'a> {
         let vault = &self.f.vault;
-        let pool = self.pool(&self.f.oracle.address, &vault.address);
+        let pool = self.pool(oracle, &vault.address);
         let tokens = vault.balance(&self.f.ana);
         self.submit(
             &pool,
@@ -207,19 +248,20 @@ impl<'a> Market<'a> {
         }
     }
 
-    /// `who` takes all of Ben's sale in one transaction: takes over the debt, pays it, and keeps the
-    /// shares. Returns the dollars paid and the shares.
-    fn buy(&self, pool: &Pool, ben: &Address, who: &Address) -> (i128, i128) {
-        let (e, fund) = (&self.f.e, &self.f.shares);
+    /// `who` takes all of a sale in one transaction: takes over the debt, pays it, and keeps the
+    /// collateral. Returns the dollars paid and the collateral.
+    fn buy(&self, pool: &Pool, of: &Address, asset: &Address, who: &Address) -> (i128, i128) {
+        let e = &self.f.e;
         let ledger = e.ledger().sequence() + 1 + WORTH_IT;
         e.ledger().set_sequence_number(ledger);
         self.f.at(e.ledger().timestamp() + 5 * u64::from(WORTH_IT));
         self.usd.mint(who, &MILLION);
-        let mut requests = self.request(FILL_LIQUIDATION, ben, 100);
+        let mut requests = self.request(FILL_LIQUIDATION, of, 100);
         requests.append(&self.request(REPAY, &self.usd.address, MILLION));
-        requests.append(&self.request(WITHDRAW_COLLATERAL, &fund.address, MILLION));
+        requests.append(&self.request(WITHDRAW_COLLATERAL, asset, MILLION));
         pool.submit(who, who, who, &requests);
-        (MILLION - self.usd.balance(who), fund.balance(who))
+        let bought = TokenClient::new(e, asset).balance(who);
+        (MILLION - self.usd.balance(who), bought)
     }
 
     fn publish(&self, value: i128) {
@@ -681,7 +723,7 @@ fn dividend_day(loan: i128) -> Day {
     let liquidator = Address::generate(&f.e);
     f.issuer.set_authorized(&liquidator, &true);
     let sale = match m.sell(&plain, &ben, shares, SMALLEST_SALE) {
-        Ok(()) => m.buy(&plain, &ben, &liquidator),
+        Ok(()) => m.buy(&plain, &ben, shares, &liquidator),
         Err(refused) => {
             assert_eq!(refused, HEALTHY_LOAN);
             (0, 0)
@@ -743,6 +785,49 @@ fn what_dividend_day_costs_without_splitproof() {
             amount(earned)
         ),
         &std::format!("the borrower has ${}", amount(with)),
+    );
+}
+
+/// The vault on its own, with the usual price: the value of a share, times the shares in a token. The loan
+/// is sold before the dividend is paid, and the dividend of the shares that were sold goes with them.
+#[test]
+fn the_vault_alone_does_not_stop_the_sale() {
+    let m = market(TECHX, BEFORE);
+    let (f, vault) = (&m.f, &m.f.vault);
+    let oracle = f.e.register(NoWait, (&f.feed.address, &vault.address));
+    let date = f.announce(BEFORE, AMOUNT);
+    m.publish(BEFORE);
+    let pool = m.with_vault(&oracle, LARGE_LOAN);
+    assert_eq!(m.liquidate(&pool, PART), Err(HEALTHY_LOAN));
+
+    f.at(date);
+    m.publish(AFTER);
+    assert_eq!(m.liquidate(&pool, SMALLEST_SALE), Ok(()));
+    let liquidator = Address::generate(&f.e);
+    f.issuer.set_authorized(&liquidator, &true);
+    let (paid, tokens) = m.buy(&pool, &f.ana, &vault.address, &liquidator);
+
+    f.at(date + DAYS_TO_PAYMENT * DAY);
+    m.publish(AFTER);
+    f.pay(TECHX * AMOUNT / AFTER);
+    let left = m.repay(&pool, &f.ana);
+    let borrower = worth((m.go_home(&pool), left));
+    vault.withdraw(&liquidator, &tokens);
+    let earned = worth((f.shares.balance(&liquidator), -paid));
+    // Without the vault too, the borrower has $946,771.46.
+    assert_eq!(amount(borrower), "974,130.19");
+    assert_eq!(amount(earned), "25,714.31");
+    proof(
+        "TECHX, when the vault does not wait",
+        &std::format!(
+            "vault alone: ${}, a liquidator ${}",
+            amount(borrower),
+            amount(earned)
+        ),
+        &std::format!(
+            "the borrower has ${}",
+            amount(worth(dividend_day(LARGE_LOAN).ana))
+        ),
     );
 }
 
@@ -855,14 +940,14 @@ fn what_a_crash_on_dividend_day_leaves_missing() {
     assert_eq!(large, ["88,032.02", "51,165.91", "90,191.06"]);
     proof(
         "TECHX really falls 20% more, loan of $700,000",
-        &std::format!("the lender misses ${}", small[0]),
-        &std::format!("the lender misses ${}, dividend or not", small[1]),
+        &std::format!("${} of debt not covered", small[0]),
+        &std::format!("${} not covered, dividend or not", small[1]),
     );
     proof(
         "TECHX really falls 20% more, loan of $850,000",
-        &std::format!("the lender misses ${}", large[0]),
+        &std::format!("${} of debt not covered", large[0]),
         &std::format!(
-            "the lender misses ${}, or ${} with no dividend",
+            "${} not covered, or ${} with no dividend",
             large[1],
             large[2]
         ),
