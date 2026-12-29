@@ -30,13 +30,15 @@ Choose the loan limit for a week without liquidations. If the fund really crashe
 
 [`dividend.rs`](../contracts/oracle/tests/dividend.rs) measures it with $1,000,000 of TECHX, which falls for real on top of its dividend of 4.77%, all at once and in steps of 5%:
 
-| Loan | Real fall it covers | Lender misses at a fall of 20%, Blend alone | With SplitProof | With SplitProof, and the dividend never arrives |
+| Loan | Real fall it covers | Debt not covered at a fall of 20%, Blend alone | With SplitProof | With SplitProof, and the dividend never arrives |
 |---|---|---|---|---|
 | 70% | 25% | $0 | $0 | $0 |
 | 75% | 20% | $0 | $0 | $0 |
 | 80% | 15% | $38,032.02 | $987.96 | $39,887.50 |
 | 85% | 10% | $88,032.02 | $51,165.91 | $90,191.06 |
 
-- **When the dividend arrives,** the lender misses less than in Blend alone, because the new shares stay with the loan.
-- **When it never arrives,** the lender misses what it would have missed in Blend alone, plus a week of interest.
+- **When the dividend arrives,** less of the debt is left without cover than in Blend alone, because the new shares stay with the loan.
+- **When it never arrives,** it is the same as in Blend alone, plus a week of interest.
 - **When the value keeps falling during that week,** Blend alone can sell on the way down, and SplitProof cannot. The loan has to cover the whole fall of the week.
+
+It also [ran on testnet](RECEIPTS.md#a-real-crash-on-the-day-of-a-dividend), with a loan of 70% and a real fall of 20%.
