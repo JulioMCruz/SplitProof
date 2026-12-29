@@ -180,3 +180,30 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">
     who: `in ${count(payments, 0)} payments on ${day(date, false)}`,
   };
 }
+
+/** The results that anyone can read again from Stellar testnet, as `index.html` gives them. */
+export const RESULTS = {
+  "night-plain": "1,000,000.00",
+  "night-vault": "1,000,113.30",
+  "fund-plain": "113.30",
+  "fund-vault": "0.00",
+  "sale-plain": "281.74 shares for sale",
+  "sale-vault": "Nothing for sale",
+  "crash-vault": "$10,700.04",
+  "split-plain": "$16,807 or more",
+  "split-vault": "$0.00",
+  "code-plain": "3 of 3",
+  "code-vault": "4 of 4",
+} as const;
+export type Result = keyof typeof RESULTS;
+export type Found = { right: boolean; found: string };
+
+/** What the page says once every result was read, or could not be. */
+export function checked(found: readonly (Found | null)[]): string {
+  const right = found.filter((one) => one?.right).length;
+  const silent = found.filter((one) => !one).length;
+  const all = found.length;
+  if (silent) return `${right} of ${all} match. Stellar did not answer for ${silent}.`;
+  if (right < all) return `${right} of ${all} match. The others changed since the run was recorded.`;
+  return `All ${all} match what Stellar has right now.`;
+}

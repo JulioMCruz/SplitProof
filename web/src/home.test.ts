@@ -9,9 +9,11 @@ import {
   ANSWERS,
   DOING,
   NO_RECEIPT,
+  RESULTS,
   ROWS,
   STEPS,
   YEAR,
+  checked,
   count,
   fresh,
   kept,
@@ -96,6 +98,23 @@ test("the four cases give the numbers of the recorded runs", () => {
     const names = splitReceipts(split.frames, side).map(({ name }) => name);
     assert.deepEqual(names, ["Loan", ...tried.map((frame) => said(pool, frame, split))]);
   }
+});
+
+test("the results that the page reads again are the ones it gives", () => {
+  const given = [...words.matchAll(/data-result="([^"]+)">(.+?) <small>/g)].map(([, one, text]) => [one, text]);
+  assert.deepEqual(given, Object.entries(RESULTS));
+  assert.ok(words.includes(`${given.length} results to compare`));
+  assert.equal(RESULTS["night-plain"], count(run.returned.plain));
+  assert.equal(RESULTS["night-vault"], count(run.returned.vault));
+  assert.equal(RESULTS["fund-plain"], count(kept(run)));
+  assert.equal(RESULTS["crash-vault"], `$${count(recorded.liquidation.ending.lender.dollars)}`);
+});
+
+test("a check says how many results match, and which ones have no answer", () => {
+  const [yes, no] = [{ right: true, found: "1" }, { right: false, found: "2" }];
+  assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now.");
+  assert.equal(checked([yes, no]), "1 of 2 match. The others changed since the run was recorded.");
+  assert.equal(checked([yes, null]), "1 of 2 match. Stellar did not answer for 1.");
 });
 
 test("the page gives what the lists of real dividends add up to", () => {

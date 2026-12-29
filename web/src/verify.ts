@@ -10,6 +10,8 @@ import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { DAY, FUND, LENT, SALE, SHARES, SPARE, ending, sharesOf } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
+import { RESULTS, type Result } from "./home-words.ts";
+import { results } from "./results.ts";
 import { ONE_SHARE, UNIT, patiently, read, server } from "./stage.ts";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
@@ -128,6 +130,13 @@ for (const side of ["plain", "vault"] as const) {
   const shares = Number(line?.balance);
   const right = shares === returned[side] && (side === "plain" ? shares === SHARES : shares > SHARES);
   check(`${side === "plain" ? "Blend alone" : "with the vault"}, ${account}`, right, `${line?.balance} shares`);
+}
+
+console.log("\nWhat the page says");
+const answers = results({ contracts, days, liquidation });
+for (const one of Object.keys(RESULTS) as Result[]) {
+  const { right, found } = await answers[one];
+  check(`${one}, ${RESULTS[one]}`, right, found);
 }
 
 console.log("\nWhat everybody has after the liquidation");

@@ -6,7 +6,7 @@ On December 26, 2025, TECHX, a WisdomTree fund, lost 4.75% of its value in a day
 
 SplitProof is two contracts in front of a [Blend](https://www.blend.capital) v2.1 pool, with the pool's own code left as it is. A **vault** holds the shares, so what they pay stays with the borrower. A **price oracle** gives the pool a price only while the number of shares and the value of a share belong to the same moment.
 
-**[Try it in your browser](https://splitproof-oracle.vercel.app).** It runs on Stellar testnet and needs no wallet.
+**[Try it in your browser](https://splitproof-oracle.vercel.app).** It runs on Stellar testnet and needs no wallet. [One button](https://splitproof-oracle.vercel.app/#check) reads the results of the testnet runs again, and compares them with what the page says.
 
 | What happens to the shares | Blend alone | Blend with SplitProof | Live on testnet |
 |---|---|---|---|

@@ -686,8 +686,56 @@ thead th {
   }
 }
 
-.receipts + .small {
+:is(.receipts, .results) + .small {
   margin-top: 1rem;
+}
+
+/* What the page says, and under it what Stellar has right now. */
+.check-run {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+
+  p {
+    font-weight: 600;
+  }
+}
+
+.results {
+  table-layout: fixed;
+
+  thead th:first-child {
+    width: 40%;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    height: 4.5rem;
+  }
+
+  small {
+    color: var(--soft);
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    min-height: 1.5em;
+  }
+
+  .waiting {
+    font-weight: 500;
+  }
+
+  small.right {
+    color: var(--ink);
+  }
+
+  small.wrong {
+    font-weight: 750;
+    text-decoration: underline;
+  }
 }
 
 .waiting {
@@ -918,7 +966,7 @@ footer {
   }
 
   /* Each case is a small block: its name, the fall, and what each pool does. */
-  .cases {
+  :is(.cases, .results) {
     thead {
       clip-path: inset(50%);
       height: 1px;
@@ -946,6 +994,11 @@ footer {
 
     .fall {
       text-align: right;
+    }
+
+    /* Two numbers side by side, under what they count. */
+    &.results tbody th {
+      grid-column: 1 / -1;
     }
 
     [data-side]::before {

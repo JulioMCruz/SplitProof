@@ -9,8 +9,10 @@ import {
   DOING,
   NO_RECEIPT,
   ROW,
+  RESULTS,
   ROWS,
   STEPS,
+  checked,
   count,
   day,
   drawing,
@@ -24,6 +26,8 @@ import {
   short,
   splitReceipts,
   tally,
+  type Found,
+  type Result,
   type Run,
   type Shown,
   type Step,
@@ -221,6 +225,42 @@ async function run() {
   }
 }
 
+/* The results, read again from Stellar */
+
+/** Under each number of the page: what Stellar has for it right now. */
+function renderResult(one: Result, found: Found | null | "reading") {
+  const note = document.querySelector<HTMLElement>(`[data-result=${one}] small`)!;
+  if (found === "reading") setText(note, "Reading…");
+  else if (!found) setText(note, "No answer");
+  else setText(note, `On Stellar now: ${found.found}\u00a0${found.right ? "✓" : "✗"}`);
+  note.className = found && found !== "reading" ? (found.right ? "right" : "wrong") : "";
+}
+
+async function checkResults() {
+  const names = Object.keys(RESULTS) as Result[];
+  const button = $<HTMLButtonElement>("check-go");
+  button.disabled = true;
+  setText($("check-say"), "Reading the pools and the accounts from Stellar testnet…");
+  for (const one of names) renderResult(one, "reading");
+  try {
+    const { results } = await import("./results.ts");
+    const answers = results(recorded);
+    const found = await Promise.all(
+      names.map(async (one) => {
+        const answer = await answers[one].catch(() => null);
+        renderResult(one, answer);
+        return answer;
+      }),
+    );
+    setText($("check-say"), checked(found));
+  } catch (error) {
+    console.warn(error);
+    for (const one of names) renderResult(one, null);
+    setText($("check-say"), FAILED);
+  }
+  button.disabled = false;
+}
+
 /* Receipts */
 
 function link({ hash, name }: Receipt, about: string): HTMLAnchorElement {
@@ -354,6 +394,7 @@ $("again").addEventListener("click", () => void replay());
 $("case-go").addEventListener("click", () => {
   if (state.case !== "split") void runCase(state.case);
 });
+$("check-go").addEventListener("click", () => void checkResults());
 $("cases").addEventListener("change", (event) => {
   state.case = (event.target as HTMLInputElement).value as Shown;
   renderCase();

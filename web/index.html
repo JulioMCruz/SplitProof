@@ -220,6 +220,59 @@
         </div>
       </section>
 
+      <section class="part" id="check">
+        <h2>Check it yourself</h2>
+        <p class="lead">
+          The pools and accounts of the recorded runs are still on Stellar testnet. This reads them again
+          and compares. It needs no wallet and signs nothing.
+        </p>
+        <div class="check-run">
+          <button class="solid" id="check-go" type="button">Read them now</button>
+          <p id="check-say" role="status" aria-live="polite">11 results to compare.</p>
+        </div>
+        <table class="results">
+          <thead>
+            <tr><th scope="col">What happened</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">One night of dividends. Shares that came back</th>
+              <td data-side="Blend alone" data-result="night-plain">1,000,000.00 <small></small></td>
+              <td data-side="With SplitProof" data-result="night-vault">1,000,113.30 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">The same night. Shares for the pool's insurance fund</th>
+              <td data-side="Blend alone" data-result="fund-plain">113.30 <small></small></td>
+              <td data-side="With SplitProof" data-result="fund-vault">0.00 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">A fund falls by its dividend. The healthy loan</th>
+              <td data-side="Blend alone" data-result="sale-plain">281.74 shares for sale <small></small></td>
+              <td data-side="With SplitProof" data-result="sale-vault">Nothing for sale <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">A real crash. The lender put in $10,700, and got back</th>
+              <td class="waiting" data-side="Blend alone">Not run on testnet</td>
+              <td data-side="With SplitProof" data-result="crash-vault">$10,700.04 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">A stock splits 8 for 1. Dollars missing in the pool</th>
+              <td data-side="Blend alone" data-result="split-plain">$16,807 or more <small></small></td>
+              <td data-side="With SplitProof" data-result="split-vault">$0.00 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">Pools that run Blend's own v2.1 contract</th>
+              <td data-side="Blend alone" data-result="code-plain">3 of 3 <small></small></td>
+              <td data-side="With SplitProof" data-result="code-vault">4 of 4 <small></small></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="small">
+          The loan in the split is still open, so its interest grows. <code>npm run verify</code> checks
+          this and more from a terminal.
+        </p>
+      </section>
+
       <section class="part">
         <h2>The transactions</h2>
         <table class="receipts">

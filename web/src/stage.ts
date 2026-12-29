@@ -179,7 +179,7 @@ export async function reopen(visitor: Visitor, scene: Scene): Promise<Sent<unkno
 }
 
 /** Read everything the page shows. Costs nothing and changes nothing. */
-export async function look(visitor: Visitor): Promise<View> {
+export async function look(visitor: Pick<Visitor, "address">): Promise<View> {
   const raw = await read(STAGE, "look", [account(visitor)]);
   return {
     now: Number(raw.now),
@@ -239,7 +239,7 @@ export function answer(code: number): Answer {
 const units = (value: bigint) => Number(value) / UNIT;
 export const shares = (value: bigint) => Number((value * 1_000_000n) / ONE_SHARE) / 1_000_000;
 const u32 = (value: number) => nativeToScVal(value, { type: "u32" });
-const account = (visitor: Visitor) => new Address(visitor.address).toScVal();
+const account = ({ address }: Pick<Visitor, "address">) => new Address(address).toScVal();
 
 const assemble = (source: Account, operation: xdr.Operation) =>
   new TransactionBuilder(source, { fee: BID, networkPassphrase: Networks.TESTNET })
