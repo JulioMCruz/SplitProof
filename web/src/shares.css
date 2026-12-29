@@ -1,0 +1,505 @@
+/* The page "Your shares": what the shares in one account have paid. It stands on home.css. */
+
+.top {
+  padding: 2.75rem 0 1.75rem;
+
+  h1 {
+    max-width: none;
+  }
+
+  .lead {
+    color: var(--soft);
+    margin-top: 1rem;
+    max-width: 44rem;
+  }
+}
+
+.mast [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.hush {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+#look {
+  display: flex;
+  margin-top: 1.75rem;
+
+  input {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    border-right: 0;
+    color: var(--ink);
+    flex: 1;
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: 0;
+    min-width: 0;
+    padding: 0 1.125rem;
+    text-overflow: ellipsis;
+  }
+
+  input::placeholder {
+    color: var(--soft);
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+
+  .solid {
+    border-radius: 0;
+    min-height: 3.75rem;
+    padding-inline: 1.75rem;
+  }
+}
+
+.ways {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1rem;
+}
+
+/* Always the height of one line, so that the answer does not push it. */
+.tell {
+  font-weight: 650;
+  margin-top: 1rem;
+  min-height: 1.5em;
+}
+
+#paid,
+#stocks {
+  border-top: 1px solid var(--line);
+  padding: 2.25rem 0;
+}
+
+#since {
+  margin-top: 0.625rem;
+}
+
+#stocks .lead {
+  margin-top: 0.75rem;
+}
+
+.told {
+  align-items: center;
+  display: grid;
+  gap: 1.5rem 4rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+
+  .big {
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    font-weight: 750;
+    letter-spacing: -0.06em;
+    line-height: 1.1;
+  }
+
+  /* What was paid stands on yellow, as in the rest of the site. */
+  .big b {
+    display: inline-block;
+    font-weight: inherit;
+    isolation: isolate;
+    padding-right: 0.06em;
+    position: relative;
+  }
+
+  .big b::before {
+    background: var(--paid);
+    bottom: 0.1em;
+    content: "";
+    height: 0.3em;
+    left: -0.04em;
+    position: absolute;
+    right: -0.02em;
+    z-index: -1;
+  }
+
+  dl div {
+    align-items: baseline;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+  }
+
+  dl div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--soft);
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    margin: 0;
+    text-align: right;
+  }
+}
+
+:root[data-theme="dark"] .told .big b::before {
+  /* White numbers on yellow would be hard to read, so here the yellow is a line under them. */
+  bottom: 0;
+  height: 0.08em;
+}
+
+/* One bar for each month. */
+.months {
+  --tall: 9rem;
+  display: flex;
+  list-style: none;
+  margin-top: 2.25rem;
+  padding: 0;
+
+  li {
+    display: grid;
+    flex: 1;
+    font-size: 0.875rem;
+    grid-template-rows: calc(var(--tall) + 1.75rem) auto;
+    justify-items: center;
+    max-width: 6rem;
+    min-width: 0;
+  }
+
+  .bar {
+    align-content: end;
+    border-bottom: 1px solid var(--ink);
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  b {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    padding-bottom: 0.25rem;
+  }
+
+  i {
+    background: var(--paid);
+    height: max(2px, calc(var(--tall) * var(--part)));
+    width: calc(100% - 0.75rem);
+  }
+
+  .open i {
+    background: repeating-linear-gradient(135deg, var(--paid) 0 3px, transparent 3px 6px);
+  }
+
+  span {
+    color: var(--soft);
+    padding-top: 0.5rem;
+    white-space: nowrap;
+  }
+}
+
+.months + .small {
+  margin-top: 1rem;
+}
+
+.agree {
+  align-items: center;
+  border-block: 1px solid var(--line);
+  display: flex;
+  gap: 1rem 3rem;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  padding: 1.125rem 0;
+
+  p {
+    max-width: 44rem;
+    text-wrap: pretty;
+  }
+
+  .missed {
+    font-weight: 700;
+    margin-bottom: 0.375rem;
+  }
+
+  .text {
+    display: inline-block;
+    font-size: inherit;
+    min-height: 0;
+  }
+
+  .line {
+    text-decoration: none;
+  }
+
+  .line:hover {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  .line svg {
+    height: 1rem;
+    width: 1rem;
+  }
+}
+
+/* What to list, beside its name. */
+.lists {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  margin: 3rem 0 0.5rem;
+
+  h2,
+  .switch {
+    margin: 0;
+  }
+}
+
+.months-held,
+.nights-paid,
+.held {
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+
+  :is(th, td):not(:first-child) {
+    text-align: right;
+  }
+
+  :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--soft);
+    display: block;
+    font-size: 0.875rem;
+  }
+
+  a {
+    text-underline-offset: 4px;
+    white-space: nowrap;
+  }
+
+  & + .small {
+    margin-top: 0.875rem;
+  }
+}
+
+.months-held td:nth-child(4),
+.nights-paid td:nth-child(4),
+.held td:nth-child(5) {
+  font-weight: 700;
+}
+
+#all {
+  margin-top: 1.25rem;
+}
+
+.lent {
+  margin-top: 1.5rem;
+  max-width: 50rem;
+  text-wrap: pretty;
+
+  a {
+    text-underline-offset: 4px;
+    white-space: nowrap;
+  }
+}
+
+/* The wallet is a browser extension for computers. */
+@media (hover: none) and (pointer: coarse) {
+  #wallet {
+    display: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .told {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One line for each month: its name, its bar and what it paid. */
+  .months {
+    display: grid;
+    gap: 0.375rem;
+
+    li {
+      align-items: center;
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      grid-template-rows: none;
+      justify-items: stretch;
+      max-width: none;
+    }
+
+    .bar {
+      align-items: center;
+      border-bottom: 0;
+      border-left: 1px solid var(--ink);
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    b {
+      order: 1;
+      padding: 0;
+    }
+
+    i {
+      height: 1.125rem;
+      width: max(2px, calc((100% - 5.5rem) * var(--part)));
+    }
+
+    span {
+      order: -1;
+      padding: 0;
+    }
+  }
+
+  .agree {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .months-held {
+    font-size: clamp(0.75rem, 1.7vw, 0.8125rem);
+    letter-spacing: -0.02em;
+
+    td {
+      padding-left: 0.25rem;
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .top {
+    padding: 1.75rem 0 1.25rem;
+  }
+
+  #look {
+    flex-direction: column;
+    gap: 0.625rem;
+
+    input {
+      border-right: 1px solid var(--line);
+      flex: none;
+      font-size: 1rem;
+      height: 3.25rem;
+    }
+
+    .solid {
+      min-height: 3.25rem;
+    }
+  }
+
+  .lists {
+    margin-top: 2.25rem;
+  }
+
+  .months-held,
+  .nights-paid,
+  .held {
+    thead {
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
+
+    tr {
+      display: grid;
+      gap: 0 0.75rem;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 0.75fr);
+      padding: 0.75rem 0;
+    }
+
+    /* The day and what it paid come first, and the rest goes under them. */
+    :is(th, td) {
+      padding: 0;
+    }
+
+    tbody th {
+      grid-area: 1 / 1;
+    }
+
+    td:not(:first-child) {
+      text-align: left;
+    }
+
+    td[data-side]::before {
+      color: var(--soft);
+      content: attr(data-side);
+      display: block;
+      font-size: 0.8125rem;
+    }
+  }
+
+  .months-held td:nth-child(4),
+  .nights-paid td:nth-child(4),
+  .held td:nth-child(5) {
+    grid-area: 1 / 2 / 2 / 4;
+
+    &:not(:first-child) {
+      text-align: right;
+    }
+
+    &::before {
+      content: none;
+    }
+  }
+
+  /* The start and the end side by side, and under them what came in and what went out. */
+  .months-held {
+    font-size: inherit;
+    letter-spacing: inherit;
+
+    tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0.375rem;
+    }
+
+    td:nth-child(4) {
+      grid-area: 1 / 2;
+    }
+
+    td:nth-child(2),
+    td:nth-child(6) {
+      grid-row: 2;
+    }
+
+    td:is(:nth-child(3), :nth-child(5)) {
+      grid-row: 3;
+    }
+
+    .still td:is(:nth-child(3), :nth-child(5)) {
+      display: none;
+    }
+  }
+
+  /* Nothing announced says little on a small screen. */
+  .held .still td:last-child {
+    display: none;
+  }
+
+  .nights-paid td:last-child {
+    align-self: end;
+
+    &:not(:first-child) {
+      text-align: right;
+    }
+  }
+}

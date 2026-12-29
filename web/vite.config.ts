@@ -13,7 +13,7 @@ export default defineConfig({
     target: "es2023",
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
-    // The home page, about a fund's dividends, and the page about stock splits.
-    rolldownOptions: { input: ["index.html", "splits.html"] },
+    // The home page, what the shares in one account have paid, and the page about stock splits.
+    rolldownOptions: { input: ["index.html", "shares.html", "splits.html"] },
   },
 });

@@ -30,6 +30,18 @@ export async function connectWallet(): Promise<Visitor> {
   return { address, sign: (tx) => sign(tx, address) };
 }
 
+/** Ask Varial for an address only. Nothing is signed, so any network will do. */
+export async function walletAddress(): Promise<string> {
+  if (!(await isConnected()).isConnected) {
+    throw new StageError("Install Varial from varialwallet.com to use your wallet, or paste an address.");
+  }
+  const { address, error } = await within(PERSON, requestAccess());
+  if (error || !StrKey.isValidEd25519PublicKey(address)) {
+    throw new StageError("Varial did not share an address. You can paste one instead.");
+  }
+  return address;
+}
+
 /** Ask Varial to forget this page. */
 export async function disconnectWallet() {
   const { error } = await disconnect();
