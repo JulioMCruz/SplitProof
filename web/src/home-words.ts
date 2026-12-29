@@ -205,6 +205,17 @@ export function tallyDay(side: Side, step: Step | null, day: Large): { number: s
   }
 }
 
+/** Why each side ended with what it has. In a live run: how the recorded day ended, because the live one stops
+ * while Blend alone is still selling. */
+export function whyDay(side: Side, step: Step | null, live: boolean, recorded: Large): string {
+  const plain = side === "plain";
+  if (live) return `The recorded day ended at ${dollars(recorded.ends[side]!)}${plain ? "" : `, +${dollars(saved(recorded))}`}`;
+  if (step !== "compare") return "";
+  return plain
+    ? "Some shares were sold, and the insurance fund got the dividend"
+    : "Nothing was sold, and the dividend came home";
+}
+
 /** One sentence for the step on screen. */
 export function sentenceDay(step: Step | null, day: Large): string {
   switch (step) {
@@ -216,7 +227,7 @@ export function sentenceDay(step: Step | null, day: Large): string {
       return "The dividend arrives, in new shares.";
     case "compare":
       return day.ends.plain === undefined
-        ? "With SplitProof you are home with all of it. Blend alone is still selling."
+        ? "Your run stops here, and Blend alone is still selling. The recorded day went on until the sale ended."
         : `It was a healthy loan. SplitProof leaves you ${dollars(saved(day))} more.`;
     default:
       return "The same shares go into both.";

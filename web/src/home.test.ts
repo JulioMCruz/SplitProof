@@ -37,6 +37,7 @@ import {
   type Run,
   todayFrom,
   tokenWords,
+  whyDay,
 } from "./home-words.ts";
 import { lends } from "./pool.ts";
 import splits from "./recorded.json" with { type: "json" };
@@ -154,6 +155,13 @@ test("the loan on a stock says what the pool lent and what it refused", () => {
   assert.equal(Number(share) * Number(many) - Number(token) < 0.1, true);
   assert.ok(html.includes(`data-live="limit">$${lends(Number(token)).toFixed(2)}<`));
   assert.ok(html.includes(`data-live="alone">$${lends(Number(token) / Number(many)).toFixed(2)}<`));
+});
+
+test("a live run keeps the end of the recorded day in sight", () => {
+  assert.equal(whyDay("plain", "borrow", true, large), "The recorded day ended at $11,274.56");
+  assert.equal(whyDay("vault", null, true, large), "The recorded day ended at $11,991.49, +$716.93");
+  assert.equal(whyDay("vault", "fall", false, large), "");
+  for (const side of ["plain", "vault"] as const) assert.ok(html.includes(`>${whyDay(side, "compare", false, large)}</p>`));
 });
 
 test("both pages have the switch, and the dark theme changes every color that is not yellow", () => {

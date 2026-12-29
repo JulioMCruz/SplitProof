@@ -284,7 +284,7 @@ header {
 
 .loan {
   min-width: 0;
-  padding: 1.75rem 1.5rem 1.625rem;
+  padding: 1.75rem 1.5rem 1.125rem;
   text-align: center;
 
   & + & {
@@ -428,6 +428,14 @@ header {
 .unit {
   font-weight: 600;
   margin-top: 0.25rem;
+}
+
+/* Why it ended like that, or how the recorded day ended. The line keeps its place when it is empty. */
+.why {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  margin-top: 0.25rem;
+  min-height: 1.5em;
 }
 
 mark {

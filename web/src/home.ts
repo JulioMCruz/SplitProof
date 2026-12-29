@@ -33,6 +33,7 @@ import {
   tokenWords,
   viewDay,
   viewNight,
+  whyDay,
   type Found,
   type Large,
   type Line,
@@ -150,6 +151,7 @@ function render() {
     const { number, unit } = tally(side);
     setText(inside(side, "[data-field=number]"), number);
     setText(inside(side, "[data-field=unit]"), unit);
+    setText(inside(side, "[data-field=why]"), story === "large" ? whyDay(side, step, live, recorded.whole) : "");
     $(side).classList.toggle("paid", paid);
     $(side).classList.toggle("sold", sold && side === "plain");
     inside(side, ".scene").setAttribute("aria-label", drawing(side));
@@ -186,7 +188,7 @@ function origin(): string {
     return `Live on Stellar testnet.${count} It takes about a minute.`;
   }
   if (!live) return `${recordedOn(runs[state.story].date)} Your own run needs no wallet.`;
-  return `Your run, on Stellar testnet.${state.story === "large" ? " The recorded one went on until the sale ended." : ""}`;
+  return "Your run, on Stellar testnet.";
 }
 
 /** The dividend moves once: into the pool's insurance fund, or into the vault. */
