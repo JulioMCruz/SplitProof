@@ -79,7 +79,7 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 
 **When it needs the guardian**
 - Splits whose size is close to the limit. With 20%, a 4-for-3 or a 5-for-4 split can be ambiguous, and a 10% stock dividend usually is. It can stay closed for up to `max_mark_age` before the split too. Once the guardian has opened a split like that, an old price is no longer recognized.
-- A stock that really moves more than the limit across a split.
+- A stock that really moves more than the limit across a split, or a fund that does it on top of its dividend.
 - A split announced later than `close_before`, or never. Nobody can mark a price in time. A single change of 2% or less needs no mark, because Robinhood Chain announces its reinvested dividends only about ten minutes ahead.
 - A split nobody marked. Until it closes, an early price for new shares goes unnoticed as well.
 

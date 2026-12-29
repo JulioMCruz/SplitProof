@@ -118,7 +118,7 @@ To open a pool of your own with it, follow [docs/INTEGRATION.md](docs/INTEGRATIO
 - **Only dividends paid in new shares.** A fund that pays in dollars is out of scope.
 - **A dividend above 0.1% has to be announced** before the fund counts its holders. If it was not, or it arrives more than a week late, somebody who deposits late can take a part of it, and the fall looks like a crash.
 - **The announcer is trusted** to be right and on time. A wrong announcement leaves the pool without a price, and the vault without deposits, until a week after its date.
-- **A crash while a dividend is on its way** has no price until the dividend arrives, or for a week after its date, so no liquidation can start.
+- **A real crash while a dividend is on its way** has to wait. If the dividend arrives, it explains only a part of the fall, and the guardian has to open the price again. If it does not arrive, the lower value counts a week after its date. No liquidation can start before that, so the size of the loan has to cover the wait. [A test](contracts/oracle/tests/dividend.rs) measures it on $1,000,000 of TECHX: a loan of 70% is covered through a real fall of 25%, even without the dividend. With a loan of 85%, a fall of 20% leaves $51,166 missing, or $90,191 without the dividend.
 - **Vault tokens move freely.** An account the issuer has not approved can hold them or win them in a liquidation, and has to be approved to take the shares out.
 - **The feed, the guardian and whoever reports share counts are trusted.** SplitProof compares numbers around a dividend or a split. The rest of the time it passes the feed's price on.
 - **The stock pool on testnet** reads its prices from PerkOS PriceFeed, a service I run whose code is not in this repository. Any SEP-40 feed that quotes one share can take its place, and the other demos do not use it.
@@ -130,7 +130,7 @@ make test    # needs Rust and stellar-cli 30
 make check   # formatting and lints
 ```
 
-There are 172 tests of the contracts. The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
+There are 173 tests of the contracts. The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
 
 | Folder | What it is |
 |---|---|

@@ -23,3 +23,5 @@ ORACLE=splitproof COLLATERAL=vault SOURCE=guardian ./scripts/pool.sh
 ```
 
 `night` is what a share pays each night, with 18 decimals, and `expected` is what the guardian checked outside the network: one share per token, and its value with the decimals of the feed, here $1 with 7. The contract refuses it when it is more than 2% away. [DESIGN.md](DESIGN.md#choosing-the-rules) explains each rule.
+
+**Choose the loan limit for a week without liquidations.** If the fund really crashes on the day of a dividend, there is no price until the dividend arrives and the guardian opens it, or until a week after that day. A pool that lends up to 70% of the value is covered through a fall of 25% in that time, on top of a dividend like TECHX's 4.77%. The test is `a_loan_limit_covers_a_crash_on_the_day_of_a_dividend`.

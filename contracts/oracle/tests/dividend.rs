@@ -748,3 +748,64 @@ fn a_smaller_loan_only_loses_the_dividend() {
         assert_eq!(TECHX + day.lost - day.ana.0, vault::KEPT + 51);
     }
 }
+
+/// The fund really loses `fall` percent on the day of its dividend, on top of it. Nobody can sell the loan
+/// while SplitProof has no price. `limit` is the loan, in percent of the value of $1,000,000 before the
+/// day. Returns the dollars that are missing when there is a price again: what Ana owes, less what her
+/// shares are worth.
+fn crash_on_dividend_day(limit: i128, fall: i128, arrives: bool) -> i128 {
+    let m = market(TECHX, BEFORE);
+    let f = &m.f;
+    let date = f.announce(BEFORE, AMOUNT);
+    m.publish(BEFORE);
+    let pool = m.guarded(MILLION * limit / 100);
+    let value = AFTER * (100 - fall) / 100;
+    let relist = || {
+        let share = Asset::Other(Symbol::new(&f.e, "FUND"));
+        let shares = f.vault.share_info().multiplier;
+        let expected = expect(shares, value * shares / ONE);
+        let (vault, rules) = (&f.vault.address, fund_rules());
+        let listed = f
+            .oracle
+            .try_list(vault, &share, &Source::Vault, &rules, &expected);
+        listed.is_ok()
+    };
+
+    // The dividend explains only a part of the fall, so nobody but the guardian can open it again.
+    let last = if arrives { DAYS_TO_PAYMENT } else { 7 };
+    for days in 0..=last {
+        f.at(date + days * DAY);
+        m.publish(value);
+        assert!(f.oracle.try_reopen(&f.vault.address).is_err());
+        assert_eq!(m.liquidate(&pool, 100), Err(NO_PRICE));
+    }
+    if arrives {
+        f.pay(TECHX * AMOUNT / AFTER);
+        assert_eq!(f.status(), Status::ValueMoved);
+        assert!(f.oracle.try_reopen(&f.vault.address).is_err());
+        assert!(relist());
+    } else {
+        // A week later the fall counts, and it takes nobody.
+        f.at(date + 7 * DAY + 1);
+    }
+
+    let positions = pool.get_positions(&f.ana);
+    let rate = pool.get_reserve(&m.usd.address).data.d_rate;
+    let owed = positions.liabilities.get(1).unwrap() * rate / 1_000_000_000_000;
+    let worth = positions.collateral.get(0).unwrap() * f.price().unwrap() / UNIT;
+    assert_eq!(m.liquidate(&pool, 100), Ok(()));
+    (owed - worth).max(0)
+}
+
+/// Nobody can liquidate while the dividend is on its way, so the limit of the loan is what covers the
+/// lender. At 70% it covers a real fall of 25%, on top of the dividend, even if that never arrives.
+#[test]
+fn a_loan_limit_covers_a_crash_on_the_day_of_a_dividend() {
+    for arrives in [true, false] {
+        assert_eq!(crash_on_dividend_day(70, 25, arrives), 0);
+    }
+    // At 85%, almost the most that this pool lends, a real fall of 20% is too much: $51,165.91 are
+    // missing if the dividend arrives, and $90,191.06 if it does not.
+    assert_eq!(crash_on_dividend_day(85, 20, true), 511_659_084_461);
+    assert_eq!(crash_on_dividend_day(85, 20, false), 901_910_606_406);
+}
