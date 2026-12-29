@@ -1332,6 +1332,13 @@ footer {
 
 /* Smaller laptops, tablets and phones */
 
+/* Two bars need less room than a stack of shares, and the numbers under the loans fit on a first screen. */
+@media (min-width: 60.01rem) {
+  .demo:is([data-story="split"], [data-story="early"], [data-story="pause"]) .scene {
+    height: 7.5rem;
+  }
+}
+
 @media (min-width: 60.01rem) and (max-height: 50rem) {
   .mast {
     height: 3.25rem;
@@ -1614,7 +1621,7 @@ footer {
 
     tr {
       gap: 0.25rem 1rem;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       padding: 0.875rem;
     }
 
@@ -1626,6 +1633,11 @@ footer {
 
     .fall {
       text-align: right;
+    }
+
+    .text {
+      text-align: left;
+      white-space: normal;
     }
 
     /* Two numbers side by side, under what they count. */
