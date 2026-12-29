@@ -1,8 +1,9 @@
 // Checks the fund's demo from the outside: `npm run verify`. It reads the code, the balances and the
 // receipts from Stellar testnet, and compares them with what this repository says about them.
 //
-// With `make build` before it, it also compares the code on the network with the code in this folder. The
-// stocks run SplitProof from before it learned about dividends, and `make earlier` builds that one.
+// `make verify` also builds every contract of this repository, and compares the code on the network with it.
+// There a build that is missing counts as wrong. The stocks run SplitProof from before it learned about
+// dividends, so it builds that one too.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -64,8 +65,17 @@ const LONG = [["the dividend", whole.dividend], ["the crash", whole.crash]] as c
 
 console.log("The code on testnet");
 const EARLIER = "earlier/target/";
+/** Whether the code of every contract has to be in this folder. */
+const ALL = process.argv.includes("--all");
 const [split, early, pause] = await Promise.all([poolsNow("split"), poolsNow("early"), poolsNow("pause")]);
+const multiplies = (await patiently(() => read(split.scene.careful, "get_config", []))).oracle as string;
 const running: [what: string, contract: string, name: string, hash: string][] = [
+  ["the stage of the stocks", deployment.stage, "demo_stage", deployment.wasm.demo_stage],
+  ["its insurance fund for the pools", deployment.backstop, "demo_backstop", deployment.wasm.demo_backstop],
+  ["the split, its price feed", split.scene.feed, "demo_feed", deployment.wasm.demo_feed],
+  ["the split, its share counts", split.scene.registry, "share_registry", deployment.wasm.share_registry],
+  ["the split, its test dollar", split.scene.usd, "share_token", deployment.wasm.share_token],
+  ["the split, the price that multiplies", multiplies, "demo_multiply", deployment.wasm.demo_multiply],
   ["the split, SplitProof", split.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
   ["the split, its pool", split.scene.guarded, "", deployment.wasm.blend_pool_v2],
   ["the split, the pool that multiplies", split.scene.careful, "", deployment.wasm.blend_pool_v2],
@@ -75,6 +85,9 @@ const running: [what: string, contract: string, name: string, hash: string][] = 
   ["the crash of IBM, SplitProof", pause.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
   ["the crash of IBM, its pool", pause.scene.guarded, "", deployment.wasm.blend_pool_v2],
   ["the crash of IBM, the pool with the pause", pause.scene.careful, "", deployment.wasm.blend_pool_v2],
+  ["today's share counts", deployment.registry, "share_registry", deployment.wasm.share_registry],
+  ["today's prices, the feed that checks who signed", deployment.live.feed, "signed_feed", deployment.wasm.signed_feed],
+  ["today's prices, the router", deployment.live.router, "feed_router", deployment.wasm.feed_router],
   ["today's prices, SplitProof", deployment.live.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
   ["today's prices, the open pool", deployment.live.pool, "", deployment.wasm.blend_pool_v2],
   ["the stage", FUND.stage, "fund_stage", FUND.wasm.fund_stage],
@@ -101,7 +114,10 @@ await Promise.all(running.map(([, contract]) => code(contract))).then((hashes) =
     const release = name.startsWith(EARLIER) ? `target/${EARLIER}` : "target/";
     const file = name ? `${release}wasm32v1-none/release/${name.replace(EARLIER, "")}.wasm` : "vendor/blend_pool_v2.wasm";
     const local = new URL(file, ROOT);
-    if (!existsSync(local)) continue;
+    if (!existsSync(local)) {
+      if (ALL) check(`${file} is in this folder`, false, "not built");
+      continue;
+    }
     built++;
     if (sha256(local) !== hash) check(`${file} is the same code`, false, sha256(local).slice(0, 8));
   }
@@ -232,7 +248,7 @@ const hashes = new Set(
 const found = await Promise.all([...hashes].map((hash) => get(`transactions/${hash}`)));
 check("every transaction went through", found.every(({ successful }) => successful), `${hashes.size}`);
 
-const compared = built === running.length ? "" : " Run `make build` and `make earlier` first to compare the code in this folder too.";
+const compared = built === running.length ? "" : " Run `make verify` to build the code of this folder and compare it too.";
 console.log(wrong ? `\n${wrong} things are wrong.` : `\nEverything checked matches.${compared}`);
 process.exitCode = wrong ? 1 : 0;
 

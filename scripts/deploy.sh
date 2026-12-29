@@ -28,6 +28,8 @@ for stock in "$sndk" "$ibm"; do
   testnet contract invoke --id "$stock" -- set_admin --new_admin "$stage" >/dev/null
 done
 
+# The network names a contract's code by its SHA-256.
+code_of() { shasum -a 256 "$OUT/$1.wasm" | cut -d" " -f1; }
 # REGISTRY=C... keeps a registry that already has the share counts.
 registry=${REGISTRY:-$(testnet contract deploy --wasm-hash "$shares" -- \
   --reporters "[\"$me\"]" --threshold 1)}
@@ -46,6 +48,10 @@ cat > "$FILE" <<JSON
     "share_token": "$dollar",
     "demo_feed": "$feed",
     "demo_multiply": "$multiply",
+    "demo_backstop": "$(code_of demo_backstop)",
+    "demo_stage": "$(code_of demo_stage)",
+    "signed_feed": "$(code_of signed_feed)",
+    "feed_router": "$(code_of feed_router)",
     "blend_pool_v2": "$pool"
   }
 }

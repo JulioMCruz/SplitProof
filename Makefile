@@ -1,4 +1,4 @@
-.PHONY: demo pool web build earlier test check proof
+.PHONY: demo pool web build earlier verify test check proof
 
 # The three stories on Stellar testnet, in the terminal. Needs only Node.
 demo: web/node_modules
@@ -22,6 +22,10 @@ build:
 # SplitProof as the stocks on testnet run it, from before it learned about dividends.
 earlier:
 	./scripts/earlier.sh
+
+# Everything the page says, against Stellar testnet and against the code built here.
+verify: web/node_modules build earlier
+	cd web && npm run -s verify -- --all
 
 test: build
 	cargo test
