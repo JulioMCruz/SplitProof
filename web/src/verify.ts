@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { DAY, FUND, LENT, SALE, SHARES, SPARE, ending, sharesOf } from "./fund.ts";
+import { DAY, FUND, LENT, SALE, SHARES, SPARE, dollarsOf, ending, sharesOf } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
 import { RESULTS, type Result } from "./home-words.ts";
 import { results } from "./results.ts";
@@ -49,8 +49,8 @@ async function code(contract: string): Promise<string> {
   return executable.type === "contractExecutableWasm" ? hex(executable.wasmHash.value) : executable.type;
 }
 
-const { contracts, receipts, cases, returned, days, liquidation, whole } = recorded();
-if (!contracts || !receipts || !returned || !days || !liquidation || !whole) throw new Error("No run is recorded. See fund-record.ts.");
+const { contracts, receipts, cases, returned, days, liquidation, alone, whole } = recorded();
+if (!contracts || !receipts || !returned || !days || !liquidation || !alone || !whole) throw new Error("No run is recorded. See fund-record.ts.");
 
 console.log("The code on testnet");
 const running: [what: string, contract: string, name: string, hash: string][] = [
@@ -65,6 +65,7 @@ const running: [what: string, contract: string, name: string, hash: string][] = 
   ["its SplitProof", whole.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
   ["the pool of the liquidation", liquidation.contracts.guarded, "", deployment.wasm.blend_pool_v2],
   ["its SplitProof", liquidation.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
+  ["the pool of the same crash in Blend alone", alone.contracts.pool, "", deployment.wasm.blend_pool_v2],
 ];
 let built = 0;
 await Promise.all(running.map(([, contract]) => code(contract))).then((hashes) => {
@@ -135,7 +136,7 @@ for (const side of ["plain", "vault"] as const) {
 }
 
 console.log("\nWhat the page says");
-const answers = results({ contracts, days, liquidation, whole });
+const answers = results({ contracts, days, liquidation, alone, whole });
 for (const one of Object.keys(RESULTS) as Result[]) {
   const { right, found } = await answers[one];
   check(`${one}, ${RESULTS[one]}`, right, found);
@@ -181,9 +182,22 @@ check(`the lender, ${liquidation.contracts.lender}`, lender.dollars >= LENT.day,
 const all = units(got) + units(borrower.shares) + units(vault.shares);
 check("no share is missing", all === units(DAY.shares), `${all / UNIT} of ${DAY.shares}`);
 
+console.log("\nThe same crash in Blend alone");
+{
+  const { pool, feed, borrower, lender } = alone.contracts;
+  const [config, positions, dollars] = await Promise.all([
+    patiently(() => read(pool, "get_config", [])),
+    patiently(() => read(pool, "get_positions", [new Address(borrower).toScVal()])),
+    dollarsOf(lender),
+  ]);
+  check("the pool reads the feed, with nothing in between", config.oracle === feed, feed);
+  check("the borrower owes nothing", Object.keys(positions.liabilities).length === 0, borrower);
+  check(`the lender, ${lender}`, dollars === alone.lender && dollars >= LENT.day, `lent $${LENT.day}, and has $${dollars}`);
+}
+
 console.log("\nThe receipts");
 const hashes = new Set(
-  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, whole.receipts]
+  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, alone.receipts, whole.receipts]
     .flat()
     .map(({ hash }) => hash),
 );

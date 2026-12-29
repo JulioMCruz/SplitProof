@@ -424,5 +424,62 @@
         "vault": "GBBUGWF5WVG7H5NCDBDEEA5SWR4AMTENZ45RNE4AUW3VENUI5PVARXOC"
       }
     }
+  },
+  "alone": {
+    "date": "2026-12-29",
+    "contracts": {
+      "pool": "CCTHI5D5X2RZ5USP4IHEOABNTORNZXTXK2OZHOSCIBO5EZRYC3J77TSK",
+      "feed": "CDDFEIPJGI7QCVH7HM345SPB3RNF3BTYBFBIWJL5E4CC7MQPDN75B67Q",
+      "borrower": "GCGQVBVEQG5ZM65GNR3LIQX6ZPPC2VRCXEROTF3EUCEQLZQ3TBLCSDWG",
+      "lender": "GAZIZTJIFIWYFK3KLOOGKU7QXL7PYZK6TNI5Q5IKM4OXHRZ2QUJYEMUW"
+    },
+    "receipts": [
+      {
+        "hash": "719e3bed3a9617d6d0f5609885283c8ee81e998f672ffdb971bea678e305f077",
+        "name": "Approval",
+        "side": "plain"
+      },
+      {
+        "hash": "b63e2772248904df8431d8869bc85d70777e06bcae1de7aa9834bab6ed82c347",
+        "name": "Pool approved",
+        "side": "plain"
+      },
+      {
+        "hash": "f95ee2d38a328028bac3a1205aae132b4e4ae26f5541c23c3f3d8c2c33e69944",
+        "name": "Loan",
+        "side": "plain"
+      },
+      {
+        "hash": "73e4bb18a041937917e8e03495e417f854e55fa76b78255cb1802e5f731be40d",
+        "name": "Fall",
+        "side": "plain"
+      },
+      {
+        "hash": "541325ac2d557004a7f8c6b3bd7b19a890166d18999c9a05fdb754d4a06de914",
+        "name": "Liquidation",
+        "side": "plain"
+      },
+      {
+        "hash": "9d75a17931e062a2afe06fd30df1e91f225d046bbb41a95818485a6e647828fd",
+        "name": "Liquidator approved",
+        "side": "plain"
+      },
+      {
+        "hash": "466b1161631c3a1233ac0f15c5ab5607ed94996b6b84c823e28d4051484bfbb2",
+        "name": "Sold",
+        "side": "plain"
+      },
+      {
+        "hash": "406e8e2add513cf92b1eb453dc25986643d0435965927c52bcae37663984b3c7",
+        "name": "Pay back",
+        "side": "plain"
+      },
+      {
+        "hash": "4b8e08d31859fc168c8cc6d498e96ee085e0261e2fddc17ffa7a35ded2aa3362",
+        "name": "Lender",
+        "side": "plain"
+      }
+    ],
+    "lender": 10700.0406244
   }
 }

@@ -3,7 +3,7 @@
 
 import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { FUND, endsWith, sharesOf, type Side } from "./fund.ts";
+import { FUND, dollarsOf, endsWith, sharesOf, type Side } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
 import { RESULTS, count, type Found, type Result } from "./home-words.ts";
 import { UNIT, look, patiently, read, server } from "./stage.ts";
@@ -13,7 +13,7 @@ const SPLIT_RUN = "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5";
 /** Blend's number for the sale of a part of a loan. */
 const LOAN_SALE = 0;
 
-type Runs = Pick<Recorded, "contracts" | "days" | "liquidation" | "whole">;
+type Runs = Pick<Recorded, "contracts" | "days" | "liquidation" | "alone" | "whole">;
 
 const account = (address: string) => new Address(address).toScVal();
 const inUnits = (units: bigint | number) => count(Number(units) / UNIT);
@@ -45,9 +45,10 @@ async function putAside(pool: string, asset: string): Promise<string> {
 }
 
 /** One answer from Stellar for each result on the page. They come at their own pace. */
-export function results({ contracts, days, liquidation, whole }: Runs): Record<Result, Promise<Found>> {
+export function results({ contracts, days, liquidation, alone, whole }: Runs): Record<Result, Promise<Found>> {
   const day = days.dividend!;
   const crash = liquidation!.contracts;
+  const crashAlone = alone!.contracts;
   const large = whole!.contracts;
   const split = patiently(() => look({ address: SPLIT_RUN }));
   const missing = async (side: "careful" | "guarded") => {
@@ -73,14 +74,15 @@ export function results({ contracts, days, liquidation, whole }: Runs): Record<R
     "fund-vault": same("fund-vault", putAside(contracts.guarded, contracts.vault)),
     "sale-plain": same("sale-plain", forSale(day.plain!, day.borrowers.plain!, FUND.token)),
     "sale-vault": same("sale-vault", forSale(day.guarded, day.borrowers.vault!, day.vault)),
-    "crash-vault": same(
-      "crash-vault",
-      patiently(() => read(FUND.usdc, "balance", [account(crash.lender)])).then((units) => `$${inUnits(units)}`),
-    ),
+    "crash-plain": same("crash-plain", dollarsOf(crashAlone.lender).then((dollars) => `$${count(dollars)}`)),
+    "crash-vault": same("crash-vault", dollarsOf(crash.lender).then((dollars) => `$${count(dollars)}`)),
     // This loan is still open, so what is missing grows with the interest.
     "split-plain": missing("careful").then((dollars) => ({ right: dollars >= 16_807, found: `$${count(dollars)}` })),
     "split-vault": same("split-vault", missing("guarded").then((dollars) => `$${count(dollars)}`)),
-    "code-plain": same("code-plain", split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, scene.careful]))),
+    "code-plain": same(
+      "code-plain",
+      split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, crashAlone.pool, scene.careful])),
+    ),
     "code-vault": same(
       "code-vault",
       split.then(({ scene }) => code([contracts.guarded, day.guarded, large.guarded, crash.guarded, scene.guarded])),

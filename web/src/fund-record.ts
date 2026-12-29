@@ -1,12 +1,13 @@
 // Writes a run on testnet down in `fund-recorded.json`, for the page to open with and for
-// `npm run verify` to check again. The three days with a fall, the liquidation and the whole day of the
-// dividend go next to the last quiet night.
+// `npm run verify` to check again. The three days with a fall, the liquidation, the same crash in Blend
+// alone and the whole day of the dividend go next to the last quiet night.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   CAME_WITH,
   DAY,
   SHARES,
+  type Alone,
   type Case,
   type Contracts,
   type DayStep,
@@ -30,6 +31,8 @@ export type Recorded = {
   days: Partial<Record<Case, Contracts>>;
   /** What everybody had once it was over. */
   liquidation?: { date: string; contracts: Sale; receipts: Receipt[]; ending: Ending };
+  /** The same crash in Blend alone, and what the lender had once it was over. */
+  alone?: { date: string; contracts: Alone; receipts: Receipt[]; lender: number };
   /** The day of the dividend, until both borrowers were home. */
   whole?: Large & { contracts: Contracts };
 };
@@ -42,14 +45,18 @@ export const recorded = (): Partial<Recorded> =>
 type Night = { landed: Landed[]; contracts: Contracts };
 type Days = { cases: Partial<Record<Case, DayStep[]>>; days: Partial<Record<Case, Contracts>> };
 type Liquidation = { steps: DayStep[]; contracts: Sale; ending: Ending };
+type CrashAlone = { steps: DayStep[]; contracts: Alone; lender: number };
 type Whole = { steps: DayStep[]; contracts: Contracts; ends: Record<Side, number> };
 
-export function save(run: Night | Days | Liquidation | Whole) {
+export function save(run: Night | Days | Liquidation | CrashAlone | Whole) {
   const now = recorded();
   const date = new Date().toISOString().slice(0, 10);
   if ("ending" in run) {
     const { contracts, steps, ending } = run;
     now.liquidation = { date, contracts, receipts: steps.map(({ receipt }) => receipt), ending };
+  } else if ("lender" in run) {
+    const { contracts, steps, lender } = run;
+    now.alone = { date, contracts, receipts: steps.map(({ receipt }) => receipt), lender };
   } else if ("ends" in run) {
     const { contracts, steps, ends } = run;
     const empty = { came: CAME_WITH, loan: DAY.loan } as Large;

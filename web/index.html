@@ -158,7 +158,7 @@
             <tr data-case="crash">
               <th scope="row">It really crashes</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
-              <td data-side="Blend alone">The pool can liquidate at once.</td>
+              <td data-side="Blend alone">The pool can liquidate at once. The lender gets back $10,700.04 of $10,700.</td>
               <td data-side="With SplitProof">The same, at once. The lender gets back $10,700.04 of $10,700.</td>
             </tr>
             <tr data-case="mismatch">
@@ -247,7 +247,7 @@
         </p>
         <div class="check-run">
           <button class="solid" id="check-go" type="button">Read them now</button>
-          <p id="check-say" role="status" aria-live="polite">13 results to compare.</p>
+          <p id="check-say" role="status" aria-live="polite">14 results to compare.</p>
         </div>
         <table class="results">
           <thead>
@@ -276,7 +276,7 @@
             </tr>
             <tr>
               <th scope="row">A real crash. The lender put in $10,700, and got back</th>
-              <td class="waiting" data-side="Blend alone">Not run on testnet</td>
+              <td data-side="Blend alone" data-result="crash-plain">$10,700.04 <small></small></td>
               <td data-side="With SplitProof" data-result="crash-vault">$10,700.04 <small></small></td>
             </tr>
             <tr>
@@ -286,7 +286,7 @@
             </tr>
             <tr>
               <th scope="row">Pools that run Blend's own v2.1 contract</th>
-              <td data-side="Blend alone" data-result="code-plain">4 of 4 <small></small></td>
+              <td data-side="Blend alone" data-result="code-plain">5 of 5 <small></small></td>
               <td data-side="With SplitProof" data-result="code-vault">5 of 5 <small></small></td>
             </tr>
           </tbody>

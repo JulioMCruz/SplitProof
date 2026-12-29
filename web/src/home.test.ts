@@ -80,7 +80,7 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
 test("docs/RECEIPTS.md links the same runs", () => {
   const receipts = readFileSync(new URL("../../docs/RECEIPTS.md", import.meta.url), "utf8");
   const hashes = ROWS.flatMap((row) => Object.values(run.receipts[row]!).flat());
-  hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts, ...large.receipts);
+  hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts, ...(recorded.alone.receipts as Receipt[]), ...large.receipts);
   for (const { hash } of hashes) assert.ok(receipts.includes(hash), hash);
 });
 
@@ -98,8 +98,10 @@ test("each day has one receipt for every time somebody tried to liquidate", () =
 test("the four cases give the numbers of the recorded runs", () => {
   const cell = (one: string, side: string) =>
     new RegExp(`data-case="${one}".*?data-side="${side}">(.*?)</td>`).exec(words)![1];
-  const back = recorded.liquidation.ending.lender.dollars.toFixed(2).replace(/^(\d+)(\d{3})/, "$1,$2");
-  assert.ok(cell("crash", "With SplitProof")!.includes(`$${back} of $${LENT.day.toLocaleString("en-US")}`));
+  const { alone, liquidation } = recorded;
+  for (const [side, back] of [["Blend alone", alone.lender], ["With SplitProof", liquidation.ending.lender.dollars]] as const) {
+    assert.ok(cell("crash", side)!.includes(`$${count(back)} of $${LENT.day.toLocaleString("en-US")}`));
+  }
 
   const split = splits.runs["count-first"] as SplitRun;
   const short = (pool: Pool) => ending(pool, split.frames.at(-1)!, split);
@@ -122,6 +124,7 @@ test("the results that the page reads again are the ones it gives", () => {
   assert.equal(RESULTS["night-plain"], count(run.returned.plain));
   assert.equal(RESULTS["night-vault"], count(run.returned.vault));
   assert.equal(RESULTS["fund-plain"], count(kept(run)));
+  assert.equal(RESULTS["crash-plain"], `$${count(recorded.alone.lender)}`);
   assert.equal(RESULTS["crash-vault"], `$${count(recorded.liquidation.ending.lender.dollars)}`);
 });
 

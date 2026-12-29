@@ -323,7 +323,7 @@ export const CASE: Record<Shown, string> = {
 
 /** Where Blend alone was not run on testnet, why. */
 export const NO_RECEIPT: Partial<Record<Shown, string>> = {
-  crash: "Expected, and not run on testnet. A real fall is the same in both, and the tests run it in both.",
+  crash: "Not in your run. The recorded one in Blend alone also paid the lender in full.",
   mismatch: "Expected, and not run on testnet. It sees the same fall as with the dividend.",
 };
 
@@ -378,10 +378,11 @@ export const RESULTS = {
   "fund-vault": "0.00",
   "sale-plain": "281.74 shares for sale",
   "sale-vault": "Nothing for sale",
+  "crash-plain": "$10,700.04",
   "crash-vault": "$10,700.04",
   "split-plain": "$16,807 or more",
   "split-vault": "$0.00",
-  "code-plain": "4 of 4",
+  "code-plain": "5 of 5",
   "code-vault": "5 of 5",
 } as const;
 export type Result = keyof typeof RESULTS;

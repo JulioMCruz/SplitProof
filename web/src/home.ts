@@ -52,7 +52,7 @@ const MOVE = 1_000;
 const SLOW = 25_000;
 /** What the files say, with the names of the sides. */
 const recorded = fundRecorded as unknown as Run &
-  typeof fundRecorded & { cases: Record<Case, Receipt[]>; whole: Large & { contracts: Contracts } };
+  typeof fundRecorded & { alone: { receipts: Receipt[] }; cases: Record<Case, Receipt[]>; whole: Large & { contracts: Contracts } };
 const recordedOn = (date: string) => `Recorded on Stellar testnet on ${day(date)}.`;
 const SIDES: readonly Side[] = ["plain", "vault"];
 /** The code that talks to testnet is large, so it comes after the page is on screen. */
@@ -92,10 +92,14 @@ const recordedDay = (one: Shown, receipts: Day["receipts"], date = recorded.date
   button: one === "crash" ? "Run the first minute on testnet" : "Run it on testnet",
   busy: false,
 });
-const { liquidation } = recorded;
+const { alone, liquidation } = recorded;
 const { frames } = splits.runs["count-first"];
 const days: Record<Shown, Day> = {
-  crash: recordedDay("crash", bothSides(liquidation.receipts, "crash"), liquidation.date),
+  crash: recordedDay(
+    "crash",
+    { plain: named(alone.receipts, "plain", ["went-through"]), vault: named(liquidation.receipts, "vault", ANSWERS.crash.vault) },
+    liquidation.date,
+  ),
   mismatch: recordedDay("mismatch", bothSides(recorded.cases.mismatch, "mismatch")),
   split: recordedDay(
     "split",
