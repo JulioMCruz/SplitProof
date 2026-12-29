@@ -1,19 +1,25 @@
 // Reads the results of the recorded runs from Stellar testnet again, to compare them with what the page
 // says about them. The page and `npm run verify` use it. It signs nothing.
 
-import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { Address, nativeToScVal } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { FUND, dollarsOf, endsWith, sharesOf, type Way } from "./fund.ts";
+import { FUND, dollarsOf, endsWith, sharesOf, type Contracts, type Side, type Way } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
-import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
-import { UNIT, look, patiently, read, server, type Loan, type View } from "./stage.ts";
+import { RESULTS, count, isStock, type Fall, type FallStory, type Found, type Result, type StockStory, type Story } from "./home-words.ts";
+import splits from "./recorded.json" with { type: "json" };
+import type { Frame } from "./run.ts";
+import { TOKENS, UNIT, codeOf, look, patiently, read, type Loan, type View } from "./stage.ts";
 
-/** Who ran the recorded split of `recorded.json`. The stage keeps its two pools under this account. */
-const SPLIT_RUN = "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5";
-/** Who ran the recorded crash of IBM, in the same way. */
-const PAUSE_RUN = "GCKCR6GCDTJJME54M4LP6ODGWZFCZQKEVCQWJFABZI4FIOVGFNL37EYY";
-/** In whole dollars, what was missing in one pool right after the split, and what was stuck in another after the crash. */
-const [SHORT, STUCK] = [16_807, 1_900];
+/** Who ran each recorded story of `recorded.json`. The stage keeps the two pools of a run under its account. */
+const RAN: Record<StockStory, { by: string; story: keyof typeof splits.runs }> = {
+  split: { by: "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5", story: "count-first" },
+  early: { by: "GC2V4IZQ43V5YV6ETT77I4QUNFN66K5U2YRN6HNMH5XBBHCBBBFCDVKJ", story: "price-first" },
+  pause: { by: "GCKCR6GCDTJJME54M4LP6ODGWZFCZQKEVCQWJFABZI4FIOVGFNL37EYY", story: "crash" },
+};
+/** The loans of a stock stay open, so they grow. Blend's rate for them is far below 10% a year. */
+const MOST_INTEREST = 0.1;
+/** What a loan or a sum can differ by because of the cents, in dollars. */
+const CENTS = 0.01;
 /** Blend's number for the sale of a part of a loan. */
 const LOAN_SALE = 0;
 
@@ -22,15 +28,7 @@ type Runs = Pick<Recorded, "contracts" | "returned" | "days" | "whole">;
 const account = (address: string) => new Address(address).toScVal();
 const inUnits = (units: bigint | number) => count(Number(units) / UNIT);
 
-async function runsBlend(contract: string): Promise<boolean> {
-  const key = xdr.ScVal.scvLedgerKeyContractInstance();
-  const { val } = await patiently(() => server.getContractData(contract, key));
-  if (val.type !== "contractData" || val.contractData.val.type !== "scvContractInstance") return false;
-  const { executable } = val.contractData.val.instance;
-  if (executable.type !== "contractExecutableWasm") return false;
-  const hash = Array.from(executable.wasmHash.value, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return hash === deployment.wasm.blend_pool_v2;
-}
+const runsBlend = async (contract: string) => (await codeOf(contract)) === deployment.wasm.blend_pool_v2;
 
 /** The part of a loan's collateral that is for sale, in shares. */
 async function forSale(pool: string, borrower: string, collateral: string): Promise<string> {
@@ -53,52 +51,82 @@ async function same(one: Result, answer: Promise<string>): Promise<Found> {
   return { right: found === RESULTS[one], found };
 }
 
-/** Dollars that the stock of a loan does not cover, in one of the two pools of the recorded split. */
-async function missing(side: "careful" | "guarded", split: Promise<View>): Promise<number> {
-  const { [side]: loan, sharesPerToken, sharePrice } = await split;
-  return Math.max(0, loan.debt - loan.collateral * sharesPerToken * sharePrice);
-}
-/** That loan is still open, so what is missing grows with the interest. */
-const shortBy = async (split: Promise<View>): Promise<Found> => {
-  const dollars = await missing("careful", split);
-  return { right: dollars >= SHORT, found: `$${count(dollars)}` };
-};
-export const splitNow = () => patiently(() => look({ address: SPLIT_RUN }));
-export const pauseNow = () => patiently(() => look({ address: PAUSE_RUN }));
+/** What a run of a stock left behind: who ran it, since when, in milliseconds, and its steps. */
+export type Left = { by: string; since: number; frames: readonly Frame[] };
+const recordedRun = (story: StockStory): Left => ({
+  by: RAN[story].by,
+  since: Date.parse(splits.date),
+  frames: splits.runs[RAN[story].story].frames as Frame[],
+});
+/** Both pools of the recorded run of a stock, as they are now. */
+export const poolsNow = (story: StockStory) => patiently(() => look({ address: RAN[story].by }));
+
+/** Whether an open loan is still the one that a run left: what it owed then, and no more than the interest since. */
+export const sameLoan = (owes: number, owed: number, days: number) =>
+  owes > owed - CENTS && owes < owed * (1 + (MOST_INTEREST * days) / 365) + CENTS;
+
 /**
- * Dollars of a loan that nobody can liquidate, because its pool has no price. That loan is open too. A
- * sale that has begun goes on without one, and a day after the recorded run its price is too old.
+ * Dollars of a loan that nobody can liquidate, because its pool has no price. A sale that has begun goes on
+ * without one, and a day after the recorded run its price is too old.
  */
 export const heldUp = ({ price, debt, inLiquidation }: Loan) => (price === null && !inLiquidation ? debt : 0);
-async function stuck(side: "careful" | "guarded", crash: Promise<View>): Promise<Found> {
-  const dollars = heldUp((await crash)[side]);
-  return { right: side === "careful" ? dollars >= STUCK : dollars === 0, found: `$${count(dollars)}` };
+
+/** What one pool of a stock's run has right now, and whether it is still what the page says about it. */
+export function asLeft(story: StockStory, side: Side, now: View, { since, frames }: Left): Found {
+  const pool = side === "plain" ? "careful" : "guarded";
+  const { [pool]: loan, sharesPerToken, sharePrice } = now;
+  const last = frames.at(-1)!;
+  const stock = loan.collateral * sharesPerToken * sharePrice;
+  const days = (1_000 * now.now - since) / 86_400_000;
+  // The same stock and the same loan. What the run did to them is what the two pools differ in.
+  const kept =
+    Math.abs(stock - TOKENS * last.sharesPerToken * last.sharePrice) < CENTS && sameLoan(loan.debt, last[pool].debt, days);
+  const wrong = side === "plain";
+  if (story === "early") {
+    return { right: kept && loan.inLiquidation === wrong, found: loan.inLiquidation ? "For sale" : "Not for sale" };
+  }
+  const dollars = story === "split" ? Math.max(0, loan.debt - stock) : heldUp(loan);
+  return { right: kept && (wrong ? dollars > 0 : dollars === 0), found: `$${count(dollars)}` };
 }
 
-/** What the accounts behind the numbers of a recorded story have right now. */
-export function finalBalances(story: Story, { contracts, returned, whole }: Runs): Partial<Record<Way, Promise<Found>>> {
+/** A run as the page tells it, and the accounts and contracts that have its numbers. */
+export type Told =
+  | { story: StockStory; left: Left }
+  | { story: "night"; returned: Record<Side, number>; contracts: Contracts }
+  | { story: FallStory; ways: Fall["ways"]; contracts: Contracts };
+
+/** What the accounts behind the final numbers of a run have right now. A number that is not there yet is left out. */
+export function balancesOf(told: Told): Partial<Record<Way, Promise<Found>>> {
+  if ("left" in told) {
+    const { story, left } = told;
+    const pools = patiently(() => look({ address: left.by }));
+    const of = (side: Side) => pools.then((now) => asLeft(story, side, now, left));
+    return { plain: of("plain"), vault: of("vault") };
+  }
   const compare = async (answer: Promise<number>, said: number, sign = "$") => {
     const found = `${sign}${count(await answer)}`;
     return { right: found === `${sign}${count(said)}`, found };
   };
-  if (story === "night") {
+  if (told.story === "night") {
+    const { returned, contracts } = told;
     const { plain, vault } = contracts.borrowers;
     return { plain: compare(sharesOf(plain!), returned.plain, ""), vault: compare(sharesOf(vault!), returned.vault, "") };
   }
-  if (story === "split") {
-    const split = splitNow();
-    return { plain: shortBy(split), vault: same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)) };
-  }
-  if (story === "pause") {
-    const crash = pauseNow();
-    return { plain: stuck("careful", crash), vault: stuck("guarded", crash) };
-  }
-  const { ways, contracts: where } = whole[story]!;
-  const end = (way: Way) =>
-    story === "crash"
-      ? compare(dollarsOf(where.lenders![way]!), ways[way].back!)
-      : compare(endsWith(where.borrowers[way]!), ways[way].ends!);
-  return { plain: end("plain"), solo: end("solo"), vault: end("vault") };
+  const { story, ways, contracts } = told;
+  const crash = story === "crash";
+  const end = (way: Way) => {
+    const said = crash ? ways[way].back : ways[way].ends;
+    if (said === undefined) return {};
+    return { [way]: compare(crash ? dollarsOf(contracts.lenders![way]!) : endsWith(contracts.borrowers[way]!), said) };
+  };
+  return { ...end("plain"), ...end("solo"), ...end("vault") };
+}
+
+/** What the accounts behind the numbers of a recorded story have right now. */
+export function finalBalances(story: Story, { contracts, returned, whole }: Runs): Partial<Record<Way, Promise<Found>>> {
+  if (isStock(story)) return balancesOf({ story, left: recordedRun(story) });
+  if (story === "night") return balancesOf({ story, returned, contracts });
+  return balancesOf({ story, ...whole[story]! });
 }
 
 /** One answer from Stellar for each result on the page. They come at their own pace. */
@@ -107,17 +135,21 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
   const day = days.dividend!;
   const large = whole.dividend!.contracts;
   const crash = whole.crash!.contracts;
-  const [split, pause] = [splitNow(), pauseNow()];
+  const stocks = { split: poolsNow("split"), early: poolsNow("early"), pause: poolsNow("pause") };
+  const demos = Promise.all(Object.values(stocks));
+  const of = (story: StockStory, side: Side) => stocks[story].then((now) => asLeft(story, side, now, recordedRun(story)));
   const code = async (pools: string[]) => {
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
   };
   const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
   return {
-    "split-plain": shortBy(split),
-    "split-vault": same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)),
-    "pause-plain": stuck("careful", pause),
-    "pause-vault": stuck("guarded", pause),
+    "split-plain": of("split", "plain"),
+    "split-vault": of("split", "vault"),
+    "early-plain": of("early", "plain"),
+    "early-vault": of("early", "vault"),
+    "pause-plain": of("pause", "plain"),
+    "pause-vault": of("pause", "vault"),
     "ends-plain": ends!.plain!,
     "ends-solo": ends!.solo!,
     "ends-vault": ends!.vault!,
@@ -131,11 +163,11 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
     "crash-vault": lenders!.vault!,
     "code-plain": same(
       "code-plain",
-      Promise.all([split, pause]).then(([one, two]) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, one.scene.careful, two.scene.careful])),
+      demos.then((all) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, ...all.map(({ scene }) => scene.careful)])),
     ),
     "code-vault": same(
       "code-vault",
-      Promise.all([split, pause]).then(([one, two]) => code([contracts.guarded, day.guarded, large.guarded, crash.guarded, one.scene.guarded, two.scene.guarded])),
+      demos.then((all) => code([contracts.guarded, day.guarded, large.guarded, crash.guarded, ...all.map(({ scene }) => scene.guarded)])),
     ),
   };
 }

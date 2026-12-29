@@ -16,7 +16,7 @@ import { DAY, FUND, LENT, SHARES, WAYS, dollarsOf, sharesOf, type Way } from "./
 import { recorded } from "./fund-record.ts";
 import splits from "./recorded.json" with { type: "json" };
 import { RESULTS, type Result } from "./home-words.ts";
-import { finalBalances, pauseNow, results, splitNow } from "./results.ts";
+import { finalBalances, poolsNow, results } from "./results.ts";
 import { ONE_SHARE, UNIT, patiently, read, server } from "./stage.ts";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
@@ -64,11 +64,14 @@ const LONG = [["the dividend", whole.dividend], ["the crash", whole.crash]] as c
 
 console.log("The code on testnet");
 const EARLIER = "earlier/target/";
-const [split, pause] = await Promise.all([splitNow(), pauseNow()]);
+const [split, early, pause] = await Promise.all([poolsNow("split"), poolsNow("early"), poolsNow("pause")]);
 const running: [what: string, contract: string, name: string, hash: string][] = [
   ["the split, SplitProof", split.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
   ["the split, its pool", split.scene.guarded, "", deployment.wasm.blend_pool_v2],
   ["the split, the pool that multiplies", split.scene.careful, "", deployment.wasm.blend_pool_v2],
+  ["the split with the price first, SplitProof", early.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
+  ["the split with the price first, its pool", early.scene.guarded, "", deployment.wasm.blend_pool_v2],
+  ["the split with the price first, the pool that multiplies", early.scene.careful, "", deployment.wasm.blend_pool_v2],
   ["the crash of IBM, SplitProof", pause.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
   ["the crash of IBM, its pool", pause.scene.guarded, "", deployment.wasm.blend_pool_v2],
   ["the crash of IBM, the pool with the pause", pause.scene.careful, "", deployment.wasm.blend_pool_v2],
@@ -108,6 +111,7 @@ console.log(`        ${built} of ${running.length} compared with the files in th
 console.log("\nWhat both pools answered to the same request");
 const ASKED = {
   "count-first": { struck: "$20,000 more, on 8 shares at the old price", retried: "the same again, at the right price", lent: "$500 more" },
+  "price-first": { struck: "sell the loan, on 1 share at the new price", retried: "sell it again, at the right price", lent: "$500 more" },
   crash: { struck: "sell the loan, with IBM 22% lower", retried: "sell it again, days later" },
 } as Record<string, Record<string, string>>;
 for (const { story, step, hash, outcome } of asked) {

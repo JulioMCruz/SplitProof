@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crashDay } from "./crash-day.ts";
+import { EARLY_STEPS, WORTH, atRisk, cardEarly, earlyAsTold, linesEarly, reachedEarly, sentenceEarly } from "./home-early.ts";
 import {
   FELL,
   IBM,
@@ -25,7 +26,7 @@ import {
   sentenceSplit,
   splitAsTold,
 } from "./home-split.ts";
-import { heldUp } from "./results.ts";
+import { asLeft, heldUp, sameLoan, type Left } from "./results.ts";
 import recorded from "./fund-recorded.json" with { type: "json" };
 import { CASES, DAY, LENT, LOAN, SALE, WAYS, type Case, type Receipt } from "./fund.ts";
 import {
@@ -248,6 +249,40 @@ test("a split goes through its steps, and only the pool that multiplies ends sho
   assert.deepEqual([NEXT.split?.story, NEXT.pause?.story, NEXT.dividend], ["pause", "dividend", undefined]);
 });
 
+test("when the price of a share changes first, only the pool that multiplies sells a healthy loan", () => {
+  const run = splits.runs["price-first"] as SplitRun;
+  const { frames } = run;
+  assert.ok(earlyAsTold(frames));
+  assert.deepEqual([...new Set(frames.map((_, at) => reachedEarly(frames.slice(0, at + 1))))], [null, ...EARLY_STEPS]);
+  const at = (side: "plain" | "vault") => EARLY_STEPS.map((step) => cardEarly(side, step, frames).number);
+  assert.deepEqual(at("plain"), ["$7,552", "$899", "For sale", "Still for sale", "$3,193"]);
+  assert.deepEqual(at("vault"), ["$7,552", "No price", "Refused", "Open again", "$0"]);
+  assert.match(sentenceEarly("compare", frames), /with \$3,193 of the borrower's/);
+  // The numbers are those that the pools gave, and those of the other page.
+  const saw = frames.find(({ step }) => step === "changed")!;
+  assert.deepEqual([saw.careful.value!.toFixed(2), saw.guarded.value], [WORTH.seen.toFixed(2), null]);
+  const { amount } = ending("careful", frames.at(-1)!, run);
+  assert.equal(amount, `$${count(atRisk("plain", frames), 0)}`);
+  assert.equal(atRisk("vault", frames), 0);
+  assert.ok(words.includes("$7,193 of stock looks like $899. A healthy loan goes up for sale."));
+  // Every transaction of the run is in its table, and each answer is what the pool said.
+  const table = linesEarly(frames);
+  const shown = new Set(table.flatMap(({ plain, vault }) => [...plain, ...vault].map(({ hash }) => hash)));
+  assert.deepEqual([...shown].sort(), frames.map(({ hash }) => hash).sort());
+  const expected = {
+    "no-price": /no price/,
+    "went-through": /Auction started|Lent/,
+    "in-liquidation": /[Ff]or sale/,
+    "healthy-loan": /healthy/,
+  };
+  for (const [side, pool] of [["plain", "careful"], ["vault", "guarded"]] as const) {
+    for (const { hash, outcome } of frames.filter((one) => one.outcome)) {
+      const cell = table.flatMap((line) => line[side]).find((one) => one.hash === hash)!;
+      assert.match(cell.name!, expected[outcome![pool] as keyof typeof expected]);
+    }
+  }
+});
+
 test("a stock that really falls 22% freezes the pool with a pause, and not the one with SplitProof", () => {
   const run = splits.runs.crash as SplitRun;
   const { frames } = run;
@@ -279,6 +314,32 @@ test("a loan is stuck only while its pool has no price and no sale has begun", (
   assert.equal(heldUp({ ...loan, price: 226.37, inLiquidation: false }), 0);
   // A day after the recorded run its price is too old, and the sale goes on.
   assert.equal(heldUp({ ...loan, price: null, inLiquidation: true }), 0);
+});
+
+test("a loan that is still open matches only with what the run left, and no more than its interest", () => {
+  assert.ok(sameLoan(24_000, 24_000, 0) && sameLoan(24_003.71, 24_000, 1.6));
+  // Another loan, a smaller one, or more than 10% a year.
+  assert.ok(!sameLoan(24_500, 24_000, 1.6) && !sameLoan(23_999, 24_000, 1.6) && !sameLoan(24_020, 24_000, 1.6));
+
+  const { frames } = splits.runs["count-first"] as SplitRun;
+  const since = Date.parse(splits.date);
+  const left: Left = { by: "", since, frames };
+  const loan = (debt: number, more = {}) => ({ price: null, collateral: 10, debt, inLiquidation: false, ...more });
+  const now = (careful: object, guarded: object) =>
+    ({ now: since / 1_000 + 86_400, sharesPerToken: 8, sharePrice: 89.91, careful, guarded }) as Parameters<typeof asLeft>[2];
+  const same = now(loan(24_003.7), loan(4_500.1));
+  assert.deepEqual(asLeft("split", "plain", same, left), { right: true, found: "$16,810.90" });
+  assert.deepEqual(asLeft("split", "vault", same, left), { right: true, found: "$0.00" });
+  // More was lent, a token left, or the pool with SplitProof lent on stock that is not there.
+  assert.equal(asLeft("split", "plain", now(loan(30_000), loan(4_500)), left).right, false);
+  assert.equal(asLeft("split", "plain", now(loan(24_003.7, { collateral: 9 }), loan(4_500)), left).right, false);
+  assert.equal(asLeft("split", "vault", now(loan(24_003.7), loan(24_500)), left).right, false);
+
+  const early: Left = { ...left, frames: (splits.runs["price-first"] as SplitRun).frames };
+  const sold = now(loan(4_000.1, { inLiquidation: true }), loan(4_500.1));
+  assert.deepEqual(asLeft("early", "plain", sold, early), { right: true, found: "For sale" });
+  assert.deepEqual(asLeft("early", "vault", sold, early), { right: true, found: "Not for sale" });
+  assert.equal(asLeft("early", "vault", now(loan(4_000.1), loan(4_500.1, { inLiquidation: true })), early).right, false);
 });
 
 test("what the main network says is on the page as it was, and then as it is", () => {
@@ -377,7 +438,7 @@ test("both pages have the switch, and the dark theme changes every color that is
 
 test("a check says how many results match, and which ones have no answer", () => {
   const [yes, no] = [{ right: true, found: "1" }, { right: false, found: "2" }];
-  assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now. Two loans are still open, and grow with their interest.");
+  assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now. The loans that are still open grow with their interest.");
   assert.equal(checked([yes, no]), "1 of 2 match. The others changed since the run was recorded.");
   assert.equal(checked([yes, null]), "1 of 2 match. Stellar did not answer for 1.");
 });

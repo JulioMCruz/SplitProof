@@ -1,21 +1,24 @@
 // What the home page shows and says. No page here, so the tests can read it too.
 
 import type { Case, DayStep, Landed, Offer, Receipt, Row, Side, Way } from "./fund.ts";
+import { DOING_EARLY, EARLY_STEPS } from "./home-early.ts";
 import { DOING_PAUSE, FELL, PAUSE_STEPS } from "./home-pause.ts";
 import { DOING_SPLIT, SPLIT_STEPS } from "./home-split.ts";
 import type { Night } from "./night.ts";
 import type { Answer, Status } from "./stage.ts";
 
-/** What the loans at the top go through: a split, a stock that crashes, a large dividend, a fund that crashes, or
- * one night of small dividends. The last two show up once somebody asks for them. */
-export type Story = "split" | "pause" | "dividend" | "crash" | "night";
-export const STORIES: readonly Story[] = ["split", "pause", "dividend", "crash", "night"];
-/** The two with a stock, in two pools. */
-export type StockStory = Extract<Story, "split" | "pause">;
-export const isStock = (story: Story): story is StockStory => story === "split" || story === "pause";
+/** What the loans at the top go through: a split where the share count changes first, one where the price does, a
+ * stock that crashes, a large dividend, a fund that crashes, or one night of small dividends. The second one and
+ * the last two show up once somebody asks for them. */
+export type Story = "split" | "early" | "pause" | "dividend" | "crash" | "night";
+export const STORIES: readonly Story[] = ["split", "early", "pause", "dividend", "crash", "night"];
+/** The three with a stock, in two pools. */
+export type StockStory = Extract<Story, "split" | "early" | "pause">;
+export const isStock = (story: Story): story is StockStory => story === "split" || story === "early" || story === "pause";
 /** What the pool without SplitProof goes by. All of them run Blend's own contract. */
 export const WITHOUT: Record<Story, string> = {
   split: "Latest price × shares",
+  early: "Latest price × shares",
   pause: "With a 20% pause",
   dividend: "Blend alone",
   crash: "Blend alone",
@@ -26,6 +29,7 @@ export const STEPS = {
   dividend: ["borrow", "fall", "sell", "dividend", "compare"],
   crash: ["borrow", "fall", "sell", "compare"],
   split: SPLIT_STEPS,
+  early: EARLY_STEPS,
   pause: PAUSE_STEPS,
   night: ["borrow", "dividend", "payback", "compare"],
 } as const;
@@ -218,7 +222,7 @@ export type Card = {
   /** The number is what an account has at the end. */
   final: boolean;
   /** With a stock, what it is worth and the loan on it, in dollars, and how much one square of the drawing is. */
-  cover?: { stock: number; loan: number; square: number };
+  cover?: { stock: number; loan: number; square: number; name?: string; forSale?: boolean };
 };
 
 /** The two days when a share of the fund falls. */
@@ -335,10 +339,12 @@ export const YOURS: Partial<Record<Story, { say: string; button: string }>> = {
   crash: FALLEN,
   pause: { say: `You are the liquidator. IBM just fell ${FELL}%, and there was no split.`, button: "Sell both loans" },
   split: { say: "Your turn. For now, a token counts as 8 shares at the old price.", button: "Ask for $20,000 more" },
+  early: { say: "You are the liquidator. For now, a token counts as one share at the new price.", button: "Sell both loans" },
 };
 /** The button that starts a run, before the visitor's first one. */
 export const START: Record<Story, string> = {
   split: "Try the $20,000 loan",
+  early: "Try to sell the loan",
   pause: "Try to sell the loan",
   dividend: "Try to sell the loan",
   crash: "Try to sell the loan",
@@ -347,11 +353,12 @@ export const START: Record<Story, string> = {
 /** The other two tests, for whoever has just done one. */
 export const NEXT: Partial<Record<Story, { story: Story; button: string }>> = {
   split: { story: "pause", button: "Now try a real crash" },
+  early: { story: "pause", button: "Now try a real crash" },
   pause: { story: "dividend", button: "Now try a dividend" },
 };
 /** What the page says while the next step of a run is on its way. */
 export const doing = (story: Story, next: Step): string =>
-  (({ night: DOING, split: DOING_SPLIT, pause: DOING_PAUSE, dividend: DOING_DAY, crash: DOING_DAY })[story] as Partial<Record<Step, string>>)[next]!;
+  (({ night: DOING, split: DOING_SPLIT, early: DOING_EARLY, pause: DOING_PAUSE, dividend: DOING_DAY, crash: DOING_DAY })[story] as Partial<Record<Step, string>>)[next]!;
 
 /** The rows of the receipts of a day with a fall: what each one is, and the names that go in it. */
 const ROWS_DAY: readonly [title: string, names: readonly string[]][] = [
@@ -411,8 +418,9 @@ export const NOTE: Record<Story, string> = {
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
   crash:
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
-  split: "Every transaction is for both pools. Both run Blend's own contract, and one reads the latest price times the latest share count.",
-  pause: "Every transaction is for both pools. Both run Blend's own contract, and one reads a price that stops after a jump of 20%.",
+  split: "Both pools answer in the same transaction. Both run Blend's own contract, and one reads the latest price times the latest share count.",
+  early: "Both pools answer in the same transaction. Both run Blend's own contract, and one reads the latest price times the latest share count.",
+  pause: "Both pools answer in the same transaction. Both run Blend's own contract, and one reads a price that stops after a jump of 20%.",
   night: "The fund approves everybody in one transaction, and pays both loans in another.",
 };
 
@@ -465,6 +473,8 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">
 export const RESULTS = {
   "split-plain": "$16,807, plus interest",
   "split-vault": "$0.00",
+  "early-plain": "For sale",
+  "early-vault": "Not for sale",
   "pause-plain": "$1,900, plus interest",
   "pause-vault": "$0.00",
   "ends-plain": "$11,306.73",
@@ -478,8 +488,8 @@ export const RESULTS = {
   "sale-vault": "Nothing for sale",
   "crash-plain": "$10,700.04",
   "crash-vault": "$10,700.04",
-  "code-plain": "6 of 6",
-  "code-vault": "6 of 6",
+  "code-plain": "7 of 7",
+  "code-vault": "7 of 7",
 } as const;
 export type Result = keyof typeof RESULTS;
 export type Found = { right: boolean; found: string };
@@ -491,7 +501,7 @@ export function checked(found: readonly (Found | null)[]): string {
   const all = found.length;
   if (silent) return `${right} of ${all} match. Stellar did not answer for ${silent}.`;
   if (right < all) return `${right} of ${all} match. The others changed since the run was recorded.`;
-  return `All ${all} match what Stellar has right now. Two loans are still open, and grow with their interest.`;
+  return `All ${all} match what Stellar has right now. The loans that are still open grow with their interest.`;
 }
 
 /** A loan as a percentage of its shares, a real fall on the day of a dividend, and the dollars of debt that

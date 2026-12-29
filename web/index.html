@@ -71,6 +71,7 @@
           <fieldset class="switch" id="stories">
             <legend>Why the share fell</legend>
             <label><input type="radio" name="story" value="split" autocomplete="off" checked />It split, 8&nbsp;for&nbsp;1</label>
+            <label hidden><input type="radio" name="story" value="early" autocomplete="off" />It split, price first</label>
             <label><input type="radio" name="story" value="pause" autocomplete="off" />It really crashed</label>
             <label><input type="radio" name="story" value="dividend" autocomplete="off" />It paid a dividend</label>
             <label hidden><input type="radio" name="story" value="crash" autocomplete="off" />A fund crashed</label>
@@ -81,7 +82,7 @@
           <button id="go" type="button"><span id="go-text">Try the $20,000 loan</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
           <div class="says">
             <p id="say" role="status" aria-live="polite">The same $20,000 request, on the same stock. The pool that lends it ends $16,807 short.</p>
-            <p class="origin"><span id="origin" role="status" aria-live="polite"></span> <button class="text" id="again" type="button"><span>Watch it again</span></button> <button class="text" id="whole" type="button" hidden><span>Run the whole day, about 20 minutes</span></button></p>
+            <p class="origin"><span id="origin" role="status" aria-live="polite"></span> <button class="text" id="again" type="button"><span>Watch it again</span></button> <button class="text" id="whole" type="button" hidden><span>Run the whole day, about 20 minutes</span></button> <button class="text" id="early" type="button" data-show="early"><span>What if the price changes first?</span></button></p>
           </div>
           <ol id="steps">
             <li>Borrow</li>
@@ -110,10 +111,10 @@
                   </div>
                 </div>
                 <div class="cover">
-                  <p>Stock <b data-worth="stock">$7,193</b></p>
-                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="10" fill="url(#icon-ink)" /></svg>
+                  <p><span data-worth="name">Stock</span> <b data-worth="stock">$7,193</b></p>
+                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="8" fill="url(#icon-ink)" /></svg>
                   <p>Loan <b data-worth="loan">$24,000</b></p>
-                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="68" height="10" fill="url(#icon-ink)" /></svg>
+                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="118" height="8" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="118" height="8" fill="url(#icon-gone)" /><rect data-cover="covered" width="68" height="8" fill="url(#icon-ink)" /></svg>
                 </div>
               </div>
               <p class="why" data-field="why">It sees 8 shares at the old price, $60,413, and lends on that</p>
@@ -152,10 +153,10 @@
                   <svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg>
                 </div>
                 <div class="cover">
-                  <p>Stock <b data-worth="stock">$7,193</b></p>
-                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="10" fill="url(#icon-ink)" /></svg>
+                  <p><span data-worth="name">Stock</span> <b data-worth="stock">$7,193</b></p>
+                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="8" fill="url(#icon-ink)" /></svg>
                   <p>Loan <b data-worth="loan">$4,000</b></p>
-                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="38" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="0" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="38" height="10" fill="url(#icon-ink)" /></svg>
+                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="38" height="8" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="0" height="8" fill="url(#icon-gone)" /><rect data-cover="covered" width="38" height="8" fill="url(#icon-ink)" /></svg>
                 </div>
               </div>
               <p class="why" data-field="why">No price until both numbers have changed, so nothing is lent</p>
@@ -186,7 +187,7 @@
       </dl>
 
       <div class="check-run">
-        <button class="line" data-check type="button">Check all 17 results</button>
+        <button class="line" data-check type="button">Check all 19 results</button>
         <p data-check-say role="status" aria-live="polite">The results of the recorded runs, read again from Stellar testnet.</p>
         <a href="#check">See each one</a>
       </div>
@@ -224,6 +225,12 @@
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −88.09%</td>
               <td data-side="Latest price × shares">The pool ends $16,807 short.</td>
               <td data-side="With SplitProof">$0 short.</td>
+            </tr>
+            <tr data-case="early">
+              <th scope="row"><button class="text" type="button" data-show="early"><span>The same split, and the price changes first</span></button></th>
+              <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −88.09%</td>
+              <td data-side="Latest price × shares">$7,193 of stock looks like $899. A healthy loan goes up for sale.</td>
+              <td data-side="With SplitProof">The loan is as safe as before.</td>
             </tr>
             <tr data-case="pause">
               <th scope="row"><button class="text" type="button" data-show="pause"><span>A stock really crashes</span></button></th>
@@ -537,8 +544,8 @@ make pool</code></pre>
           and compares. It needs no wallet and signs nothing.
         </p>
         <div class="check-run">
-          <button class="solid" data-check type="button">Check all 17 results</button>
-          <p data-check-say role="status" aria-live="polite">17 results to compare.</p>
+          <button class="solid" data-check type="button">Check all 19 results</button>
+          <p data-check-say role="status" aria-live="polite">19 results to compare.</p>
         </div>
         <table class="results">
           <thead>
@@ -549,6 +556,11 @@ make pool</code></pre>
               <th scope="row">A stock splits 8 for 1. Dollars missing in the pool</th>
               <td class="other" data-side="Latest price × shares" data-result="split-plain">$16,807, plus interest <small></small></td>
               <td data-side="With SplitProof" data-result="split-vault">$0.00 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">The same split, and the price changes first. The healthy loan</th>
+              <td class="other" data-side="Latest price × shares" data-result="early-plain">For sale <small></small></td>
+              <td data-side="With SplitProof" data-result="early-vault">Not for sale <small></small></td>
             </tr>
             <tr>
               <th scope="row">A stock really falls 22%. Dollars of the loan that nobody can liquidate</th>
@@ -586,13 +598,13 @@ make pool</code></pre>
             </tr>
             <tr>
               <th scope="row">Pools that run Blend's own v2.1 contract</th>
-              <td data-side="Blend alone" data-result="code-plain">6 of 6 <small></small></td>
-              <td data-side="With SplitProof" data-result="code-vault">6 of 6 <small></small></td>
+              <td data-side="Blend alone" data-result="code-plain">7 of 7 <small></small></td>
+              <td data-side="With SplitProof" data-result="code-vault">7 of 7 <small></small></td>
             </tr>
           </tbody>
         </table>
         <p class="small">
-          The first two loans are still open, so what they owe grows a little every day with its interest.
+          The loans of the stocks are still open, so what they owe grows a little every day with its interest.
           <code>npm run verify</code> checks this and more from a terminal.
         </p>
       </section>

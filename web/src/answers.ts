@@ -1,4 +1,4 @@
-// What both pools answered in the recorded split and in the recorded crash. Stellar's history keeps a hash of
+// What both pools answered in the two recorded splits and in the recorded crash. Stellar's history keeps a hash of
 // what each call returned, so an answer saved here can be compared with it at any time.
 //
 // `node src/answers.ts` saves them, up to a week after a recording. Later, testnet has only the hashes.
@@ -11,7 +11,7 @@ import type { Frame } from "./run.ts";
 import { answer, patiently, server, type Outcome } from "./stage.ts";
 
 /** The steps that ask both pools for something. */
-export const asked = (["count-first", "crash"] as const).flatMap((story) =>
+export const asked = (["count-first", "price-first", "crash"] as const).flatMap((story) =>
   (splits.runs[story].frames as Frame[]).flatMap(({ step, hash, outcome }) => (outcome ? [{ story, step, hash, outcome }] : [])),
 );
 

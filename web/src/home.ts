@@ -2,6 +2,7 @@ import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import type { Contracts, Offer, Receipt, Way } from "./fund.ts";
 import fundRecorded from "./fund-recorded.json";
+import { cardEarly, earlyAsTold, linesEarly, reachedEarly, sentenceEarly, type EarlyStep } from "./home-early.ts";
 import { cardPause, linesPause, pauseAsTold, reachedPause, sentencePause, type PauseStep } from "./home-pause.ts";
 import { cardSplit, linesSplit, opensOn, reachedSplit, sentenceSplit, splitAsTold, type SplitStep } from "./home-split.ts";
 import {
@@ -82,11 +83,13 @@ const falls: Record<FallStory, Fall> = { ...recorded.whole };
 let night: Run = recorded;
 const stocks: Record<StockStory, { date: string; frames: Frame[] }> = {
   split: { date: splits.date, frames: splits.runs["count-first"].frames as Frame[] },
+  early: { date: splits.date, frames: splits.runs["price-first"].frames as Frame[] },
   pause: { date: splits.date, frames: splits.runs.crash.frames as Frame[] },
 };
-/** What a stock goes through in each of the two: its name on testnet, and the page's words for it. */
+/** What a stock goes through in each of the three: its name on testnet, and the page's words for it. */
 const STOCK = {
   split: { play: "count-first", reached: reachedSplit, told: splitAsTold },
+  early: { play: "price-first", reached: reachedEarly, told: earlyAsTold },
   pause: { play: "crash", reached: reachedPause, told: pauseAsTold },
 } as const;
 /** One of the stories at the top. All of them can run at the same time. */
@@ -113,6 +116,7 @@ const plays: Record<Story, Play> = {
   dividend: opening(recorded.whole.dividend.contracts),
   crash: opening(recorded.whole.crash.contracts),
   split: { ...opening(), step: "ask" },
+  early: { ...opening(), step: "sell" },
   pause: opening(),
   night: opening(recorded.contracts),
 };
@@ -160,7 +164,8 @@ function cardOf(way: Way): Card | null {
     if (way === "solo") return null;
     if (story === "night") return cardNight(way, step, night);
     const { frames } = stocks[story];
-    return story === "split" ? cardSplit(way, step as SplitStep, frames) : cardPause(way, step as PauseStep, frames);
+    if (story === "split") return cardSplit(way, step as SplitStep, frames);
+    return story === "early" ? cardEarly(way, step as EarlyStep, frames) : cardPause(way, step as PauseStep, frames);
   }
   const still = live && (step === "compare" || offers[way]) ? { offer: offers[way], recorded: recorded.whole[story] } : undefined;
   return card(way, step, story, falls[story], still);
@@ -197,6 +202,7 @@ function render(moved = false) {
   $<HTMLButtonElement>("go").disabled = Boolean(busy) && !yours;
   $("again").hidden = Boolean(busy || failed);
   $("whole").hidden = Boolean(busy) || story !== "dividend";
+  $("early").hidden = Boolean(busy) || story !== "split";
   for (const [index, bar] of ([...$("steps").children] as HTMLElement[]).entries()) {
     bar.hidden = index >= steps.length;
     if (index === at) bar.setAttribute("aria-current", "step");
@@ -219,6 +225,7 @@ function told(story: Story, step: Step | null): string {
     if (step === "ask" && !live && !busy) return opensOn(stocks.split.frames);
     return sentenceSplit(step as SplitStep, stocks.split.frames);
   }
+  if (story === "early") return sentenceEarly(step as EarlyStep, stocks.early.frames);
   if (story === "pause") return sentencePause(step as PauseStep, stocks.pause.frames);
   return sentenceDay(story, step, falls[story]);
 }
@@ -231,7 +238,7 @@ function nextStory() {
 }
 
 /** With a stock, how much of the loan it covers. */
-function renderCover(way: Way, { stock, loan, square }: NonNullable<Card["cover"]>) {
+function renderCover(way: Way, { stock, loan, square, name = "Stock", forSale }: NonNullable<Card["cover"]>) {
   const squares = (amount: number) => Math.round((2 * amount) / square) / 2;
   const [all, covered] = [squares(loan), squares(Math.min(loan, stock))];
   const size = { stock: squares(stock), loan: Math.min(all, 12), rest: Math.max(0, all - 12), covered };
@@ -239,19 +246,21 @@ function renderCover(way: Way, { stock, loan, square }: NonNullable<Card["cover"
     // Without the gap after the last square.
     inside(way, `[data-cover=${name}]`).setAttribute("width", String(Math.max(0, 10 * many - (many % 1 ? 0 : 2))));
   }
+  inside(way, "[data-cover=stock]").setAttribute("fill", `url(#icon-${forSale ? "gone" : "ink"})`);
+  setText(inside(way, "[data-worth=name]"), name);
   setText(inside(way, "[data-worth=stock]"), `$${Math.round(stock).toLocaleString("en-US")}`);
   setText(inside(way, "[data-worth=loan]"), `$${Math.round(loan).toLocaleString("en-US")}`);
 }
 
 /** The step where both pools of a stock answer the same request, in one transaction. */
-const ANSWERED: Record<StockStory, Step> = { split: "ask", pause: "sell" };
+const ANSWERED: Record<StockStory, Step> = { split: "ask", early: "sell", pause: "sell" };
 const answered = (story: Story) => isStock(story) && plays[story].step === ANSWERED[story];
 
 /** Where to see what is behind a final number: the account, or with a stock the last answer of the pool. */
 function proof(way: Way): string | undefined {
   const { story } = state;
   if (isStock(story)) {
-    const last = story === "split" && way === "vault" && !answered(story) ? "lent" : "struck";
+    const last = story !== "pause" && way === "vault" && !answered(story) ? "lent" : "struck";
     const hash = stocks[story].frames.find(({ step }) => step === last)?.hash;
     return hash && `${EXPLORER}/testnet/tx/${hash}`;
   }
@@ -542,6 +551,7 @@ function renderReceipts() {
 function linesOf(story: Story): Line[] {
   if (story === "night") return lines(night);
   if (story === "split") return linesSplit(stocks.split.frames);
+  if (story === "early") return linesEarly(stocks.early.frames);
   return story === "pause" ? linesPause(stocks.pause.frames) : linesDay(falls[story]);
 }
 
