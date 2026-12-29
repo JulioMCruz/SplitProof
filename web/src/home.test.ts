@@ -35,6 +35,8 @@ import {
   splitReceipts,
   viewDay,
   viewNight,
+  viewSolo,
+  type Found,
   type Large,
   type Run,
   todayFrom,
@@ -45,12 +47,14 @@ import { lends } from "./pool.ts";
 import splits from "./recorded.json" with { type: "json" };
 import type { Run as SplitRun } from "./run.ts";
 import { AFTER, BEFORE, type Pool } from "./stage.ts";
+import { vaultAlone } from "./vault-alone.ts";
 import { ending, said } from "./words.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const words = html.replace(/\s+/g, " ");
 const run = recorded as unknown as Run;
 const large = recorded.whole as unknown as Large;
+const solo = vaultAlone();
 const cases = recorded.cases as Record<Case, Receipt[]>;
 
 test("the page opens on a run recorded on testnet, with a receipt in every cell", () => {
@@ -71,6 +75,9 @@ test("the page shows the same numbers before its code runs", () => {
     assert.ok(html.includes(`data-field="number">${number}<`), number);
     assert.ok(html.includes(`data-field="unit">${unit}<`), unit);
   }
+  const alone = viewSolo("compare", false, solo, large);
+  assert.ok(alone.paid && alone.sold && html.includes('class="loan paid sold" id="solo"'));
+  for (const field of ["number", "unit", "why"] as const) assert.ok(html.includes(`data-field="${field}">${alone[field]}<`), alone[field]);
   assert.ok(html.includes(`${more}</mark>`));
   assert.ok(html.includes(`>${say}</p>`));
   assert.ok(paid && sold && html.includes('class="loan paid sold" id="plain"'));
@@ -95,6 +102,28 @@ test("the crash on the day of a dividend is on the page and in docs/RECEIPTS.md"
   for (const name of ["Fall", "New price", "Liquidation", "Lender"]) assert.ok(words.includes(hash(name)), name);
   assert.ok(words.includes(`$${count(ending.lender)}`));
   assert.deepEqual(waited, ["closing", "value-moved"]);
+});
+
+test("the vault alone ends between the other two, and its receipts are in docs/RECEIPTS.md", () => {
+  const list = readFileSync(new URL("../../docs/RECEIPTS.md", import.meta.url), "utf8");
+  for (const { hash, name } of solo.receipts) assert.ok(list.includes(hash), name);
+  for (const one of ["vault", "oracle", "pool"] as const) assert.ok(list.includes(solo.contracts[one]), one);
+  assert.ok(large.ends.plain! < solo.ends && solo.ends < large.ends.vault!);
+  // The same loan and the same sale as in Blend alone.
+  assert.equal(count(solo.sale), count(large.sale));
+  assert.equal(count(solo.paid), count(large.paid));
+});
+
+test("while a run is live, the vault alone keeps its recorded end and says so", () => {
+  for (const step of [null, ...STEPS.large]) {
+    const { number, unit, why, paid, sold } = viewSolo(step, true, solo, large);
+    assert.equal(number, `$${count(solo.ends)}`);
+    assert.ok(/recorded/.test(unit) && /^Not part of your run/.test(why) && paid && sold);
+  }
+  assert.deepEqual(
+    [null, ...STEPS.large].map((step) => viewSolo(step, false, solo, large).number),
+    [large.came, large.came, solo.sale, solo.kept, solo.ends].map((one, at) => `${[2, 3].includes(at) ? "" : "$"}${count(one)}`),
+  );
 });
 
 test("docs/RECEIPTS.md links the same runs", () => {
@@ -203,10 +232,11 @@ test("a check says how many results match, and which ones have no answer", () =>
   assert.equal(checked([yes, null]), "1 of 2 match. Stellar did not answer for 1.");
 });
 
-test("the two final balances say whether they still match", () => {
-  const [plain, vault] = [{ right: true, found: "$1.00" }, { right: true, found: "$2.00" }];
-  assert.equal(balances({ plain, vault }), "On Stellar now: $1.00 and $2.00. Both match.");
-  assert.match(balances({ plain, vault: { ...vault, right: false } }), /changed since/);
+test("the final balances say whether they still match", () => {
+  const [one, two, three] = ["$1.00", "$2.00", "$3.00"].map((found) => ({ right: true, found })) as [Found, Found, Found];
+  assert.equal(balances([one, two]), "The recorded accounts have $1.00 and $2.00 on Stellar now. They match.");
+  assert.equal(balances([one, two, three]), "The recorded accounts have $1.00, $2.00 and $3.00 on Stellar now. They match.");
+  assert.match(balances([one, { ...two, right: false }]), /changed since/);
 });
 
 test("the page gives what the lists of real dividends add up to", () => {
@@ -258,9 +288,7 @@ test("a live day of the large dividend goes through the same steps, and stops at
     live = goOn(live, { receipt });
     seen.add(reachedDay(live));
   }
-  live = { ...live, ends: { vault: large.ends.vault! } };
-  seen.add(reachedDay(live));
-  assert.deepEqual([...seen], [null, ...STEPS.large]);
+  assert.deepEqual([...seen], [null, "borrow", "fall", "dividend"]);
   assert.equal(viewDay("compare", live).more, "");
   assert.match(viewDay("compare", live).tally("plain").unit, /still up for sale/);
 });

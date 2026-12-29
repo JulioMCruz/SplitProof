@@ -34,6 +34,7 @@ import {
   tokenWords,
   viewDay,
   viewNight,
+  viewSolo,
   whyDay,
   type Found,
   type Large,
@@ -47,6 +48,7 @@ import {
 } from "./home-words.ts";
 import { lastNight, type Night } from "./night.ts";
 import splits from "./recorded.json";
+import solo from "./vault-alone-recorded.json";
 import type { Answer } from "./stage.ts";
 
 const EXPLORER = "https://stellar.expert/explorer";
@@ -60,7 +62,12 @@ const SLOW = 25_000;
 const recorded = fundRecorded as unknown as Run &
   typeof fundRecorded & { alone: { receipts: Receipt[] }; cases: Record<Case, Receipt[]>; whole: Large & { contracts: Contracts } };
 const recordedOn = (date: string) => `Recorded on Stellar testnet on ${day(date)}.`;
+/** The same when the two sides are from different days. */
+const recordedApart = (vault: string, plain: string) =>
+  `Recorded on Stellar testnet: with SplitProof on ${day(vault, false)}, and Blend alone on ${day(plain)}.`;
 const SIDES: readonly Side[] = ["plain", "vault"];
+/** The three loans at the top. The one with the vault alone is always the recorded one. */
+type Loan = Side | "solo";
 /** The code that talks to testnet is large, so it comes after the page is on screen. */
 const fund = () => import("./fund.ts");
 
@@ -80,7 +87,7 @@ type Play = {
   busy: "" | "live" | "replay";
   slow: boolean;
   failed: string;
-  /** What Stellar says about the two accounts of the recorded run. */
+  /** What Stellar says about the accounts of the recorded run. */
   ends: string;
 };
 const opening = (): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", ends: "" });
@@ -93,10 +100,10 @@ const bothSides = (list: readonly Receipt[], one: Exclude<Shown, "split">): Day[
   plain: named(list, "plain", ANSWERS[one].plain),
   vault: named(list, "vault", ANSWERS[one].vault),
 });
-const recordedDay = (one: Shown, receipts: Day["receipts"], date = recorded.date): Day => ({
+const recordedDay = (one: Shown, receipts: Day["receipts"], date = recorded.date, plain = date): Day => ({
   receipts,
   say: CASE[one],
-  from: recordedOn(date),
+  from: plain === date ? recordedOn(date) : recordedApart(date, plain),
   button: one === "crash" ? "Run the first minute on testnet" : "Run it on testnet",
   busy: false,
 });
@@ -107,6 +114,7 @@ const days: Record<Shown, Day> = {
     "crash",
     { plain: named(alone.receipts, "plain", ["went-through"]), vault: named(liquidation.receipts, "vault", ANSWERS.crash.vault) },
     liquidation.date,
+    alone.date,
   ),
   mismatch: recordedDay("mismatch", bothSides(recorded.cases.mismatch, "mismatch")),
   split: recordedDay(
@@ -117,7 +125,7 @@ const days: Record<Shown, Day> = {
 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const inside = (side: Side, what: string) => $(side).querySelector<HTMLElement>(what)!;
+const inside = (side: Loan, what: string) => $(side).querySelector<HTMLElement>(what)!;
 const wait = (time: number) => new Promise((done) => setTimeout(done, time));
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -144,6 +152,13 @@ function view(story: Story): View {
   return story === "large" ? viewDay(step, runs.large) : viewNight(step, runs.night);
 }
 
+function write(side: Loan, now: { number: string; unit: string; why: string; drawing: string; paid: boolean; sold: boolean }) {
+  for (const field of ["number", "unit", "why"] as const) setText(inside(side, `[data-field=${field}]`), now[field]);
+  $(side).classList.toggle("paid", now.paid);
+  $(side).classList.toggle("sold", now.sold);
+  inside(side, ".scene").setAttribute("aria-label", now.drawing);
+}
+
 function render() {
   const { story } = state;
   const { live, step, busy, failed } = plays[story];
@@ -151,14 +166,12 @@ function render() {
   const at = step ? steps.indexOf(step) : -1;
   const { tally, drawing, say, more, paid, sold } = view(story);
   for (const side of SIDES) {
-    const { number, unit } = tally(side);
-    setText(inside(side, "[data-field=number]"), number);
-    setText(inside(side, "[data-field=unit]"), unit);
-    setText(inside(side, "[data-field=why]"), story === "large" ? whyDay(side, step, live, recorded.whole) : "");
-    $(side).classList.toggle("paid", paid);
-    $(side).classList.toggle("sold", sold && side === "plain");
-    inside(side, ".scene").setAttribute("aria-label", drawing(side));
+    const why = story === "large" ? whyDay(side, step, live, recorded.whole) : "";
+    write(side, { ...tally(side), why, drawing: drawing(side), paid, sold: sold && side === "plain" });
   }
+  write("solo", viewSolo(step, live, solo, recorded.whole));
+  $("solo").hidden = story === "night";
+  $("solo").classList.toggle("apart", live);
   setText($("more"), more);
   $("more").hidden = !more;
 
@@ -166,7 +179,6 @@ function render() {
   const doing = next && (story === "large" ? DOING_DAY : DOING)[next];
   setText($("say"), failed || (busy === "live" && doing) || say);
   setText($("origin"), origin());
-  setText($("ends-say"), plays[story].ends);
   const start = story === "large" ? "Run it on testnet" : "Pay the dividend";
   setText($("go-text"), busy === "live" ? "Working…" : failed ? "Try again" : live ? "Run it again" : start);
   $<HTMLButtonElement>("go").disabled = Boolean(busy);
@@ -182,7 +194,7 @@ function render() {
 
 /** Where the numbers on screen come from. */
 function origin(): string {
-  const { live, busy, failed, slow } = plays[state.story];
+  const { live, busy, failed, slow, ends } = plays[state.story];
   if (failed) return failed === UNEXPECTED ? "" : AGAIN;
   if (busy === "live" && slow) return TRYING;
   if (busy === "live") {
@@ -190,6 +202,7 @@ function origin(): string {
     const count = sent ? ` ${sent} receipt${sent === 1 ? "" : "s"} so far.` : "";
     return `Live on Stellar testnet.${count} It takes about a minute.`;
   }
+  if (ends) return ends;
   if (!live) return `${recordedOn(runs[state.story].date)} Your own run needs no wallet.`;
   return "Your run, on Stellar testnet.";
 }
@@ -197,11 +210,13 @@ function origin(): string {
 /** The dividend moves once: into the pool's insurance fund, or into the vault. */
 function pay() {
   if (still.matches) return;
-  for (const side of SIDES) {
+  const { live } = plays[state.story];
+  for (const side of [...SIDES, "solo"] as const) {
+    if (side === "solo" && (live || $(side).hidden)) continue;
     const strip = inside(side, ".strip");
     const above = strip.getBoundingClientRect().height + 2;
     const block = inside(side, ".block").getBoundingClientRect().top;
-    // On top of the shares, where the dividend belongs. On the right it stays there.
+    // On top of the shares, where the dividend belongs. With a vault it stays there.
     const top = side === "plain" ? block - above - strip.getBoundingClientRect().top : 0;
     const y = (to: number) => `translateY(${to}px)`;
     strip.animate(
@@ -240,13 +255,10 @@ async function replay() {
 
 /** Take both loans through the large dividend. It ends while Blend alone is still selling. */
 async function runLarge(landed: () => void) {
-  const { fundDay, endsWith } = await fund();
-  let borrower = "";
-  for await (const step of fundDay("dividend", ({ borrowers }) => (borrower = borrowers.vault!))) {
+  for await (const step of (await fund()).fundDay("dividend")) {
     runs.large = goOn(runs.large, step);
     landed();
   }
-  runs.large = { ...runs.large, ends: { vault: await endsWith(borrower) } };
   for (const side of SIDES) {
     if (runs.large.answers[side].join() !== ANSWERS.dividend[side]!.join()) return UNEXPECTED;
   }
@@ -271,7 +283,7 @@ async function run() {
   const large = story === "large";
   if (large) runs.large = freshDay(today, recorded.whole);
   else runs.night = fresh(today, recorded.deposited);
-  Object.assign(play, { busy: "live", live: true, slow: false, failed: "" });
+  Object.assign(play, { busy: "live", live: true, slow: false, failed: "", ends: "" });
   reach(story, null);
   const patience = watch(() => {
     play.slow = true;
@@ -286,8 +298,6 @@ async function run() {
     play.failed = await (large ? runLarge : runNight)(landed);
     play.busy = "";
     reach(story, "compare");
-    // The live run of the large dividend stops while Blend alone is selling, so the recorded one is checked.
-    if (large) void checkEnds(story);
   } catch (error) {
     console.warn(error);
     Object.assign(play, { busy: "", failed: FAILED });
@@ -297,20 +307,19 @@ async function run() {
   }
 }
 
-/** Read what the two borrowers of the recorded run have, right now. */
+/** Read what the borrowers of the recorded runs have, right now. */
 async function checkEnds(story: Story) {
   const say = (ends: string) => {
     plays[story].ends = ends;
-    if (state.story === story) setText($("ends-say"), ends);
+    if (state.story === story) setText($("origin"), origin());
   };
   const button = $<HTMLButtonElement>("ends");
   button.disabled = true;
-  say("Reading both accounts…");
+  say("Reading the recorded accounts…");
   try {
-    const { finalBalances } = await import("./results.ts");
-    const found = finalBalances(story, recorded);
-    const [plain, vault] = await Promise.all([found.plain, found.vault]);
-    say(balances({ plain, vault }));
+    const { finalBalances, soloBalance } = await import("./results.ts");
+    const { plain, vault } = finalBalances(story, recorded);
+    say(balances(await Promise.all(story === "large" ? [plain, soloBalance(solo), vault] : [plain, vault])));
   } catch (error) {
     console.warn(error);
     say(FAILED);
@@ -374,6 +383,7 @@ function renderReceipts() {
   const running = busy === "live";
   setText($("receipts-from"), live ? "From your run on Stellar testnet." : recordedOn(runs[story].date));
   setText($("receipts-note"), NOTE[story]);
+  $("receipts-solo").hidden = story === "night";
   const rows = story === "large" ? linesDay(runs.large) : lines(runs.night);
   const drawn = JSON.stringify([running, rows]);
   const body = $("receipts");
@@ -581,6 +591,7 @@ renderNight({
   payments: 1_021,
   hash: "2a5a62c32c8a2b3688d663199809274325fd7dcc2aa13df69c2c053efd5440d9",
 });
+$("receipts-solo").append(...solo.receipts.flatMap((one) => [" ", link(one, "with the vault alone")]));
 render();
 renderCase();
 void lastNight().then(renderNight, (error) => console.warn(error));

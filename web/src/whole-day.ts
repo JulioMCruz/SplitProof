@@ -9,6 +9,7 @@
 
 import { CAME_WITH, DAY, endsWith, wholeDay, type Contracts, type DayStep, type Offer } from "./fund.ts";
 import { save } from "./fund-record.ts";
+import { saved } from "./home-words.ts";
 import { EXPLORER } from "./stage.ts";
 
 const money = (dollars: number) => `$${dollars.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -38,7 +39,7 @@ const ends = { plain: await endsWith(plain!), vault: await endsWith(vault!) };
 console.log(`
 Each borrower came with ${money(CAME_WITH)} of shares, and owes nothing now:
   Blend alone      ${money(ends.plain)}
-  With SplitProof  ${money(ends.vault)}, which is ${money(ends.vault - ends.plain)} more`);
+  With SplitProof  ${money(ends.vault)}, which is ${money(saved({ ends }))} more`);
 if (ends.plain > 0.97 * CAME_WITH || Math.abs(ends.vault - CAME_WITH) > 5) {
   throw new Error("The run did not end as expected.");
 }

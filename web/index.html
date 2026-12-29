@@ -37,12 +37,8 @@
         </pattern>
       </defs>
       <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
-      <symbol id="icon-right" viewBox="0 0 52 10"><path d="M0 5h51M46.500 .8 51 5l-4.500 4.200" /></symbol>
       <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
       <symbol id="icon-down" viewBox="0 0 12 14"><path d="M6 0v13M1.500 8.500 6 13l4.500-4.500" /></symbol>
-      <symbol id="icon-again" viewBox="0 0 14 14"><path d="M2 2v3.500h3.500M2.300 5.300A5.300 5.300 0 1 1 1.700 7.600" /></symbol>
-      <symbol id="icon-person" viewBox="0 0 28 32"><circle cx="14" cy="9" r="7.500" /><path d="M1.500 31v-2.500a9 9 0 0 1 9-9h7a9 9 0 0 1 9 9V31" /></symbol>
-      <symbol id="icon-bank" viewBox="0 0 32 34"><path d="M2 10.500 16 2l14 8.500ZM7 15v11M13 15v11M19 15v11M25 15v11M1.500 32.500h29" /></symbol>
       <symbol id="icon-fall" viewBox="0 0 96 34"><path pathLength="1" d="M1 6h14l8 1.500 8-2 8 1 4-1.500 5 11 6 12.500 12 .5 8-1.500 8 1.500 10-1" /><circle cx="92" cy="28" r="2.5" fill="currentColor" /></symbol>
     </svg>
 
@@ -62,77 +58,29 @@
 
     <main class="wrap">
       <div class="hero">
-        <div>
-          <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
-          <p class="lead">
-            When a fund pays a large dividend, its value falls, and a Blend pool can sell the collateral
-            of a healthy loan. With SplitProof nothing is sold, and the dividend stays yours. A new pool can
-            start with tokens like <a href="#stock">SanDisk</a> and SPY.
-          </p>
-        </div>
-        <dl class="history">
-          <div>
-            <dt>0 of 85</dt>
-            <dd>splits and stock dividends since 1970 let a wrong value through. A pause at a 20% jump lets through&nbsp;5. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">The test</a></dd>
-          </div>
-          <div>
-            <dt>184 of 184</dt>
-            <dd>fund dividends since 2022 end at the right value, with nobody's permission. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/fund_days.rs" target="_blank" rel="noreferrer">The test</a></dd>
-          </div>
-        </dl>
-      </div>
-
-      <section class="demo" id="demo" aria-label="The same loan twice, with and without SplitProof">
+        <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
+        <p class="lead">
+          A vault and a price oracle for new Blend pools, so a dividend or a split does not look like a
+          crash. A pool can start with the 47 stock and fund tokens that need nobody's approval, like SPY
+          and <a href="#stock">SanDisk</a>.
+        </p>
         <fieldset class="switch" id="stories">
           <legend>Which dividend</legend>
           <label><input type="radio" name="story" value="large" autocomplete="off" checked />A large dividend</label>
           <label><input type="radio" name="story" value="night" autocomplete="off" />One night of BENJI</label>
         </fieldset>
-        <div class="loans">
-          <article class="loan paid sold" id="plain">
-            <h2>Blend alone</h2>
-            <div class="scene" role="img">
-              <div class="end"><svg><use href="#icon-person" /></svg>You</div>
-              <svg class="arrow"><use href="#icon-right" /></svg>
-              <div class="stack"><svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg></div>
-              <svg class="arrow"><use href="#icon-right" /></svg>
-              <div class="end"><svg><use href="#icon-bank" /></svg>Blend pool</div>
-              <div class="lost">
-                <svg class="down"><use href="#icon-down" /></svg>
-                <div class="fund">
-                  <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
-                  The pool's insurance fund
-                </div>
-              </div>
-            </div>
-            <p class="number" data-field="number">$11,274.56</p>
-            <p class="unit"><span data-field="unit">at the end of the day, from $11,990</span></p>
-            <p class="why" data-field="why">Some shares were sold, and the pool's insurance fund got the dividend</p>
-          </article>
-          <article class="loan paid" id="vault">
-            <h2>Blend with SplitProof</h2>
-            <div class="scene" role="img">
-              <div class="end"><svg><use href="#icon-person" /></svg>You</div>
-              <svg class="arrow"><use href="#icon-right" /></svg>
-              <div class="stack">
-                <span class="name">SplitProof vault</span>
-                <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
-                <svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /></svg>
-              </div>
-              <svg class="arrow"><use href="#icon-right" /></svg>
-              <div class="end"><svg><use href="#icon-bank" /></svg>Blend pool</div>
-            </div>
-            <p class="number" data-field="number">$11,991.49</p>
-            <p class="unit"><span data-field="unit">at the end of the day, from $11,990</span> <mark id="more">+$716.93</mark></p>
-            <p class="why" data-field="why">Nothing was sold, and the dividend came home</p>
-          </article>
-        </div>
+      </div>
+
+      <section class="demo" id="demo" aria-label="The same loan, with and without SplitProof">
         <div class="run">
           <button id="go" type="button"><span id="go-text">Run it on testnet</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
+          <div class="more">
+            <button class="text" id="ends" type="button"><span>Check the final balances</span></button>
+            <button class="text" id="again" type="button"><span>Watch it again</span></button>
+          </div>
           <div class="says">
-            <p id="say" role="status" aria-live="polite">It was a healthy loan. SplitProof leaves you $716.93 more.</p>
-            <p class="origin" id="origin"></p>
-            <p class="ends"><button class="text" id="ends" type="button"><span>Check both final balances</span></button> <span id="ends-say" role="status" aria-live="polite"></span></p>
+            <p id="say" role="status" aria-live="polite">The same healthy loan, three ways. SplitProof leaves $716.93 more than Blend alone.</p>
+            <p class="origin" id="origin" role="status" aria-live="polite"></p>
           </div>
           <ol id="steps">
             <li>Borrow</li>
@@ -140,9 +88,82 @@
             <li>Dividend</li>
             <li>Compare</li>
           </ol>
-          <button class="text" id="again" type="button"><svg aria-hidden="true"><use href="#icon-again" /></svg> <span>Watch it again</span></button>
+        </div>
+        <div class="loans">
+          <article class="loan paid sold" id="plain">
+            <div class="sum">
+              <h2>Blend alone</h2>
+              <p class="number" data-field="number">$11,274.56</p>
+              <p class="unit" data-field="unit">left, from $11,990</p>
+            </div>
+            <div class="picture" data-name="Blend alone">
+              <div class="scene" role="img">
+                <div class="stack"><svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg></div>
+                <div class="lost">
+                  <svg class="down"><use href="#icon-down" /></svg>
+                  <div class="fund">
+                    <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
+                    The pool's insurance fund
+                  </div>
+                </div>
+              </div>
+              <p class="why" data-field="why">Shares are sold, and the pool's insurance fund gets the dividend</p>
+            </div>
+          </article>
+          <article class="loan paid sold" id="solo">
+            <div class="sum">
+              <h2>With the vault alone</h2>
+              <p class="number" data-field="number">$11,538.51</p>
+              <p class="unit" data-field="unit">left, from $11,990</p>
+            </div>
+            <div class="picture" data-name="With the vault alone">
+              <div class="scene" role="img">
+                <div class="stack">
+                  <span class="name">Vault</span>
+                  <svg class="strip" viewBox="0 0 178 8"><rect width="80" height="8" fill="url(#icon-paid)" /></svg>
+                  <svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg>
+                </div>
+              </div>
+              <p class="why" data-field="why">The price does not wait for the dividend, so shares are sold too</p>
+            </div>
+          </article>
+          <article class="loan paid" id="vault">
+            <div class="sum">
+              <h2>With SplitProof</h2>
+              <p class="number" data-field="number">$11,991.49</p>
+              <p class="unit"><span data-field="unit">left, from $11,990</span> <mark id="more">+$716.93</mark></p>
+            </div>
+            <div class="picture" data-name="With SplitProof">
+              <div class="scene" role="img">
+                <div class="stack">
+                  <span class="name">Vault</span>
+                  <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
+                  <svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /></svg>
+                </div>
+              </div>
+              <p class="why" data-field="why">No price until the dividend is here, so nothing is sold</p>
+            </div>
+          </article>
         </div>
       </section>
+
+      <dl class="history">
+        <div>
+          <dt>0 of 85</dt>
+          <dd>splits, stock dividends and a spin-off let a wrong value through. A pause at a 20% jump lets through&nbsp;5. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">The test</a></dd>
+        </div>
+        <div>
+          <dt>184 of 184</dt>
+          <dd>fund dividends end at the right value, with nobody's permission. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/fund_days.rs" target="_blank" rel="noreferrer">The test</a></dd>
+        </div>
+        <div>
+          <dt class="wait">
+            <span>By hand</span> <i></i> <b>33 min 50 s</b>
+            <span>SplitProof</span> <i></i> <b>26 s</b>
+          </dt>
+          <dd>from SanDisk's split to a price again: its issuer that day, and a replay of the same trades. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#the-day-it-really-happened" target="_blank" rel="noreferrer">The test</a></dd>
+        </div>
+      </dl>
 
       <section class="part" id="stock">
         <h2>Borrow on a stock today</h2>
@@ -198,7 +219,7 @@
         <p class="small" id="today-from" role="status">Read from Stellar testnet on December 28, 2026.</p>
         <p class="small">
           The price of a share comes from PerkOS PriceFeed, a service I run that is not part of this
-          repository.
+          repository. <a href="./splits.html">See a split, step by step</a>
         </p>
       </section>
 
@@ -307,10 +328,10 @@
         <div class="who">
           <dl>
             <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
-            <div><dt>$876,911</dt><dd>was borrowed against 13 of these stocks on another network, <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/market.ts" target="_blank" rel="noreferrer">on Morpho and Robinhood Chain</a>, on December&nbsp;29</dd></div>
+            <div><dt>$876,911</dt><dd>of loans were open against 13 of these stocks on another network, <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/market.ts" target="_blank" rel="noreferrer">on Morpho and Robinhood Chain</a>, on December&nbsp;29</dd></div>
             <div><dt>~0.1%</dt><dd>of the real-world assets on Stellar backed a loan in October: <a href="https://www.redstone.finance/research/next-phase-rwa-stellar-2026/" target="_blank" rel="noreferrer">$4.2 million of $3.56 billion</a></dd></div>
             <div><dt>982 million</dt><dd>BENJI are on Stellar, in 1,418 approved accounts. No smart contract holds any</dd></div>
-            <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments, and 12 other funds paid $36,207 in 2025, on average. In a pool, the borrower gets none of it</dd></div>
+            <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments, and 12 other funds paid $36,207 in 2025, on average. In Blend alone, the borrower gets none of it</dd></div>
           </dl>
           <div>
             <p>
@@ -413,6 +434,7 @@
         <p class="small">
           <span id="receipts-from"></span> <span id="receipts-note"></span>
         </p>
+        <p class="small" id="receipts-solo">With the vault alone, recorded on December 29:</p>
       </section>
 
       <section class="part">
@@ -424,7 +446,7 @@
               Blend's own v2.1 contract runs both pools. The large dividend lends $10,000 of Circle's
               test dollars in each, and the night of BENJI lends $5,000. The large one has the fall and
               the dividend of TECHX, and the night has the rate BENJI paid on December 27, 2026:
-              0.011329949%. Every step is a transaction on Stellar testnet.
+              0.011329949%. Every step of those runs is a transaction on Stellar testnet.
             </p>
             <p>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet.rs" target="_blank" rel="noreferrer">A test</a>
@@ -443,23 +465,6 @@
             <p>Franklin Templeton has no part in this and has not been asked.</p>
           </div>
         </div>
-      </section>
-
-      <section class="part">
-        <h2>Stocks work the same way</h2>
-        <p class="lead">
-          SanDisk split 8 for 1 on November 20, 2026. The shares in a token and the price of a share
-          change at different moments, and SplitProof gives no price until both have changed.
-        </p>
-        <table class="short">
-          <tbody>
-            <tr><th scope="row">Without</th><td>The pool ends $16,807 short.</td></tr>
-            <tr><th scope="row">With SplitProof</th><td>$0 short.</td></tr>
-          </tbody>
-        </table>
-        <p class="links">
-          <a href="./splits.html">See the split, step by step</a>
-        </p>
       </section>
     </main>
 

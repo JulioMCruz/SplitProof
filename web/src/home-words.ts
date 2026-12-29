@@ -3,6 +3,7 @@
 import type { Case, DayStep, Landed, Receipt, Row, Side } from "./fund.ts";
 import type { Night } from "./night.ts";
 import type { Answer } from "./stage.ts";
+import type { VaultAlone } from "./vault-alone.ts";
 
 /** What the two loans at the top go through: a large dividend, or one night of small ones. */
 export type Story = "large" | "night";
@@ -74,6 +75,7 @@ export const day = (date: string, year = true) =>
     timeZone: "UTC",
     ...(year && { year: "numeric" }),
   });
+const onDay = (date: string) => day(date, false);
 export const short = (hash: string) => `${hash.slice(0, 4)}…${hash.slice(-4)}`;
 
 /** What the borrower keeps by using the vault. */
@@ -140,7 +142,7 @@ export type Large = {
   /** Shares that Blend alone put up for sale, and new shares that the dividend brought. */
   sale: number;
   paid: number;
-  /** In dollars. A live run stops while Blend alone is still selling, so that side has none. */
+  /** In dollars. A live run has none: it stops while Blend alone is still selling. */
   ends: Partial<Record<Side, number>>;
   receipts: Receipt[];
   /** What each pool said every time somebody tried to liquidate. */
@@ -168,12 +170,11 @@ export function goOn(day: Large, { receipt, shares, answer }: Omit<DayStep, "nam
   return next;
 }
 
-/** How far a live day is. A step counts once both loans took it. */
-export function reachedDay({ receipts, ends }: Large): Step | null {
+/** How far a live day is. A step counts once both loans took it, and the last one is the end of the run. */
+export function reachedDay({ receipts }: Large): Step | null {
   const both = (plain: string, vault = plain) =>
     receipts.some(({ name, side }) => side && name === plain) &&
     receipts.some(({ name, side }) => !side && name === vault);
-  if (ends.vault !== undefined) return "compare";
   if (both("Insurance fund", "Dividend")) return "dividend";
   if (both("Liquidation")) return "fall";
   return both("Loan") ? "borrow" : null;
@@ -182,7 +183,7 @@ export function reachedDay({ receipts, ends }: Large): Step | null {
 const dollars = (amount: number) => `$${count(amount)}`;
 const cents = (amount: number) => Math.round(amount * 100);
 /** What the borrower has more at the end by using the vault, in dollars, as the two amounts on screen subtract. */
-export const saved = ({ ends }: Large) => (cents(ends.vault!) - cents(ends.plain!)) / 100;
+export const saved = ({ ends }: Pick<Large, "ends">) => (cents(ends.vault!) - cents(ends.plain!)) / 100;
 
 /** The number under each loan at one step of the large dividend, and what it counts. */
 export function tallyDay(side: Side, step: Step | null, day: Large): { number: string; unit: string } {
@@ -194,15 +195,35 @@ export function tallyDay(side: Side, step: Step | null, day: Large): { number: s
         : { number: "0.00", unit: "shares for sale. The pool waits" };
     case "dividend":
       return plain
-        ? { number: "0.00", unit: "new shares for you. The insurance fund gets them" }
-        : { number: count(day.paid), unit: "new shares for you, in the vault" };
+        ? { number: "0.00", unit: `new shares for you, of ${count(day.paid)}` }
+        : { number: count(day.paid), unit: "new shares for you, all of them" };
     case "compare":
-      return plain && day.ends.plain === undefined
+      if (day.ends[side] !== undefined) return { number: dollars(day.ends[side]), unit: `left, from $${count(day.came, 0)}` };
+      return plain
         ? { number: count(day.sale), unit: "of your 500 shares are still up for sale" }
-        : { number: dollars(day.ends[side]!), unit: `at the end of the day, from $${count(day.came, 0)}` };
+        : { number: count(day.paid), unit: "new shares came home with your 500" };
     default:
       return { number: dollars(day.came), unit: step ? `of shares, and a loan of $${count(day.loan, 0)}` : "of shares to start with" };
   }
+}
+
+/** The same loan with the vault and the usual price. It has no live run, because its sale has to end first. */
+export type Solo = Pick<VaultAlone, "date" | "sale" | "paid" | "kept" | "ends">;
+export function viewSolo(step: Step | null, live: boolean, solo: Solo, day: Large) {
+  const sold = live || step === "fall" || step === "dividend" || step === "compare";
+  const paid = sold && step !== "fall";
+  const start = tallyDay("vault", step === "borrow" ? step : null, day);
+  let { number, unit } = start;
+  if (step === "fall") [number, unit] = [count(solo.sale), "of your 500 shares are up for sale"];
+  if (step === "dividend") [number, unit] = [count(solo.kept), `new shares for you, of ${count(solo.paid)}`];
+  if (step === "compare") [number, unit] = [dollars(solo.ends), `left, from $${count(day.came, 0)}`];
+  if (live) [number, unit] = [dollars(solo.ends), "left, in a recorded run"];
+  let why = step === "compare" ? "The price does not wait for the dividend, so shares are sold too" : "";
+  if (live) why = `Not part of your run. It was recorded on ${onDay(solo.date)}`;
+  let drawing = "Your shares are in a vault, between you and the Blend pool.";
+  if (sold) drawing += " More than half of them are for sale.";
+  if (paid) drawing += " The dividend's new shares are in there, and a part of them goes with the shares that are sold.";
+  return { number, unit, why, drawing, sold, paid: live || paid };
 }
 
 /** Why each side ended with what it has. In a live run: how the recorded day ended, because the live one stops
@@ -212,8 +233,8 @@ export function whyDay(side: Side, step: Step | null, live: boolean, recorded: L
   if (live) return `The recorded day ended at ${dollars(recorded.ends[side]!)}${plain ? "" : `, +${dollars(saved(recorded))}`}`;
   if (step !== "compare") return "";
   return plain
-    ? "Some shares were sold, and the pool's insurance fund got the dividend"
-    : "Nothing was sold, and the dividend came home";
+    ? "Shares are sold, and the pool's insurance fund gets the dividend"
+    : "No price until the dividend is here, so nothing is sold";
 }
 
 /** One sentence for the step on screen. */
@@ -227,8 +248,8 @@ export function sentenceDay(step: Step | null, day: Large): string {
       return "The dividend arrives, in new shares.";
     case "compare":
       return day.ends.plain === undefined
-        ? "Your run stops here, and Blend alone is still selling. The recorded day went on until the sale ended."
-        : `It was a healthy loan. SplitProof leaves you ${dollars(saved(day))} more.`;
+        ? "Your run stops here, and Blend alone is still selling. The recorded day went on until the sale was over."
+        : `The same healthy loan, three ways. SplitProof leaves ${dollars(saved(day))} more than Blend alone.`;
     default:
       return "The same shares go into both.";
   }
@@ -420,10 +441,11 @@ export function checked(found: readonly (Found | null)[]): string {
   return `All ${all} match what Stellar has right now.`;
 }
 
-/** The two accounts at the end of each story, read again. */
-export function balances({ plain, vault }: Record<Side, Found>): string {
-  const same = plain.right && vault.right ? "Both match." : "They changed since the run was recorded.";
-  return `On Stellar now: ${plain.found} and ${vault.found}. ${same}`;
+/** The accounts at the end of a recorded story, read again. */
+export function balances(all: readonly Found[]): string {
+  const [last, ...first] = all.map(({ found }) => found).reverse();
+  const said = all.every(({ right }) => right) ? "They match." : "They changed since the run was recorded.";
+  return `The recorded accounts have ${first.reverse().join(", ")} and ${last} on Stellar now. ${said}`;
 }
 
 /** The tokens that the page shows with their value of today. */
