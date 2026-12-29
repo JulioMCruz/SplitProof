@@ -1,4 +1,4 @@
-# Every dividend that 12 WisdomTree funds with a share class on Stellar have paid since 2022, read
+# Every dividend that 12 WisdomTree funds with a share class on Stellar have paid since 2023, read
 # from Yahoo Finance on December 28, 2026.
 # Fund, the day its value fell, value of a share the day before, value that day, dividend per share.
 EQTYX 2023-12-22 10.45 10.45 0.039

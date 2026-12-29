@@ -1,4 +1,4 @@
-//! Every dividend that 12 WisdomTree funds have paid since 2022, with the value of a share the day
+//! Every dividend that 12 WisdomTree funds have paid since 2023, with the value of a share the day
 //! before and on the day. All of them have a share class on Stellar.
 //!
 //! Each day goes through the vault and SplitProof in every order: the value falls first, the new
@@ -109,7 +109,7 @@ fn the_value_falls_first() {
     assert_eq!(amount(average), "36,206.67");
     let right = all.len() - by_hand.len();
     proof(
-        "12 funds, all 184 dividends since 2022",
+        "12 funds, all 184 dividends since 2023",
         &std::format!("${} a year to the insurance fund", amount(average)),
         &std::format!("theirs, and the right price after {right} of {}", all.len()),
     );
