@@ -3,7 +3,7 @@
 
 import { Address, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { UNIT, patiently, read, shares } from "./stage.ts";
+import { STATUS, UNIT, patiently, read, shares, type Status } from "./stage.ts";
 import list from "./stocks.json" with { type: "json" };
 
 export const REGISTRY = deployment.registry;
@@ -84,6 +84,16 @@ export const fromSplitProof = (stocks: Stock[]): Promise<(Value | null)[]> =>
     if (!answer) return null;
     return { dollars: Number(answer.price) / UNIT, time: Number(answer.timestamp) };
   });
+
+/** Why SplitProof gives no price for these. The guardian lists a stock once it has a price to check. */
+export async function whyNot(stocks: Stock[]): Promise<(Status | "unlisted")[]> {
+  if (stocks.length === 0) return [];
+  const listed = new Set(await listedStocks());
+  return inBatches(stocks, async ({ stellar }) => {
+    if (!listed.has(stellar)) return "unlisted";
+    return STATUS[await read(LIVE.oracle, "status", [new Address(stellar).toScVal()])] ?? "no-price";
+  });
+}
 
 /** https://docs.robinhood.com/chain/stock-token-apis/ */
 const PRICES = "https://api.robinhood.com/rhj/prices";

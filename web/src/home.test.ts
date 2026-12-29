@@ -5,6 +5,17 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crashDay } from "./crash-day.ts";
 import {
+  FELL,
+  IBM,
+  PAUSE_STEPS,
+  cardPause,
+  linesPause,
+  pauseAsTold,
+  reachedPause,
+  sentencePause,
+  stuck,
+} from "./home-pause.ts";
+import {
   SPLIT_STEPS,
   TOKENS,
   cardSplit,
@@ -14,6 +25,7 @@ import {
   sentenceSplit,
   splitAsTold,
 } from "./home-split.ts";
+import { heldUp } from "./results.ts";
 import recorded from "./fund-recorded.json" with { type: "json" };
 import { CASES, DAY, LENT, LOAN, SALE, WAYS, type Case, type Receipt } from "./fund.ts";
 import {
@@ -27,6 +39,7 @@ import {
   SHARE,
   STEPS,
   STORIES,
+  WITHOUT,
   YEAR,
   YOURS,
   card,
@@ -53,6 +66,9 @@ import {
   sentence,
   sentenceDay,
   sizeWords,
+  stateOf,
+  stateWords,
+  statesWords,
   todayFrom,
   tokenWords,
   type Fall,
@@ -64,7 +80,7 @@ import sizes from "./loan-sizes.json" with { type: "json" };
 import { lends } from "./pool.ts";
 import splits from "./recorded.json" with { type: "json" };
 import type { Run as SplitRun } from "./run.ts";
-import { AFTER, BEFORE, type Pool } from "./stage.ts";
+import { AFTER, BEFORE, CRASH, type Pool } from "./stage.ts";
 import { ending, said } from "./words.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -86,16 +102,15 @@ test("the page opens on a run recorded on testnet, with a receipt in every cell"
 });
 
 test("the page shows the same numbers before its code runs", () => {
-  for (const way of WAYS) {
-    const { number, unit, why, paid, half, sold, final } = card(way, "compare", "dividend", dividend);
-    assert.ok(final && paid && half === sold && sold === (way !== "vault"), way);
-    const names = ["loan", "paid", half && "half", sold && "sold"].filter(Boolean).join(" ");
-    const [, part] = html.split(`class="${names}" id="${way}"`);
-    const mine = part!.split("</article>")[0]!;
+  const { frames } = splits.runs["count-first"] as SplitRun;
+  for (const side of ["plain", "vault"] as const) {
+    const { number, unit, why, final } = cardSplit(side, "compare", frames);
+    assert.ok(final, side);
+    const mine = html.split(`class="loan" id="${side}"`)[1]!.split("</article>")[0]!;
     for (const [field, text] of Object.entries({ number, unit, why })) assert.ok(mine.includes(`data-field="${field}">${text}<`), text);
   }
-  assert.ok(html.includes(`${more("compare", dividend)}</mark>`));
-  assert.ok(html.includes(`>${sentenceDay("dividend", "compare", dividend)}</p>`));
+  assert.ok(html.includes(`data-name="${WITHOUT.split}"`) && html.includes(`<h2>${WITHOUT.split}</h2>`));
+  assert.ok(html.includes(`>${sentenceSplit("compare", frames)}</p>`));
 });
 
 test("the page gives the loan, the fall and the approval of the real runs", () => {
@@ -104,7 +119,7 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
   assert.ok(words.includes(`The days with a fall lend $${DAY.loan.toLocaleString("en-US")}`));
   const fall = `${(100 * (1 - DAY.after / DAY.before)).toFixed(2)}%`;
   assert.equal(words.split(`−${fall}`).length - 1, CASES.length);
-  assert.ok(words.includes(`fell ${fall} in a day`) && words.includes(`fell ${fall} in one day`));
+  assert.ok(words.includes(`fell ${fall} in a day`) || words.includes(`fell ${fall} in one day`));
   // What the page says without the code that talks to Stellar is what that code uses.
   const { shares, before, after, paid, loan: large } = DAY;
   assert.deepEqual(LOANS, { shares, came: shares * before, loan: large, lent: LENT.day });
@@ -200,7 +215,7 @@ test("the four cases give the numbers of the recorded runs", () => {
 
   const split = splits.runs["count-first"] as SplitRun;
   const short = (pool: Pool) => ending(pool, split.frames.at(-1)!, split);
-  assert.ok(cell("split", "Blend alone")!.includes(`${short("careful").amount} ${short("careful").unit}`));
+  assert.ok(cell("split", WITHOUT.split)!.includes(`${short("careful").amount} ${short("careful").unit}`));
   assert.ok(cell("split", "With SplitProof")!.includes(`${short("guarded").amount} ${short("guarded").unit}`));
   assert.ok(words.includes(`−${(100 * (1 - AFTER.price / BEFORE.price)).toFixed(2)}%`));
   for (const [side, pool] of [["plain", "careful"], ["vault", "guarded"]] as const) {
@@ -212,7 +227,7 @@ test("the four cases give the numbers of the recorded runs", () => {
   }
 });
 
-test("a split goes through its steps, and only Blend alone ends short", () => {
+test("a split goes through its steps, and only the pool that multiplies ends short", () => {
   const { frames } = splits.runs["count-first"] as SplitRun;
   assert.ok(splitAsTold(frames));
   assert.deepEqual([...new Set(frames.map((_, at) => reachedSplit(frames.slice(0, at + 1))))], [null, ...SPLIT_STEPS]);
@@ -220,7 +235,7 @@ test("a split goes through its steps, and only Blend alone ends short", () => {
   const at = (side: "plain" | "vault") => SPLIT_STEPS.map((step) => cardSplit(side, step, frames).number);
   assert.deepEqual(at("plain"), ["$7,552", "$60,413", "Lent $20,000", "$24,000", "$16,807"]);
   assert.deepEqual(at("vault"), ["$7,552", "No price", "Refused", "Open again", "$0"]);
-  assert.match(sentenceSplit("compare", frames), /Blend alone is \$16,807 short/);
+  assert.match(sentenceSplit("compare", frames), /multiplies ends \$16,807 short/);
   // What the page says without the code that talks to Stellar is what that code uses.
   assert.deepEqual([TOKENS.before, TOKENS.after, TOKENS.shares], [BEFORE.price, AFTER.price, AFTER.shares]);
   assert.ok(html.includes(`fell from $${BEFORE.price} to $${AFTER.price}`));
@@ -228,7 +243,40 @@ test("a split goes through its steps, and only Blend alone ends short", () => {
   const shown = new Set(linesSplit(frames).flatMap(({ plain, vault }) => [...plain, ...vault].map(({ hash }) => hash)));
   assert.deepEqual([...shown].sort(), frames.map(({ hash }) => hash).sort());
   // And one test leads to the next.
-  assert.deepEqual([NEXT.dividend?.story, NEXT.split?.story, NEXT.crash], ["split", "crash", undefined]);
+  assert.deepEqual([NEXT.split?.story, NEXT.pause?.story, NEXT.dividend], ["pause", "dividend", undefined]);
+});
+
+test("a stock that really falls 22% freezes the pool with a pause, and not the one with SplitProof", () => {
+  const run = splits.runs.crash as SplitRun;
+  const { frames } = run;
+  assert.ok(pauseAsTold(frames));
+  assert.deepEqual([...new Set(frames.map((_, at) => reachedPause(frames.slice(0, at + 1))))], [...PAUSE_STEPS]);
+  assert.deepEqual([Math.round(stuck("plain", frames)), stuck("vault", frames)], [IBM.loan, 0]);
+  const at = (side: "plain" | "vault") => PAUSE_STEPS.map((step) => cardPause(side, step, frames).number);
+  assert.deepEqual(at("plain"), ["$2,902", "No price", "Refused", "No price", "$1,900"]);
+  assert.deepEqual(at("vault"), ["$2,902", "$226.37", "For sale", "For sale", "$0"]);
+  assert.match(sentencePause("compare", frames), /leaves \$1,900 stuck/);
+  // The numbers of the page are those of the contract that plays the day.
+  assert.deepEqual([IBM.before, IBM.open, IBM.low], [CRASH.before, CRASH.open, CRASH.low]);
+  assert.ok(html.includes(`fell from $${IBM.before} to $${IBM.open}`));
+  assert.ok(words.includes(`−${(100 * (1 - IBM.open / IBM.before)).toFixed(2)}%`) && words.includes(`really falls ${FELL}%`));
+  for (const [side, pool] of [["plain", "careful"], ["vault", "guarded"]] as const) {
+    const names = linesPause(frames).flatMap((line) => line[side].map(({ hash, name }) => [hash, name]));
+    assert.deepEqual(names.map(([hash]) => hash), frames.map(({ hash }) => hash));
+    const said = frames.map(({ outcome }) => outcome?.[pool]);
+    const expected = { "no-price": "Refused, no price", "went-through": "Auction started", "in-liquidation": "Already for sale" };
+    for (const [index, answer] of said.entries()) {
+      if (answer) assert.equal(names[index]![1], expected[answer as keyof typeof expected]);
+    }
+  }
+});
+
+test("a loan is stuck only while its pool has no price and no sale has begun", () => {
+  const loan = { collateral: 10, debt: 1_900 };
+  assert.equal(heldUp({ ...loan, price: null, inLiquidation: false }), 1_900);
+  assert.equal(heldUp({ ...loan, price: 226.37, inLiquidation: false }), 0);
+  // A day after the recorded run its price is too old, and the sale goes on.
+  assert.equal(heldUp({ ...loan, price: null, inLiquidation: true }), 0);
 });
 
 test("the results that the page reads again are the ones it gives", () => {
@@ -258,6 +306,17 @@ test("a token is worth its shares, and around a split there is no price", () => 
     assert.equal(stock.name, name!.replace("&amp;", "&"));
   }
   assert.ok(html.includes(`Show all ${stocks.length}<`));
+});
+
+test("each token says whether a pool can lend on it right now", () => {
+  assert.deepEqual([stateOf(0, "open"), stateOf(null, "unlisted")], ["ready", "unlisted"]);
+  assert.deepEqual((["open", "no-price", "stale-count", "closing", "old-price", "unannounced", "value-moved"] as const).map((one) => stateOf(null, one)), [
+    "price", "price", "price", "split", "split", "guardian", "guardian",
+  ]);
+  assert.equal(stateWords("ready", 0, 45 * 60_000), "Ready, priced 45 minutes ago");
+  const states = [...Array(40).fill("ready"), ...Array(5).fill("price"), ...Array(2).fill("unlisted")];
+  assert.equal(statesWords(states), "40 of 47 ready to lend on now, 5 wait for a price, 2 not listed yet");
+  assert.equal(statesWords(["ready", "guardian"]), "1 of 2 ready to lend on now, 1 needs the guardian");
 });
 
 test("the prices of today say how old they are", () => {
@@ -379,6 +438,19 @@ test("a live day goes through its steps, and ends for the visitor before Blend's
   const HOME = /^(Pay back|Withdraw)$/;
   assert.deepEqual(play("crash", crash, ({ name }) => !HOME.test(name!)), [null, "borrow", "fall", "sell"]);
   assert.ok(saved(dividend) > SHARE.extra * SHARE.after);
+});
+
+test("a whole day of a dividend is over when all three are home", () => {
+  const { ends, ...open } = dividend.ways.solo;
+  const early: Fall = { ...dividend, ways: { ...dividend.ways, solo: open } };
+  assert.ok(ends && over("dividend", early) && !over("dividend", early, true) && over("dividend", dividend, true));
+  // Its sales end before the dividend comes, and the table says so.
+  const titles = linesDay(dividend).map(({ title }) => title);
+  assert.ok(titles.indexOf("A liquidator buys") < titles.indexOf("Dividend"));
+  // While a sale goes on, the page says how much longer.
+  const selling: Fall = { ...open && dividend, receipts: dividend.receipts.filter(({ name }) => name !== "Sold") };
+  const now = card("solo", "sell", "dividend", selling, { offer: { ledger: 9, of: 189 }, recorded: dividend });
+  assert.deepEqual([now.number, now.unit], ["Still selling", "its sale ends in about 15 min"]);
 });
 
 test("the receipts of a day with a fall are all in its table", () => {

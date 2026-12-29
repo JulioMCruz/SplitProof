@@ -1,18 +1,32 @@
 // What the home page shows and says. No page here, so the tests can read it too.
 
 import type { Case, DayStep, Landed, Offer, Receipt, Row, Side, Way } from "./fund.ts";
+import { DOING_PAUSE, FELL, PAUSE_STEPS } from "./home-pause.ts";
 import { DOING_SPLIT, SPLIT_STEPS } from "./home-split.ts";
 import type { Night } from "./night.ts";
-import type { Answer } from "./stage.ts";
+import type { Answer, Status } from "./stage.ts";
 
-/** What the loans at the top go through: a large dividend, a split, a real crash, or one night of small dividends. */
-export type Story = "dividend" | "split" | "crash" | "night";
-export const STORIES: readonly Story[] = ["dividend", "split", "crash", "night"];
+/** What the loans at the top go through: a split, a stock that crashes, a large dividend, a fund that crashes, or
+ * one night of small dividends. The last two show up once somebody asks for them. */
+export type Story = "split" | "pause" | "dividend" | "crash" | "night";
+export const STORIES: readonly Story[] = ["split", "pause", "dividend", "crash", "night"];
+/** The two with a stock, in two pools. */
+export type StockStory = Extract<Story, "split" | "pause">;
+export const isStock = (story: Story): story is StockStory => story === "split" || story === "pause";
+/** What the pool without SplitProof goes by. All of them run Blend's own contract. */
+export const WITHOUT: Record<Story, string> = {
+  split: "Latest price × shares",
+  pause: "With a 20% pause",
+  dividend: "Blend alone",
+  crash: "Blend alone",
+  night: "Blend alone",
+};
 /** The steps over the loans. */
 export const STEPS = {
   dividend: ["borrow", "fall", "sell", "dividend", "compare"],
   crash: ["borrow", "fall", "sell", "compare"],
   split: SPLIT_STEPS,
+  pause: PAUSE_STEPS,
   night: ["borrow", "dividend", "payback", "compare"],
 } as const;
 export type Step = (typeof STEPS)[Story][number];
@@ -26,6 +40,7 @@ export const STEP: Record<Step, string> = {
   split: "Split",
   ask: "You ask",
   price: "New price",
+  low: "Falls more",
 };
 /** The rows of the receipts, in the order they happen. */
 export const ROWS: readonly Row[] = ["deposit", "borrow", "dividend", "payback", "withdraw"];
@@ -202,14 +217,16 @@ export type Card = {
   sold: boolean;
   /** The number is what an account has at the end. */
   final: boolean;
-  /** In a split, what the stock is worth and the loan on it, in dollars. */
-  cover?: { stock: number; loan: number };
+  /** With a stock, what it is worth and the loan on it, in dollars, and how much one square of the drawing is. */
+  cover?: { stock: number; loan: number; square: number };
 };
 
 /** The two days when a share of the fund falls. */
 export type FallStory = Extract<Story, "dividend" | "crash">;
 /** What the last step of a live run has to add: what is on offer right now, and the day that went on to the end. */
 type Still = { offer?: Pick<Offer, "ledger" | "of">; recorded: Fall };
+/** Whether somebody bought what was for sale in one of the pools. */
+const bought = (way: Way, { receipts }: Fall) => receipts.some(({ name, side = "vault" }) => name === "Sold" && side === way);
 
 /** One loan at one step of a day with a fall. */
 export function card(way: Way, step: Step | null, story: FallStory, day: Fall, still?: Still): Card {
@@ -228,7 +245,8 @@ export function card(way: Way, step: Step | null, story: FallStory, day: Fall, s
       return { number: dollars(SHARE.after), unit: `a share, down from ${dollars(SHARE.before)}`, ...more, why: "" };
     case "sell":
     case "dividend":
-      if (sold) return { number: "For sale", unit: offer, ...more };
+      if (sold && still?.offer) return { number: "Still selling", unit: `its sale ends in about ${left(still.offer)}`, ...more };
+      if (sold) return { number: bought(way, day) ? "Sold" : "For sale", unit: offer, ...more };
       if (step === "sell") return { number: "Refused", unit: "No price until the dividend is here", ...more };
       return { number: answers.length > 1 ? "Refused" : "Safe", unit: answers.length > 1 ? "The loan is healthy" : "The dividend is here", ...more };
     case "compare": {
@@ -255,9 +273,9 @@ const WHY: Record<FallStory, Record<Way, string>> = {
     vault: "No price until the dividend is here, so nothing is sold",
   },
   crash: {
-    plain: "The price falls, and the pool sells at once",
-    solo: "The price falls, and the pool sells at once",
-    vault: "Nobody announced a dividend, so the pool sells at once too",
+    plain: "The price falls, and the sale starts at once",
+    solo: "The price falls, and the sale starts at once",
+    vault: "Nobody announced a dividend, so the sale starts at once too",
   },
 };
 
@@ -308,21 +326,24 @@ export const DOING_DAY: Partial<Record<Step, string>> = {
   dividend: "The dividend is on its way…",
   compare: "Paying the loan back and taking the shares home…",
 };
+/** What the page says in a run of the whole day while both sales go on, before the dividend. */
+export const SELLING = "The sales go on until somebody buys. The dividend comes after them, as it did in 2025.";
 /** While the run waits for the visitor: what is going on, and what the button does. */
 const FALLEN = { say: "You are the liquidator. A share just fell from $23.98 to $22.84.", button: "Sell all three loans" };
 export const YOURS: Partial<Record<Story, { say: string; button: string }>> = {
   dividend: FALLEN,
   crash: FALLEN,
+  pause: { say: `You are the liquidator. IBM just fell ${FELL}%, and there was no split.`, button: "Sell both loans" },
   split: { say: "You are the borrower. For now, a token counts as 8 shares at the old price.", button: "Ask for $20,000 more" },
 };
 /** The other two tests, for whoever has just done one. */
 export const NEXT: Partial<Record<Story, { story: Story; button: string }>> = {
-  dividend: { story: "split", button: "Now try a stock split" },
-  split: { story: "crash", button: "Now try a real crash" },
+  split: { story: "pause", button: "Now try a real crash" },
+  pause: { story: "dividend", button: "Now try a dividend" },
 };
 /** What the page says while the next step of a run is on its way. */
 export const doing = (story: Story, next: Step): string =>
-  (story === "night" ? DOING : story === "split" ? (DOING_SPLIT as Partial<Record<Step, string>>) : DOING_DAY)[next]!;
+  (({ night: DOING, split: DOING_SPLIT, pause: DOING_PAUSE, dividend: DOING_DAY, crash: DOING_DAY })[story] as Partial<Record<Step, string>>)[next]!;
 
 /** The rows of the receipts of a day with a fall: what each one is, and the names that go in it. */
 const ROWS_DAY: readonly [title: string, names: readonly string[]][] = [
@@ -343,7 +364,10 @@ export function linesDay({ receipts, ways }: Fall): (Line & { solo: Receipt[] })
     names.flatMap((name) => from.filter((one) => one.name === name || one.name?.startsWith(`${name},`)));
   // One transaction lowers the value for all three, and the dividend of a vault is for everybody in it.
   const shared = (title: string, mine: Receipt[]) => (title === "Fall" ? vault : mine);
-  return ROWS_DAY.map(([title, names]) => ({
+  // On the whole day, as in 2025, the sales are over before the dividend comes.
+  const at = (what: string) => receipts.findIndex(({ name }) => name === what);
+  const rows = at("Sold") >= 0 && at("Sold") < at("Dividend") ? [...ROWS_DAY.slice(0, 4), ROWS_DAY[5]!, ROWS_DAY[4]!, ROWS_DAY[6]!] : ROWS_DAY;
+  return rows.map(([title, names]) => ({
     title,
     plain: pick(shared(title, plain), names),
     solo: title === "Dividend" ? pick(vault, ["Dividend"]) : pick(shared(title, solo), names),
@@ -360,9 +384,12 @@ export function cardNight(side: Side, step: Step | null, run: Run): Card {
   return { ...tally(side, step, run), why: "", drawing: drawing(side, step), paid, half: false, sold: false, final: step === "compare" };
 }
 
-/** The visitor's part of a live day is over. In Blend, the sales go on for a quarter of an hour. */
-export const over = (story: FallStory, { ways }: Fall): boolean =>
-  story === "crash" ? WAYS.every((way) => ways[way].answers.length > 0) : ways.vault.ends !== undefined;
+/** The visitor's part of a live day is over. In Blend, the sales go on for a quarter of an hour. A `whole` day
+ * is over when everybody is home. */
+export const over = (story: FallStory, { ways }: Fall, whole = false): boolean => {
+  if (story === "crash") return WAYS.every((way) => ways[way].answers.length > 0);
+  return whole ? WAYS.every((way) => ways[way].ends !== undefined) : ways.vault.ends !== undefined;
+};
 
 /** What the borrower has more with SplitProof than in Blend alone, once the numbers show it. */
 export function more(step: Step | null, run: Run | Fall): string {
@@ -376,7 +403,8 @@ export const NOTE: Record<Story, string> = {
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
   crash:
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
-  split: "Every transaction is for both pools. Blend alone reads a price that multiplies the latest two numbers.",
+  split: "Every transaction is for both pools. Both run Blend's own contract, and one reads the latest price times the latest share count.",
+  pause: "Every transaction is for both pools. Both run Blend's own contract, and one reads a price that stops after a jump of 20%.",
   night: "The fund approves everybody in one transaction, and pays both loans in another.",
 };
 
@@ -427,6 +455,10 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">
 
 /** The results that anyone can read again from Stellar testnet, as `index.html` gives them. */
 export const RESULTS = {
+  "split-plain": "$16,807, plus interest",
+  "split-vault": "$0.00",
+  "pause-plain": "$1,900, plus interest",
+  "pause-vault": "$0.00",
   "ends-plain": "$11,306.73",
   "ends-vault": "$11,992.13",
   "ends-solo": "$11,571.62",
@@ -438,10 +470,8 @@ export const RESULTS = {
   "sale-vault": "Nothing for sale",
   "crash-plain": "$10,700.04",
   "crash-vault": "$10,700.04",
-  "split-plain": "$16,807 or more",
-  "split-vault": "$0.00",
-  "code-plain": "5 of 5",
-  "code-vault": "5 of 5",
+  "code-plain": "6 of 6",
+  "code-vault": "6 of 6",
 } as const;
 export type Result = keyof typeof RESULTS;
 export type Found = { right: boolean; found: string };
@@ -477,6 +507,33 @@ export function tokenWords(shares: number, dollars: number | null): [share: stri
   return [`$${count(dollars / shares)}`, many, `$${count(dollars)}`];
 }
 
+/** Whether a pool can lend on a token right now, or what it waits for. */
+export type State = "ready" | "split" | "price" | "guardian" | "unlisted";
+export function stateOf(time: number | null, status: Status | "unlisted"): State {
+  if (time !== null) return "ready";
+  if (status === "unlisted") return status;
+  if (status === "open" || status === "waiting" || status === "no-price" || status === "stale-count") return "price";
+  return status === "closing" || status === "ready" || status === "old-price" ? "split" : "guardian";
+}
+/** In the table. `time` is when its price is from. */
+export function stateWords(state: State, time: number | null, now: number): string {
+  if (state === "ready") return `Ready, priced ${ago(time!, now)} ago`;
+  return { price: "Waits for a price", split: "Closed around a split", guardian: "Needs its guardian", unlisted: "Not listed, no price so far" }[state];
+}
+/** Over the table, once all of them have answered. */
+export function statesWords(states: readonly State[]): string {
+  const many = (one: State) => states.filter((state) => state === one).length;
+  const [price, split, guardian, unlisted] = [many("price"), many("split"), many("guardian"), many("unlisted")];
+  const s = (count: number) => (count > 1 ? "" : "s");
+  const rest = [
+    price && `${price} wait${s(price)} for a price`,
+    split && `${split} closed around a split`,
+    guardian && `${guardian} need${s(guardian)} the guardian`,
+    unlisted && `${unlisted} not listed yet`,
+  ];
+  return [`${many("ready")} of ${states.length} ready to lend on now`, ...rest.filter(Boolean)].join(", ");
+}
+
 /** The three steps of the loan on a stock once they are done, from what each one says. */
 export function loanStep(index: number, say: string): [title: string, detail: string] {
   const amount = /\$[\d,.]*\d/.exec(say)?.[0] ?? "";
@@ -486,8 +543,10 @@ export function loanStep(index: number, say: string): [title: string, detail: st
 }
 
 /** When the prices on screen are from. They reach testnet once an hour. */
-export function todayFrom(time: number, now: number): string {
+export const todayFrom = (time: number, now: number) =>
+  `Read from Stellar testnet right now. The latest price is from ${ago(time, now)} ago.`;
+function ago(time: number, now: number): string {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
-  const ago = minutes < 1 ? "less than a minute" : minutes < 120 ? `${minutes} minute${minutes === 1 ? "" : "s"}` : `${Math.round(minutes / 60)} hours`;
-  return `Read from Stellar testnet right now. The latest price is from ${ago} ago.`;
+  if (minutes < 1) return "less than a minute";
+  return minutes < 120 ? `${minutes} minute${minutes === 1 ? "" : "s"}` : `${Math.round(minutes / 60)} hours`;
 }

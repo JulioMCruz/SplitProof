@@ -256,8 +256,9 @@ header {
   }
 }
 
-.demo:is([data-story="night"], [data-story="split"]) .fell,
+.demo:not([data-story="dividend"], [data-story="crash"]) .fell,
 .demo:not([data-story="night"]) .nights,
+.demo:not([data-story="pause"]) .ibm,
 .demo:not([data-story="split"]) .eight {
   display: none;
 }
@@ -346,8 +347,8 @@ header {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 
-  /* The night and the split have two loans. */
-  .demo:is([data-story="night"], [data-story="split"]) & {
+  /* The night and the two stocks have two loans. */
+  .demo:not([data-story="dividend"], [data-story="crash"]) & {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -473,13 +474,13 @@ header {
   }
 }
 
-/* In a split: what the stock is worth, and the loan on it. One square is $1,000, and a pale one has nothing behind it. */
+/* With a stock: what it is worth, and the loan on it. A pale square has nothing behind it. */
 .cover {
   display: none;
   gap: 0.375rem;
   text-align: left;
 
-  .demo[data-story="split"] & {
+  .demo:is([data-story="split"], [data-story="pause"]) & {
     display: grid;
   }
 
@@ -503,7 +504,7 @@ header {
   }
 }
 
-.demo[data-story="split"] :is(.stack, .lost) {
+.demo:is([data-story="split"], [data-story="pause"]) :is(.stack, .lost) {
   display: none;
 }
 
@@ -616,13 +617,23 @@ mark {
   }
 }
 
-#go:hover:enabled,
 .solid:hover:enabled {
   background: var(--press);
 }
 
+/* The one that moves the test on. */
 #go {
   min-width: 15.5rem;
+
+  &:enabled {
+    background: var(--paid);
+    border-color: var(--paid);
+    color: var(--on-paid);
+  }
+
+  &:hover:enabled {
+    filter: brightness(0.94);
+  }
 }
 
 /* Beside the main button, and quieter. */
@@ -637,8 +648,8 @@ mark {
   }
 }
 
-/* The one result of a third pool, which has no column of its own. */
-[data-result="ends-solo"]::before {
+/* The results of a pool that is not the one of its column. */
+:is([data-result="ends-solo"], .results .other)::before {
   color: var(--soft);
   content: attr(data-side);
   display: block;
@@ -646,16 +657,6 @@ mark {
   font-weight: 500;
 }
 
-/* It waits for the visitor. */
-#go.yours {
-  background: var(--paid);
-  border-color: var(--paid);
-  color: var(--on-paid);
-
-  &:hover {
-    filter: brightness(0.94);
-  }
-}
 
 .next {
   height: 0.625rem;
@@ -679,6 +680,10 @@ mark {
   font-size: 0.875rem;
   line-height: 1.35;
   text-wrap: pretty;
+}
+
+#again {
+  margin-right: 0.6em;
 }
 
 #steps {
@@ -1174,6 +1179,23 @@ thead th {
     font-weight: 700;
   }
 
+  /* Whether a pool can lend on it right now. */
+  td:last-child {
+    font-weight: 500;
+    padding-left: 1.5rem;
+    text-align: left;
+    width: 17rem;
+  }
+
+  thead th:last-child {
+    padding-left: 1.5rem;
+    text-align: left;
+  }
+
+  [data-state]:not([data-state="ready"]) {
+    color: var(--soft);
+  }
+
   & ~ p {
     margin-top: 0.75rem;
   }
@@ -1386,7 +1408,7 @@ footer {
 
   /* All the numbers come before the first picture. */
   .loans,
-  .demo:is([data-story="night"], [data-story="split"]) .loans {
+  .demo:not([data-story="dividend"], [data-story="crash"]) .loans {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1624,6 +1646,15 @@ footer {
     &.tokens :is(th, td) {
       font-size: 0.9375rem;
       padding-inline: 0;
+    }
+
+    &.tokens td:last-child {
+      grid-column: 1 / -1;
+      width: auto;
+
+      &::before {
+        content: none;
+      }
     }
 
     td {

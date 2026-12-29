@@ -6,12 +6,14 @@ import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { FUND, dollarsOf, endsWith, sharesOf, type Way } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
 import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
-import { UNIT, look, patiently, read, server, type View } from "./stage.ts";
+import { UNIT, look, patiently, read, server, type Loan, type View } from "./stage.ts";
 
 /** Who ran the recorded split of `recorded.json`. The stage keeps its two pools under this account. */
 const SPLIT_RUN = "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5";
-/** What was missing in Blend alone right after it, in whole dollars. */
-const SHORT = 16_807;
+/** Who ran the recorded crash of IBM, in the same way. */
+const PAUSE_RUN = "GCKCR6GCDTJJME54M4LP6ODGWZFCZQKEVCQWJFABZI4FIOVGFNL37EYY";
+/** In whole dollars, what was missing in one pool right after the split, and what was stuck in another after the crash. */
+const [SHORT, STUCK] = [16_807, 1_900];
 /** Blend's number for the sale of a part of a loan. */
 const LOAN_SALE = 0;
 
@@ -62,6 +64,16 @@ const shortBy = async (split: Promise<View>): Promise<Found> => {
   return { right: dollars >= SHORT, found: `$${count(dollars)}` };
 };
 const splitNow = () => patiently(() => look({ address: SPLIT_RUN }));
+const pauseNow = () => patiently(() => look({ address: PAUSE_RUN }));
+/**
+ * Dollars of a loan that nobody can liquidate, because its pool has no price. That loan is open too. A
+ * sale that has begun goes on without one, and a day after the recorded run its price is too old.
+ */
+export const heldUp = ({ price, debt, inLiquidation }: Loan) => (price === null && !inLiquidation ? debt : 0);
+async function stuck(side: "careful" | "guarded", crash: Promise<View>): Promise<Found> {
+  const dollars = heldUp((await crash)[side]);
+  return { right: side === "careful" ? dollars >= STUCK : dollars === 0, found: `$${count(dollars)}` };
+}
 
 /** What the accounts behind the numbers of a recorded story have right now. */
 export function finalBalances(story: Story, { contracts, returned, whole }: Runs): Partial<Record<Way, Promise<Found>>> {
@@ -77,6 +89,10 @@ export function finalBalances(story: Story, { contracts, returned, whole }: Runs
     const split = splitNow();
     return { plain: shortBy(split), vault: same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)) };
   }
+  if (story === "pause") {
+    const crash = pauseNow();
+    return { plain: stuck("careful", crash), vault: stuck("guarded", crash) };
+  }
   const { ways, contracts: where } = whole[story]!;
   const end = (way: Way) =>
     story === "crash"
@@ -91,13 +107,17 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
   const day = days.dividend!;
   const large = whole.dividend!.contracts;
   const crash = whole.crash!.contracts;
-  const split = splitNow();
+  const [split, pause] = [splitNow(), pauseNow()];
   const code = async (pools: string[]) => {
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
   };
   const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
   return {
+    "split-plain": shortBy(split),
+    "split-vault": same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)),
+    "pause-plain": stuck("careful", pause),
+    "pause-vault": stuck("guarded", pause),
     "ends-plain": ends!.plain!,
     "ends-solo": ends!.solo!,
     "ends-vault": ends!.vault!,
@@ -109,15 +129,13 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
     "sale-vault": same("sale-vault", forSale(day.guarded, day.borrowers.vault!, day.vault)),
     "crash-plain": lenders!.plain!,
     "crash-vault": lenders!.vault!,
-    "split-plain": shortBy(split),
-    "split-vault": same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)),
     "code-plain": same(
       "code-plain",
-      split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, scene.careful])),
+      Promise.all([split, pause]).then(([one, two]) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, one.scene.careful, two.scene.careful])),
     ),
     "code-vault": same(
       "code-vault",
-      split.then(({ scene }) => code([contracts.guarded, day.guarded, large.guarded, crash.guarded, scene.guarded])),
+      Promise.all([split, pause]).then(([one, two]) => code([contracts.guarded, day.guarded, large.guarded, crash.guarded, one.scene.guarded, two.scene.guarded])),
     ),
   };
 }

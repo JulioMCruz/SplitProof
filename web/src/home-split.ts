@@ -1,5 +1,6 @@
 // What the home page shows and says about a stock split: the same loan in two pools, and somebody who asks
-// for more while only the share count has changed. No page here, so the tests can read it too.
+// for more while only the share count has changed. One pool reads the latest price times the latest share
+// count, and the other reads SplitProof. No page here, so the tests can read it too.
 
 import type { Receipt, Side } from "./fund.ts";
 import type { Card, Line } from "./home-words.ts";
@@ -56,12 +57,12 @@ export function cardSplit(side: Side, step: SplitStep | null, frames: readonly F
   const early = step === null || step === "borrow";
   const right = step === "price" || step === "compare";
   const why = plain
-    ? `It ${right ? "counted" : "counts"} the 8 new shares at the old price, and ${right ? "lent" : "lends"} on that`
+    ? `It ${right ? "saw" : "sees"} 8 shares at the old price, ${dollars(TOKENS.shares * TOKENS.before * TOKENS.many)}, and ${right ? "lent" : "lends"} on that`
     : right
       ? "Now both numbers are right. $20,000 more is still too much"
       : "No price until both numbers have changed, so nothing is lent";
   const drawing = `Stock worth ${dollars(stock)}, and a loan of ${dollars(loan)}.`;
-  const card = { why: early ? "" : why, drawing, paid: false, half: false, sold: false, final: false, cover: { stock, loan } };
+  const card = { why: early ? "" : why, drawing, paid: false, half: false, sold: false, final: false, cover: { stock, loan, square: 1_000 } };
   switch (step) {
     default:
       return { number: dollars(stock), unit: step ? `of stock, and a loan of ${dollars(loan)}` : "of stock to start with", ...card };
@@ -97,7 +98,7 @@ export function sentenceSplit(step: SplitStep | null, frames: readonly Frame[]):
     case "price":
       return `The new price of a share is here: $${TOKENS.after}.`;
     case "compare":
-      return `After the split, Blend alone is ${dollars(missing("plain", frames))} short. With SplitProof, nothing is missing.`;
+      return `The pool that multiplies ends ${dollars(missing("plain", frames))} short. With SplitProof, nothing is missing.`;
   }
 }
 

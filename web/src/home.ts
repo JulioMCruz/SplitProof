@@ -2,6 +2,7 @@ import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import type { Contracts, Offer, Receipt, Way } from "./fund.ts";
 import fundRecorded from "./fund-recorded.json";
+import { cardPause, linesPause, pauseAsTold, reachedPause, sentencePause, type PauseStep } from "./home-pause.ts";
 import { cardSplit, linesSplit, reachedSplit, sentenceSplit, splitAsTold, type SplitStep } from "./home-split.ts";
 import {
   ANSWERS,
@@ -9,8 +10,10 @@ import {
   NEXT,
   NOTE,
   RESULTS,
+  SELLING,
   STEP,
   STEPS,
+  WITHOUT,
   YOURS,
   card,
   cardNight,
@@ -21,6 +24,7 @@ import {
   fresh,
   freshDay,
   goOn,
+  isStock,
   land,
   lines,
   linesDay,
@@ -42,6 +46,7 @@ import {
   type Result,
   type Run,
   type Step,
+  type StockStory,
   type Story,
 } from "./home-words.ts";
 import { lastNight, type Night } from "./night.ts";
@@ -73,7 +78,15 @@ const UNEXPECTED = "A pool gave an unexpected answer. The receipts show each ste
 /** The recorded runs, until the visitor starts one. */
 const falls: Record<FallStory, Fall> = { ...recorded.whole };
 let night: Run = recorded;
-let split = { date: splits.date, frames: splits.runs["count-first"].frames as Frame[] };
+const stocks: Record<StockStory, { date: string; frames: Frame[] }> = {
+  split: { date: splits.date, frames: splits.runs["count-first"].frames as Frame[] },
+  pause: { date: splits.date, frames: splits.runs.crash.frames as Frame[] },
+};
+/** What a stock goes through in each of the two: its name on testnet, and the page's words for it. */
+const STOCK = {
+  split: { play: "count-first", reached: reachedSplit, told: splitAsTold },
+  pause: { play: "crash", reached: reachedPause, told: pauseAsTold },
+} as const;
 /** One of the stories at the top. All of them can run at the same time. */
 type Play = {
   live: boolean;
@@ -83,22 +96,25 @@ type Play = {
   busy: "" | "live" | "yours" | "replay";
   slow: boolean;
   failed: string;
+  /** The run of a dividend that waits for both sales. */
+  whole: boolean;
   /** Which run this is. The sale of an older one stops when another begins. */
   turn: number;
   sell?: () => void;
   /** What each sale offers right now. */
   offers: Partial<Record<Way, Offer>>;
-  /** The contracts and accounts of the run on screen. The two of a split are in its receipts. */
+  /** The contracts and accounts of the run on screen. Those of a stock are in its receipts. */
   where?: Contracts;
 };
-const opening = (where?: Contracts): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", turn: 0, offers: {}, ...(where && { where }) });
+const opening = (where?: Contracts): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", whole: false, turn: 0, offers: {}, ...(where && { where }) });
 const plays: Record<Story, Play> = {
   dividend: opening(recorded.whole.dividend.contracts),
   crash: opening(recorded.whole.crash.contracts),
   split: opening(),
+  pause: opening(),
   night: opening(recorded.contracts),
 };
-const state = { story: "dividend" as Story };
+const state = { story: "split" as Story };
 /** What Stellar has right now for the accounts of the recorded runs. */
 const accounts: Partial<Record<Story, Partial<Record<Way, Found | null>>>> = {};
 
@@ -138,18 +154,20 @@ function watch(late: () => void) {
 function cardOf(way: Way): Card | null {
   const { story } = state;
   const { live, step, offers } = plays[story];
-  if (story === "night" || story === "split") {
+  if (story === "night" || isStock(story)) {
     if (way === "solo") return null;
-    return story === "night" ? cardNight(way, step, night) : cardSplit(way, step as SplitStep, split.frames);
+    if (story === "night") return cardNight(way, step, night);
+    const { frames } = stocks[story];
+    return story === "split" ? cardSplit(way, step as SplitStep, frames) : cardPause(way, step as PauseStep, frames);
   }
-  const still = live && step === "compare" ? { offer: offers[way], recorded: recorded.whole[story] } : undefined;
+  const still = live && (step === "compare" || offers[way]) ? { offer: offers[way], recorded: recorded.whole[story] } : undefined;
   return card(way, step, story, falls[story], still);
 }
 
 /** `moved` is for a step that just happened, not for a story that was chosen. */
 function render(moved = false) {
   const { story } = state;
-  const { live, step, busy, failed } = plays[story];
+  const { live, step, busy, failed, whole } = plays[story];
   const steps: readonly Step[] = STEPS[story];
   const at = step ? steps.indexOf(step) : -1;
   for (const way of WAYS) {
@@ -157,12 +175,13 @@ function render(moved = false) {
     $(way).hidden = !now;
     if (now) renderCard(way, now, moved);
   }
-  const extra = story === "crash" || story === "split" ? "" : more(step, story === "night" ? night : falls.dividend);
+  const extra = story === "dividend" || story === "night" ? more(step, story === "night" ? night : falls.dividend) : "";
   setText($("more"), extra);
   $("more").hidden = !extra;
 
   const next = steps[at + 1];
-  setText($("say"), failed || (busy === "yours" && YOURS[story]!.say) || (busy === "live" && next && doing(story, next)) || told(story, step));
+  const going = busy === "live" && next && (whole && step === "sell" ? SELLING : doing(story, next));
+  setText($("say"), failed || (busy === "yours" && YOURS[story]!.say) || going || told(story, step));
   setText($("origin"), origin());
   // Nobody has to look for the other parts of the test.
   const other = nextStory();
@@ -173,9 +192,9 @@ function render(moved = false) {
   const yours = busy === "yours";
   if (yours) text = YOURS[story]!.button;
   setText($("go-text"), text);
-  $("go").classList.toggle("yours", yours || Boolean(other));
   $<HTMLButtonElement>("go").disabled = Boolean(busy) && !yours;
   $("again").hidden = Boolean(busy || failed);
+  $("whole").hidden = Boolean(busy) || story !== "dividend";
   for (const [index, bar] of ([...$("steps").children] as HTMLElement[]).entries()) {
     bar.hidden = index >= steps.length;
     if (index === at) bar.setAttribute("aria-current", "step");
@@ -185,13 +204,17 @@ function render(moved = false) {
     bar.classList.toggle("done", index <= at);
   }
   $("demo").dataset.story = story;
+  setText(inside("plain", "h2"), WITHOUT[story]);
+  inside("plain", ".picture").dataset.name = WITHOUT[story];
   renderReceipts();
 }
 
 /** The sentence for a step that is done. */
 function told(story: Story, step: Step | null): string {
   if (story === "night") return sentence(step, night);
-  return story === "split" ? sentenceSplit(step as SplitStep, split.frames) : sentenceDay(story, step, falls[story]);
+  if (story === "split") return sentenceSplit(step as SplitStep, stocks.split.frames);
+  if (story === "pause") return sentencePause(step as PauseStep, stocks.pause.frames);
+  return sentenceDay(story, step, falls[story]);
 }
 
 /** What the visitor has not tried yet, once a run of theirs is over. */
@@ -201,9 +224,9 @@ function nextStory() {
   return live && !busy && !failed && next && !plays[next.story].live ? next : undefined;
 }
 
-/** In a split, how much of the loan the stock covers. One square is $1,000. */
-function renderCover(way: Way, { stock, loan }: NonNullable<Card["cover"]>) {
-  const squares = (amount: number) => Math.round(amount / 500) / 2;
+/** With a stock, how much of the loan it covers. */
+function renderCover(way: Way, { stock, loan, square }: NonNullable<Card["cover"]>) {
+  const squares = (amount: number) => Math.round((2 * amount) / square) / 2;
   const [all, covered] = [squares(loan), squares(Math.min(loan, stock))];
   const size = { stock: squares(stock), loan: Math.min(all, 12), rest: Math.max(0, all - 12), covered };
   for (const [name, many] of Object.entries(size)) {
@@ -214,11 +237,12 @@ function renderCover(way: Way, { stock, loan }: NonNullable<Card["cover"]>) {
   setText(inside(way, "[data-worth=loan]"), `$${Math.round(loan).toLocaleString("en-US")}`);
 }
 
-/** Where to see what is behind a final number: the account, or the last answer of the pool in a split. */
+/** Where to see what is behind a final number: the account, or with a stock the last answer of the pool. */
 function proof(way: Way): string | undefined {
   const { story } = state;
-  if (story === "split") {
-    const hash = split.frames.find(({ step }) => step === (way === "plain" ? "struck" : "lent"))?.hash;
+  if (isStock(story)) {
+    const last = story === "split" && way === "vault" ? "lent" : "struck";
+    const hash = stocks[story].frames.find(({ step }) => step === last)?.hash;
     return hash && `${EXPLORER}/testnet/tx/${hash}`;
   }
   const { where } = plays[story];
@@ -228,7 +252,7 @@ function proof(way: Way): string | undefined {
 
 function renderCard(way: Way, now: Card, moved: boolean) {
   const { story } = state;
-  const { live, step, offers } = plays[story];
+  const { live, offers } = plays[story];
   for (const field of ["number", "unit", "why"] as const) setText(inside(way, `[data-field=${field}]`), now[field]);
   const box = $(way);
   const pays = now.paid && !box.classList.contains("paid");
@@ -238,7 +262,7 @@ function renderCard(way: Way, now: Card, moved: boolean) {
   if (now.cover) renderCover(way, now.cover);
 
   // Under the number: how far its sale is, or what the account behind it has on Stellar.
-  const offer = step === "compare" && !now.final ? offers[way] : undefined;
+  const offer = now.final ? undefined : offers[way];
   const bar = box.querySelector("progress")!;
   bar.hidden = !offer;
   if (offer) bar.value = Math.min(1, offer.ledger / offer.of);
@@ -255,19 +279,20 @@ function renderCard(way: Way, now: Card, moved: boolean) {
 /** Where the numbers on screen come from. */
 function origin(): string {
   const { story } = state;
-  const { live, busy, failed, slow, offers } = plays[story];
+  const { live, busy, failed, slow, offers, whole } = plays[story];
   if (failed) return failed === UNEXPECTED ? "" : AGAIN;
   if (busy === "live" && slow) return TRYING;
-  const sent = story === "night" ? 0 : story === "split" ? split.frames.length : falls[story].receipts.length;
+  const sent = story === "night" ? 0 : isStock(story) ? stocks[story].frames.length : falls[story].receipts.length;
   const receipts = sent ? ` ${sent} receipt${sent === 1 ? "" : "s"} so far.` : "";
   if (busy === "yours") return `Live on Stellar testnet.${receipts} The run waits for you.`;
+  if (busy === "live" && whole) return `Live on Stellar testnet.${receipts} It takes about 20 minutes, so keep this page open.`;
   if (busy === "live") return `Live on Stellar testnet.${receipts} It takes about a minute${story === "dividend" ? " and a half" : ""}.`;
-  if (live && Object.keys(offers).length) return "Your run, on Stellar testnet. Keep this page open, and the sale goes on to its end.";
+  if (live && !whole && Object.keys(offers).length) return "Your run, on Stellar testnet. Keep this page open, and the sale goes on to its end.";
   if (live) return "Your run, on Stellar testnet.";
   return `Recorded on ${day(dateOf(story))}. Your run needs no wallet.`;
 }
 
-const dateOf = (story: Story) => (story === "night" ? night : story === "split" ? split : falls[story]).date;
+const dateOf = (story: Story) => (story === "night" ? night : isStock(story) ? stocks[story] : falls[story]).date;
 
 /** The dividend moves once: into the pool's insurance fund, or into the vault. */
 function pay(way: Way) {
@@ -308,17 +333,18 @@ async function replay() {
   }
 }
 
-/** Run the story on screen on testnet, with new throwaway accounts. */
-async function run() {
+/** Run the story on screen on testnet, with new throwaway accounts. On a `whole` day of a dividend, it comes when
+ * both sales are over, and the three loans go home. */
+async function run(whole = false) {
   const { story } = state;
   const play = plays[story];
   if (play.busy) return;
   const turn = play.turn + 1;
   const today = new Date().toISOString().slice(0, 10);
   if (story === "night") night = fresh(today, recorded.deposited);
-  else if (story === "split") split = { date: today, frames: [] };
+  else if (isStock(story)) stocks[story] = { date: today, frames: [] };
   else falls[story] = freshDay(today);
-  Object.assign(play, { live: true, busy: "live", slow: false, failed: "", turn, offers: {} });
+  Object.assign(play, { live: true, busy: "live", slow: false, failed: "", whole, turn, offers: {} });
   reach(story, null);
   const show = () => state.story === story && render(true);
   const patience = watch(() => {
@@ -358,20 +384,24 @@ async function run() {
         };
         show();
       });
-    if (story === "split") {
-      for await (const frame of (await import("./play.ts")).playing("count-first", press)) {
-        split.frames.push(frame);
-        landed(reachedSplit(split.frames));
+    if (isStock(story)) {
+      const { frames } = stocks[story];
+      const its = STOCK[story];
+      for await (const frame of (await import("./play.ts")).playing(its.play, press)) {
+        frames.push(frame);
+        landed(its.reached(frames));
       }
-      if (!splitAsTold(split.frames)) play.failed = UNEXPECTED;
+      if (!its.told(frames)) play.failed = UNEXPECTED;
       return finish();
     }
     const offered = (way: Way, offer: Offer) => {
       if (play.turn !== turn) throw new Error("Another run began.");
       play.offers[way] = offer;
+      // A sale that goes on is not a slow network.
+      if (play.busy) patience.step();
       show();
     };
-    for await (const step of (await fund()).fundDay(story, { beside: ["plain", "solo"], opened, press, offered })) {
+    for await (const step of (await fund()).fundDay(story, { beside: ["plain", "solo"], opened, press, offered, inOrder: whole })) {
       if (play.turn !== turn) return;
       falls[story] = goOn(falls[story], step);
       if (step.name === "Sold") delete play.offers[step.receipt.side ?? "vault"];
@@ -381,7 +411,7 @@ async function run() {
         continue;
       }
       landed(reachedDay(falls[story]));
-      if (!over(story, falls[story])) continue;
+      if (!over(story, falls[story], whole)) continue;
       const said = ({ answers }: { answers: readonly Answer[] }) => answers.join();
       if (WAYS.some((way) => said(falls[story].ways[way]) !== ANSWERS[story][way]!.join())) play.failed = UNEXPECTED;
       finish();
@@ -403,7 +433,7 @@ function choose(story: Story) {
   state.story = story;
   const option = document.querySelector<HTMLInputElement>(`[name=story][value=${story}]`)!;
   option.checked = true;
-  // The night is not an answer to the question at the top. It shows up once somebody asks for it.
+  // The night and the fund that crashes show up once somebody asks for them.
   option.closest("label")!.hidden = false;
   render();
   void readAccounts(story);
@@ -486,8 +516,9 @@ function renderReceipts() {
   const running = busy === "live" || busy === "yours";
   setText($("receipts-from"), live ? "From your run on Stellar testnet." : recordedOn(dateOf(story)));
   setText($("receipts-note"), NOTE[story]);
-  $("receipts-solo").hidden = story === "night" || story === "split";
-  const rows: Line[] = story === "night" ? lines(night) : story === "split" ? linesSplit(split.frames) : linesDay(falls[story]);
+  $("receipts-solo").hidden = story === "night" || isStock(story);
+  setText($("receipts-plain"), WITHOUT[story]);
+  const rows = linesOf(story);
   const waiting = running ? "Waiting" : Object.keys(offers).length ? "Still for sale" : "None";
   const drawn = JSON.stringify([waiting, rows]);
   const body = $("receipts");
@@ -496,7 +527,13 @@ function renderReceipts() {
   body.replaceChildren(...rows.map((row) => receiptRow(row, waiting)));
 }
 
-const WHERE: Record<Way, string> = { plain: "Blend alone", solo: "The vault alone", vault: "With SplitProof" };
+function linesOf(story: Story): Line[] {
+  if (story === "night") return lines(night);
+  if (story === "split") return linesSplit(stocks.split.frames);
+  return story === "pause" ? linesPause(stocks.pause.frames) : linesDay(falls[story]);
+}
+
+const nameOf = (way: Way) => ({ plain: WITHOUT[state.story], solo: "The vault alone", vault: "With SplitProof" })[way];
 
 function receiptRow({ title, ...found }: Line, waiting: string) {
   const line = document.createElement("tr");
@@ -508,8 +545,8 @@ function receiptRow({ title, ...found }: Line, waiting: string) {
     const receipts = found[way];
     if (!receipts) continue;
     const cell = line.insertCell();
-    cell.dataset.side = WHERE[way];
-    cell.append(...receipts.map((one) => link(one, `${title}, ${WHERE[way]}`)));
+    cell.dataset.side = nameOf(way);
+    cell.append(...receipts.map((one) => link(one, `${title}, ${nameOf(way)}`)));
     if (receipts.length) continue;
     cell.className = "waiting";
     cell.textContent = title === "A liquidator buys" && way === "vault" ? "Nothing was sold" : waiting;
@@ -636,6 +673,7 @@ $("go").addEventListener("click", () => {
   void run();
 });
 $("again").addEventListener("click", () => void replay());
+$("whole").addEventListener("click", () => void run(true));
 $("case-go").addEventListener("click", () => void runMismatch());
 for (const button of checking) button.addEventListener("click", () => void checkResults());
 $("borrow").addEventListener("click", () => void takeLoan());
@@ -666,5 +704,5 @@ render();
 renderMismatch();
 void lastNight().then(renderNight, (error) => console.warn(error));
 void fund()
-  .then(() => Promise.all([readAccounts("dividend"), openPool(), renderPool()]))
+  .then(() => Promise.all([readAccounts("split"), openPool(), renderPool()]))
   .catch((error) => console.warn(error));
