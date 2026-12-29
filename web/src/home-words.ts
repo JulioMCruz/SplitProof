@@ -212,7 +212,7 @@ export function whyDay(side: Side, step: Step | null, live: boolean, recorded: L
   if (live) return `The recorded day ended at ${dollars(recorded.ends[side]!)}${plain ? "" : `, +${dollars(saved(recorded))}`}`;
   if (step !== "compare") return "";
   return plain
-    ? "Some shares were sold, and the insurance fund got the dividend"
+    ? "Some shares were sold, and the pool's insurance fund got the dividend"
     : "Nothing was sold, and the dividend came home";
 }
 

@@ -79,6 +79,7 @@ test("the page shows the same numbers before its code runs", () => {
 test("the page gives the loan, the fall and the approval of the real runs", () => {
   const loan = `$${LOAN.toLocaleString("en-US")}`;
   for (const text of [words, DOING.borrow!, sentence("borrow", run)]) assert.ok(text.includes(loan));
+  assert.ok(words.includes(`The large dividend lends $${DAY.loan.toLocaleString("en-US")}`));
   const fall = `${(100 * (1 - DAY.after / DAY.before)).toFixed(2)}%`;
   assert.equal(words.split(`−${fall}`).length - 1, CASES.length);
   assert.ok(words.includes(`fell ${fall} in a day`));
@@ -224,7 +225,7 @@ test("the page gives what the lists of real dividends add up to", () => {
   const last = list("fund-dividends").filter(([, date]) => date!.startsWith("2025"));
   const paid = last.reduce((sum, [, , before, , amount]) => sum + (1_000_000 * Number(amount)) / Number(before), 0);
   const funds = new Set(last.map(([fund]) => fund)).size;
-  assert.ok(words.includes(`<dt>$${count(paid / funds, 0)}</dt><dd>is what ${funds} other funds`));
+  assert.ok(words.includes(`${funds} other funds paid $${count(paid / funds, 0)} in 2025`));
 });
 
 test("a step counts once both loans took it", () => {

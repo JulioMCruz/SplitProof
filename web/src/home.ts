@@ -364,7 +364,7 @@ function link({ hash, name }: Receipt, about: string): HTMLAnchorElement {
   Object.assign(anchor, { href: `${EXPLORER}/testnet/tx/${hash}`, target: "_blank", rel: "noreferrer" });
   text.textContent = name ?? short(hash);
   anchor.setAttribute("aria-label", `${text.textContent}. Receipt, ${about}`);
-  anchor.append(text, " ", $("night-link").querySelector("svg")!.cloneNode(true));
+  anchor.append(text, " ", document.querySelector("#night-link svg")!.cloneNode(true));
   return anchor;
 }
 

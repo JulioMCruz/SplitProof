@@ -70,12 +70,16 @@
             start with tokens like <a href="#stock">SanDisk</a> and SPY.
           </p>
         </div>
-        <div class="night">
-          <p id="night-when">BENJI's dividend on Stellar</p>
-          <p class="amount" id="night-amount">121,124 BENJI</p>
-          <p id="night-who">in 1,021 payments on December 27</p>
-          <a id="night-link" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/public/tx/2a5a62c32c8a2b3688d663199809274325fd7dcc2aa13df69c2c053efd5440d9"><span>See the payment</span> <svg class="out" aria-hidden="true"><use href="#icon-out" /></svg></a>
-        </div>
+        <dl class="history">
+          <div>
+            <dt>0 of 85</dt>
+            <dd>splits and stock dividends since 1970 let a wrong value through. A pause at a 20% jump lets through&nbsp;5. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">The test</a></dd>
+          </div>
+          <div>
+            <dt>184 of 184</dt>
+            <dd>fund dividends since 2022 end at the right value, with nobody's permission. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/fund_days.rs" target="_blank" rel="noreferrer">The test</a></dd>
+          </div>
+        </dl>
       </div>
 
       <section class="demo" id="demo" aria-label="The same loan twice, with and without SplitProof">
@@ -103,7 +107,7 @@
             </div>
             <p class="number" data-field="number">$11,274.56</p>
             <p class="unit"><span data-field="unit">at the end of the day, from $11,990</span></p>
-            <p class="why" data-field="why">Some shares were sold, and the insurance fund got the dividend</p>
+            <p class="why" data-field="why">Some shares were sold, and the pool's insurance fund got the dividend</p>
           </article>
           <article class="loan paid" id="vault">
             <h2>Blend with SplitProof</h2>
@@ -303,16 +307,16 @@
         <div class="who">
           <dl>
             <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
+            <div><dt>$876,911</dt><dd>was borrowed against 13 of these stocks on another network, <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/market.ts" target="_blank" rel="noreferrer">on Morpho and Robinhood Chain</a>, on December&nbsp;29</dd></div>
             <div><dt>~0.1%</dt><dd>of the real-world assets on Stellar backed a loan in October: <a href="https://www.redstone.finance/research/next-phase-rwa-stellar-2026/" target="_blank" rel="noreferrer">$4.2 million of $3.56 billion</a></dd></div>
             <div><dt>982 million</dt><dd>BENJI are on Stellar, in 1,418 approved accounts. No smart contract holds any</dd></div>
-            <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments. In a pool, the borrower gets none of it</dd></div>
-            <div><dt>$36,207</dt><dd>is what 12 other funds paid on $1,000,000 in 2025, on average</dd></div>
+            <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments, and 12 other funds paid $36,207 in 2025, on average. In a pool, the borrower gets none of it</dd></div>
           </dl>
           <div>
             <p>
               <b>Stocks, first.</b>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet_stock.rs" target="_blank" rel="noreferrer">A test borrows against the real SanDisk token</a>,
-              on a copy of Stellar's main network, and only the borrower signs.
+              on a copy of Stellar's main network, and nobody has to approve it.
             </p>
             <p>
               <b>Funds, once their issuer agrees.</b> A fund that approves every holder, such as BENJI,
@@ -332,7 +336,9 @@
             </p>
             <p class="small">
               <a href="https://stellar.expert/explorer/public/asset/BENJI-GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5" target="_blank" rel="noreferrer">BENJI on Stellar's main network</a>,
-              December 28, 2026.
+              December 28, 2026. <span id="night-when">BENJI's dividend on Stellar</span>:
+              <span id="night-amount">121,124 BENJI</span> <span id="night-who">in 1,021 payments on December 27</span>.
+              <a id="night-link" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/public/tx/2a5a62c32c8a2b3688d663199809274325fd7dcc2aa13df69c2c053efd5440d9">See the payment <svg class="out" aria-hidden="true"><use href="#icon-out" /></svg></a>
             </p>
           </div>
         </div>
@@ -415,9 +421,10 @@
           <div>
             <h3>Real</h3>
             <p>
-              Blend's own v2.1 contract runs both pools, and lends $5,000 of Circle's test dollars in
-              each. The dividend is the rate BENJI paid on December 27, 2026: 0.011329949%. Every step
-              is a transaction on Stellar testnet.
+              Blend's own v2.1 contract runs both pools. The large dividend lends $10,000 of Circle's
+              test dollars in each, and the night of BENJI lends $5,000. The large one has the fall and
+              the dividend of TECHX, and the night has the rate BENJI paid on December 27, 2026:
+              0.011329949%. Every step is a transaction on Stellar testnet.
             </p>
             <p>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet.rs" target="_blank" rel="noreferrer">A test</a>
@@ -458,8 +465,8 @@
 
     <footer class="wrap">
       <p>
-        SplitProof runs on Stellar testnet. The loans are examples, and no real funds move. The
-        nightly dividend at the top is read from Stellar's main network.
+        SplitProof runs on Stellar testnet. The loans are examples, and no real funds move. BENJI's
+        last dividend is read from Stellar's main network.
       </p>
       <p>
         This is an independent project, not affiliated with, sponsored or endorsed by the Stellar
