@@ -101,7 +101,10 @@ fn every_split_these_stocks_have_had() {
     let alone = all.len() - by_hand.len();
     proof(
         "All 85 splits of the stocks on Stellar",
-        &std::format!("a wrong price in {latest_wrong} of {}", all.len()),
+        &std::format!(
+            "price times shares is wrong in {latest_wrong} of {}",
+            all.len()
+        ),
         &std::format!("0 wrong: {alone} open alone, {} wait", by_hand.len()),
     );
 }
