@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-29",
+  "contracts": {
+    "token": "CAHJFTREFOHJ66EPOHOSJRBH2WOZAKU5XIMD7BIF3ZZ4ZNF2A6QVHHIQ",
+    "vault": "CDDEC5CASLCSDRNUEXFQYVB7S4QHT34OK27IL4D5XPGF74G4GJSM3SAU",
+    "feed": "CC3KKV76BFFCWMWHFNS6UFJTAWDYXTLAJ7I5ZBCCSGEJQYF7BR6DSBCK",
+    "oracle": "CAZTZNHUCWYZXWFDDLAJUGGQYSGSCSWR6JM6GQAYAWLDTICNZDLM4EHU",
+    "pool": "CAGTXJNYKLUTQGAVTLTOFEKXIQCPKFTMWDQ46F6HMXW646GD54FWXWXV",
+    "issuer": "GAWYGFH7AKSZ2P6RMW33PZQCBL7GVZC6VUSDAHLKS7E5JBXRV6ZJIJAP",
+    "borrower": "GCLCA5UHJ3D2EXSAGMDKNW5WUOUH5VVBHZ2R3NKDBVK5KZLNDXCRW3ID",
+    "liquidator": "GBKFW4OYAV7KCWL3E2VQGG6IE5PHVAFVP3U4X5FVB4D4FKVL65MBT67P"
+  },
+  "receipts": [
+    {
+      "hash": "c2bf3fe03a6923ea80d0eda2516302aed1c51051790f9a12e205782f8674a375",
+      "name": "Loan"
+    },
+    {
+      "hash": "07aaf0c5af789ded5b7d67dcac6009fe0621c73c5c595f9c2ca8485ec29a3a8f",
+      "name": "Announcement"
+    },
+    {
+      "hash": "688d154b515b4c41e5ade0c4be3d8a0f40493a2e4e5b7bc60d935513d219e190",
+      "name": "Fall"
+    },
+    {
+      "hash": "694680982952fc55d51501f2fbfbe7c5b96d6a83bf0a6838d086316b33c6eeb9",
+      "name": "Auction started"
+    },
+    {
+      "hash": "9f6a7ccbb9f9243f638728f2204b315af7486e9accb41d746fb3343a30a5c62e",
+      "name": "Sold"
+    },
+    {
+      "hash": "d343238e3dedbe6d2e4c14a447e001d3c2aba3764461242a5fa2cf50246ed233",
+      "name": "Dividend"
+    },
+    {
+      "hash": "5afb7f3f3188f854dd590567e29e50d47b2958e565a78247e47a77d6cfb730a4",
+      "name": "Liquidator leaves"
+    },
+    {
+      "hash": "41cb7c5a20a2e30c8e6df56d8ea893e17e21efe8990d39702cf9a42487936ea6",
+      "name": "Pay back"
+    },
+    {
+      "hash": "4101fc88d55895fd07d43cbe10da98c3f39881596c2d8983e59f76db31abdfb2",
+      "name": "Withdraw"
+    }
+  ],
+  "sale": 281.7426437,
+  "paid": 25.0218914,
+  "kept": 11.556894771887029,
+  "ends": 11538.5112277
+}

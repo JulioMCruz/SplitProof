@@ -12,8 +12,9 @@ import { crashDay, sharesIn } from "./crash-day.ts";
 import { DAY, FUND, LENT, SALE, SHARES, SPARE, dollarsOf, ending, sharesOf } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
 import { RESULTS, type Result } from "./home-words.ts";
-import { results } from "./results.ts";
+import { results, soloBalance } from "./results.ts";
 import { ONE_SHARE, UNIT, patiently, read, server } from "./stage.ts";
+import { vaultAlone } from "./vault-alone.ts";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
 const ROOT = new URL("../../", import.meta.url);
@@ -54,6 +55,7 @@ const { contracts, receipts, cases, returned, days, liquidation, alone, whole } 
 if (!contracts || !receipts || !returned || !days || !liquidation || !alone || !whole) throw new Error("No run is recorded. See fund-record.ts.");
 
 const hit = crashDay();
+const solo = vaultAlone();
 
 console.log("The code on testnet");
 const running: [what: string, contract: string, name: string, hash: string][] = [
@@ -69,6 +71,9 @@ const running: [what: string, contract: string, name: string, hash: string][] = 
   ["the pool of the liquidation", liquidation.contracts.guarded, "", deployment.wasm.blend_pool_v2],
   ["its SplitProof", liquidation.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
   ["the pool of the same crash in Blend alone", alone.contracts.pool, "", deployment.wasm.blend_pool_v2],
+  ["the pool of the vault alone", solo.contracts.pool, "", deployment.wasm.blend_pool_v2],
+  ["its vault", solo.contracts.vault, "vault", FUND.wasm.vault],
+  ["its price that does not wait", solo.contracts.oracle, "demo_vault_price", FUND.wasm.demo_vault_price],
   ["the pool of the crash on the day of a dividend", hit.contracts.pool, "", deployment.wasm.blend_pool_v2],
   ["its vault", hit.contracts.vault, "vault", FUND.wasm.vault],
   ["its SplitProof", hit.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
@@ -166,6 +171,20 @@ console.log("\nWhat the borrowers have after the day of the dividend");
   }
 }
 
+console.log("\nThe same day with the vault alone");
+{
+  const { oracle, pool, borrower } = solo.contracts;
+  const [config, positions, end] = await Promise.all([
+    patiently(() => read(pool, "get_config", [])),
+    patiently(() => read(pool, "get_positions", [new Address(borrower).toScVal()])),
+    soloBalance(solo),
+  ]);
+  check("the pool reads the price that does not wait", config.oracle === oracle, oracle);
+  check("nothing left in the pool", Object.keys(positions.liabilities).length + Object.keys(positions.collateral).length === 0);
+  check("more than in Blend alone, and less than with SplitProof", whole.ends.plain! < solo.ends && solo.ends < whole.ends.vault!);
+  check(`the borrower, ${borrower}`, end.right, end.found);
+}
+
 console.log("\nWhat everybody has after the liquidation");
 const now = await ending(liquidation.contracts);
 const { borrower, liquidator, lender, vault } = now;
@@ -220,7 +239,7 @@ console.log("\nA real crash on the day of a dividend");
 
 console.log("\nThe receipts");
 const hashes = new Set(
-  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, alone.receipts, whole.receipts, hit.receipts]
+  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, alone.receipts, whole.receipts, hit.receipts, solo.receipts]
     .flat()
     .map(({ hash }) => hash),
 );

@@ -5,6 +5,7 @@ import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { FUND, dollarsOf, endsWith, sharesOf, type Side } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
+import type { VaultAlone } from "./vault-alone.ts";
 import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
 import { UNIT, look, patiently, read, server } from "./stage.ts";
 
@@ -47,6 +48,12 @@ async function putAside(pool: string, asset: string): Promise<string> {
 async function same(one: Result, answer: Promise<string>): Promise<Found> {
   const found = await answer;
   return { right: found === RESULTS[one], found };
+}
+
+/** What the borrower of the run with the vault alone has at the end. */
+export async function soloBalance({ contracts, ends }: Pick<VaultAlone, "contracts" | "ends">): Promise<Found> {
+  const found = `$${count(await endsWith(contracts.borrower, contracts.token))}`;
+  return { right: found === `$${count(ends)}`, found };
 }
 
 /** What each borrower has at the end of the two stories at the top. */

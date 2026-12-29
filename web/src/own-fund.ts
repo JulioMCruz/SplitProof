@@ -70,30 +70,35 @@ export const shareOf = (asset: Asset) => choice("Other", xdr.ScVal.scvSymbol(ass
 /**
  * A fund with the switches of BENJI, its vault, a SplitProof that prices it, and a Blend pool that lends
  * dollars against it. `issuer` also announces the dividends, `keeper` runs the feed and is the guardian,
- * and `owner` opens the pool.
+ * and `owner` opens the pool. With `waits` off, the price is the usual one instead of SplitProof's: the
+ * value of a share, times the shares in a token of the vault.
  */
 export async function openFund(
   { issuer, keeper, owner }: Record<"issuer" | "keeper" | "owner", Visitor>,
   asset: Asset,
   value: number,
+  waits = true,
 ): Promise<Place> {
   const make = async (who: Visitor, wasm: string, ...args: xdr.ScVal[]) => {
     const salt = crypto.getRandomValues(new Uint8Array(32));
     return (await patiently(() => create(who, wasm, args, salt))).value;
   };
   const token = asset.contractId(Networks.TESTNET);
+  const opened = transact(issuer, Operation.createStellarAssetContract({ asset }), true).then(() =>
+    make(issuer, FUND.wasm.vault, account(token), account(issuer.address), units(0), text(`Vault ${asset.code}`), text(`v${asset.code}`)),
+  );
   const [vault, [feed, oracle]] = await Promise.all([
-    transact(issuer, Operation.createStellarAssetContract({ asset }), true).then(() =>
-      make(issuer, FUND.wasm.vault, account(token), account(issuer.address), units(0), text(`Vault ${asset.code}`), text(`v${asset.code}`)),
-    ),
+    opened,
     make(keeper, deployment.wasm.demo_feed, account(keeper.address)).then(async (feed) => {
-      const oracle = await make(keeper, FUND.wasm.splitproof_oracle, account(keeper.address), account(feed));
+      const oracle = waits
+        ? await make(keeper, FUND.wasm.splitproof_oracle, account(keeper.address), account(feed))
+        : await make(keeper, FUND.wasm.demo_vault_price, account(feed), account(await opened), shareOf(asset));
       await call(keeper, feed, "set_price", choice("Stellar", account(FUND.usdc)), units(1));
       return [feed, oracle] as const;
     }),
   ]);
   await call(keeper, feed, "set_price", shareOf(asset), units(value));
-  const pool = await createPool(owner, "With the vault", oracle);
+  const pool = await createPool(owner, waits ? "With the vault" : "The vault alone", oracle);
   await openPool(owner, keeper, pool, vault, FUND.usdc);
   return { token, vault, feed, oracle, pool };
 }

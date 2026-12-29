@@ -28,6 +28,7 @@
     "liquidation": "node src/liquidation.ts",
     "crash-alone": "node src/crash-alone.ts",
     "whole-day": "node src/whole-day.ts",
+    "vault-alone": "node src/vault-alone.ts",
     "crash-day": "node src/crash-day.ts",
     "issuer-day": "node src/issuer-day.ts",
     "verify": "node src/verify.ts"

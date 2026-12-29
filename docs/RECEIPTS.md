@@ -30,6 +30,24 @@ A share falls 4.75%, as TECHX did, with the same healthy loan in both pools. Eac
 
 What is left counts the shares at their value after the fall, and the dollars of the loan that were not needed to pay it back. The stage contract of this demo pays dividends to its own vaults and pools, so in Blend alone another holder of the fund sends the pool the new shares that belong to the loan's. Being approved also gives that pool 500 shares that are nobody's collateral, and they went to its insurance fund before the dividend. `npm run whole-day` repeats all of it.
 
+### The vault alone
+
+The same day and the same loan with the vault, and the usual price instead of SplitProof's: the value of a share, times the shares in a token of the vault. That price does not wait for the dividend. TECHX paid four days after its value fell, and Blend's sale takes about a quarter of an hour, so here the sale is over before the dividend arrives.
+
+| What happens | With the vault alone |
+|---|---|
+| The borrower takes the loan | [borrowed](https://stellar.expert/explorer/testnet/tx/c2bf3fe03a6923ea80d0eda2516302aed1c51051790f9a12e205782f8674a375) |
+| The fund announces its dividend, and the value of a share falls | [announced](https://stellar.expert/explorer/testnet/tx/07aaf0c5af789ded5b7d67dcac6009fe0621c73c5c595f9c2ca8485ec29a3a8f), and [fell](https://stellar.expert/explorer/testnet/tx/688d154b515b4c41e5ade0c4be3d8a0f40493a2e4e5b7bc60d935513d219e190) |
+| Somebody tries to liquidate the loan | [**281.74 vault tokens go up for sale**](https://stellar.expert/explorer/testnet/tx/694680982952fc55d51501f2fbfbe7c5b96d6a83bf0a6838d086316b33c6eeb9) |
+| A liquidator buys | [sold](https://stellar.expert/explorer/testnet/tx/9f6a7ccbb9f9243f638728f2204b315af7486e9accb41d746fb3343a30a5c62e) |
+| The dividend arrives in the vault | [paid](https://stellar.expert/explorer/testnet/tx/d343238e3dedbe6d2e4c14a447e001d3c2aba3764461242a5fa2cf50246ed233) |
+| The liquidator leaves, with its part of the dividend | [out of the vault](https://stellar.expert/explorer/testnet/tx/5afb7f3f3188f854dd590567e29e50d47b2958e565a78247e47a77d6cfb730a4) |
+| Pay back, and leave | [paid back](https://stellar.expert/explorer/testnet/tx/41cb7c5a20a2e30c8e6df56d8ea893e17e21efe8990d39702cf9a42487936ea6), and [**$11,538.51** left](https://stellar.expert/explorer/testnet/tx/4101fc88d55895fd07d43cbe10da98c3f39881596c2d8983e59f76db31abdfb2) |
+
+The borrower keeps the dividend of the shares that were not sold, and loses the rest. This run has a fund of its own, soloFUND, with BENJI's switches and an ordinary test account as its issuer: [the vault](https://stellar.expert/explorer/testnet/contract/CDDEC5CASLCSDRNUEXFQYVB7S4QHT34OK27IL4D5XPGF74G4GJSM3SAU), [the price that does not wait](https://stellar.expert/explorer/testnet/contract/CAZTZNHUCWYZXWFDDLAJUGGQYSGSCSWR6JM6GQAYAWLDTICNZDLM4EHU) and [the pool](https://stellar.expert/explorer/testnet/contract/CAGTXJNYKLUTQGAVTLTOFEKXIQCPKFTMWDQ46F6HMXW646GD54FWXWXV). `npm run vault-alone` repeats it.
+
+### The other runs
+
 In an earlier run, the loan in Blend alone is still open, with a part of it for sale:
 
 | 500 shares, and a loan of $10,000 | Blend alone | Blend with SplitProof |
