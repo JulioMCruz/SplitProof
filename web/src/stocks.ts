@@ -15,6 +15,7 @@ const CALLS = ["0xa60bf13d", "0xdc767007", "0x97a4064f"];
 
 export type Stock = {
   symbol: string;
+  name: string;
   /** Its contract on Stellar's main network, and on Robinhood Chain. */
   stellar: string;
   origin: string;
