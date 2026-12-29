@@ -1,8 +1,12 @@
-.PHONY: demo web build test check proof
+.PHONY: demo pool web build test check proof
 
 # The three stories on Stellar testnet, in the terminal. Needs only Node.
 demo: web/node_modules
 	cd web && npm run -s demo
+
+# A Blend pool of your own on testnet, with SplitProof as its oracle. Needs Node and the Stellar CLI.
+pool: web/node_modules
+	./scripts/new-pool.sh
 
 # The same demo as a page.
 web: web/node_modules

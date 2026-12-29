@@ -1,4 +1,4 @@
-// One whole loan in the live pool, for the page and for `npm run loan`. A throwaway account puts up one
+// One whole loan in the live pool, or in one of your own, for the page and for `npm run loan`. A throwaway account puts up one
 // test SNDK token, borrows Circle's test dollars at the price of today, pays them back and takes its
 // stock home. It needs no key.
 
@@ -20,7 +20,7 @@ type Request = [type: number, asset: string, amount: number];
 export const dollars = (value: number) => `$${value.toFixed(2)}`;
 
 /** Take a loan on one token worth `token` dollars. With `keep` it stays open, and the borrower is returned. */
-export async function* borrow(token: number, loan: number, keep = false): AsyncGenerator<Event, string> {
+export async function* borrow(token: number, loan: number, keep = false, pool = LIVE.pool): AsyncGenerator<Event, string> {
   const visitor = await patiently(newVisitor);
   const me = new Address(visitor.address).toScVal();
   const submit = (...requests: Request[]) => [
@@ -30,7 +30,7 @@ export async function* borrow(token: number, loan: number, keep = false): AsyncG
     xdr.ScVal.scvVec(requests.map(toScVal)),
   ];
   const ask = (...requests: Request[]) =>
-    patiently(() => send(visitor, LIVE.pool, "submit", submit(...requests)));
+    patiently(() => send(visitor, pool, "submit", submit(...requests)));
 
   // One token of stock, and a dollar for the interest.
   await buyOnStellar(visitor, [
@@ -42,7 +42,7 @@ export async function* borrow(token: number, loan: number, keep = false): AsyncG
 
   const more = Math.ceil(lends(token) - loan) + 1;
   const { hash, value } = await patiently(() =>
-    refused(visitor, LIVE.pool, "submit", submit([BORROW, LIVE.usdc, more]), submit([BORROW, LIVE.usdc, 1])),
+    refused(visitor, pool, "submit", submit([BORROW, LIVE.usdc, more]), submit([BORROW, LIVE.usdc, 1])),
   );
   if (value !== "not-enough-collateral") throw new Error(`The pool answered "${value}".`);
   yield { say: `Asked for ${dollars(more)} more, just past the limit: refused`, hash };
