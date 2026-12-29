@@ -1,6 +1,6 @@
 # Use it in a Blend pool
 
-This is for a fund. For a stock, see [SPLITS.md](SPLITS.md#use-it-in-a-blend-pool).
+This is for a fund. For a stock, see [SPLITS.md](SPLITS.md#use-it-in-a-blend-pool), or type `make pool` to open one on testnet.
 
 One vault for the fund, one SplitProof for its price, and a new pool that uses both. A Blend pool cannot change its oracle later, so this is for new pools. With `FUND` as the fund's asset contract and `FEED` as a [SEP-40](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md) feed with the value of a share and the price of the dollar:
 

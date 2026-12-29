@@ -197,7 +197,7 @@ Half of them are within 0.11% of Robinhood's own quote.
 
 ## Use it in a Blend pool
 
-Put SplitProof in front of a feed, list each stock once, then create the pool with SplitProof as its oracle. A Blend pool cannot change its oracle later, so this is for new pools. This works on testnet as it is, after `make demo`, with a funded identity called `guardian`:
+Put SplitProof in front of a feed, list each stock once, then create the pool with SplitProof as its oracle. A Blend pool cannot change its oracle later, so this is for new pools. `make pool` does all of it on testnet, and makes an account called `guardian` for it. These are its first two steps:
 
 ```bash
 stellar contract deploy --wasm-hash d9b0acf474e62d81d085a395d250b9dd0a355cc5b438af68254aa6ddbb9e98f6 \
