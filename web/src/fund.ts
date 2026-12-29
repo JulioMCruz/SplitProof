@@ -12,11 +12,15 @@
 //
 //   for await (const { name, say, receipt } of fundDay("dividend")) …
 //     One loan on a day when a share falls 4.75%: "dividend", "crash" or "mismatch". On the day of the
-//     dividend, the same loan in Blend alone goes beside it.
+//     dividend, the same loan in Blend alone goes beside it. A part of it ends up for sale.
 //
 //   for await (const { name, say, receipt } of liquidation()) …
 //     The crash until everybody is home: a liquidator that the fund approved buys a part of the loan,
 //     and leaves the vault with shares. About 17 minutes, because Blend's sale starts at nothing.
+//
+//   for await (const { name, say, receipt } of wholeDay()) …
+//     The day of the dividend on both sides, until each borrower has its shares and dollars back. In
+//     Blend alone a liquidator buys a part of the loan first. About 17 minutes, for the same reason.
 //
 //   let where: Contracts;
 //   for await (const step of dividend((contracts) => (where = contracts))) …
@@ -25,7 +29,7 @@
 import { Address, Asset, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { USDC, buyOnStellar } from "./exchange.ts";
-import { openPool } from "./pool-alone.ts";
+import { createPool, openPool } from "./pool-alone.ts";
 import {
   UNIT,
   answer,
@@ -89,6 +93,8 @@ export type DayStep = {
   receipt: Receipt;
   /** What the pool said to somebody who tried to liquidate the loan. */
   answer?: Answer;
+  /** Shares that went up for sale, or that the dividend brought. */
+  shares?: number;
 };
 
 /** The contracts and accounts of one run. The crash and the mismatch have no `plain` pool. */
@@ -187,14 +193,25 @@ export const dividend = (opened: (contracts: Contracts) => void = () => {}) =>
   });
 
 /** The same loan and the same fall. What it means depends on why the value fell. */
-export const fundDay = (story: Case, opened: (contracts: Contracts) => void = () => {}) =>
+export const fundDay = (story: Case, opened: (contracts: Contracts) => void = () => {}) => day(story, opened);
+
+/**
+ * The day of the dividend until both borrowers are home. `offered` gets what is on offer in Blend alone
+ * every few seconds.
+ */
+export const wholeDay = (
+  opened: (contracts: Contracts) => void = () => {},
+  offered: (offer: Offer) => void = () => {},
+) => day("dividend", opened, offered);
+
+const day = (story: Case, opened: (contracts: Contracts) => void, offered?: (offer: Offer) => void) =>
   live<DayStep>(async (land) => {
     const [owner, lender, ana] = await accounts(3);
-    const tell = (name: string, say: string, { hash }: { hash: string }, answer?: Answer) =>
-      land({ name, say, receipt: { hash, name }, ...(answer && { answer }) });
+    const tell = (name: string, say: string, { hash }: { hash: string }, more: Partial<DayStep> = {}) =>
+      land({ name, say, receipt: { hash, name }, ...more });
 
     const setUp = open(owner, story);
-    const beside = story === "dividend" ? setUp.then(({ value }) => blendAlone(value, land)) : null;
+    const beside = story === "dividend" ? blendAlone(setUp, land) : null;
     // The error comes out when somebody waits for it below.
     beside?.catch(() => {});
     const [{ value: scene }] = await Promise.all([setUp, prepare(ana), buy(lender, LENT.day)]);
@@ -226,13 +243,19 @@ export const fundDay = (story: Case, opened: (contracts: Contracts) => void = ()
         send<number>(owner, FUND.stage, "strike", args),
       );
       const said = answer(value);
-      tell("Liquidation", `Somebody tries to liquidate: ${WORDS[said]}`, { hash }, said);
+      tell("Liquidation", `Somebody tries to liquidate: ${WORDS[said]}`, { hash }, { answer: said });
     };
     await Promise.all([strike(), alone?.strike()]);
     if (story === "crash") return;
+    // It takes a quarter of an hour, so it goes beside the rest.
+    const sold = offered && alone?.home(offered);
+    sold?.catch(() => {});
 
     const some = story === "mismatch" ? "Only a tenth of the new shares arrives" : "The new shares arrive";
-    tell("Dividend", some, await stage(owner, "pay"));
+    const paying = alone?.pay();
+    paying?.catch(() => {});
+    const came = await stage(owner, "pay");
+    tell("Dividend", some, came, { shares: (await sharesOf(scene.vault)) - DAY.shares });
     if (story === "dividend") {
       tell("New price", "Anyone can open it again: the shares explain the fall", await reopen(lender, scene));
     }
@@ -244,6 +267,9 @@ export const fundDay = (story: Case, opened: (contracts: Contracts) => void = ()
       [WITHDRAW_COLLATERAL, scene.vault, EVERYTHING],
     );
     tell("Pay back", "The borrower pays the loan back", paid);
+    if (story === "mismatch") return;
+    tell("Withdraw", "And leaves the vault with the shares, the new ones too", await withdraw(ana, scene));
+    await Promise.all([paying, sold]);
   });
 
 /**
@@ -253,22 +279,37 @@ export const fundDay = (story: Case, opened: (contracts: Contracts) => void = ()
  * it, and the fund approves the borrower and the pool as the borrowers of two other runs that go no
  * further. It gives 500 shares to whoever it approves, so the pool also holds 500 outside of the loan.
  */
-async function blendAlone({ feed }: Scene, land: (step: DayStep) => void) {
-  const [owner, lender, ben] = await accounts(3);
-  const tell = (name: string, say: string, { hash }: { hash: string }, answer?: Answer) =>
-    land({ name, say, receipt: { hash, name, side: "plain" }, ...(answer && { answer }) });
+async function blendAlone(setUp: Promise<Sent<Scene>>, land: (step: DayStep) => void) {
+  const [owner, helper, lender, ben] = await accounts(4);
+  const tell = (name: string, say: string, { hash }: { hash: string }, more: Partial<DayStep> = {}) =>
+    land({ name, say, receipt: { hash, name, side: "plain" }, ...more });
+  /** Another holder of the fund. */
+  const join = async (dollars?: number, most?: number) => {
+    const [who] = await accounts(1);
+    // One after the other: an account's transactions have an order.
+    await prepare(who, dollars, most);
+    await open(who, "crash");
+    return { who, welcome: await approve(who, [who.address]) };
+  };
+  const payer = join();
+  payer.catch(() => {});
 
-  const [pool] = await Promise.all([
-    openPool(owner, "Blend alone", feed, FUND.token, FUND.usdc),
-    buy(lender, LENT.day).then(() => open(lender, "crash")),
-    prepare(ben).then(() => open(ben, "crash")),
+  // The approvals do not need the pool to be ready, so all of it goes at the same time.
+  const ready = prepare(ben);
+  const approved = Promise.all([ready, buy(lender, LENT.day).then(() => open(lender, "crash"))]).then(async () =>
+    tell("Approval", "The fund approves the borrower in Blend alone too", await approve(lender, [ben.address])),
+  );
+  const fund = ready.then(() => open(ben, "crash"));
+  for (const early of [approved, fund]) early.catch(() => {});
+  const { feed } = (await setUp).value;
+  const pool = await createPool(owner, "Blend alone", feed);
+  await Promise.all([
+    openPool(owner, helper, pool, FUND.token, FUND.usdc),
+    approved,
+    fund.then(async () =>
+      tell("Pool approved", "And that pool, because it holds the shares itself", await approve(ben, [pool])),
+    ),
   ]);
-  const [approval, welcome] = await Promise.all([
-    approve(lender, [ben.address]),
-    approve(ben, [pool]),
-  ]);
-  tell("Approval", "The fund approves the borrower in Blend alone too", approval);
-  tell("Pool approved", "And that pool, because it holds the shares itself", welcome);
   await lend(lender, [pool], LENT.day);
   const loan = await submit(
     ben,
@@ -280,10 +321,55 @@ async function blendAlone({ feed }: Scene, land: (step: DayStep) => void) {
 
   const strike = async () => {
     const sale = await sell(owner, pool, ben.address, FUND.token);
-    tell("Liquidation", `In Blend alone, somebody liquidates: ${WORDS["went-through"]}`, sale, "went-through");
+    const shares = Number(sale.value.lot[FUND.token]) / UNIT;
+    tell("Liquidation", `In Blend alone, somebody liquidates: ${WORDS["went-through"]}`, sale, { answer: "went-through", shares });
+    return sale.value;
   };
-  return { pool, borrower: ben.address, strike };
+  let sale: Promise<Auction> | undefined;
+
+  /**
+   * The stage pays its dividends to its own vaults and pools. So here another holder of the fund sends
+   * this pool the new shares that belong to the loan's.
+   */
+  const pay = async () => {
+    const { who } = await payer;
+    // The 500 shares that came with the approval are not part of the loan. They leave first.
+    await gulp(who, pool);
+    const shares = Math.floor(((DAY.shares * DAY.paid) / DAY.after) * UNIT) / UNIT;
+    const args = [account(who.address), account(pool), units(shares)];
+    const paid = await patiently(() => send(who, FUND.token, "transfer", args));
+    tell("Dividend", "The new shares arrive in Blend alone too", paid);
+    tell("Insurance fund", "The pool gives them to its insurance fund", await gulp(who, pool), { shares });
+  };
+
+  /** The liquidation, and the way home. */
+  const home = async (offered: (offer: Offer) => void) => {
+    const { who: liquidator, welcome } = await join(SALE.dollars, 9_500);
+    tell("Liquidator approved", "The fund approves the liquidator, like any other holder", welcome);
+    await worthIt({ oracle: feed, pool, collateral: FUND.token }, await sale!, offered);
+    const bought = await submit(
+      liquidator,
+      pool,
+      [FILL_LIQUIDATION, ben.address, 100n],
+      [REPAY, FUND.usdc, SALE.dollars],
+      [WITHDRAW_COLLATERAL, FUND.token, EVERYTHING],
+    );
+    tell("Sold", "The liquidator pays that part of the loan, and gets shares of the borrower", bought);
+    // Blend gives back what is too much.
+    const back = await submit(
+      ben,
+      pool,
+      [REPAY, FUND.usdc, DAY.loan / 2],
+      [WITHDRAW_COLLATERAL, FUND.token, EVERYTHING],
+    );
+    tell("Pay back", "The borrower pays the rest, and gets the shares that were not sold", back);
+  };
+  return { pool, borrower: ben.address, strike: () => (sale = strike()), pay, home };
 }
+
+/** Whatever a pool holds beyond its books goes to its insurance fund. Anyone can ask for it. */
+const gulp = (who: Visitor, pool: string) =>
+  patiently(() => send(who, pool, "gulp", [account(FUND.token)], false));
 
 /** Put a part of a loan up for sale. Blend refuses when the loan is healthy, and then this fails. */
 const sell = (who: Visitor, pool: string, borrower: string, collateral: string) =>
@@ -333,7 +419,7 @@ export const liquidation = (opened: (sale: Sale) => void = () => {}, offered: (o
 
     const sale = await sell(liquidator, guarded, ana.address, vault);
     tell("Sale", `Anyone can put ${SALE.part}% of the loan up for sale. Blend starts at nothing`, sale);
-    await worthIt(scene, sale.value, offered);
+    await worthIt({ oracle, pool: guarded, collateral: vault }, sale.value, offered);
     // One transaction: take over the debt, pay it, and keep the collateral.
     const bought = await submit(
       liquidator,
@@ -362,14 +448,18 @@ export const liquidation = (opened: (sale: Sale) => void = () => {}, offered: (o
 type Auction = { bid: Record<string, bigint>; lot: Record<string, bigint>; block: number };
 
 /** Waits until the collateral on offer is worth enough more than the debt. */
-async function worthIt({ vault, oracle, guarded }: Scene, sale: Auction, offered: (offer: Offer) => void) {
-  const asset = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), account(vault)]);
+async function worthIt(
+  { oracle, pool, collateral }: Record<"oracle" | "pool" | "collateral", string>,
+  sale: Auction,
+  offered: (offer: Offer) => void,
+) {
+  const asset = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), account(collateral)]);
   const [price, reserve] = await Promise.all([
     patiently(() => read(oracle, "lastprice", [asset])),
-    patiently(() => read(guarded, "get_reserve", [account(FUND.usdc)])),
+    patiently(() => read(pool, "get_reserve", [account(FUND.usdc)])),
   ]);
-  if (Number(price?.price) / UNIT !== DAY.after) throw new Error("SplitProof does not give the lower price.");
-  const all = (Number(sale.lot[vault]) / UNIT) * DAY.after;
+  if (Number(price?.price) / UNIT !== DAY.after) throw new Error("The pool does not see the lower price.");
+  const all = (Number(sale.lot[collateral]) / UNIT) * DAY.after;
   const debt = (Number(sale.bid[FUND.usdc]) / UNIT) * (Number(reserve.data.d_rate) / 1e12);
   const of = Math.ceil((debt * (1 + SALE.reward)) / all / SALE.step);
   if (of > 1 / SALE.step) throw new Error("The collateral is not worth the debt.");
@@ -407,6 +497,14 @@ export async function ending({ vault, guarded, borrower, liquidator, lender }: S
   };
 }
 export type Ending = Awaited<ReturnType<typeof ending>>;
+
+/** What a borrower came with, in dollars: its shares, the day before. */
+export const CAME_WITH = DAY.shares * DAY.before;
+/** What a borrower has after the day of the dividend, in dollars: its shares, and what is left of the loan. */
+export async function endsWith(borrower: string): Promise<number> {
+  const dollars = await patiently(() => read(FUND.usdc, "balance", [account(borrower)]));
+  return (await sharesOf(borrower)) * DAY.after + Number(dollars) / UNIT - SPARE;
+}
 
 export const WORDS: Record<Answer, string> = {
   "went-through": "done, part of the collateral is for sale",

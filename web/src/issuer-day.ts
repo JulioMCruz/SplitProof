@@ -10,7 +10,7 @@ import { Address, Asset, type AuthFlag, Contract, Networks, Operation, StrKey, T
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { USDC, buyOnStellar } from "./exchange.ts";
 import { DAY, FUND, type Receipt } from "./fund.ts";
-import { openPool } from "./pool-alone.ts";
+import { createPool, openPool } from "./pool-alone.ts";
 import { EXPLORER, ONE_SHARE, STATUS, UNIT, create, newVisitor, patiently, read, send, server, type Visitor } from "./stage.ts";
 
 /** Shares in the vault, how many of its tokens a stranger gets, and how many shares the issuer takes back. */
@@ -124,7 +124,9 @@ async function setUp(issuer: Visitor, keeper: Visitor, owner: Visitor, asset: As
     }),
   ]);
   await call(keeper, feed, "set_price", SHARE, units(DAY.before));
-  return { token, vault, oracle, pool: await openPool(owner, "Day of the issuer", oracle, vault, FUND.usdc) };
+  const pool = await createPool(owner, "Day of the issuer", oracle);
+  await openPool(owner, keeper, pool, vault, FUND.usdc);
+  return { token, vault, oracle, pool };
 }
 
 async function run(): Promise<Recorded> {

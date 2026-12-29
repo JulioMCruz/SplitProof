@@ -30,22 +30,24 @@ function reserve(index: number, c_factor: number, l_factor: number) {
   );
 }
 
-/** A pool that lends `usdc` at 90% of the value of `collateral`, at the prices of `oracle`. */
-export async function openPool(owner: Visitor, name: string, oracle: string, collateral: string, usdc: string) {
+/** A new pool that reads the prices of `oracle`. It takes and lends nothing yet. The answer is its address. */
+export async function createPool(owner: Visitor, name: string, oracle: string): Promise<string> {
   const backstop = account(deployment.backstop);
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const args = [account(owner.address), nativeToScVal(name), account(oracle), u32(1_000_000), u32(4)];
   args.push(nativeToScVal(0n, { type: "i128" }), backstop, backstop);
-  const { value: pool } = await patiently(() => create(owner, deployment.wasm.blend_pool_v2, args, salt));
-  const ask = (method: string, args: xdr.ScVal[], asks = true) =>
-    patiently(() => send(owner, pool, method, args, asks));
-  for (const [asset, config] of [
-    [collateral, reserve(0, 9_000_000, 0)],
-    [usdc, reserve(1, 0, 9_500_000)],
-  ] as const) {
-    await ask("queue_set_reserve", [account(asset), config]);
-    await ask("set_reserve", [account(asset)], false);
-  }
-  await ask("set_status", [u32(0)]);
-  return pool;
+  return (await patiently(() => create(owner, deployment.wasm.blend_pool_v2, args, salt))).value;
+}
+
+/**
+ * From here on, the pool lends `usdc` at 90% of the value of `collateral`. An account's transactions wait
+ * for each other, so `helper` takes the ones that anybody can send.
+ */
+export async function openPool(owner: Visitor, helper: Visitor, pool: string, collateral: string, usdc: string) {
+  const queue = (asset: string, config: xdr.ScVal) =>
+    patiently(() => send(owner, pool, "queue_set_reserve", [account(asset), config]));
+  const list = (asset: string) => patiently(() => send(helper, pool, "set_reserve", [account(asset)], false));
+  await queue(collateral, reserve(0, 9_000_000, 0));
+  await Promise.all([list(collateral), queue(usdc, reserve(1, 0, 9_500_000))]);
+  await Promise.all([list(usdc), patiently(() => send(owner, pool, "set_status", [u32(0)]))]);
 }
