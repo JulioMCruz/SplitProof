@@ -143,6 +143,19 @@ test("the prices of today say how old they are", () => {
   assert.deepEqual([0, 1, 45, 180].map(ago), ["less than a minute", "1 minute", "45 minutes", "3 hours"]);
 });
 
+test("both pages have the switch, and the dark theme changes every color that is not yellow", () => {
+  for (const [page, style] of [["index.html", "home.css"], ["splits.html", "style.css"]] as const) {
+    const file = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.ok(file.includes('id="theme"') && file.indexOf("theme.js") < file.indexOf('type="module"'), page);
+    const css = `\n${readFileSync(new URL(style, import.meta.url), "utf8")}`;
+    const colors = (theme: string) =>
+      [...css.split(`${theme} {`)[1]!.split("}")[0]!.matchAll(/--([\w-]+): #/g)].map(([, name]) => name!);
+    const yellow = /paid|counted/;
+    const light = colors("\n:root").filter((name) => !yellow.test(name));
+    assert.deepEqual(light.sort(), colors('[data-theme="dark"]').sort(), style);
+  }
+});
+
 test("a check says how many results match, and which ones have no answer", () => {
   const [yes, no] = [{ right: true, found: "1" }, { right: false, found: "2" }];
   assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now.");

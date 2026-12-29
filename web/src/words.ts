@@ -161,7 +161,7 @@ export function ending(pool: Pool, now: Frame, run: Run) {
       amount,
       unit: "short",
       count: wrong
-        ? `Black: the ${missing}% of the loan not covered`
+        ? `Not yellow: the ${missing}% of the loan not covered`
         : "The stock covers the whole loan",
       sum: `Lent ${loan} against ${stock} of stock`,
       verdict: wrong
@@ -173,7 +173,7 @@ export function ending(pool: Pool, now: Frame, run: Run) {
     wrong,
     amount,
     unit: "at risk",
-    count: wrong ? "Black: all 80 shares, up for sale" : "All 80 shares stay with the borrower",
+    count: wrong ? "Not yellow: all 80 shares, up for sale" : "All 80 shares stay with the borrower",
     sum: wrong ? `${stock} of stock minus the ${loan} loan` : `${stock} of stock, ${loan} loan`,
     verdict: wrong
       ? "Liquidating a healthy loan. The borrower can lose this."
