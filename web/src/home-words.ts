@@ -329,7 +329,7 @@ export const CASE: Record<Shown, string> = {
   mismatch:
     "Only a tenth of the new shares arrived, and that does not explain the fall. SplitProof gives no price, and the borrower can still pay back.",
   split:
-    "The shares in a token change first, and the price of a share is still the old one. Blend alone lends $20,000 more on that. SplitProof gives no price until both match.",
+    "The shares in a token change first, and the price of a share is still the old one. Blend alone lends $20,000 more on that. SplitProof gives no price until both have changed.",
 };
 
 /** Where Blend alone was not run on testnet, why. */
