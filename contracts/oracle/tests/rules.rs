@@ -1023,3 +1023,38 @@ fn a_split_reported_after_the_fact_needs_the_guardian() {
         .list(&token, &w.acme(), &source, &rules(), &expected);
     assert_eq!(w.oracle.status(&token), Status::Open);
 }
+
+/// Until somebody reports it, a split looks like a move of the stock, and its price goes through.
+#[test]
+fn a_split_that_nobody_reports_gives_a_wrong_price_until_the_report() {
+    // 8 for 1, which reads too low, and 1 for 10, which reads too high.
+    for (after, share, wrong) in [
+        (8 * ONE, 50 * USD, 50 * USD),
+        (ONE / 10, 4_000 * USD, 4_000 * USD),
+    ] {
+        let w = world();
+        let (registry, token, id) = registry(&w);
+        let asset = Asset::Stellar(token.clone());
+        report(&registry, &token, (ONE, ONE, 0));
+        let (source, expected) = (Source::Registry(id), expect(ONE, 400 * USD));
+        w.oracle
+            .list(&token, &w.acme(), &source, &rules(), &expected);
+
+        w.at(T0 + HOUR);
+        w.share_price(share);
+        assert_eq!(w.oracle.status(&token), Status::Open);
+        assert_eq!(w.oracle.lastprice(&asset).unwrap().price, wrong);
+
+        // Once it is reported there is no price, until the guardian says what a token is worth.
+        report(&registry, &token, (after, after, T0 + HOUR / 2));
+        assert_eq!(w.oracle.lastprice(&asset), None);
+        w.oracle.list(
+            &token,
+            &w.acme(),
+            &source,
+            &rules(),
+            &expect(after, 400 * USD),
+        );
+        assert_eq!(w.oracle.lastprice(&asset).unwrap().price, 400 * USD);
+    }
+}

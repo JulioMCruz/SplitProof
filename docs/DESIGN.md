@@ -80,8 +80,13 @@ On Robinhood Chain itself, Chainlink's feeds [already include the share count](h
 **When it needs the guardian**
 - Splits whose size is close to the limit. With 20%, a 4-for-3 or a 5-for-4 split can be ambiguous, and a 10% stock dividend usually is. It can stay closed for up to `max_mark_age` before the split too. Once the guardian has opened a split like that, an old price is no longer recognized.
 - A stock that really moves more than the limit across a split, or a fund that does it on top of its dividend.
-- A split announced later than `close_before`, or never. Nobody can mark a price in time. A single change of 2% or less needs no mark, because Robinhood Chain announces its reinvested dividends only about ten minutes ahead.
+- A split announced later than `close_before`, or after it took effect. Nobody can mark a price in time. A single change of 2% or less needs no mark, because Robinhood Chain announces its reinvested dividends only about ten minutes ahead.
 - A split nobody marked. Until it closes, an early price for new shares goes unnoticed as well.
+
+**When the price can be wrong**
+- A split changes the price of a share, and the registry has not heard about it. The oracle has no way to tell it from a real move, so it passes the price on with the old count: an 8-for-1 split reads eight times too low, and healthy loans can be liquidated. A 1-for-10 reverse split reads ten times too high, and a pool can lend too much.
+- That lasts until a report arrives. Then the price stops, and the guardian has to check it. If the reporters go silent, it stops by itself once the last report is older than `max_count_age`. If they keep confirming the old count, it does not.
+- `a_split_that_nobody_reports_gives_a_wrong_price_until_the_report`, in [`rules.rs`](../contracts/oracle/tests/rules.rs), plays both cases. Several reporters who watch the origin on their own, and a `max_count_age` shorter than the notice of a split, are what keeps it from happening.
 
 **What stays open**
 - A stock that moves more than the limit just before a split can be taken for a price that is early. The listing then stays closed until the split.

@@ -260,6 +260,21 @@ fn a_real_crash_goes_through() {
     assert!(!after.careful.in_liquidation && after.guarded.in_liquidation);
 }
 
+/// The page reads the recorded runs again days later. By then the price is too old for both pools.
+#[test]
+fn a_sale_that_began_goes_on_when_its_price_is_too_old() {
+    let d = demo(Story::Crash);
+    d.pass(5);
+    d.stage.change_one(&d.visitor);
+    d.strike();
+
+    d.pass(3 * 24 * 60 * 60);
+    let later = d.stage.look(&d.visitor);
+    assert_eq!((later.careful.price, later.guarded.price), (0, 0));
+    assert!(!later.careful.in_liquidation && later.guarded.in_liquidation);
+    assert_eq!(later.share_price, CRASH_OPEN);
+}
+
 #[test]
 fn nobody_announces_a_crash() {
     let d = demo(Story::Crash);
