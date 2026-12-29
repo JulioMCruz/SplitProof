@@ -6,6 +6,8 @@ On December 26, 2025, TECHX, a WisdomTree fund, lost 4.75% of its value in a day
 
 SplitProof is two contracts in front of a [Blend](https://www.blend.capital) v2.1 pool, with the pool's own code left as it is. A **vault** holds the shares, so what they pay stays with the borrower. A **price oracle** gives the pool a price only while the number of shares and the value of a share belong to the same moment.
 
+**Who can use it today:** whoever opens a Blend pool for the 47 stock and fund tokens on Stellar. SPY, QQQ, SGOV and SanDisk are among them, any contract can hold them without asking, and for 17 of them a token already stands for more than one share. [A test](contracts/oracle/tests/mainnet_stock.rs) borrows against the real SanDisk token on a local copy of the main network, and only the borrower signs. A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through. It has not been sent, and there is no vault on the main network yet.
+
 **[Try it in your browser](https://splitproof-oracle.vercel.app).** It runs on Stellar testnet and needs no wallet. [One button](https://splitproof-oracle.vercel.app/#check) reads the results of the testnet runs again, and compares them with what the page says.
 
 | What happens to the shares | Blend alone | Blend with SplitProof | Live on testnet |
@@ -18,8 +20,6 @@ SplitProof is two contracts in front of a [Blend](https://www.blend.capital) v2.
 The two columns in the middle come from tests that run Blend's own pool contract, and `make proof` prints them. The dividends in them are real. BENJI's are the [359 payments](contracts/oracle/tests/data/benji-year.txt) it made that year on Stellar's main network, and TECHX follows [its published calendar](https://www.wisdomtree.com/-/media/us-media-files/documents/resource-library/fund-reports-schedules/schedule/distribution-schedule-2025---digital-funds.pdf). In that row the size of the loan matters: below about $814,000 it is not liquidated, and only the dividend is lost. Blend sends to its insurance fund whatever tokens the pool holds beyond its books, as soon as anybody calls its `gulp` function. In the row of the stock, "Blend alone" is a pool whose oracle multiplies the latest price by the latest number of shares.
 
 The runs on testnet use smaller amounts and test shares. Each of their transactions is listed in [docs/RECEIPTS.md](docs/RECEIPTS.md).
-
-**It works with assets that are on Stellar today.** There are 47 stock and fund tokens, brought over from Robinhood Chain, that any contract can hold without asking. SPY, QQQ, SGOV and SanDisk are among them, and for 17 of them a token already stands for more than one share. [A test](contracts/oracle/tests/mainnet_stock.rs) borrows against the real SanDisk token on a local copy of the main network, and only the borrower signs. A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through. It has not been sent, and there is no vault on the main network yet.
 
 ## Why I built it
 
@@ -97,7 +97,9 @@ npm run verify       # checks the contracts, balances and transactions recorded 
 - **Whoever opens a Blend pool for those assets.** A pool can never change its oracle, so it has to be right about dividends and splits from the first day.
 - **The issuer,** whose shares become useful as collateral under its own rules. It can still approve, freeze and take back.
 
-Real-world assets on Stellar passed $6 billion on December 17, and the Stellar Development Foundation [says what comes next](https://stellar.org/blog/foundation-news/stellar-2026-year-in-review): "a tokenized fund share posted as collateral". There is little of that so far. In August, the Blend pools that accept these assets held [just over $2 million](https://blog.redstone.finance/2026/08/26/from-issuance-to-markets-pricing-rwas-on-stellar/). Outside of pools it has started: Nonco used BENJI on Stellar as collateral for a derivatives trade, and [kept earning on it](https://stellar.org/case-studies/nonco).
+Real-world assets on Stellar passed $6 billion on December 17, and the Stellar Development Foundation [says what comes next](https://stellar.org/blog/foundation-news/stellar-2026-year-in-review): "a tokenized fund share posted as collateral". There is little of that so far. On October 16, RedStone counted [$4.2 million behind loans, out of $3.56 billion](https://www.redstone.finance/research/next-phase-rwa-stellar-2026/). That is about 0.1%. Outside of pools it has started: Nonco used BENJI on Stellar as collateral for a derivatives trade, and [kept earning on it](https://stellar.org/case-studies/nonco).
+
+Others are working on the same problem on other networks. On December 28, [a proposal to Morpho](https://forum.morpho.org/t/rfc-curb-grant-request-a-market-hours-oracle-any-curator-can-deploy-for-morphos-xstock-markets/2637) asked for a grant that includes a rule like this one for stocks: keep the price paused until it shows both parts of a split.
 
 ## What is real, and what is a stand-in
 

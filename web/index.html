@@ -12,7 +12,7 @@
     <meta property="og:title" content="Borrow against the funds and stocks on Stellar, and keep what they pay you." />
     <meta
       property="og:description"
-      content="In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart."
+      content="In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks like a crash. With SplitProof the dividend stays yours, and the pool can tell an announced dividend from a crash."
     />
     <meta property="og:url" content="https://splitproof-oracle.vercel.app/" />
     <meta property="og:image" content="https://splitproof-oracle.vercel.app/cover.jpg" />
@@ -57,7 +57,8 @@
           <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
           <p class="lead">
             In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks
-            like a crash. With SplitProof the dividend stays yours, and the pool can tell them apart.
+            like a crash. With SplitProof the dividend stays yours, and the pool can tell an announced
+            dividend from a crash. A new pool can use it today with 47 stock and fund tokens.
           </p>
         </div>
         <div class="night">
@@ -187,30 +188,40 @@
       </section>
 
       <section class="part">
-        <h2>Who it is for</h2>
+        <h2>Who can use it today</h2>
+        <p class="lead">
+          Whoever opens a Blend pool for the 47 stock and fund tokens on Stellar. Any contract can hold
+          them. A pool can never change its price oracle, so it has to be right from the first day.
+        </p>
         <div class="who">
           <dl>
             <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
+            <div><dt>~0.1%</dt><dd>of the real-world assets on Stellar backed a loan in October: <a href="https://www.redstone.finance/research/next-phase-rwa-stellar-2026/" target="_blank" rel="noreferrer">$4.2 million of $3.56 billion</a></dd></div>
             <div><dt>982 million</dt><dd>BENJI are on Stellar, in 1,418 approved accounts. No smart contract holds any</dd></div>
             <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments. In a pool, the borrower gets none of it</dd></div>
             <div><dt>$36,207</dt><dd>is what 12 other funds paid on $1,000,000 in 2025, on average</dd></div>
           </dl>
           <div>
             <p>
-              For whoever owns a fund or a stock on Stellar and needs dollars without selling, and for
-              whoever opens a Blend pool for it.
-            </p>
-            <p>
-              Any contract can hold the 47 tokens today.
+              <b>Stocks, now.</b>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet_stock.rs" target="_blank" rel="noreferrer">A test borrows against the real SanDisk token</a>,
               on a copy of Stellar's main network, and only the borrower signs.
             </p>
             <p>
-              A fund that approves every holder, such as BENJI, has to approve the vault too.
+              <b>Funds, once their issuer agrees.</b> A fund that approves every holder, such as BENJI,
+              has to approve the vault too.
               <a href="https://stellar.expert/explorer/testnet/tx/4ac64486bad37e20cee2602afcc775deb768cca4d6fa34f72a0006ef93a803d6" target="_blank" rel="noreferrer">That takes one transaction.</a>
               On Stellar's main network, a simulation with the real BENJI accepts it. BENJI's issuer has
               not been asked, and
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ISSUER.md" target="_blank" rel="noreferrer">this page is for whoever decides</a>.
+            </p>
+            <p>
+              <b>Why now.</b> The Stellar Development Foundation
+              <a href="https://stellar.org/blog/foundation-news/stellar-2026-year-in-review" target="_blank" rel="noreferrer">names the next step</a>:
+              "a tokenized fund share posted as collateral". Others are working on the same problem on
+              other networks.
+              <a href="https://forum.morpho.org/t/rfc-curb-grant-request-a-market-hours-oracle-any-curator-can-deploy-for-morphos-xstock-markets/2637" target="_blank" rel="noreferrer">A proposal to Morpho</a>
+              of December 28 includes a rule to keep the price paused until it shows both parts of a split.
             </p>
             <p class="small">
               <a href="https://stellar.expert/explorer/public/asset/BENJI-GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5" target="_blank" rel="noreferrer">BENJI on Stellar's main network</a>,
