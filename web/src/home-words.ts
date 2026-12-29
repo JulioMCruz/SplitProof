@@ -256,7 +256,7 @@ const ROWS_DAY: readonly [title: string, plain: readonly string[], vault: readon
   ["Borrow", ["Loan"], ["Loan", "Announcement"]],
   // One feed gives the value of a share to both.
   ["Fall", ["Fall"], ["Fall"]],
-  ["Somebody liquidates", ["Liquidation"], ["Liquidation"]],
+  ["Somebody tries to liquidate", ["Auction started"], ["Refused"]],
   ["Dividend", ["Dividend", "Insurance fund"], ["Dividend", "New price"]],
   ["The way home", ["Liquidator approved", "Sold", "Pay back"], ["Pay back", "Withdraw"]],
 ];
@@ -359,13 +359,24 @@ export const ANSWERS: Record<Case, Partial<Record<Side, readonly Answer[]>>> = {
   mismatch: { vault: ["no-price", "no-price"] },
 };
 
+/** What a try to liquidate is called, by what the pool said. Blend sells in an auction, which takes a while. */
+const TRIED: Partial<Record<Answer, string>> = {
+  "went-through": "Auction started",
+  "no-price": "Refused, no price",
+  "healthy-loan": "Refused, the loan is healthy",
+};
+
 /** The receipts of one side of a day, and what the pool said each time somebody tried to liquidate. */
 export function named(receipts: readonly Receipt[], side: Side, answers: readonly Answer[] = []): Receipt[] {
   const said = [...answers];
   const mine = receipts.filter((receipt) => (receipt.side ?? "vault") === side);
+  // The run that goes on until everybody is home has a receipt for the auction and one for who bought.
+  const whole = mine.some(({ name }) => name === "Sale");
   return mine.map(({ hash, name }) => {
+    if (whole && name === "Sale") return { hash, name: TRIED["went-through"]! };
+    if (whole && name === "Liquidation") return { hash, name: "Sold" };
     if (name !== "Liquidation") return { hash, ...(name && { name }) };
-    return { hash, name: `${name}, ${said.shift() === "went-through" ? "done" : "refused"}` };
+    return { hash, name: TRIED[said.shift()!] ?? "Refused" };
   });
 }
 
@@ -430,7 +441,8 @@ export function tokenWords(shares: number, dollars: number | null): [share: stri
 export function loanStep(index: number, say: string): [title: string, detail: string] {
   const amount = /\$[\d,.]*\d/.exec(say)?.[0] ?? "";
   if (index === 0) return [`Borrowed ${amount}`, "One SanDisk token went in"];
-  if (index === 1) return [`Refused ${amount} more`, "The token does not cover it"];
+  // Nobody signs this one, so there is no receipt.
+  if (index === 1) return [`Refused ${amount} more`, "In a simulation: the token does not cover it"];
   return ["Paid back", "The token came home"];
 }
 

@@ -105,11 +105,16 @@ test("docs/RECEIPTS.md links the same runs", () => {
 
 test("each day has one receipt for every time somebody tried to liquidate", () => {
   const tries = (one: Case, side: "plain" | "vault") =>
-    named(cases[one]!, side, ANSWERS[one][side]).flatMap(({ name }) => (name?.startsWith("Liq") ? name : []));
-  assert.deepEqual(tries("dividend", "plain"), ["Liquidation, done"]);
-  assert.deepEqual(tries("dividend", "vault"), ["Liquidation, refused", "Liquidation, refused"]);
-  assert.deepEqual(tries("crash", "vault"), ["Liquidation, done"]);
-  assert.deepEqual(tries("mismatch", "vault"), ["Liquidation, refused", "Liquidation, refused"]);
+    named(cases[one]!, side, ANSWERS[one][side]).flatMap(({ name }) => (/^(Auction|Refused|Liq)/.test(name!) ? name : []));
+  assert.deepEqual(tries("dividend", "plain"), ["Auction started"]);
+  assert.deepEqual(tries("dividend", "vault"), ["Refused, no price", "Refused, the loan is healthy"]);
+  assert.deepEqual(tries("crash", "vault"), ["Auction started"]);
+  assert.deepEqual(tries("mismatch", "vault"), ["Refused, no price", "Refused, no price"]);
+  // The runs that go on until the lender is paid say who bought, too.
+  for (const [receipts, side] of [[recorded.alone.receipts, "plain"], [recorded.liquidation.receipts, "vault"]] as const) {
+    const names = named(receipts as Receipt[], side, ["went-through"]).map(({ name }) => name);
+    assert.ok(names.indexOf("Auction started") < names.indexOf("Sold"), side);
+  }
   // Where Blend alone has no receipts, the page says why.
   for (const one of CASES) assert.equal(one in NO_RECEIPT, named(cases[one]!, "plain").length === 0, one);
 });
@@ -265,8 +270,8 @@ test("the receipts of the large dividend are all in its table, once for each sid
   for (const { hash } of large.receipts) assert.ok(shown.includes(hash), hash);
   // The fall is one transaction for both.
   assert.equal(shown.length, large.receipts.length + 1);
-  assert.deepEqual(rows[3]!.plain.map(({ name }) => name), ["Liquidation, done"]);
-  assert.deepEqual(rows[3]!.vault.map(({ name }) => name), ["Liquidation, refused", "Liquidation, refused"]);
+  assert.deepEqual(rows[3]!.plain.map(({ name }) => name), ["Auction started"]);
+  assert.deepEqual(rows[3]!.vault.map(({ name }) => name), ["Refused, no price", "Refused, the loan is healthy"]);
 });
 
 test("the night shows its new shares from the dividend on", () => {
