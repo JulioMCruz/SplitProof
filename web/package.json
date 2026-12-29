@@ -22,6 +22,7 @@
     "split-history": "node src/split-history.ts",
     "night": "node src/last-night.ts",
     "nights": "node src/nights.ts",
+    "statement": "node src/print-statement.ts",
     "approval": "node src/approval.ts",
     "dividend": "node src/dividend.ts",
     "fund-day": "node src/fund-day.ts",
