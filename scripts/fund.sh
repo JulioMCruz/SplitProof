@@ -13,6 +13,8 @@ make build
 vault=$(upload "$OUT/vault.wasm")
 oracle=$(upload "$OUT/splitproof_oracle.wasm")
 stage_code=$(upload "$OUT/fund_stage.wasm")
+# The price that does not wait, for `npm run vault-alone`.
+usual=$(upload "$OUT/demo_vault_price.wasm")
 
 # An account of its own issues tFUND. It approves every holder, and can freeze and take back shares.
 name="tfund-$(date -u +%m%d%H%M)"
@@ -33,9 +35,9 @@ testnet keys rm "$name" --force >/dev/null
 
 write_to fund stage "$stage" token "$fund" issuer "$issuer" usdc "$USDC"
 node -e '
-  const [file, vault, oracle, stage] = process.argv.slice(1);
+  const [file, vault, oracle, stage, usual] = process.argv.slice(1);
   const deployment = require(`./${file}`);
-  deployment.fund.wasm = { vault, splitproof_oracle: oracle, fund_stage: stage };
+  deployment.fund.wasm = { vault, splitproof_oracle: oracle, fund_stage: stage, demo_vault_price: usual };
   require("fs").writeFileSync(file, `${JSON.stringify(deployment, null, 2)}\n`);
-' "$FILE" "$vault" "$oracle" "$stage_code"
+' "$FILE" "$vault" "$oracle" "$stage_code" "$usual"
 node -p "JSON.stringify(require('./$FILE').fund, null, 2)"

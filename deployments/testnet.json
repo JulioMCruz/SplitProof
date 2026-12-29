@@ -32,7 +32,8 @@
     "wasm": {
       "vault": "6ef4041abceff91a4a60bbb9ce6bd6c414585765fbe5eae1484fe5db2f450fe8",
       "splitproof_oracle": "cbda22598fc1ae41681d534719c5d3438db8115405d421acf793e2c09f8865e1",
-      "fund_stage": "0523eeb61495629478bb138f99a2ce3ca4768ba6035f339807dd5726359fea8e"
+      "fund_stage": "0523eeb61495629478bb138f99a2ce3ca4768ba6035f339807dd5726359fea8e",
+      "demo_vault_price": "599a46faaeb7d5b9f3ffd8b2b953175a7fd48c0d4b2d452fcbaf1feb91d15175"
     }
   }
 }

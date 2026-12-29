@@ -18,6 +18,7 @@ soroban-sdk = { workspace = true, features = ["testutils"] }
 share-token = { path = "../share-token" }
 share-registry = { path = "../share-registry" }
 demo-multiply = { path = "../demo-multiply" }
+demo-vault-price = { path = "../demo-vault-price" }
 demo-feed = { path = "../demo-feed" }
 demo-backstop = { path = "../demo-backstop" }
 vault = { path = "../vault" }

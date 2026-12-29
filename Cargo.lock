@@ -556,6 +556,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "demo-vault-price"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "der"
 version = "0.7.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1946,6 +1953,7 @@ dependencies = [
  "demo-backstop",
  "demo-feed",
  "demo-multiply",
+ "demo-vault-price",
  "share-registry",
  "share-token",
  "soroban-sdk",

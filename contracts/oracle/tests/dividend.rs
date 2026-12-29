@@ -11,7 +11,7 @@ mod common;
 
 use common::{fund::*, *};
 use demo_backstop::DemoBackstop;
-use no_wait::NoWait;
+use demo_vault_price::DemoVaultPrice;
 use share_token::{ShareToken, ShareTokenClient};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
@@ -25,40 +25,6 @@ mod blend {
     soroban_sdk::contractimport!(file = "../../vendor/blend_pool_v2.wasm");
 }
 use blend::{Client as Pool, Request, ReserveConfig};
-
-/// The usual price of a vault's token: the value of a share, times the shares in a token. It never waits.
-mod no_wait {
-    use demo_feed::{Asset, DemoFeedClient, PriceData};
-    use soroban_sdk::{contract, contractimpl, symbol_short, Address, Env, Symbol};
-
-    #[contract]
-    pub struct NoWait;
-
-    #[contractimpl]
-    impl NoWait {
-        pub fn __constructor(e: Env, feed: Address, vault: Address) {
-            let parts = (feed, vault);
-            e.storage().instance().set(&symbol_short!("parts"), &parts);
-        }
-
-        pub fn decimals(_e: Env) -> u32 {
-            7
-        }
-
-        pub fn lastprice(e: Env, asset: Asset) -> Option<PriceData> {
-            let parts = e.storage().instance().get(&symbol_short!("parts"));
-            let (feed, vault): (Address, Address) = parts.unwrap();
-            let feed = DemoFeedClient::new(&e, &feed);
-            if asset != Asset::Stellar(vault.clone()) {
-                return feed.lastprice(&asset);
-            }
-            let mut price = feed.lastprice(&Asset::Other(Symbol::new(&e, "FUND")))?;
-            let shares = vault::VaultClient::new(&e, &vault).share_info().multiplier;
-            price.price = price.price * shares / super::ONE;
-            Some(price)
-        }
-    }
-}
 
 const SUPPLY: u32 = 0;
 const SUPPLY_COLLATERAL: u32 = 2;
@@ -794,7 +760,9 @@ fn what_dividend_day_costs_without_splitproof() {
 fn the_vault_alone_does_not_stop_the_sale() {
     let m = market(TECHX, BEFORE);
     let (f, vault) = (&m.f, &m.f.vault);
-    let oracle = f.e.register(NoWait, (&f.feed.address, &vault.address));
+    let share = Asset::Other(Symbol::new(&f.e, "FUND"));
+    let oracle =
+        f.e.register(DemoVaultPrice, (&f.feed.address, &vault.address, share));
     let date = f.announce(BEFORE, AMOUNT);
     m.publish(BEFORE);
     let pool = m.with_vault(&oracle, LARGE_LOAN);
