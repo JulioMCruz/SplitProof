@@ -46,13 +46,14 @@ flowchart LR
 
 A new depositor pays for the nights the fund still owes, so arriving a minute before a payment earns nothing. For a large dividend, an account called the announcer gives the date ahead of time, and the vault takes no deposits from then until a week after it. That account has no way to move shares.
 
-**The oracle.** When the value of a share falls, there are three cases:
+**The oracle.** When the value of a share falls, there are four cases:
 
 | What happened | What the pool gets |
 |---|---|
 | A dividend was announced, and the new shares arrived | [The new value](https://stellar.expert/explorer/testnet/tx/34cf969792eebe62d0a507db5ba19ea795fbe49aeb06e326c8fef1df9cf5b9aa), counting the new shares. The loan is as safe as before |
 | No dividend was announced | The lower value at once, so the pool [can liquidate](https://stellar.expert/explorer/testnet/tx/8e7df34e3e7f7d7c6d240d640e4b43d90cc53e1c2774dfba8c457eb0866f00db) |
 | A dividend was announced, and the fall and the payment do not match | [No price](https://stellar.expert/explorer/testnet/tx/b4d7ce85b875b22528537430ef9ff3495f305135cc57ad1e7c4ba5fb10e92fc2) until they do. [Repaying](https://stellar.expert/explorer/testnet/tx/5d7b1dfba68cbc7f94027917e742fdf835d98e1f75f38670cd95ba8c33354ed1) still works |
+| A dividend was announced, and the fund really crashes on the same day | No price until the dividend arrives and the guardian, the account that lists the fund, checks the new value. If it never arrives, the lower value counts after a week. [In a test](contracts/oracle/tests/dividend.rs) with $1,000,000 of TECHX, a loan of 70% stays covered through a real fall of 25%, on top of the dividend |
 
 I ran this on the 184 dividends that 12 WisdomTree funds have paid since 2022. The announcement in each test uses only what is known before the fall, and SplitProof reached the right value after all of them without anybody's permission. On average, those funds paid $36,207 on every $1,000,000 in 2025.
 
