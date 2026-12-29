@@ -14,6 +14,7 @@ import {
   STEP,
   STEPS,
   TODAY,
+  balances,
   checked,
   day,
   fresh,
@@ -79,8 +80,10 @@ type Play = {
   busy: "" | "live" | "replay";
   slow: boolean;
   failed: string;
+  /** What Stellar says about the two accounts of the recorded run. */
+  ends: string;
 };
-const opening = (): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "" });
+const opening = (): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", ends: "" });
 const plays: Record<Story, Play> = { large: opening(), night: opening() };
 const state = { story: "large" as Story, case: "crash" as Shown };
 
@@ -163,7 +166,7 @@ function render() {
   const doing = next && (story === "large" ? DOING_DAY : DOING)[next];
   setText($("say"), failed || (busy === "live" && doing) || say);
   setText($("origin"), origin());
-  $("ends").hidden = !(story === "large" && live && step === "compare" && !busy && !failed);
+  setText($("ends-say"), plays[story].ends);
   const start = story === "large" ? "Run it on testnet" : "Pay the dividend";
   setText($("go-text"), busy === "live" ? "Working…" : failed ? "Try again" : live ? "Run it again" : start);
   $<HTMLButtonElement>("go").disabled = Boolean(busy);
@@ -283,6 +286,8 @@ async function run() {
     play.failed = await (large ? runLarge : runNight)(landed);
     play.busy = "";
     reach(story, "compare");
+    // The live run of the large dividend stops while Blend alone is selling, so the recorded one is checked.
+    if (large) void checkEnds(story);
   } catch (error) {
     console.warn(error);
     Object.assign(play, { busy: "", failed: FAILED });
@@ -290,6 +295,27 @@ async function run() {
   } finally {
     patience.stop();
   }
+}
+
+/** Read what the two borrowers of the recorded run have, right now. */
+async function checkEnds(story: Story) {
+  const say = (ends: string) => {
+    plays[story].ends = ends;
+    if (state.story === story) setText($("ends-say"), ends);
+  };
+  const button = $<HTMLButtonElement>("ends");
+  button.disabled = true;
+  say("Reading both accounts…");
+  try {
+    const { finalBalances } = await import("./results.ts");
+    const found = finalBalances(story, recorded);
+    const [plain, vault] = await Promise.all([found.plain, found.vault]);
+    say(balances({ plain, vault }));
+  } catch (error) {
+    console.warn(error);
+    say(FAILED);
+  }
+  button.disabled = false;
 }
 
 /* The results, read again from Stellar */
@@ -537,7 +563,7 @@ $("case-go").addEventListener("click", () => {
 });
 $("check-go").addEventListener("click", () => void checkResults());
 $("borrow").addEventListener("click", () => void takeLoan());
-$("ends").addEventListener("click", () => void checkResults());
+$("ends").addEventListener("click", () => void checkEnds(state.story));
 $("stories").addEventListener("change", (event) => {
   state.story = (event.target as HTMLInputElement).value as Story;
   render();

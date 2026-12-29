@@ -16,6 +16,7 @@ import {
   STEPS,
   TODAY,
   YEAR,
+  balances,
   checked,
   count,
   fresh,
@@ -194,6 +195,12 @@ test("a check says how many results match, and which ones have no answer", () =>
   assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now.");
   assert.equal(checked([yes, no]), "1 of 2 match. The others changed since the run was recorded.");
   assert.equal(checked([yes, null]), "1 of 2 match. Stellar did not answer for 1.");
+});
+
+test("the two final balances say whether they still match", () => {
+  const [plain, vault] = [{ right: true, found: "$1.00" }, { right: true, found: "$2.00" }];
+  assert.equal(balances({ plain, vault }), "On Stellar now: $1.00 and $2.00. Both match.");
+  assert.match(balances({ plain, vault: { ...vault, right: false } }), /changed since/);
 });
 
 test("the page gives what the lists of real dividends add up to", () => {

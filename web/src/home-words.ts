@@ -409,6 +409,12 @@ export function checked(found: readonly (Found | null)[]): string {
   return `All ${all} match what Stellar has right now.`;
 }
 
+/** The two accounts at the end of each story, read again. */
+export function balances({ plain, vault }: Record<Side, Found>): string {
+  const same = plain.right && vault.right ? "Both match." : "They changed since the run was recorded.";
+  return `On Stellar now: ${plain.found} and ${vault.found}. ${same}`;
+}
+
 /** The tokens that the page shows with their value of today. */
 export const TODAY = ["SNDK", "COST", "SGOV", "SPY"] as const;
 

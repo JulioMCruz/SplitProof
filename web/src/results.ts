@@ -5,7 +5,7 @@ import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { FUND, dollarsOf, endsWith, sharesOf, type Side } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
-import { RESULTS, count, type Found, type Result } from "./home-words.ts";
+import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
 import { UNIT, look, patiently, read, server } from "./stage.ts";
 
 /** Who ran the recorded split of `recorded.json`. The stage keeps its two pools under this account. */
@@ -44,6 +44,22 @@ async function putAside(pool: string, asset: string): Promise<string> {
   return inUnits(data.backstop_credit);
 }
 
+async function same(one: Result, answer: Promise<string>): Promise<Found> {
+  const found = await answer;
+  return { right: found === RESULTS[one], found };
+}
+
+/** What each borrower has at the end of the two stories at the top. */
+export function finalBalances(story: Story, { contracts, whole }: Pick<Runs, "contracts" | "whole">): Record<Side, Promise<Found>> {
+  if (story === "night") {
+    const shares = (side: Side) => same(`night-${side}`, sharesOf(contracts.borrowers[side]!).then((held) => count(held)));
+    return { plain: shares("plain"), vault: shares("vault") };
+  }
+  const end = (side: Side) =>
+    same(`ends-${side}`, endsWith(whole!.contracts.borrowers[side]!).then((dollars) => `$${count(dollars)}`));
+  return { plain: end("plain"), vault: end("vault") };
+}
+
 /** One answer from Stellar for each result on the page. They come at their own pace. */
 export function results({ contracts, days, liquidation, alone, whole }: Runs): Record<Result, Promise<Found>> {
   const day = days.dividend!;
@@ -60,16 +76,12 @@ export function results({ contracts, days, liquidation, alone, whole }: Runs): R
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
   };
-  const same = async (one: Result, answer: Promise<string>): Promise<Found> => {
-    const found = await answer;
-    return { right: found === RESULTS[one], found };
-  };
-  const end = (side: Side) => endsWith(large.borrowers[side]!).then((dollars) => `$${count(dollars)}`);
+  const [ends, nights] = (["large", "night"] as const).map((story) => finalBalances(story, { contracts, whole }));
   return {
-    "ends-plain": same("ends-plain", end("plain")),
-    "ends-vault": same("ends-vault", end("vault")),
-    "night-plain": same("night-plain", sharesOf(contracts.borrowers.plain!).then((shares) => count(shares))),
-    "night-vault": same("night-vault", sharesOf(contracts.borrowers.vault!).then((shares) => count(shares))),
+    "ends-plain": ends!.plain,
+    "ends-vault": ends!.vault,
+    "night-plain": nights!.plain,
+    "night-vault": nights!.vault,
     "fund-plain": same("fund-plain", putAside(contracts.plain!, FUND.token)),
     "fund-vault": same("fund-vault", putAside(contracts.guarded, contracts.vault)),
     "sale-plain": same("sale-plain", forSale(day.plain!, day.borrowers.plain!, FUND.token)),

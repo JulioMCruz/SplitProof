@@ -511,6 +511,21 @@ mark {
   line-height: 1.35;
 }
 
+.ends {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 0.125rem 0.75rem;
+  line-height: 1.35;
+  margin-top: 0.25rem;
+
+  .text {
+    font-size: inherit;
+    min-height: 0;
+  }
+}
+
 #steps {
   display: grid;
   font-size: 0.875rem;
