@@ -741,6 +741,10 @@ function renderNight(night: Omit<Night, "rate" | "to">) {
   setText($("night-when"), when);
   setText($("night-amount"), amount);
   setText($("night-who"), who);
+  // A share of BENJI is worth $1.00.
+  setText(document.querySelector<HTMLElement>("[data-night=amount]")!, `$${amount.split(" ")[0]}`);
+  const nights = when.startsWith("Last") ? "last night" : who.replace(/^.* on /, "on ");
+  setText(document.querySelector<HTMLElement>("[data-night=when]")!, `${nights}, ${who.replace(/ on .*$/, "")}`);
   $<HTMLAnchorElement>("night-link").href = `${EXPLORER}/public/tx/${night.hash}`;
 }
 

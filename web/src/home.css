@@ -209,6 +209,62 @@ header {
   letter-spacing: -0.045em;
 }
 
+/* What the owner of a token can see today. */
+.mine {
+  align-items: center;
+  display: grid;
+  gap: 2rem 5rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+
+  .lead {
+    max-width: 44rem;
+  }
+
+  .ways {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    margin-block: 1.75rem 1rem;
+  }
+
+  .ways a:not(.solid) {
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+
+  .solid {
+    text-decoration: none;
+  }
+
+  .solid:hover {
+    background: var(--press);
+  }
+
+  dl div {
+    border-top: 1px solid var(--line);
+    padding: 1.125rem 0;
+  }
+
+  dl div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+  }
+
+  dd {
+    color: var(--soft);
+    font-size: 0.9375rem;
+    margin: 0.25rem 0 0;
+    text-wrap: pretty;
+  }
+}
+
 .hero {
   align-items: end;
   display: grid;
@@ -229,7 +285,6 @@ header {
   a {
     text-underline-offset: 4px;
   }
-
 }
 
 /* The question, and the two answers. */
@@ -1487,7 +1542,8 @@ footer {
       gap: 0.875rem;
     }
 
-    .out {
+    .out,
+    .code {
       display: none;
     }
   }
@@ -1688,7 +1744,8 @@ footer {
 
   .two,
   .who,
-  .who dl div {
+  .who dl div,
+  .mine {
     grid-template-columns: minmax(0, 1fr);
   }
 
