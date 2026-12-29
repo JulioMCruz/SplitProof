@@ -3,6 +3,7 @@
 
 import { Address, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
+import { STOCK_ISSUER } from "./issuers.ts";
 import { STATUS, UNIT, patiently, read, shares, type Status } from "./stage.ts";
 import list from "./stocks.json" with { type: "json" };
 
@@ -49,9 +50,7 @@ export async function listedStocks(oracle = LIVE.oracle): Promise<string[]> {
   );
 }
 
-/** The one account that issues all of them on Stellar's main network. */
-const ISSUER = "GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA";
-const ASSETS = `https://horizon.stellar.org/assets?asset_issuer=${ISSUER}&limit=200`;
+const ASSETS = `https://horizon.stellar.org/assets?asset_issuer=${STOCK_ISSUER}&limit=200`;
 
 /** How many of them a contract can hold with nobody's approval, how many are in some contract today, and
     in how many balances. One question to a public server answers it for all. */

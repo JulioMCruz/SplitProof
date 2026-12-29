@@ -460,7 +460,7 @@ export function named(receipts: readonly Receipt[], side: Way, answers: readonly
 }
 
 /** A night is only the last one for a day. After that it goes by its date. */
-export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">, now: number) {
+export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate" | "to">, now: number) {
   const last = now - paid < 24 * 3_600_000 && now >= paid;
   return {
     when: last ? "Last night on Stellar" : "BENJI's dividend on Stellar",

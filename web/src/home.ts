@@ -736,7 +736,7 @@ async function takeLoan() {
 
 /* The last dividend on Stellar's main network */
 
-function renderNight(night: Omit<Night, "rate">) {
+function renderNight(night: Omit<Night, "rate" | "to">) {
   const { when, amount, who } = nightWords(night, Date.now());
   setText($("night-when"), when);
   setText($("night-amount"), amount);

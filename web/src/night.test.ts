@@ -15,6 +15,7 @@ const payment = (at: string, amount: string, memo?: string, asset_code = "BENJI"
   asset_code,
   asset_issuer: ISSUER,
   amount,
+  to: `G${amount}`,
   transaction_hash: `tx${amount}`,
   paging_token: String(++next),
   transaction: { memo },
@@ -51,6 +52,7 @@ test("adds up one night and leaves everything else out", async () => {
     amount: 23.75,
     payments: 3,
     hash: "tx20.25",
+    to: "G20.25",
   });
 });
 

@@ -7,14 +7,16 @@
 //   night.amount     121124.25, all the new shares of that night
 //   night.payments   1021
 //   night.hash       the transaction with the largest payment
+//   night.to         the account that received it
 //   night.paid       when the last payment was made, in milliseconds
 //
 // Every night the fund sends one payment to each holder, with a memo such as
 // "DIVR 2026-12-27 0.011329949%".
 
-const HORIZON = "https://horizon.stellar.org";
-const ISSUER = "GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5";
-const MEMO = /^DIVR (\d{4}-\d{2}-\d{2}) ([\d.]+)%$/;
+import { BENJI_ISSUER as ISSUER } from "./issuers.ts";
+
+export const HORIZON = "https://horizon.stellar.org";
+export const MEMO = /^DIVR (\d{4}-\d{2}-\d{2}) ([\d.]+)%$/;
 /** The payments of one night take a minute. Until they are over, the night before is the last one. */
 const SETTLED = 3 * 60_000;
 /** A night is six pages of 200 payments. After this many without finding one, something changed. */
@@ -27,10 +29,12 @@ export type Night = {
   amount: number;
   payments: number;
   hash: string;
+  to: string;
 };
 
 type Payment = {
   created_at: string;
+  to?: string;
   type: string;
   asset_code?: string;
   asset_issuer?: string;
@@ -60,10 +64,13 @@ export async function lastNight(now = Date.now()): Promise<Night> {
       const paid = Date.parse(one.created_at);
       if (!dividend || now - paid < SETTLED) continue;
       const amount = Number(one.amount);
-      night ??= { paid, date, rate: Number(`${percent}e-2`), amount: 0, payments: 0, hash: "" };
+      night ??= { paid, date, rate: Number(`${percent}e-2`), amount: 0, payments: 0, hash: "", to: "" };
       night.amount += amount;
       night.payments++;
-      if (amount > largest) [largest, night.hash] = [amount, one.transaction_hash];
+      if (amount > largest) {
+        largest = amount;
+        [night.hash, night.to] = [one.transaction_hash, one.to ?? ""];
+      }
     }
     // The payments of one night come within minutes of each other.
     const oldest = Date.parse(payments.at(-1)!.created_at);
