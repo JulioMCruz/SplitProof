@@ -397,3 +397,21 @@ export function checked(found: readonly (Found | null)[]): string {
   if (right < all) return `${right} of ${all} match. The others changed since the run was recorded.`;
   return `All ${all} match what Stellar has right now.`;
 }
+
+/** The tokens that the page shows with their value of today. */
+export const TODAY = ["SNDK", "COST", "SGOV", "SPY"] as const;
+
+/** One token: what a share is worth, how many it stands for, and what SplitProof tells a pool. */
+export function tokenWords(shares: number, dollars: number | null): [share: string, shares: string, token: string] {
+  const many = shares.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  // Around a split, no price is the right answer.
+  if (dollars === null) return ["Waiting", many, "No price for now"];
+  return [`$${count(dollars / shares)}`, many, `$${count(dollars)}`];
+}
+
+/** When the prices on screen are from. They reach testnet once an hour. */
+export function todayFrom(time: number, now: number): string {
+  const minutes = Math.max(0, Math.round((now - time) / 60_000));
+  const ago = minutes < 1 ? "less than a minute" : minutes < 120 ? `${minutes} minute${minutes === 1 ? "" : "s"}` : `${Math.round(minutes / 60)} hours`;
+  return `Read from Stellar testnet right now. The latest price is from ${ago} ago.`;
+}

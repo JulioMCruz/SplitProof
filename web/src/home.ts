@@ -13,6 +13,7 @@ import {
   RESULTS,
   STEP,
   STEPS,
+  TODAY,
   checked,
   day,
   fresh,
@@ -27,6 +28,8 @@ import {
   reachedDay,
   short,
   splitReceipts,
+  todayFrom,
+  tokenWords,
   viewDay,
   viewNight,
   type Found,
@@ -442,6 +445,24 @@ function drawFall() {
   });
 }
 
+/* What SplitProof says about some stocks right now */
+
+async function renderToday() {
+  const { STOCKS, fromRegistry, fromSplitProof, shares } = await import("./stocks.ts");
+  const shown = TODAY.map((symbol) => STOCKS.findIndex((stock) => stock.symbol === symbol));
+  const [counts, values] = await Promise.all([
+    fromRegistry(),
+    fromSplitProof(shown.map((index) => STOCKS[index]!)),
+  ]);
+  for (const [row, index] of shown.entries()) {
+    const words = tokenWords(shares(counts[index]!.now), values[row]?.dollars ?? null);
+    const cells = document.querySelectorAll<HTMLElement>(`[data-stock=${TODAY[row]}] td`);
+    for (const [cell, text] of words.entries()) setText(cells[cell]!, text);
+  }
+  const times = values.flatMap((value) => value?.time ?? []);
+  if (times.length) setText($("today-from"), todayFrom(1_000 * Math.max(...times), Date.now()));
+}
+
 /* The last dividend on Stellar's main network */
 
 function renderNight(night: Omit<Night, "rate">) {
@@ -479,4 +500,4 @@ renderNight({
 render();
 renderCase();
 void lastNight().then(renderNight, (error) => console.warn(error));
-void fund().catch(() => {});
+void fund().then(renderToday).catch((error) => console.warn(error));

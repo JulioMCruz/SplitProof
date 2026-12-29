@@ -11,6 +11,7 @@ import {
   NOTE,
   NO_RECEIPT,
   RESULTS,
+  TODAY,
   ROWS,
   STEPS,
   YEAR,
@@ -33,6 +34,8 @@ import {
   viewNight,
   type Large,
   type Run,
+  todayFrom,
+  tokenWords,
 } from "./home-words.ts";
 import splits from "./recorded.json" with { type: "json" };
 import type { Run as SplitRun } from "./run.ts";
@@ -126,6 +129,18 @@ test("the results that the page reads again are the ones it gives", () => {
   assert.equal(RESULTS["fund-plain"], count(kept(run)));
   assert.equal(RESULTS["crash-plain"], `$${count(recorded.alone.lender)}`);
   assert.equal(RESULTS["crash-vault"], `$${count(recorded.liquidation.ending.lender.dollars)}`);
+});
+
+test("a token is worth its shares, and around a split there is no price", () => {
+  assert.deepEqual(tokenWords(8, 699.48), ["$87.44", "8", "$699.48"]);
+  assert.deepEqual(tokenWords(1.003984, 741.4549), ["$738.51", "1.003984", "$741.45"]);
+  assert.deepEqual(tokenWords(8, null), ["Waiting", "8", "No price for now"]);
+  for (const symbol of TODAY) assert.ok(html.includes(`data-stock="${symbol}"`), symbol);
+});
+
+test("the prices of today say how old they are", () => {
+  const ago = (minutes: number) => /is from (.*) ago/.exec(todayFrom(0, minutes * 60_000))![1];
+  assert.deepEqual([0, 1, 45, 180].map(ago), ["less than a minute", "1 minute", "45 minutes", "3 hours"]);
 });
 
 test("a check says how many results match, and which ones have no answer", () => {

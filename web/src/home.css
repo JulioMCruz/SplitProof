@@ -765,6 +765,18 @@ thead th {
   }
 }
 
+.today {
+  margin-top: 1.5rem;
+
+  td {
+    height: 3.25rem;
+  }
+
+  td:last-child {
+    font-size: 1.25rem;
+  }
+}
+
 .waiting {
   color: var(--soft);
 }
@@ -1026,6 +1038,14 @@ footer {
 
     .fall {
       text-align: right;
+    }
+
+    &.today tr {
+      grid-template-columns: 1fr 1fr 1.25fr;
+    }
+
+    &.today td:last-child {
+      font-size: inherit;
     }
 
     /* Two numbers side by side, under what they count. */
