@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
+import { crashDay, sharesIn } from "./crash-day.ts";
 import { DAY, FUND, LENT, SALE, SHARES, SPARE, dollarsOf, ending, sharesOf } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
 import { RESULTS, type Result } from "./home-words.ts";
@@ -52,6 +53,8 @@ async function code(contract: string): Promise<string> {
 const { contracts, receipts, cases, returned, days, liquidation, alone, whole } = recorded();
 if (!contracts || !receipts || !returned || !days || !liquidation || !alone || !whole) throw new Error("No run is recorded. See fund-record.ts.");
 
+const hit = crashDay();
+
 console.log("The code on testnet");
 const running: [what: string, contract: string, name: string, hash: string][] = [
   ["the stage", FUND.stage, "fund_stage", FUND.wasm.fund_stage],
@@ -66,6 +69,9 @@ const running: [what: string, contract: string, name: string, hash: string][] = 
   ["the pool of the liquidation", liquidation.contracts.guarded, "", deployment.wasm.blend_pool_v2],
   ["its SplitProof", liquidation.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
   ["the pool of the same crash in Blend alone", alone.contracts.pool, "", deployment.wasm.blend_pool_v2],
+  ["the pool of the crash on the day of a dividend", hit.contracts.pool, "", deployment.wasm.blend_pool_v2],
+  ["its vault", hit.contracts.vault, "vault", FUND.wasm.vault],
+  ["its SplitProof", hit.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
 ];
 let built = 0;
 await Promise.all(running.map(([, contract]) => code(contract))).then((hashes) => {
@@ -195,9 +201,26 @@ console.log("\nThe same crash in Blend alone");
   check(`the lender, ${lender}`, dollars === alone.lender && dollars >= LENT.day, `lent $${LENT.day}, and has $${dollars}`);
 }
 
+console.log("\nA real crash on the day of a dividend");
+{
+  const { token, oracle, pool, lender, borrower, liquidator } = hit.contracts;
+  const [config, positions, dollars, kept, bought] = await Promise.all([
+    patiently(() => read(pool, "get_config", [])),
+    patiently(() => read(pool, "get_positions", [new Address(borrower).toScVal()])),
+    dollarsOf(lender),
+    sharesIn(token, borrower),
+    sharesIn(token, liquidator),
+  ]);
+  check("the pool reads SplitProof", config.oracle === oracle, oracle);
+  check("there was no price while the dividend was missing, nor right after it", isDeepStrictEqual(hit.waited, ["closing", "value-moved"]));
+  check("the borrower owes nothing", Object.keys(positions.liabilities).length === 0, borrower);
+  check("the shares are where they ended", kept === hit.ending.borrower && bought === hit.ending.liquidator, `${kept} and ${bought}`);
+  check(`the lender, ${lender}`, dollars === hit.ending.lender && dollars >= LENT.day, `lent $${LENT.day}, and has $${dollars}`);
+}
+
 console.log("\nThe receipts");
 const hashes = new Set(
-  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, alone.receipts, whole.receipts]
+  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, alone.receipts, whole.receipts, hit.receipts]
     .flat()
     .map(({ hash }) => hash),
 );

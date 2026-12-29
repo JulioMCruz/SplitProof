@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-29",
+  "contracts": {
+    "token": "CBQLHM2KQEUQ6OOE2GWRGBCC2BPD44UUIZR3IRPSLMJUV4TWR3GVHGXE",
+    "vault": "CA6LQG7DCLQOUQ6YHIOITYAEODZEDXLXDGLPIWZM2CZVOWYQTMUU5WY5",
+    "feed": "CBMPV3O3XSZXULRULFOEIKZ5JZKQ7FUJM6PSWTA22752S23DFD5CYDVB",
+    "oracle": "CB4JBKYIVF534EBODP333CJG33KZFCPWROBNLITDIY52I5LPUIVY4O3J",
+    "pool": "CCSDIVKTZT4CN6LHOVT4SKISGHTJ4G7N4DBPHSXWYMXNTTISUQLFFDIB",
+    "issuer": "GD2IWH6CYDAT4AJS7F6GXDGTQXRJHSC2T6T2GCTOTW6THEAXSZAJ52L7",
+    "borrower": "GAPU5DKC3THBNWBDLX5YVJP2WRI3FLGBW6TKUJJMGB3TKQPUMKWVJJNK",
+    "liquidator": "GAF6GEWPASVERZV4WI3O3B5HZYPCKALI4XCQBJUMSVY2ZBLRLE5J3G3L",
+    "lender": "GCITSY5YOSRZZMUOVAAKMQCH5J6PXFRY4RYXCB66EVCLZ4DU3JJRA2EX"
+  },
+  "receipts": [
+    {
+      "hash": "8d22ecd9aa37098b854fa2ac6845d7e72350d209ac741a12d06071944766c651",
+      "name": "Loan"
+    },
+    {
+      "hash": "a5bde7e8ec4ed1898e8c88a22624cc8eb585a4aa9a7ff25631ff1b3ca95698ab",
+      "name": "Announcement"
+    },
+    {
+      "hash": "eae241a24f8e5c8b1ea59614847974e374c5fa49009a51e343e3280fc0256c7a",
+      "name": "Fall"
+    },
+    {
+      "hash": "777fc848a5622b0e6070fff631aff0a33b35a5372030931f17b8206fe0ca4a2e",
+      "name": "Dividend"
+    },
+    {
+      "hash": "1be3edab25690e0ab6045239f353113581dafa9224ab9d30fe10696cbc366f19",
+      "name": "New price"
+    },
+    {
+      "hash": "24ade958e4da5c3afe38bfe840090fed6ae6e9fc648738be9cce9366f7ab870a",
+      "name": "Sale"
+    },
+    {
+      "hash": "b3bcec1eddbcca6e6f88eaa8079fb88d5942e7403889df6514cab62f0d714db4",
+      "name": "Liquidation"
+    },
+    {
+      "hash": "e75efe0792ae0eea3306b136c4dbf395a91c6b449506596da4ae9fe7f5c35aa4",
+      "name": "Shares"
+    },
+    {
+      "hash": "b29343976a03d29c0890e2350c4c165d48e6e4b47f2fc8a133d0ce0eee3aa042",
+      "name": "Pay back"
+    },
+    {
+      "hash": "c7685b5368a22e3e0a131e2471bc5d00bf8b43bb4374db283a2a48195ee1557e",
+      "name": "Withdraw"
+    },
+    {
+      "hash": "04bc97230be046e382872723d28dd743b2034ab10d970733d39e2cc2932234fa",
+      "name": "Lender"
+    }
+  ],
+  "waited": [
+    "closing",
+    "value-moved"
+  ],
+  "price": 19.1863999,
+  "ending": {
+    "lender": 10700.0279822,
+    "liquidator": 280.8041118,
+    "borrower": 244.2176745
+  }
+}

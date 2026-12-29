@@ -378,7 +378,7 @@ const gulp = (who: Visitor, pool: string) =>
   patiently(() => send(who, pool, "gulp", [account(FUND.token)], false));
 
 /** Put a part of a loan up for sale. Blend refuses when the loan is healthy, and then this fails. */
-const sell = (who: Visitor, pool: string, borrower: string, collateral: string) =>
+export const sell = (who: Visitor, pool: string, borrower: string, collateral: string) =>
   patiently(() =>
     send<Auction>(
       who,
@@ -473,19 +473,20 @@ export const crashAlone = (opened: (alone: Alone) => void = () => {}, offered: (
 
 type Auction = { bid: Record<string, bigint>; lot: Record<string, bigint>; block: number };
 
-/** Waits until the collateral on offer is worth enough more than the debt. */
-async function worthIt(
+/** Waits until the collateral on offer is worth enough more than the debt. `value` is what one is worth. */
+export async function worthIt(
   { oracle, pool, collateral }: Record<"oracle" | "pool" | "collateral", string>,
   sale: Auction,
   offered: (offer: Offer) => void,
+  value = DAY.after,
 ) {
   const asset = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), account(collateral)]);
   const [price, reserve] = await Promise.all([
     patiently(() => read(oracle, "lastprice", [asset])),
     patiently(() => read(pool, "get_reserve", [account(FUND.usdc)])),
   ]);
-  if (Number(price?.price) / UNIT !== DAY.after) throw new Error("The pool does not see the lower price.");
-  const all = (Number(sale.lot[collateral]) / UNIT) * DAY.after;
+  if (Number(price?.price) / UNIT !== value) throw new Error("The pool does not see the lower price.");
+  const all = (Number(sale.lot[collateral]) / UNIT) * value;
   const debt = (Number(sale.bid[FUND.usdc]) / UNIT) * (Number(reserve.data.d_rate) / 1e12);
   const of = Math.ceil((debt * (1 + SALE.reward)) / all / SALE.step);
   if (of > 1 / SALE.step) throw new Error("The collateral is not worth the debt.");

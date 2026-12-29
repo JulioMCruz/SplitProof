@@ -6,19 +6,17 @@
 // with the same switches as BENJI. The vault, SplitProof and the pool run the code of the other runs.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { Address, Asset, type AuthFlag, Contract, Networks, Operation, StrKey, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Asset, Contract, Networks, StrKey, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { USDC, buyOnStellar } from "./exchange.ts";
 import { DAY, FUND, type Receipt } from "./fund.ts";
-import { createPool, openPool } from "./pool-alone.ts";
-import { EXPLORER, ONE_SHARE, STATUS, UNIT, create, newVisitor, patiently, read, send, server, type Visitor } from "./stage.ts";
+import { account, call, draft, list, look, openFund, people, request, setSwitches, submit, units } from "./own-fund.ts";
+import { EXPLORER, ONE_SHARE, UNIT, patiently, read, server, type Visitor } from "./stage.ts";
 
 /** Shares in the vault, how many of its tokens a stranger gets, and how many shares the issuer takes back. */
 const ISSUED = { shares: 510, given: 10, taken: 102 };
 /** What the lender puts in the pool, what the borrower owes, and what it pays while the vault is frozen. */
 const DOLLARS = { lent: 6_000, loan: 5_000, paid: 1_000 };
-/** The switches: approve every holder, freeze an account, take shares back. */
-const SWITCHES = (1 | 2 | 8) as AuthFlag;
 /** What a Stellar asset answers about an account that its issuer did not approve. */
 const NOT_APPROVED = "balance is deauthorized";
 /** Blend's names for what a request asks. */
@@ -34,49 +32,6 @@ type Recorded = {
   receipts: Receipt[];
 };
 const FILE = new URL("./issuer-recorded.json", import.meta.url);
-
-const account = (address: string) => new Address(address).toScVal();
-const units = (amount: number) => nativeToScVal(BigInt(Math.round(amount * UNIT)), { type: "i128" });
-const text = (value: string) => nativeToScVal(value, { type: "string" });
-const choice = (name: string, ...rest: xdr.ScVal[]) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(name), ...rest]);
-const SHARE = choice("Other", xdr.ScVal.scvSymbol("dayFUND"));
-
-/** A record for a contract, with the type of each field. */
-function record(fields: Record<string, [value: bigint | number | string, type: string | null]>) {
-  const entries = Object.entries(fields);
-  const values = entries.map(([key, [value, type]]) => [key, type ? value : new Address(String(value))]);
-  const types = entries.map(([key, [, type]]) => [key, ["symbol", type]]);
-  return nativeToScVal(Object.fromEntries(values), { type: Object.fromEntries(types) });
-}
-
-/** The same rules as in contracts/fund-stage/src/lib.rs. */
-const RULES = record({
-  close_before: [0n, "u64"],
-  max_count_age: [86_400n, "u64"],
-  max_mark_age: [86_400n, "u64"],
-  max_move_bps: [200, "u32"],
-  max_price_age: [86_400n, "u64"],
-  watch_for: [86_400n, "u64"],
-});
-const EXPECTED = record({
-  multiplier: [ONE_SHARE, "i128"],
-  price: [BigInt(Math.round(DAY.before * UNIT)), "i128"],
-});
-
-const draft = async ({ address }: Pick<Visitor, "address">, operation: xdr.Operation) =>
-  new TransactionBuilder(await server.getAccount(address), { fee: "1000000", networkPassphrase: Networks.TESTNET })
-    .addOperation(operation)
-    .setTimeout(60)
-    .build();
-
-/** One operation that is not a call to a contract. */
-async function transact(who: Visitor, operation: xdr.Operation, prepare = false) {
-  const tx = await draft(who, operation);
-  const signed = await who.sign(prepare ? await server.prepareTransaction(tx) : tx);
-  const { hash } = await patiently(() => server.sendTransaction(signed));
-  const { status } = await server.pollTransaction(hash, { attempts: 30 });
-  if (status !== "SUCCESS") throw new Error(`This transaction did not go through: ${EXPLORER}/tx/${hash}`);
-}
 
 /**
  * The stranger tries to take shares out. It is a simulation, and nothing is sent. The answer is what the
@@ -97,53 +52,18 @@ async function takeOut({ stranger, vault, token }: People & Place): Promise<stri
   return null;
 }
 
-const call = <T = void>(who: Visitor, contract: string, method: string, ...args: xdr.ScVal[]) =>
-  patiently(() => send<T>(who, contract, method, args));
-const request = (type: number, address: string, amount: number) =>
-  record({ address: [address, null], amount: [BigInt(Math.round(amount * UNIT)), "i128"], request_type: [type, "u32"] });
-function submit(who: Visitor, pool: string, ...requests: xdr.ScVal[]) {
-  const me = account(who.address);
-  return call(who, pool, "submit", me, me, me, xdr.ScVal.scvVec(requests));
-}
-
-/** A fund, its vault, a SplitProof that prices it, and a Blend pool that lends dollars against it. */
-async function setUp(issuer: Visitor, keeper: Visitor, owner: Visitor, asset: Asset): Promise<Place> {
-  const make = async (who: Visitor, wasm: string, ...args: xdr.ScVal[]) => {
-    const salt = crypto.getRandomValues(new Uint8Array(32));
-    return (await patiently(() => create(who, wasm, args, salt))).value;
-  };
-  const token = asset.contractId(Networks.TESTNET);
-  const [vault, [feed, oracle]] = await Promise.all([
-    transact(issuer, Operation.createStellarAssetContract({ asset }), true).then(() =>
-      make(issuer, FUND.wasm.vault, account(token), account(issuer.address), units(0), text("Vault dayFUND"), text("vdayFUND")),
-    ),
-    make(keeper, deployment.wasm.demo_feed, account(keeper.address)).then(async (feed) => {
-      const oracle = await make(keeper, FUND.wasm.splitproof_oracle, account(keeper.address), account(feed));
-      await call(keeper, feed, "set_price", choice("Stellar", account(FUND.usdc)), units(1));
-      return [feed, oracle] as const;
-    }),
-  ]);
-  await call(keeper, feed, "set_price", SHARE, units(DAY.before));
-  const pool = await createPool(owner, "Day of the issuer", oracle);
-  await openPool(owner, keeper, pool, vault, FUND.usdc);
-  return { token, vault, oracle, pool };
-}
-
 async function run(): Promise<Recorded> {
-  const [issuer, keeper, lender, ana, stranger] = (await Promise.all(
-    Array.from({ length: 5 }, () => patiently(newVisitor)),
-  )) as [Visitor, Visitor, Visitor, Visitor, Visitor];
+  const [issuer, keeper, lender, ana, stranger] = await people(5);
   const asset = new Asset("dayFUND", issuer.address);
-  // The switches come first: they only count for accounts that start to hold the shares after that.
-  await transact(issuer, Operation.setOptions({ setFlags: SWITCHES }));
+  await setSwitches(issuer);
   const holds = (who: Visitor) => buyOnStellar(who, [{ asset }]);
   const [place] = await Promise.all([
-    setUp(issuer, keeper, lender, asset),
+    openFund({ issuer, keeper, owner: lender }, asset, DAY.before),
     holds(ana),
     holds(stranger),
   ]);
   const { token, vault, oracle, pool } = place;
-  const contracts = { ...place, issuer: issuer.address, borrower: ana.address, stranger: stranger.address };
+  const contracts = { token, vault, oracle, pool, issuer: issuer.address, borrower: ana.address, stranger: stranger.address };
   console.log(`dayFUND, issued by ${issuer.address}\n`);
 
   const receipts: Receipt[] = [];
@@ -152,20 +72,16 @@ async function run(): Promise<Recorded> {
     receipts.push({ hash, name });
     console.log(`${say}\n    ${EXPLORER}/tx/${hash}`);
   };
-  const look = async () => {
-    const [found, status] = await Promise.all([
-      patiently(() => read(oracle, "lastprice", [choice("Stellar", account(vault))])),
-      patiently(() => read(oracle, "status", [account(vault)])),
-    ]);
-    const price = found ? Number(found.price) / UNIT : null;
+  const see = async () => {
+    const { price, status } = await look(place);
     prices.push(price);
-    console.log(`    One token of the vault: ${price === null ? `no price (${STATUS[status]})` : `$${price.toFixed(2)}`}`);
+    console.log(`    One token of the vault: ${price === null ? `no price (${status})` : `$${price.toFixed(2)}`}`);
   };
   const approve = (who: string, value: boolean) =>
     call(issuer, token, "set_authorized", account(who), nativeToScVal(value));
 
   tell("Vault approved", "The issuer approves the vault, like any other holder", await approve(vault, true));
-  await call(keeper, oracle, "list", account(vault), SHARE, choice("Vault"), RULES, EXPECTED);
+  await list(keeper, place, asset, ONE_SHARE, DAY.before);
   tell("Borrower approved", "And the borrower", await approve(ana.address, true));
   await Promise.all([
     call(issuer, token, "mint", account(ana.address), units(ISSUED.shares)),
@@ -178,7 +94,7 @@ async function run(): Promise<Recorded> {
   const collateral = Number(inside.value) / UNIT - ISSUED.given;
   const loan = await submit(ana, pool, request(SUPPLY_COLLATERAL, vault, collateral), request(BORROW, FUND.usdc, DOLLARS.loan));
   tell("Loan", `$${DOLLARS.loan.toLocaleString("en-US")} on ${collateral} tokens of the vault`, loan);
-  await look();
+  await see();
 
   console.log("\nAn account that is not approved");
   const gift = await call(ana, vault, "transfer", account(ana.address), account(stranger.address), units(ISSUED.given));
@@ -191,17 +107,17 @@ async function run(): Promise<Recorded> {
   console.log("\nThe issuer takes shares back");
   const taken = await call(issuer, token, "clawback", account(vault), units(ISSUED.taken));
   tell("Shares taken back", `${ISSUED.taken} of the ${ISSUED.shares} shares in the vault`, taken);
-  await look();
+  await see();
 
   console.log("\nThe issuer freezes the vault");
   tell("Frozen", "Its shares cannot move", await approve(vault, false));
-  await look();
+  await see();
   const paid = await submit(ana, pool, request(REPAY, FUND.usdc, DOLLARS.paid));
   tell("Pay back", `Paying back still works: $${DOLLARS.paid.toLocaleString("en-US")} of the loan`, paid);
 
   console.log("\nThe issuer lets it go again");
   tell("Unfrozen", "The vault is approved again", await approve(vault, true));
-  await look();
+  await see();
 
   const left = (DAY.before * (ISSUED.shares - ISSUED.taken)) / ISSUED.shares;
   const wanted = [DAY.before, left, null, left];

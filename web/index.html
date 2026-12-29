@@ -259,15 +259,17 @@
           </p>
         </div>
         <div class="both">
-          <h3>A dividend and a crash on the same day</h3>
+          <h3>How large can the loan be?</h3>
           <p>
-            The pool waits for the dividend, a week at most. The size of the loan has to cover the fall
-            until then. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/dividend.rs" target="_blank" rel="noreferrer">A&nbsp;test measures it</a>
-            with $1,000,000 of TECHX, which really falls 20% on top of its dividend, all at once.
+            A fund can also crash on the day of its dividend. Then the pool waits until the dividend is
+            here and the guardian opens the price, or until a week after its date. The size of the loan
+            has to cover the fall until then: <b>70% of the shares stays covered through a real fall
+            of&nbsp;25%.</b> <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/dividend.rs" target="_blank" rel="noreferrer">A&nbsp;test measures it</a>
+            with $1,000,000 of TECHX.
           </p>
           <table class="results">
             <thead>
-              <tr><th scope="col">Dollars missing for the lender</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
+              <tr><th scope="col">Debt that the shares do not cover, after a real fall of 20%</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
             </thead>
             <tbody>
               <tr>
@@ -282,6 +284,12 @@
               </tr>
             </tbody>
           </table>
+          <p>
+            It also ran on testnet, with a loan of 70% and
+            <a href="https://stellar.expert/explorer/testnet/tx/eae241a24f8e5c8b1ea59614847974e374c5fa49009a51e343e3280fc0256c7a" target="_blank" rel="noreferrer">a real fall of&nbsp;20%</a>. There was no price until
+            <a href="https://stellar.expert/explorer/testnet/tx/1be3edab25690e0ab6045239f353113581dafa9224ab9d30fe10696cbc366f19" target="_blank" rel="noreferrer">the guardian opened it</a>. Then <a href="https://stellar.expert/explorer/testnet/tx/b3bcec1eddbcca6e6f88eaa8079fb88d5942e7403889df6514cab62f0d714db4" target="_blank" rel="noreferrer">the loan was sold</a>, and
+            the lender got back <a href="https://stellar.expert/explorer/testnet/tx/04bc97230be046e382872723d28dd743b2034ab10d970733d39e2cc2932234fa" target="_blank" rel="noreferrer">$10,700.03</a> of&nbsp;$10,700.
+          </p>
         </div>
       </section>
 

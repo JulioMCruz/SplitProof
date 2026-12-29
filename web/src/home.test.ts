@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { crashDay } from "./crash-day.ts";
 import recorded from "./fund-recorded.json" with { type: "json" };
 import { CASES, DAY, LENT, LOAN, type Case, type Receipt } from "./fund.ts";
 import {
@@ -81,6 +82,17 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
   assert.equal(words.split(`−${fall}`).length - 1, CASES.length);
   assert.ok(words.includes(`fell ${fall} in a day`));
   assert.ok(html.includes(`testnet/tx/${run.receipts.deposit!.vault![0]!.hash}`));
+});
+
+test("the crash on the day of a dividend is on the page and in docs/RECEIPTS.md", () => {
+  const { receipts: steps, contracts, ending, waited } = crashDay();
+  const list = readFileSync(new URL("../../docs/RECEIPTS.md", import.meta.url), "utf8");
+  for (const { hash, name } of steps) assert.ok(list.includes(hash), name);
+  for (const one of ["vault", "oracle", "pool"] as const) assert.ok(list.includes(contracts[one]), one);
+  const hash = (name: string) => steps.find((step) => step.name === name)!.hash;
+  for (const name of ["Fall", "New price", "Liquidation", "Lender"]) assert.ok(words.includes(hash(name)), name);
+  assert.ok(words.includes(`$${count(ending.lender)}`));
+  assert.deepEqual(waited, ["closing", "value-moved"]);
 });
 
 test("docs/RECEIPTS.md links the same runs", () => {

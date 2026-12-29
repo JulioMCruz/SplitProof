@@ -50,6 +50,24 @@ The same fall, when there is no dividend to explain it. The first three are with
 
 These are the contracts of that night: [the vault](https://stellar.expert/explorer/testnet/contract/CDBZBQWY4ALKMPLHC6UCXQP33RSDHKCBDGWIJTGTLZ6VUPZAX6B2VFLG), [SplitProof](https://stellar.expert/explorer/testnet/contract/CCIV2MIPOCK5UBEKQJ56CFSL626VDBPZQ7OU25YQ2WTEWNPEM4YUQYMI), [the pool that takes the vault's token](https://stellar.expert/explorer/testnet/contract/CDM4TINAKXRMQ2AIHM5NCM2SFMUFQ5AYT3W67IQB2ZIU2YOWMBS3CI3S) and [the one that takes the shares](https://stellar.expert/explorer/testnet/contract/CALPCBLXN4VVBZS67AL6DUJ6ODT37V3735YY5GNRIRPMNIHQTQWNOFTY). Every run deploys its own. After `make build`, `npm run verify` compares their code with the code in this folder. It also checks that each vault holds the shares its tokens stand for, that [no key works for the fund's issuer](https://stellar.expert/explorer/testnet/account/GADPJPEPKJUNDBT333BBO5XU2BQGKF2T3MGZMCNPLFBYNA4GR3XEAGON) any more, and that every transaction above went through.
 
+## A real crash on the day of a dividend
+
+The fund announces its dividend, and that day it really loses 20% more. A share goes from $23.98 to $18.27, and the dividend explains it down to $22.84. The loan is 70% of the shares, $8,393 on $11,990.
+
+| What happens | With SplitProof |
+|---|---|
+| The borrower takes the loan | [borrowed](https://stellar.expert/explorer/testnet/tx/8d22ecd9aa37098b854fa2ac6845d7e72350d209ac741a12d06071944766c651) |
+| The fund announces its dividend | [announced](https://stellar.expert/explorer/testnet/tx/a5bde7e8ec4ed1898e8c88a22624cc8eb585a4aa9a7ff25631ff1b3ca95698ab) |
+| The value of a share falls to $18.27 | [fell](https://stellar.expert/explorer/testnet/tx/eae241a24f8e5c8b1ea59614847974e374c5fa49009a51e343e3280fc0256c7a). There is no price, so nobody can sell the loan |
+| The dividend arrives | [paid](https://stellar.expert/explorer/testnet/tx/777fc848a5622b0e6070fff631aff0a33b35a5372030931f17b8206fe0ca4a2e). The two numbers still do not add up, so there is no price, and `reopen` refuses |
+| The guardian says what a token of the vault is worth | [$19.19](https://stellar.expert/explorer/testnet/tx/1be3edab25690e0ab6045239f353113581dafa9224ab9d30fe10696cbc366f19) |
+| Somebody puts 60% of the loan up for sale | [the auction starts](https://stellar.expert/explorer/testnet/tx/24ade958e4da5c3afe38bfe840090fed6ae6e9fc648738be9cce9366f7ab870a) |
+| A liquidator buys it, and takes its shares out | [bought](https://stellar.expert/explorer/testnet/tx/b3bcec1eddbcca6e6f88eaa8079fb88d5942e7403889df6514cab62f0d714db4), and [out of the vault](https://stellar.expert/explorer/testnet/tx/e75efe0792ae0eea3306b136c4dbf395a91c6b449506596da4ae9fe7f5c35aa4) |
+| The borrower pays the rest, and takes the other shares out | [paid back](https://stellar.expert/explorer/testnet/tx/b29343976a03d29c0890e2350c4c165d48e6e4b47f2fc8a133d0ce0eee3aa042), and [out of the vault](https://stellar.expert/explorer/testnet/tx/c7685b5368a22e3e0a131e2471bc5d00bf8b43bb4374db283a2a48195ee1557e) |
+| The lender takes everything out of the pool | [**$10,700.03** of $10,700](https://stellar.expert/explorer/testnet/tx/04bc97230be046e382872723d28dd743b2034ab10d970733d39e2cc2932234fa) |
+
+While there was no price, two simulations asked the network to sell the loan and to open the price. Both were refused, before the dividend and after it. A simulation has no receipt. This run has a fund of its own, fallFUND, with BENJI's switches and an ordinary test account as its issuer: [the vault](https://stellar.expert/explorer/testnet/contract/CA6LQG7DCLQOUQ6YHIOITYAEODZEDXLXDGLPIWZM2CZVOWYQTMUU5WY5), [SplitProof](https://stellar.expert/explorer/testnet/contract/CB4JBKYIVF534EBODP333CJG33KZFCPWROBNLITDIY52I5LPUIVY4O3J) and [the pool](https://stellar.expert/explorer/testnet/contract/CCSDIVKTZT4CN6LHOVT4SKISGHTJ4G7N4DBPHSXWYMXNTTISUQLFFDIB). `npm run crash-day` repeats it. When a dividend never arrives, the price comes back a week after its date, and only [the tests](../contracts/oracle/tests/dividend.rs) play that.
+
 ## The issuer steps in
 
 A fund with BENJI's switches can still take shares back and freeze the vault. This run does both:
