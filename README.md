@@ -51,6 +51,8 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 **Funds come next, when their issuer agrees.** A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through.
 
+**Useful today, for whoever holds these tokens.** The dividends that a pool has to understand already reach about a thousand accounts on Stellar. BENJI, Franklin Templeton's fund, pays them almost every night, in new shares, and a wallet shows each payment on its own. [Your shares](https://splitproof-oracle.vercel.app/shares.html) takes the address of an account and gives a statement: what it held, bought, was paid and sold in each month. It checks every night against the rate the fund published, and says if one is missing. For stock tokens, it says how many shares they stand for and what they are worth, with the counts and prices of the testnet contracts. It reads the account on the main network, and asks for no signature. [See an example](https://splitproof-oracle.vercel.app/shares.html#example).
+
 Real-world assets on Stellar passed $6 billion on December 17, and the Stellar Development Foundation [says what comes next](https://stellar.org/blog/foundation-news/stellar-2026-year-in-review): "a tokenized fund share posted as collateral". There is little of that so far. On October 16, RedStone counted [$4.2 million behind loans, out of $3.56 billion](https://www.redstone.finance/research/next-phase-rwa-stellar-2026/). Outside of pools it has started: Nonco used BENJI on Stellar as collateral for a derivatives trade, and [kept earning on it](https://stellar.org/case-studies/nonco).
 
 ## What it uses on Stellar
@@ -217,7 +219,7 @@ sequenceDiagram
     page-->>you: The recorded runs, read again from Stellar
 ```
 
-With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, what it is worth to a pool and how old its price is. [The second page](https://splitproof-oracle.vercel.app/splits.html) goes through a split step by step.
+With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, if a pool can use its price today, and how old that price is. [The second page](https://splitproof-oracle.vercel.app/splits.html) goes through a split step by step.
 
 **A pool of your own.** `make pool` opens a Blend pool on testnet with SplitProof as its only oracle. Then it asks that pool for a loan it gives, and for one it refuses. It needs Node and the Stellar CLI, and makes its own test account. On December 29 it [opened](https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a) [this pool](https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM), which [lent $100](https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b) and [refused too large a loan](https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d).
 
@@ -250,6 +252,7 @@ npm run issuer-day   # the issuer takes shares back and freezes the vault
 npm run crash-day    # a real crash on the day of a dividend. Takes 20 minutes
 npm run stocks       # the 47 stock and fund tokens on the main network, and who may hold them
 npm run nights       # what BENJI paid each night of December, read from the main network
+npm run statement -- G…   # what BENJI has paid one account, and the shares in its stock tokens
 npm run market       # what is borrowed on Morpho against these same stocks
 npm run approval     # the call a fund's issuer would sign, simulated with the real BENJI
 npm run verify       # checks the contracts, balances and transactions recorded here
