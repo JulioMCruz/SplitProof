@@ -3,9 +3,15 @@
 import { frame, stepsOf, take, type Frame, type Run } from "./run.ts";
 import { look, newVisitor, patiently, type Scene, type Story } from "./stage.ts";
 
-/** Each step as soon as Stellar confirms it. Nobody goes after the pools until `press` is over. */
-export async function* playing(story: Story, press?: () => Promise<void>): AsyncGenerator<Frame> {
+/** Each step as soon as Stellar confirms it. Nobody goes after the pools until `press` is over, and `opened`
+ * gets the account that runs it. */
+export async function* playing(
+  story: Story,
+  press?: () => Promise<void>,
+  opened?: (address: string) => void,
+): AsyncGenerator<Frame> {
   const visitor = await patiently(newVisitor);
+  opened?.(visitor.address);
   let scene: Scene | undefined;
   for (const step of stepsOf(story)) {
     if (step === "struck") await press?.();

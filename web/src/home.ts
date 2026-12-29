@@ -55,6 +55,7 @@ import {
 import { lastNight, type Night } from "./night.ts";
 import { openPool } from "./open-pool.ts";
 import splits from "./recorded.json";
+import type { Told } from "./results.ts";
 import type { Frame } from "./run.ts";
 import type { Answer } from "./stage.ts";
 
@@ -110,8 +111,14 @@ type Play = {
   offers: Partial<Record<Way, Offer>>;
   /** The contracts and accounts of the run on screen. Those of a stock are in its receipts. */
   where?: Contracts;
+  /** With a stock, who runs the live one, and since when. */
+  by?: string;
+  since: number;
+  /** What Stellar has for each final number of a live run, once it was read again. */
+  found: Partial<Record<Way, Found | null>>;
+  asked: Set<Way>;
 };
-const opening = (where?: Contracts): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", whole: false, turn: 0, offers: {}, ...(where && { where }) });
+const opening = (where?: Contracts): Play => ({ live: false, step: "compare", busy: "", slow: false, failed: "", whole: false, turn: 0, offers: {}, since: 0, found: {}, asked: new Set(), ...(where && { where }) });
 const plays: Record<Story, Play> = {
   dividend: opening(recorded.whole.dividend.contracts),
   crash: opening(recorded.whole.crash.contracts),
@@ -291,9 +298,8 @@ function renderCard(way: Way, now: Card, moved: boolean) {
   if (link.hidden || !where) return;
   link.href = where;
   if (!now.final) return setText(link, "See the transaction");
-  // The numbers of a live run were read from those accounts just now.
-  const found = live ? { right: true, found: now.number } : accounts[story]?.[way];
-  setText(link, checkWords(found));
+  if (live) void readRun(story, way);
+  setText(link, checkWords((live ? plays[story].found : accounts[story])?.[way]));
 }
 
 /** Where the numbers on screen come from. */
@@ -365,7 +371,7 @@ async function run(whole = false) {
   if (story === "night") night = fresh(today, recorded.deposited);
   else if (isStock(story)) stocks[story] = { date: today, frames: [] };
   else falls[story] = freshDay(today);
-  Object.assign(play, { live: true, busy: "live", slow: false, failed: "", whole, turn, offers: {} });
+  Object.assign(play, { live: true, busy: "live", slow: false, failed: "", whole, turn, offers: {}, since: Date.now(), found: {}, asked: new Set() });
   reach(story, null);
   const show = () => state.story === story && render(true);
   const patience = watch(() => {
@@ -408,7 +414,7 @@ async function run(whole = false) {
     if (isStock(story)) {
       const { frames } = stocks[story];
       const its = STOCK[story];
-      for await (const frame of (await import("./play.ts")).playing(its.play, press)) {
+      for await (const frame of (await import("./play.ts")).playing(its.play, press, (address) => (play.by = address))) {
         frames.push(frame);
         landed(its.reached(frames));
       }
@@ -458,6 +464,36 @@ function choose(story: Story) {
   option.closest("label")!.hidden = false;
   render();
   void readAccounts(story);
+}
+
+/** Once a live run gives a final number, ask Stellar for the account behind it, and compare. */
+async function readRun(story: Story, way: Way) {
+  const play = plays[story];
+  if (play.asked.has(way)) return;
+  play.asked.add(way);
+  const { turn } = play;
+  let answer: Found | null = null;
+  try {
+    const { balancesOf } = await import("./results.ts");
+    // A server of testnet can be some seconds behind.
+    for (let tries = 0; tries < 4 && !answer?.right; tries++) {
+      if (tries) await wait(3_000);
+      answer = (await balancesOf(toldOf(story))[way]) ?? null;
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+  if (play.turn !== turn) return;
+  play.found[way] = answer;
+  if (state.story === story) render();
+}
+
+/** The live run of a story, as the page tells it. */
+function toldOf(story: Story): Told {
+  const { where, by, since } = plays[story];
+  if (isStock(story)) return { story, left: { by: by!, since, frames: stocks[story].frames } };
+  if (story === "night") return { story, returned: night.returned, contracts: where! };
+  return { story, ways: falls[story].ways, contracts: where! };
 }
 
 async function readAccounts(story: Story) {

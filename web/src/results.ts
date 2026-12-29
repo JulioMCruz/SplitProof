@@ -1,5 +1,6 @@
 // Reads the results of the recorded runs from Stellar testnet again, to compare them with what the page
-// says about them. The page and `npm run verify` use it. It signs nothing.
+// says about them. The page and `npm run verify` use it. After a run of the visitor's own, the page does the
+// same with that one. It signs nothing.
 
 import { Address, nativeToScVal } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
