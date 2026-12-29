@@ -331,6 +331,16 @@ export async function refusal(
   return answer(Number(/Error\(Contract, #(\d+)\)/.exec(result.error)?.[1] ?? 2));
 }
 
+/** A server of testnet can be some seconds behind. Read again until it has at least this much. */
+export async function caughtUp(read: () => Promise<number>, least: number): Promise<number> {
+  for (let tries = 0; tries < 30; tries++) {
+    const found = await read();
+    if (found >= least) return found;
+    await new Promise((done) => setTimeout(done, 1_000));
+  }
+  throw new StageError("Stellar testnet did not catch up.");
+}
+
 /** Testnet turns some calls away. A step that is sent again never happens twice. */
 export async function patiently<T>(call: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {

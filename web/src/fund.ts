@@ -38,6 +38,7 @@ import {
   UNIT,
   answer,
   newVisitor,
+  caughtUp,
   patiently,
   read,
   send,
@@ -532,8 +533,8 @@ export const dollarsOf = async (address: string): Promise<number> =>
 /** What a borrower came with, in dollars: its shares, the day before. */
 export const CAME_WITH = DAY.shares * DAY.before;
 /** What a borrower has after the day of the dividend, in dollars: its shares, and what is left of the loan. */
-export async function endsWith(borrower: string): Promise<number> {
-  return (await sharesOf(borrower)) * DAY.after + (await dollarsOf(borrower)) - SPARE;
+export async function endsWith(borrower: string, fund = FUND.token): Promise<number> {
+  return (await sharesOf(borrower, fund)) * DAY.after + (await dollarsOf(borrower)) - SPARE;
 }
 
 export const WORDS: Record<Answer, string> = {
@@ -545,9 +546,9 @@ export const WORDS: Record<Answer, string> = {
   other: "refused",
 };
 
-/** Shares of tFUND that an account or a contract holds. */
-export async function sharesOf(address: string): Promise<number> {
-  const units: bigint = await patiently(() => read(FUND.token, "balance", [account(address)]));
+/** Shares of a fund that an account or a contract holds. */
+export async function sharesOf(address: string, fund = FUND.token): Promise<number> {
+  const units: bigint = await patiently(() => read(fund, "balance", [account(address)]));
   return Number(units) / UNIT;
 }
 
@@ -590,7 +591,8 @@ const deposit = (who: Visitor, { vault }: Scene, shares: number) =>
   patiently(() => send<bigint>(who, vault, "deposit", [account(who.address), units(shares)]));
 
 async function withdraw(who: Visitor, { vault }: Scene) {
-  const tokens: bigint = await patiently(() => read(vault, "balance", [account(who.address)]));
+  // The tokens left the pool in the step before, and a server that is behind still says 0.
+  const tokens = await caughtUp(() => sharesOf(who.address, vault), 1 / UNIT);
   const args = [account(who.address), units(tokens)];
   return patiently(() => send<bigint>(who, vault, "withdraw", args));
 }
