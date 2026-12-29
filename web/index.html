@@ -67,7 +67,7 @@
           <p class="lead">
             When a fund pays a large dividend, its value falls, and a Blend pool can sell the collateral
             of a healthy loan. With SplitProof nothing is sold, and the dividend stays yours. A new pool can
-            start with tokens like SanDisk and SPY.
+            start with tokens like <a href="#stock">SanDisk</a> and SPY.
           </p>
         </div>
         <div class="night">
@@ -135,6 +135,64 @@
           </ol>
           <button class="text" id="again" type="button"><svg aria-hidden="true"><use href="#icon-again" /></svg> <span>Watch it again</span></button>
         </div>
+      </section>
+
+      <section class="part" id="stock">
+        <h2>Borrow on a stock today</h2>
+        <p class="lead">
+          This <a id="pool-link" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM">Blend pool</a>
+          is open on Stellar testnet, and SplitProof is its only price oracle. After its split, one
+          SanDisk token stands for <span data-live="count">8</span> shares.
+        </p>
+        <dl class="lends">
+          <div><dt data-live="alone">$58.14</dt><dd>is the most that a pool lends on a token when it counts one share</dd></div>
+          <div><dt data-live="limit">$465.15</dt><dd>is the most that this pool lends on it, with SplitProof</dd></div>
+        </dl>
+        <div class="take">
+          <button class="solid" id="borrow" type="button">Borrow $100</button>
+          <ol id="loan">
+            <li><b>Borrow $100</b> <span>One SanDisk token goes in</span></li>
+            <li><b>Ask for too much</b> <span>More than the token covers</span></li>
+            <li><b>Pay back</b> <span>The token comes home</span></li>
+          </ol>
+        </div>
+        <p class="small" id="loan-say" role="status" aria-live="polite">A new test account takes this loan with a test token, which stands for as many shares as the real one. You need no wallet.</p>
+        <table class="results today">
+          <thead>
+            <tr><th scope="col">One token, today</th><th scope="col">One share</th><th scope="col">Shares in a token</th><th scope="col">SplitProof tells a pool</th></tr>
+          </thead>
+          <tbody>
+            <tr data-stock="SNDK">
+              <th scope="row">SanDisk</th>
+              <td data-side="One share">$87.44</td>
+              <td data-side="Shares">8</td>
+              <td data-side="SplitProof">$699.48</td>
+            </tr>
+            <tr data-stock="COST">
+              <th scope="row">Costco</th>
+              <td data-side="One share">$1,052.38</td>
+              <td data-side="Shares">1.020942</td>
+              <td data-side="SplitProof">$1,074.42</td>
+            </tr>
+            <tr data-stock="SGOV">
+              <th scope="row">SGOV, a fund of Treasury bills</th>
+              <td data-side="One share">$100.40</td>
+              <td data-side="Shares">1.014055</td>
+              <td data-side="SplitProof">$101.81</td>
+            </tr>
+            <tr data-stock="SPY">
+              <th scope="row">SPY, the S&amp;P 500</th>
+              <td data-side="One share">$738.51</td>
+              <td data-side="Shares">1.003984</td>
+              <td data-side="SplitProof">$741.45</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="small" id="today-from" role="status">Read from Stellar testnet on December 28, 2026.</p>
+        <p class="small">
+          The price of a share comes from PerkOS PriceFeed, a service I run that is not part of this
+          repository.
+        </p>
       </section>
 
       <section class="part">
@@ -206,38 +264,6 @@
           Whoever opens a Blend pool for the 47 stock and fund tokens on Stellar. Any contract can hold
           them. A pool can never change its price oracle, so it has to be right from the first day.
         </p>
-        <table class="results today">
-          <thead>
-            <tr><th scope="col">One token, today</th><th scope="col">One share</th><th scope="col">Shares in a token</th><th scope="col">SplitProof tells a pool</th></tr>
-          </thead>
-          <tbody>
-            <tr data-stock="SNDK">
-              <th scope="row">SanDisk</th>
-              <td data-side="One share">$87.44</td>
-              <td data-side="Shares">8</td>
-              <td data-side="SplitProof">$699.48</td>
-            </tr>
-            <tr data-stock="COST">
-              <th scope="row">Costco</th>
-              <td data-side="One share">$1,052.38</td>
-              <td data-side="Shares">1.020942</td>
-              <td data-side="SplitProof">$1,074.42</td>
-            </tr>
-            <tr data-stock="SGOV">
-              <th scope="row">SGOV, a fund of Treasury bills</th>
-              <td data-side="One share">$100.40</td>
-              <td data-side="Shares">1.014055</td>
-              <td data-side="SplitProof">$101.81</td>
-            </tr>
-            <tr data-stock="SPY">
-              <th scope="row">SPY, the S&amp;P 500</th>
-              <td data-side="One share">$738.51</td>
-              <td data-side="Shares">1.003984</td>
-              <td data-side="SplitProof">$741.45</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="small" id="today-from" role="status">Read from Stellar testnet on December 28, 2026.</p>
         <div class="who">
           <dl>
             <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
@@ -389,7 +415,6 @@
           </tbody>
         </table>
         <p class="links">
-          <a href="./splits.html#today">Borrow $100 against SanDisk at today's price</a>
           <a href="./splits.html">See the split, step by step</a>
         </p>
       </section>

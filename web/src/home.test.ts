@@ -11,9 +11,9 @@ import {
   NOTE,
   NO_RECEIPT,
   RESULTS,
-  TODAY,
   ROWS,
   STEPS,
+  TODAY,
   YEAR,
   checked,
   count,
@@ -27,6 +27,7 @@ import {
   freshDay,
   goOn,
   linesDay,
+  loanStep,
   reachedDay,
   saved,
   splitReceipts,
@@ -37,6 +38,7 @@ import {
   todayFrom,
   tokenWords,
 } from "./home-words.ts";
+import { lends } from "./pool.ts";
 import splits from "./recorded.json" with { type: "json" };
 import type { Run as SplitRun } from "./run.ts";
 import { AFTER, BEFORE, type Pool } from "./stage.ts";
@@ -141,6 +143,17 @@ test("a token is worth its shares, and around a split there is no price", () => 
 test("the prices of today say how old they are", () => {
   const ago = (minutes: number) => /is from (.*) ago/.exec(todayFrom(0, minutes * 60_000))![1];
   assert.deepEqual([0, 1, 45, 180].map(ago), ["less than a minute", "1 minute", "45 minutes", "3 hours"]);
+});
+
+test("the loan on a stock says what the pool lent and what it refused", () => {
+  assert.deepEqual(loanStep(0, "Borrowed $100.00")[0], "Borrowed $100.00");
+  assert.deepEqual(loanStep(1, "Asked for $366.35 more, just past the limit: refused")[0], "Refused $366.35 more");
+  assert.deepEqual(loanStep(2, "Paid back, stock returned")[0], "Paid back");
+  // Before the page reads the pool, it gives the two limits for the price in its own table.
+  const [, share, many, token] = /data-stock="SNDK">.*?\$([\d.]+)<.*?>(\d+)<.*?\$([\d.]+)</s.exec(html)!;
+  assert.equal(Number(share) * Number(many) - Number(token) < 0.1, true);
+  assert.ok(html.includes(`data-live="limit">$${lends(Number(token)).toFixed(2)}<`));
+  assert.ok(html.includes(`data-live="alone">$${lends(Number(token) / Number(many)).toFixed(2)}<`));
 });
 
 test("both pages have the switch, and the dark theme changes every color that is not yellow", () => {

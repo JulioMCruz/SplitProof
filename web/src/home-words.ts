@@ -409,6 +409,14 @@ export function tokenWords(shares: number, dollars: number | null): [share: stri
   return [`$${count(dollars / shares)}`, many, `$${count(dollars)}`];
 }
 
+/** The three steps of the loan on a stock once they are done, from what each one says. */
+export function loanStep(index: number, say: string): [title: string, detail: string] {
+  const amount = /\$[\d,.]*\d/.exec(say)?.[0] ?? "";
+  if (index === 0) return [`Borrowed ${amount}`, "One SanDisk token went in"];
+  if (index === 1) return [`Refused ${amount} more`, "The token does not cover it"];
+  return ["Paid back", "The token came home"];
+}
+
 /** When the prices on screen are from. They reach testnet once an hour. */
 export function todayFrom(time: number, now: number): string {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));

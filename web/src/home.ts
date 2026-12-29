@@ -22,6 +22,7 @@ import {
   land,
   lines,
   linesDay,
+  loanStep,
   named,
   nightWords,
   reached,
@@ -463,6 +464,60 @@ async function renderToday() {
   if (times.length) setText($("today-from"), todayFrom(1_000 * Math.max(...times), Date.now()));
 }
 
+/** What the open pool lends on one SanDisk token, at the price of now. */
+async function renderPool() {
+  const { lends, livePool } = await import("./pool.ts");
+  const { count, token } = await livePool();
+  const show = (name: string, text: string) => setText(document.querySelector<HTMLElement>(`[data-live=${name}]`)!, text);
+  const upTo = (value: number | null) => (value === null ? "No price for now" : `$${lends(value).toFixed(2)}`);
+  show("count", String(count));
+  show("alone", upTo(token && token / count));
+  show("limit", upTo(token));
+  return token;
+}
+
+/** What the three steps say before anybody takes the loan. */
+const PLAN = [...$("loan").children].map((step) => step.innerHTML);
+
+/** A whole loan in that pool: borrow, ask for too much, and pay back. */
+async function takeLoan() {
+  const button = $<HTMLButtonElement>("borrow");
+  if (button.disabled) return;
+  const steps = [...$("loan").children] as HTMLElement[];
+  button.disabled = true;
+  setText(button, "Working…");
+  for (const [index, step] of steps.entries()) {
+    step.className = "";
+    step.innerHTML = PLAN[index]!;
+  }
+  setText($("loan-say"), "Making a test account and buying one SanDisk token. This takes half a minute…");
+  const patience = watch(() => setText($("loan-say"), TRYING));
+  let at = 0;
+  try {
+    const [{ borrow }, token] = await Promise.all([import("./borrow.ts"), renderPool()]);
+    if (token === null) throw new Error("SplitProof gives no price right now.");
+    for await (const { say, hash } of borrow(token, 100)) {
+      patience.step();
+      const step = steps[at]!;
+      const [title, detail] = loanStep(at++, say);
+      step.className = "done";
+      setText(step.querySelector("b")!, title);
+      setText(step.querySelector("span")!, detail);
+      if (hash) step.append(link({ hash, name: "Receipt" }, title));
+      setText($("loan-say"), "Live on Stellar testnet. Next step…");
+    }
+    setText($("loan-say"), "Your loan, on Stellar testnet. The pool lent, refused and got its dollars back.");
+    setText(button, "Borrow again");
+  } catch (error) {
+    console.warn(error);
+    setText($("loan-say"), `${FAILED} ${AGAIN}`);
+    setText(button, "Try again");
+  } finally {
+    patience.stop();
+    button.disabled = false;
+  }
+}
+
 /* The last dividend on Stellar's main network */
 
 function renderNight(night: Omit<Night, "rate">) {
@@ -479,6 +534,7 @@ $("case-go").addEventListener("click", () => {
   if (state.case !== "split") void runCase(state.case);
 });
 $("check-go").addEventListener("click", () => void checkResults());
+$("borrow").addEventListener("click", () => void takeLoan());
 $("ends").addEventListener("click", () => void checkResults());
 $("stories").addEventListener("change", (event) => {
   state.story = (event.target as HTMLInputElement).value as Story;
@@ -500,4 +556,6 @@ renderNight({
 render();
 renderCase();
 void lastNight().then(renderNight, (error) => console.warn(error));
-void fund().then(renderToday).catch((error) => console.warn(error));
+void fund()
+  .then(() => Promise.all([renderToday(), renderPool()]))
+  .catch((error) => console.warn(error));
