@@ -24,4 +24,19 @@ ORACLE=splitproof COLLATERAL=vault SOURCE=guardian ./scripts/pool.sh
 
 `night` is what a share pays each night, with 18 decimals, and `expected` is what the guardian checked outside the network: one share per token, and its value with the decimals of the feed, here $1 with 7. The contract refuses it when it is more than 2% away. [DESIGN.md](DESIGN.md#choosing-the-rules) explains each rule.
 
-**Choose the loan limit for a week without liquidations.** If the fund really crashes on the day of a dividend, there is no price until the dividend arrives and the guardian opens it, or until a week after that day. A pool that lends up to 70% of the value is covered through a fall of 25% in that time, on top of a dividend like TECHX's 4.77%. The test is `a_loan_limit_covers_a_crash_on_the_day_of_a_dividend`.
+## A crash on the day of a dividend
+
+Choose the loan limit for a week without liquidations. If the fund really crashes on the day of a dividend, there is no price until the dividend arrives and the guardian opens it, or until a week after that day. Until then the size of the loan is what covers the lender.
+
+[`dividend.rs`](../contracts/oracle/tests/dividend.rs) measures it with $1,000,000 of TECHX, which falls for real on top of its dividend of 4.77%, all at once and in steps of 5%:
+
+| Loan | Real fall it covers | Lender misses at a fall of 20%, Blend alone | With SplitProof | With SplitProof, and the dividend never arrives |
+|---|---|---|---|---|
+| 70% | 25% | $0 | $0 | $0 |
+| 75% | 20% | $0 | $0 | $0 |
+| 80% | 15% | $38,032.02 | $987.96 | $39,887.50 |
+| 85% | 10% | $88,032.02 | $51,165.91 | $90,191.06 |
+
+- **When the dividend arrives,** the lender misses less than in Blend alone, because the new shares stay with the loan.
+- **When it never arrives,** the lender misses what it would have missed in Blend alone, plus a week of interest.
+- **When the value keeps falling during that week,** Blend alone can sell on the way down, and SplitProof cannot. The loan has to cover the whole fall of the week.
