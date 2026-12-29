@@ -331,11 +331,58 @@ export async function refusal(
   return answer(Number(/Error\(Contract, #(\d+)\)/.exec(result.error)?.[1] ?? 2));
 }
 
-/** A server of testnet can be some seconds behind. Read again until it has at least this much. */
-export async function caughtUp(read: () => Promise<number>, least: number): Promise<number> {
+/**
+ * Send a call that the contract refuses, so that the refusal has a receipt too. The answer is its reason.
+ *
+ * Stellar's server only prepares calls that go through. So it prepares `fine`, the same call for less, and
+ * this one goes out with what that one may read and spend. The signature is for `args` and nothing else.
+ */
+export async function refused(
+  visitor: Visitor,
+  contract: string,
+  method: string,
+  args: xdr.ScVal[],
+  fine: xdr.ScVal[],
+): Promise<Sent<Answer>> {
+  const source = await server.getAccount(visitor.address);
+  const ready = await server.simulateTransaction(assemble(source, invoke(contract, method, fine)));
+  const [operation] = assemble(source, invoke(contract, method, args)).operations;
+  const entry = rpc.Api.isSimulationSuccess(ready) && ready.result?.auth[0];
+  if (!entry || operation?.type !== "invokeHostFunction" || operation.func.type !== "hostFunctionTypeInvokeContract") {
+    throw new StageError(`Stellar testnet refused the "${method}" step.`);
+  }
+  const { func } = operation;
+  const call = xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(func.invokeContract);
+  const rootInvocation = new xdr.SorobanAuthorizedInvocation({ function: call, subInvocations: [] });
+  const auth = [new xdr.SorobanAuthorizationEntry({ credentials: entry.credentials, rootInvocation })];
+  // Building the two above moved the number of the account's next transaction.
+  const tx = new TransactionBuilder(await server.getAccount(visitor.address), {
+    fee: String(Number(BID) + Number(ready.minResourceFee)),
+    networkPassphrase: Networks.TESTNET,
+    sorobanData: ready.transactionData.build(),
+  })
+    .addOperation(Operation.invokeHostFunction({ func, auth }))
+    .setTimeout(TIME_TO_SIGN)
+    .build();
+  if (!asksOnlyFor(tx, true)) throw new StageError("This step asks for more than it needs. Nothing was sent.");
+  const { hash } = await server.sendTransaction(await visitor.sign(tx));
+  const result = await server.pollTransaction(hash, { attempts: 30 });
+  if (result.status !== rpc.Api.GetTransactionStatus.FAILED) {
+    throw new StageError(`The "${method}" transaction was not refused: ${EXPLORER}/tx/${hash}`);
+  }
+  return { hash, value: answer(reason(result.diagnosticEventsXdr ?? [])) };
+}
+
+/** The number of the error in what a contract left behind. */
+function reason(events: readonly xdr.DiagnosticEvent[]): number {
+  return Number(/"contract":(\d+)/.exec(JSON.stringify(events))?.[1] ?? 2);
+}
+
+/** A server of testnet can be some seconds behind. Read again until the answer is between these two. */
+export async function caughtUp(read: () => Promise<number>, least: number, most = Infinity): Promise<number> {
   for (let tries = 0; tries < 30; tries++) {
     const found = await read();
-    if (found >= least) return found;
+    if (found >= least && found <= most) return found;
     await new Promise((done) => setTimeout(done, 1_000));
   }
   throw new StageError("Stellar testnet did not catch up.");

@@ -17,6 +17,6 @@ const events = borrow(token, keep ? 250 : 100, keep);
 let next = await events.next();
 for (; !next.done; next = await events.next()) {
   const { say, hash } = next.value;
-  console.log(hash ? `${say}: ${EXPLORER}/tx/${hash}` : `${say}.`);
+  console.log(`${say}: ${EXPLORER}/tx/${hash}`);
 }
 if (keep) console.log(`Borrower ${next.value}`);

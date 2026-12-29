@@ -5,7 +5,7 @@
 import { Address, Asset, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { USDC, buyOnStellar } from "./exchange.ts";
 import { lends } from "./pool.ts";
-import { UNIT, newVisitor, patiently, refusal, send } from "./stage.ts";
+import { UNIT, newVisitor, patiently, refused, send } from "./stage.ts";
 import { LIVE } from "./stocks.ts";
 
 const SUPPLY_COLLATERAL = 2;
@@ -13,8 +13,8 @@ const WITHDRAW_COLLATERAL = 3;
 const BORROW = 4;
 const REPAY = 5;
 
-/** Something that happened, and its transaction when it has one. */
-export type Event = { say: string; hash?: string };
+/** Something that happened, and its transaction. */
+export type Event = { say: string; hash: string };
 type Request = [type: number, asset: string, amount: number];
 
 export const dollars = (value: number) => `$${value.toFixed(2)}`;
@@ -41,11 +41,11 @@ export async function* borrow(token: number, loan: number, keep = false): AsyncG
   yield { say: `Borrowed ${dollars(loan)}`, hash: opened.hash };
 
   const more = Math.ceil(lends(token) - loan) + 1;
-  const answer = await patiently(() =>
-    refusal(visitor, LIVE.pool, "submit", submit([BORROW, LIVE.usdc, more])),
+  const { hash, value } = await patiently(() =>
+    refused(visitor, LIVE.pool, "submit", submit([BORROW, LIVE.usdc, more]), submit([BORROW, LIVE.usdc, 1])),
   );
-  if (answer !== "not-enough-collateral") throw new Error(`The pool answered "${answer}".`);
-  yield { say: `Asked for ${dollars(more)} more, just past the limit: refused` };
+  if (value !== "not-enough-collateral") throw new Error(`The pool answered "${value}".`);
+  yield { say: `Asked for ${dollars(more)} more, just past the limit: refused`, hash };
   if (keep) return visitor.address;
 
   const closed = await ask([REPAY, LIVE.usdc, loan + 1], [WITHDRAW_COLLATERAL, LIVE.stock, 1]);
