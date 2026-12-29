@@ -18,7 +18,8 @@ const cases: Partial<Record<Case, DayStep[]>> = {};
 const days: Partial<Record<Case, Contracts>> = {};
 async function tell(story: Case): Promise<string> {
   const steps: DayStep[] = [];
-  for await (const step of fundDay(story, (where) => (days[story] = where))) steps.push(step);
+  const beside = story === "dividend" ? (["plain"] as const) : [];
+  for await (const step of fundDay(story, { beside, opened: (where) => (days[story] = where) })) steps.push(step);
   cases[story] = steps;
   const answers = (side: Side) =>
     steps.flatMap(({ answer, receipt }) => ((receipt.side ?? "vault") === side && answer) || []).join();
