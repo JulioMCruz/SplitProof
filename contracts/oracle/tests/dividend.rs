@@ -228,6 +228,15 @@ impl<'a> Market<'a> {
         self.f.publish(value);
     }
 
+    /// The dollars that `who` owes and that the collateral does not cover, at this price of one.
+    fn missing(&self, pool: &Pool, who: &Address, price: i128) -> i128 {
+        let positions = pool.get_positions(who);
+        let rate = pool.get_reserve(&self.usd.address).data.d_rate;
+        let owed = positions.liabilities.get(1).unwrap() * rate / 1_000_000_000_000;
+        let worth = positions.collateral.get(0).unwrap() * price / USD;
+        (owed - worth).max(0)
+    }
+
     /// Ana's shares when she is out of the pool and out of the vault.
     fn go_home(&self, pool: &Pool) -> i128 {
         let (ana, vault) = (&self.f.ana, &self.f.vault);
@@ -789,23 +798,73 @@ fn crash_on_dividend_day(limit: i128, fall: i128, arrives: bool) -> i128 {
         f.at(date + 7 * DAY + 1);
     }
 
-    let positions = pool.get_positions(&f.ana);
-    let rate = pool.get_reserve(&m.usd.address).data.d_rate;
-    let owed = positions.liabilities.get(1).unwrap() * rate / 1_000_000_000_000;
-    let worth = positions.collateral.get(0).unwrap() * f.price().unwrap() / UNIT;
-    assert_eq!(m.liquidate(&pool, 100), Ok(()));
-    (owed - worth).max(0)
+    // From here on the pool answers again.
+    assert_ne!(m.liquidate(&pool, 100), Err(NO_PRICE));
+    m.missing(&pool, &f.ana, f.price().unwrap())
 }
 
-/// Nobody can liquidate while the dividend is on its way, so the limit of the loan is what covers the
-/// lender. At 70% it covers a real fall of 25%, on top of the dividend, even if that never arrives.
+/// The same fall in Blend alone, where it can be liquidated at once. The dividend changes nothing there,
+/// because it goes to the insurance fund.
+fn crash_in_blend_alone(limit: i128, fall: i128) -> i128 {
+    let m = market(TECHX, BEFORE);
+    let (pool, ben) = m.plain(TECHX, MILLION * limit / 100);
+    let value = AFTER * (100 - fall) / 100;
+    m.publish(value);
+    let sale = m.sell(&pool, &ben, &m.f.shares.address, 100);
+    assert_ne!(sale, Err(NO_PRICE));
+    m.missing(&pool, &ben, value)
+}
+
+/// Nobody can liquidate while the dividend is on its way, so the size of the loan is what covers the
+/// lender. Each loan here covers a real fall of so much on top of the dividend, even if that never arrives.
+/// Every 5% less of a loan covers a fall of 5% more.
 #[test]
 fn a_loan_limit_covers_a_crash_on_the_day_of_a_dividend() {
-    for arrives in [true, false] {
-        assert_eq!(crash_on_dividend_day(70, 25, arrives), 0);
+    for (limit, fall) in [(65, 30), (70, 25), (75, 20), (80, 15), (85, 10)] {
+        for arrives in [true, false] {
+            assert_eq!(
+                crash_on_dividend_day(limit, fall, arrives),
+                0,
+                "{limit} {fall}"
+            );
+        }
+        // Just past it, dollars are missing.
+        assert!(
+            crash_on_dividend_day(limit, fall + 5, true) > 0,
+            "{limit} {fall}"
+        );
     }
-    // At 85%, almost the most that this pool lends, a real fall of 20% is too much: $51,165.91 are
-    // missing if the dividend arrives, and $90,191.06 if it does not.
-    assert_eq!(crash_on_dividend_day(85, 20, true), 511_659_084_461);
-    assert_eq!(crash_on_dividend_day(85, 20, false), 901_910_606_406);
+}
+
+/// A real fall of 20% on that day. In Blend alone the loan can be sold at once, and the lender still misses
+/// more than with SplitProof when the dividend arrives, because it stays with the loan. If it never arrives,
+/// the wait costs a week of interest.
+#[test]
+fn what_a_crash_on_dividend_day_leaves_missing() {
+    let day = |limit| {
+        let (alone, with) = (
+            crash_in_blend_alone(limit, 20),
+            crash_on_dividend_day(limit, 20, true),
+        );
+        [alone, with, crash_on_dividend_day(limit, 20, false)].map(amount)
+    };
+    assert_eq!(day(75), ["0.00"; 3]);
+    assert_eq!(day(80), ["38,032.02", "987.96", "39,887.50"]);
+    let (small, large) = (day(70), day(85));
+    assert_eq!(small, ["0.00"; 3]);
+    assert_eq!(large, ["88,032.02", "51,165.91", "90,191.06"]);
+    proof(
+        "TECHX really falls 20% more, loan of $700,000",
+        &std::format!("the lender misses ${}", small[0]),
+        &std::format!("the lender misses ${}, dividend or not", small[1]),
+    );
+    proof(
+        "TECHX really falls 20% more, loan of $850,000",
+        &std::format!("the lender misses ${}", large[0]),
+        &std::format!(
+            "the lender misses ${}, or ${} with no dividend",
+            large[1],
+            large[2]
+        ),
+    );
 }
