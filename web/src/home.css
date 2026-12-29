@@ -972,6 +972,24 @@ footer {
   margin-top: 1rem;
 }
 
+.both {
+  margin-top: 2.5rem;
+
+  p {
+    margin-top: 0.5rem;
+    max-width: 48rem;
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  table {
+    margin-top: 1rem;
+  }
+}
+
 /* Smaller laptops, tablets and phones */
 
 @media (min-width: 60.01rem) and (max-height: 50rem) {

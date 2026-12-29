@@ -258,6 +258,31 @@
             <span id="case-from"></span>
           </p>
         </div>
+        <div class="both">
+          <h3>A dividend and a crash on the same day</h3>
+          <p>
+            The pool waits for the dividend, a week at most. The size of the loan has to cover the fall
+            until then. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/dividend.rs" target="_blank" rel="noreferrer">A&nbsp;test measures it</a>
+            with $1,000,000 of TECHX, which really falls 20% on top of its dividend, all at once.
+          </p>
+          <table class="results">
+            <thead>
+              <tr><th scope="col">Dollars missing for the lender</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">With a loan of $700,000</th>
+                <td data-side="Blend alone">$0</td>
+                <td data-side="With SplitProof">$0</td>
+              </tr>
+              <tr>
+                <th scope="row">With a loan of $850,000</th>
+                <td data-side="Blend alone">$88,032</td>
+                <td data-side="With SplitProof">$51,166 <small>The dividend stays with the loan. If it never arrives,&nbsp;$90,191</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="part">
