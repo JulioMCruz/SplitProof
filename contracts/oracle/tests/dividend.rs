@@ -921,3 +921,32 @@ fn what_a_crash_on_dividend_day_leaves_missing() {
         ),
     );
 }
+
+/// The page lets whoever opens a pool choose the size of the loans. What it shows is this: for each size and
+/// each real fall on the day of a dividend, the dollars that are missing for a loan on $1,000,000.
+/// `UPDATE=1 cargo test --test dividend the_page` writes the file again.
+#[test]
+fn the_page_shows_what_each_loan_size_leaves_missing() {
+    let sizes = [70, 75, 80, 85].map(|limit| {
+        std::thread::spawn(move || {
+            [10, 15, 20, 25, 30].map(|fall| {
+                let alone = crash_in_blend_alone(limit, fall);
+                let [with, never] = [true, false].map(|paid| crash_on_dividend_day(limit, fall, paid));
+                let [alone, with, never] = [alone, with, never].map(|missing| (missing + UNIT / 2) / UNIT);
+                std::format!(
+                    r#"  {{"loan": {limit}, "fall": {fall}, "alone": {alone}, "with": {with}, "never": {never}}}"#
+                )
+            })
+        })
+    });
+    let rows: std::vec::Vec<_> = sizes
+        .into_iter()
+        .flat_map(|size| size.join().unwrap())
+        .collect();
+    let found = std::format!("[\n{}\n]\n", rows.join(",\n"));
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../web/src/loan-sizes.json");
+    if std::env::var_os("UPDATE").is_some() {
+        std::fs::write(file, &found).unwrap();
+    }
+    assert_eq!(std::fs::read_to_string(file).unwrap(), found);
+}

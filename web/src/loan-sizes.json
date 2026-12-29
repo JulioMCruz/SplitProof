@@ -1,0 +1,22 @@
+[
+  {"loan": 70, "fall": 10, "alone": 0, "with": 0, "never": 0},
+  {"loan": 70, "fall": 15, "alone": 0, "with": 0, "never": 0},
+  {"loan": 70, "fall": 20, "alone": 0, "with": 0, "never": 0},
+  {"loan": 70, "fall": 25, "alone": 0, "with": 0, "never": 0},
+  {"loan": 70, "fall": 30, "alone": 33278, "with": 683, "never": 34593},
+  {"loan": 75, "fall": 10, "alone": 0, "with": 0, "never": 0},
+  {"loan": 75, "fall": 15, "alone": 0, "with": 0, "never": 0},
+  {"loan": 75, "fall": 20, "alone": 0, "with": 0, "never": 0},
+  {"loan": 75, "fall": 25, "alone": 35655, "with": 829, "never": 37229},
+  {"loan": 75, "fall": 30, "alone": 83278, "with": 50835, "never": 84852},
+  {"loan": 80, "fall": 10, "alone": 0, "with": 0, "never": 0},
+  {"loan": 80, "fall": 15, "alone": 0, "with": 0, "never": 0},
+  {"loan": 80, "fall": 20, "alone": 38032, "with": 988, "never": 39887},
+  {"loan": 80, "fall": 25, "alone": 85655, "with": 50994, "never": 87510},
+  {"loan": 80, "fall": 30, "alone": 133278, "with": 101000, "never": 135133},
+  {"loan": 85, "fall": 10, "alone": 0, "with": 0, "never": 0},
+  {"loan": 85, "fall": 15, "alone": 40409, "with": 1160, "never": 42568},
+  {"loan": 85, "fall": 20, "alone": 88032, "with": 51166, "never": 90191},
+  {"loan": 85, "fall": 25, "alone": 135655, "with": 101172, "never": 137814},
+  {"loan": 85, "fall": 30, "alone": 183278, "with": 151178, "never": 185437}
+]
