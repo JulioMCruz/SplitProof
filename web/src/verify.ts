@@ -1,19 +1,22 @@
 // Checks the fund's demo from the outside: `npm run verify`. It reads the code, the balances and the
 // receipts from Stellar testnet, and compares them with what this repository says about them.
 //
-// With `make build` before it, it also compares the code on the network with the code in this folder.
+// With `make build` before it, it also compares the code on the network with the code in this folder. The
+// stocks run SplitProof from before it learned about dividends, and `make earlier` builds that one.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
+import { asked, decided } from "./answers.ts";
+import answers from "./answers.json" with { type: "json" };
 import { crashDay, sharesIn } from "./crash-day.ts";
 import { DAY, FUND, LENT, SHARES, WAYS, dollarsOf, sharesOf, type Way } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
 import splits from "./recorded.json" with { type: "json" };
 import { RESULTS, type Result } from "./home-words.ts";
-import { finalBalances, results } from "./results.ts";
+import { finalBalances, pauseNow, results, splitNow } from "./results.ts";
 import { ONE_SHARE, UNIT, patiently, read, server } from "./stage.ts";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
@@ -60,7 +63,17 @@ const NAME: Record<Way, string> = { plain: "Blend alone", solo: "the vault alone
 const LONG = [["the dividend", whole.dividend], ["the crash", whole.crash]] as const;
 
 console.log("The code on testnet");
+const EARLIER = "earlier/target/";
+const [split, pause] = await Promise.all([splitNow(), pauseNow()]);
 const running: [what: string, contract: string, name: string, hash: string][] = [
+  ["the split, SplitProof", split.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
+  ["the split, its pool", split.scene.guarded, "", deployment.wasm.blend_pool_v2],
+  ["the split, the pool that multiplies", split.scene.careful, "", deployment.wasm.blend_pool_v2],
+  ["the crash of IBM, SplitProof", pause.scene.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
+  ["the crash of IBM, its pool", pause.scene.guarded, "", deployment.wasm.blend_pool_v2],
+  ["the crash of IBM, the pool with the pause", pause.scene.careful, "", deployment.wasm.blend_pool_v2],
+  ["today's prices, SplitProof", deployment.live.oracle, `${EARLIER}splitproof_oracle`, deployment.wasm.splitproof_oracle],
+  ["today's prices, the open pool", deployment.live.pool, "", deployment.wasm.blend_pool_v2],
   ["the stage", FUND.stage, "fund_stage", FUND.wasm.fund_stage],
   ["the vault", contracts.vault, "vault", FUND.wasm.vault],
   ["SplitProof", contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
@@ -82,7 +95,8 @@ let built = 0;
 await Promise.all(running.map(([, contract]) => code(contract))).then((hashes) => {
   for (const [index, [what, contract, name, hash]] of running.entries()) {
     check(`${what}, ${contract}`, hashes[index] === hash, hash.slice(0, 8));
-    const file = name ? `target/wasm32v1-none/release/${name}.wasm` : "vendor/blend_pool_v2.wasm";
+    const release = name.startsWith(EARLIER) ? `target/${EARLIER}` : "target/";
+    const file = name ? `${release}wasm32v1-none/release/${name.replace(EARLIER, "")}.wasm` : "vendor/blend_pool_v2.wasm";
     const local = new URL(file, ROOT);
     if (!existsSync(local)) continue;
     built++;
@@ -90,6 +104,18 @@ await Promise.all(running.map(([, contract]) => code(contract))).then((hashes) =
   }
 });
 console.log(`        ${built} of ${running.length} compared with the files in this folder`);
+
+console.log("\nWhat both pools answered to the same request");
+const ASKED = {
+  "count-first": { struck: "$20,000 more, on 8 shares at the old price", retried: "the same again, at the right price", lent: "$500 more" },
+  crash: { struck: "sell the loan, with IBM 22% lower", retried: "sell it again, days later" },
+} as Record<string, Record<string, string>>;
+for (const { story, step, hash, outcome } of asked) {
+  const { result_xdr } = await get(`transactions/${hash}`);
+  const { kept, outcome: said } = decided((answers as Record<string, string>)[hash]!, result_xdr);
+  const other = story === "crash" ? "with a 20% pause" : "price × shares";
+  check(`${ASKED[story]![step]}`, kept && isDeepStrictEqual(said, outcome), `${other}: ${said.careful}, with SplitProof: ${said.guarded}`);
+}
 
 console.log("\nWho can move the fund's shares");
 const issuer = await get(`accounts/${FUND.issuer}`);
@@ -150,9 +176,9 @@ for (const side of ["plain", "vault"] as const) {
 }
 
 console.log("\nWhat the page says");
-const answers = results({ contracts, returned, days, whole });
+const numbers = results({ contracts, returned, days, whole });
 for (const one of Object.keys(RESULTS) as Result[]) {
-  const { right, found } = await answers[one];
+  const { right, found } = await numbers[one];
   check(`${one}, ${RESULTS[one]}`, right, found);
 }
 
@@ -202,7 +228,7 @@ const hashes = new Set(
 const found = await Promise.all([...hashes].map((hash) => get(`transactions/${hash}`)));
 check("every transaction went through", found.every(({ successful }) => successful), `${hashes.size}`);
 
-const compared = built === running.length ? "" : " Run `make build` first to compare the code in this folder too.";
+const compared = built === running.length ? "" : " Run `make build` and `make earlier` first to compare the code in this folder too.";
 console.log(wrong ? `\n${wrong} things are wrong.` : `\nEverything checked matches.${compared}`);
 process.exitCode = wrong ? 1 : 0;
 

@@ -1,4 +1,4 @@
-.PHONY: demo pool web build test check proof
+.PHONY: demo pool web build earlier test check proof
 
 # The three stories on Stellar testnet, in the terminal. Needs only Node.
 demo: web/node_modules
@@ -18,6 +18,10 @@ web/node_modules: web/package-lock.json
 
 build:
 	stellar contract build
+
+# SplitProof as the stocks on testnet run it, from before it learned about dividends.
+earlier:
+	./scripts/earlier.sh
 
 test: build
 	cargo test

@@ -63,8 +63,8 @@ const shortBy = async (split: Promise<View>): Promise<Found> => {
   const dollars = await missing("careful", split);
   return { right: dollars >= SHORT, found: `$${count(dollars)}` };
 };
-const splitNow = () => patiently(() => look({ address: SPLIT_RUN }));
-const pauseNow = () => patiently(() => look({ address: PAUSE_RUN }));
+export const splitNow = () => patiently(() => look({ address: SPLIT_RUN }));
+export const pauseNow = () => patiently(() => look({ address: PAUSE_RUN }));
 /**
  * Dollars of a loan that nobody can liquidate, because its pool has no price. That loan is open too. A
  * sale that has begun goes on without one, and a day after the recorded run its price is too old.
