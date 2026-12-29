@@ -2,11 +2,11 @@
 // key. Then it multiplies the registry's count by the price of one share, and compares that with what
 // Robinhood says a whole token is worth. Last, it asks Stellar's main network who can hold the tokens.
 
+import { mainnet } from "./mainnet.ts";
 import {
   STOCKS,
   fromRegistry,
   fromRobinhoodChain,
-  inContracts,
   isOne,
   quotes,
   shares,
@@ -40,9 +40,11 @@ console.log(
     ? "One share x registry is what Robinhood quotes for one token, for all of them."
     : `One share x registry is up to ${(100 * furthest).toFixed(2)}% away from Robinhood's token price.`,
 );
-const { open, held, balances } = await inContracts();
+const { open, held, balances, stock, fund, sameCode } = await mainnet();
 console.log(
   `On Stellar's main network a contract can hold ${open} of ${STOCKS.length} with nobody's approval. ` +
-    `${held} are in contracts today, in ${balances} balances.`,
+    `${held} are in contracts today, in ${balances} balances.\n` +
+    `Blend's own pool there ${stock ? "may" : "may not"} hold the SanDisk token, and ${fund ? "may" : "may not"} hold BENJI. ` +
+    `It runs ${sameCode ? "the same code as" : "other code than"} the pools of the demo.`,
 );
 if (different || !agree) process.exitCode = 1;

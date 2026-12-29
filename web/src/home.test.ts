@@ -57,6 +57,7 @@ import {
   linesDay,
   loanFor,
   loanStep,
+  mainnetWords,
   more,
   named,
   nightWords,
@@ -278,6 +279,15 @@ test("a loan is stuck only while its pool has no price and no sale has begun", (
   assert.equal(heldUp({ ...loan, price: 226.37, inLiquidation: false }), 0);
   // A day after the recorded run its price is too old, and the sale goes on.
   assert.equal(heldUp({ ...loan, price: null, inLiquidation: true }), 0);
+});
+
+test("what the main network says is on the page as it was, and then as it is", () => {
+  const found = { open: 47, held: 47, balances: 50, stock: true, fund: false, sameCode: true, ledger: 66_256_978 };
+  const { say, ...cells } = mainnetWords(found, 47);
+  for (const [name, text] of Object.entries(cells)) assert.ok(html.includes(`data-main="${name}">${text}<`), name);
+  assert.equal(say, "Read from Stellar's main network just now, at ledger 66,256,978. Blend's pool runs the same code as the pools of this page.");
+  assert.equal(mainnetWords({ ...found, open: 46, stock: false }, 47).open, "46 of 47");
+  assert.equal(mainnetWords({ ...found, stock: false }, 47).stock, "No");
 });
 
 test("the results that the page reads again are the ones it gives", () => {

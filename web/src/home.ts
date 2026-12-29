@@ -30,6 +30,7 @@ import {
   lines,
   linesDay,
   loanStep,
+  mainnetWords,
   more,
   named,
   nightWords,
@@ -610,6 +611,27 @@ async function runMismatch() {
   }
 }
 
+/* The real tokens, on Stellar's main network */
+
+/** Ask the main network who may hold the real tokens. It only reads. */
+async function askMainnet() {
+  const button = $<HTMLButtonElement>("mainnet-go");
+  if (button.disabled) return;
+  button.disabled = true;
+  setText($("mainnet-say"), "Reading Stellar's main network…");
+  try {
+    const [{ mainnet }, { STOCKS }] = await Promise.all([import("./mainnet.ts"), import("./stocks.ts")]);
+    const { say, ...words } = mainnetWords(await mainnet(), STOCKS.length);
+    for (const [name, text] of Object.entries(words)) setText(document.querySelector<HTMLElement>(`[data-main=${name}]`)!, text);
+    setText($("mainnet-say"), say);
+    setText(button, "Read it again");
+  } catch (error) {
+    console.warn(error);
+    setText($("mainnet-say"), "Stellar's main network did not answer. Try again in a minute.");
+  }
+  button.disabled = false;
+}
+
 /* The pool that is open on testnet */
 
 /** What the open pool lends on one SanDisk token, at the price of now. */
@@ -687,6 +709,7 @@ $("again").addEventListener("click", () => void replay());
 $("whole").addEventListener("click", () => void run(true));
 $("case-go").addEventListener("click", () => void runMismatch());
 for (const button of checking) button.addEventListener("click", () => void checkResults());
+$("mainnet-go").addEventListener("click", () => void askMainnet());
 $("borrow").addEventListener("click", () => void takeLoan());
 $("copy").addEventListener("click", async () => {
   const done = await navigator.clipboard.writeText($("command").textContent ?? "").then(

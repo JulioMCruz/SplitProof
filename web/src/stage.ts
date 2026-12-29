@@ -193,7 +193,7 @@ export async function look(visitor: Pick<Visitor, "address">): Promise<View> {
 }
 
 /** Any account can read. This one is all zeros and nobody has its key. */
-const READER = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+export const READER = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
 export async function read(contract: string, method: string, args: xdr.ScVal[]) {
   const tx = assemble(new Account(READER, "0"), invoke(contract, method, args));
@@ -202,6 +202,15 @@ export async function read(contract: string, method: string, args: xdr.ScVal[]) 
     throw new StageError(`Could not read "${method}" from Stellar testnet.`);
   }
   return scValToNative(result.result.retval);
+}
+
+/** The hash of the code that a contract runs, or nothing when it runs none of its own. */
+export async function codeOf(contract: string, from: rpc.Server = server): Promise<string | null> {
+  const { val } = await patiently(() => from.getContractData(contract, xdr.ScVal.scvLedgerKeyContractInstance()));
+  if (val.type !== "contractData" || val.contractData.val.type !== "scvContractInstance") return null;
+  const { executable } = val.contractData.val.instance;
+  if (executable.type !== "contractExecutableWasm") return null;
+  return Array.from(executable.wasmHash.value, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function loan(raw: {

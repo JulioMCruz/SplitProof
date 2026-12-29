@@ -965,7 +965,7 @@ thead th {
   }
 }
 
-:is(.receipts, .results) + .small {
+:is(.receipts, .results, .sums) + .small {
   margin-top: 1rem;
 }
 

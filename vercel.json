@@ -12,7 +12,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soroban-testnet.stellar.org https://friendbot.stellar.org https://horizon.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soroban-testnet.stellar.org https://friendbot.stellar.org https://horizon.stellar.org https://mainnet.sorobanrpc.com https://soroban-rpc.mainnet.stellar.gateway.fm; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

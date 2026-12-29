@@ -515,6 +515,21 @@ export function tokenWords(shares: number, dollars: number | null): [share: stri
   return [`$${count(dollars / shares)}`, many, `$${count(dollars)}`];
 }
 
+/** What Stellar's main network says about the real tokens: how many any contract can hold, how many are in one
+ * today and in how many balances, whether Blend's own pool there may hold the SanDisk token and BENJI, and
+ * whether it runs the same code as the pools of this page. */
+export type Mainnet = Record<"open" | "held" | "balances" | "ledger", number> & Record<"stock" | "fund" | "sameCode", boolean>;
+export function mainnetWords({ open, held, balances, stock, fund, sameCode, ledger }: Mainnet, of: number) {
+  const code = sameCode ? "the same code as the pools of this page" : "another version of the code than the pools of this page";
+  return {
+    open: `${open} of ${of}`,
+    held: `${held} are in a contract today, in ${balances} balances.`,
+    stock: stock ? "Yes" : "No",
+    fund: fund ? "Yes" : "Not yet",
+    say: `Read from Stellar's main network just now, at ledger ${count(ledger, 0)}. Blend's pool runs ${code}.`,
+  };
+}
+
 /** Whether a token has a price right now, or what it waits for. */
 export type State = "ready" | "split" | "price" | "guardian" | "unlisted";
 export function stateOf(time: number | null, status: Status | "unlisted"): State {
