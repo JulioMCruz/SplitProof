@@ -3,9 +3,8 @@
 
 import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { FUND, dollarsOf, endsWith, sharesOf, type Side } from "./fund.ts";
+import { FUND, dollarsOf, endsWith, sharesOf, type Way } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
-import type { VaultAlone } from "./vault-alone.ts";
 import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
 import { UNIT, look, patiently, read, server } from "./stage.ts";
 
@@ -14,7 +13,7 @@ const SPLIT_RUN = "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5";
 /** Blend's number for the sale of a part of a loan. */
 const LOAN_SALE = 0;
 
-type Runs = Pick<Recorded, "contracts" | "days" | "liquidation" | "alone" | "whole">;
+type Runs = Pick<Recorded, "contracts" | "returned" | "days" | "whole">;
 
 const account = (address: string) => new Address(address).toScVal();
 const inUnits = (units: bigint | number) => count(Number(units) / UNIT);
@@ -50,29 +49,30 @@ async function same(one: Result, answer: Promise<string>): Promise<Found> {
   return { right: found === RESULTS[one], found };
 }
 
-/** What the borrower of the run with the vault alone has at the end. */
-export async function soloBalance({ contracts, ends }: Pick<VaultAlone, "contracts" | "ends">): Promise<Found> {
-  const found = `$${count(await endsWith(contracts.borrower, contracts.token))}`;
-  return { right: found === `$${count(ends)}`, found };
-}
-
-/** What each borrower has at the end of the two stories at the top. */
-export function finalBalances(story: Story, { contracts, whole }: Pick<Runs, "contracts" | "whole">): Record<Side, Promise<Found>> {
+/** What the accounts behind the numbers of a recorded story have right now. */
+export function finalBalances(story: Story, { contracts, returned, whole }: Runs): Partial<Record<Way, Promise<Found>>> {
+  const compare = async (answer: Promise<number>, said: number, sign = "$") => {
+    const found = `${sign}${count(await answer)}`;
+    return { right: found === `${sign}${count(said)}`, found };
+  };
   if (story === "night") {
-    const shares = (side: Side) => same(`night-${side}`, sharesOf(contracts.borrowers[side]!).then((held) => count(held)));
-    return { plain: shares("plain"), vault: shares("vault") };
+    const { plain, vault } = contracts.borrowers;
+    return { plain: compare(sharesOf(plain!), returned.plain, ""), vault: compare(sharesOf(vault!), returned.vault, "") };
   }
-  const end = (side: Side) =>
-    same(`ends-${side}`, endsWith(whole!.contracts.borrowers[side]!).then((dollars) => `$${count(dollars)}`));
-  return { plain: end("plain"), vault: end("vault") };
+  const { ways, contracts: where } = whole[story]!;
+  const end = (way: Way) =>
+    story === "crash"
+      ? compare(dollarsOf(where.lenders![way]!), ways[way].back!)
+      : compare(endsWith(where.borrowers[way]!), ways[way].ends!);
+  return { plain: end("plain"), solo: end("solo"), vault: end("vault") };
 }
 
 /** One answer from Stellar for each result on the page. They come at their own pace. */
-export function results({ contracts, days, liquidation, alone, whole }: Runs): Record<Result, Promise<Found>> {
+export function results(runs: Runs): Record<Result, Promise<Found>> {
+  const { contracts, days, whole } = runs;
   const day = days.dividend!;
-  const crash = liquidation!.contracts;
-  const crashAlone = alone!.contracts;
-  const large = whole!.contracts;
+  const large = whole.dividend!.contracts;
+  const crash = whole.crash!.contracts;
   const split = patiently(() => look({ address: SPLIT_RUN }));
   const missing = async (side: "careful" | "guarded") => {
     const view = await split;
@@ -83,24 +83,24 @@ export function results({ contracts, days, liquidation, alone, whole }: Runs): R
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
   };
-  const [ends, nights] = (["large", "night"] as const).map((story) => finalBalances(story, { contracts, whole }));
+  const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
   return {
-    "ends-plain": ends!.plain,
-    "ends-vault": ends!.vault,
-    "night-plain": nights!.plain,
-    "night-vault": nights!.vault,
+    "ends-plain": ends!.plain!,
+    "ends-vault": ends!.vault!,
+    "night-plain": nights!.plain!,
+    "night-vault": nights!.vault!,
     "fund-plain": same("fund-plain", putAside(contracts.plain!, FUND.token)),
     "fund-vault": same("fund-vault", putAside(contracts.guarded, contracts.vault)),
     "sale-plain": same("sale-plain", forSale(day.plain!, day.borrowers.plain!, FUND.token)),
     "sale-vault": same("sale-vault", forSale(day.guarded, day.borrowers.vault!, day.vault)),
-    "crash-plain": same("crash-plain", dollarsOf(crashAlone.lender).then((dollars) => `$${count(dollars)}`)),
-    "crash-vault": same("crash-vault", dollarsOf(crash.lender).then((dollars) => `$${count(dollars)}`)),
+    "crash-plain": lenders!.plain!,
+    "crash-vault": lenders!.vault!,
     // This loan is still open, so what is missing grows with the interest.
     "split-plain": missing("careful").then((dollars) => ({ right: dollars >= 16_807, found: `$${count(dollars)}` })),
     "split-vault": same("split-vault", missing("guarded").then((dollars) => `$${count(dollars)}`)),
     "code-plain": same(
       "code-plain",
-      split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, crashAlone.pool, scene.careful])),
+      split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, scene.careful])),
     ),
     "code-vault": same(
       "code-vault",
