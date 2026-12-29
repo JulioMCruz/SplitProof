@@ -15,7 +15,22 @@ The transactions behind the [README](../README.md), on Stellar testnet. The fund
 
 ## A dividend that lowers the value
 
-A share falls 4.75%, as TECHX did, with the same healthy loan in both pools:
+A share falls 4.75%, as TECHX did, with the same healthy loan in both pools. Each borrower came with 500 shares worth $11,990.00, and this is the day until both owe nothing and have their shares and dollars back:
+
+| 500 shares, and a loan of $10,000 | Blend alone | Blend with SplitProof |
+|---|---|---|
+| The fund approves | [the borrower](https://stellar.expert/explorer/testnet/tx/1e94622f21d6347a7e4900a6f4a2ecb405beb20a7c51999988380a9404968b30) and [the pool](https://stellar.expert/explorer/testnet/tx/1d08b516f2a2c198f14c444c29292e0fc70a5be309438cd5ef8b79832d016c84) | [the vault and the borrower](https://stellar.expert/explorer/testnet/tx/768f7b08095d00c54930bfbfcd7e092479d7e3c5e36659f5e8832c371fd790cf) |
+| Borrow | [borrowed](https://stellar.expert/explorer/testnet/tx/194a2134790532367e1c92b9cc1bbebb752932f92f6ecc5aced09630284e3ff6) | [borrowed](https://stellar.expert/explorer/testnet/tx/786dac0a16fad286bd0e5fcee0c372d106455c1efcf5b3cca724f425ead20912), and [the dividend is announced](https://stellar.expert/explorer/testnet/tx/aec14e05441aa2fe44fe54fb0e12c23f29c07907f750ae7781d9bf85a643382f) |
+| The value of a share falls | [fell](https://stellar.expert/explorer/testnet/tx/eef56a6163fca9b709de4b84cf99a7360aae248d2f4bec32ee8e71890174f34c) | the same transaction |
+| Somebody tries to liquidate the loan | [**281.74 shares go up for sale**](https://stellar.expert/explorer/testnet/tx/21efb579ba9ad8474f1d166efb51bbda0ef5a21badde169583d58aa673e187db) | [**refused**, there is no price](https://stellar.expert/explorer/testnet/tx/321605e4daca3c6c3771cfea0af7cf48547dbcb3f0ab4f0849fe33e5ede635b0) |
+| The dividend arrives | [paid](https://stellar.expert/explorer/testnet/tx/8bc15645757366001912eb3317cfac0dd4850f8c653be6e4d17ebbbdc31e3ecc), and [gone to the insurance fund](https://stellar.expert/explorer/testnet/tx/d19ef7aa74cfca4484fee2d1d1a4db4026a1e205b9588bd2cacea85307e8d28a) | [paid](https://stellar.expert/explorer/testnet/tx/1c1089ce0f671d895013d119742cfa8d36547c3559f824027ad396d08595d551), and [the price takes it in](https://stellar.expert/explorer/testnet/tx/c15d1b792f8520b0bc67de3c25a43f443460ba53c47e028537dfd4ebd127e7e4) |
+| Somebody tries again | | [**refused**, the loan is healthy](https://stellar.expert/explorer/testnet/tx/724036f3220e6d31bfcecf78922a79d55cc98e775a707f90b0aefecf3672043d) |
+| A liquidator buys | [approved](https://stellar.expert/explorer/testnet/tx/746338b8d4bf72521c112308e682a699c6a4d46629776d45274d7f68d77ed495), and [sold](https://stellar.expert/explorer/testnet/tx/ad90ae4f62126689fa31526e5f60d98f10e7731848402e13541f5070cefcd139) | |
+| Pay back, and leave | [**$11,274.56** left](https://stellar.expert/explorer/testnet/tx/e83e4b3693cee2fa08e8ed1ebe2d29d8cf9d7f32ae2316c9e571ff3434c35835) | [paid back](https://stellar.expert/explorer/testnet/tx/e22be727b54180dd448434799076e5a6ef649f75325906f3cfbd65f3e9d8d6b2), and [**$11,991.49** left](https://stellar.expert/explorer/testnet/tx/e118df9b76550d392cd0145fa36df18f3c387ae8e982719ca370815ddcfcef04) |
+
+What is left counts the shares at their value after the fall, and the dollars of the loan that were not needed to pay it back. The stage contract of this demo pays dividends to its own vaults and pools, so in Blend alone another holder of the fund sends the pool the new shares that belong to the loan's. Being approved also gives that pool 500 shares that are nobody's collateral, and they went to its insurance fund before the dividend. `npm run whole-day` repeats all of it.
+
+In an earlier run, the loan in Blend alone is still open, with a part of it for sale:
 
 | 500 shares, and a loan of $10,000 | Blend alone | Blend with SplitProof |
 |---|---|---|
