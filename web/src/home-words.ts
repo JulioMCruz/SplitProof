@@ -1,12 +1,24 @@
 // What the home page shows and says. No page here, so the tests can read it too.
 
-import type { Case, Landed, Receipt, Row, Side } from "./fund.ts";
+import type { Case, DayStep, Landed, Receipt, Row, Side } from "./fund.ts";
 import type { Night } from "./night.ts";
 import type { Answer } from "./stage.ts";
 
+/** What the two loans at the top go through: a large dividend, or one night of small ones. */
+export type Story = "large" | "night";
 /** The four steps under the two loans. */
-export const STEPS = ["borrow", "dividend", "payback", "compare"] as const;
-export type Step = (typeof STEPS)[number];
+export const STEPS = {
+  large: ["borrow", "fall", "dividend", "compare"],
+  night: ["borrow", "dividend", "payback", "compare"],
+} as const;
+export type Step = (typeof STEPS)[Story][number];
+export const STEP: Record<Step, string> = {
+  borrow: "Borrow",
+  fall: "Fall",
+  dividend: "Dividend",
+  payback: "Pay back",
+  compare: "Compare",
+};
 /** The rows of the receipts, in the order they happen. */
 export const ROWS: readonly Row[] = ["deposit", "borrow", "dividend", "payback", "withdraw"];
 
@@ -85,7 +97,7 @@ export const YEAR = "36,785";
 export function sentence(step: Step | null, run: Run): string {
   const extra = count(kept(run));
   switch (step) {
-    case null:
+    default:
       return "The same shares go into both.";
     case "borrow":
       return "Both borrow $5,000 in test dollars.";
@@ -99,7 +111,7 @@ export function sentence(step: Step | null, run: Run): string {
 }
 
 /** What is going on while the next step is on its way. */
-export const DOING: Record<Step, string> = {
+export const DOING: Partial<Record<Step, string>> = {
   borrow: "Opening two pools and the same $5,000 loan in each…",
   dividend: "The fund pays one night of dividends…",
   payback: "Paying both loans back and taking the shares home…",
@@ -119,13 +131,188 @@ export function drawing(side: Side, step: Step | null): string {
     : "Your shares are in the SplitProof vault, between you and the Blend pool.";
 }
 
-/** The three days with a fall, and the split of a stock. */
-export type Shown = Case | "split";
+/** The day of a large dividend: what every borrower came with, and what each side has at the end. */
+export type Large = {
+  date: string;
+  /** In dollars: the shares the day before, and the loan. */
+  came: number;
+  loan: number;
+  /** Shares that Blend alone put up for sale, and new shares that the dividend brought. */
+  sale: number;
+  paid: number;
+  /** In dollars. A live run stops while Blend alone is still selling, so that side has none. */
+  ends: Partial<Record<Side, number>>;
+  receipts: Receipt[];
+  /** What each pool said every time somebody tried to liquidate. */
+  answers: Record<Side, readonly Answer[]>;
+};
+
+/** A live day before its first step. */
+export const freshDay = (date: string, { came, loan }: Large): Large => ({
+  date,
+  came,
+  loan,
+  sale: 0,
+  paid: 0,
+  ends: {},
+  receipts: [],
+  answers: { plain: [], vault: [] },
+});
+
+/** The day with one more step. */
+export function goOn(day: Large, { receipt, shares, answer }: Omit<DayStep, "name" | "say">): Large {
+  const next = { ...day, receipts: [...day.receipts, receipt] };
+  const side = receipt.side ?? "vault";
+  if (answer) next.answers = { ...day.answers, [side]: [...day.answers[side], answer] };
+  if (shares !== undefined) next[answer ? "sale" : "paid"] = shares;
+  return next;
+}
+
+/** How far a live day is. A step counts once both loans took it. */
+export function reachedDay({ receipts, ends }: Large): Step | null {
+  const both = (plain: string, vault = plain) =>
+    receipts.some(({ name, side }) => side && name === plain) &&
+    receipts.some(({ name, side }) => !side && name === vault);
+  if (ends.vault !== undefined) return "compare";
+  if (both("Insurance fund", "Dividend")) return "dividend";
+  if (both("Liquidation")) return "fall";
+  return both("Loan") ? "borrow" : null;
+}
+
+const dollars = (amount: number) => `$${count(amount)}`;
+const cents = (amount: number) => Math.round(amount * 100);
+/** What the borrower has more at the end by using the vault, in dollars, as the two amounts on screen subtract. */
+export const saved = ({ ends }: Large) => (cents(ends.vault!) - cents(ends.plain!)) / 100;
+
+/** The number under each loan at one step of the large dividend, and what it counts. */
+export function tallyDay(side: Side, step: Step | null, day: Large): { number: string; unit: string } {
+  const plain = side === "plain";
+  switch (step) {
+    case "fall":
+      return plain
+        ? { number: count(day.sale), unit: "of your 500 shares are up for sale" }
+        : { number: "0.00", unit: "shares for sale. The pool waits" };
+    case "dividend":
+      return plain
+        ? { number: "0.00", unit: "new shares for you. The insurance fund gets them" }
+        : { number: count(day.paid), unit: "new shares for you, in the vault" };
+    case "compare":
+      return plain && day.ends.plain === undefined
+        ? { number: count(day.sale), unit: "of your 500 shares are still up for sale" }
+        : { number: dollars(day.ends[side]!), unit: `at the end of the day, from $${count(day.came, 0)}` };
+    default:
+      return { number: dollars(day.came), unit: step ? `of shares, and a loan of $${count(day.loan, 0)}` : "of shares to start with" };
+  }
+}
+
+/** One sentence for the step on screen. */
+export function sentenceDay(step: Step | null, day: Large): string {
+  switch (step) {
+    case "borrow":
+      return `Both borrow $${count(day.loan, 0)} on 500 shares of a fund.`;
+    case "fall":
+      return "A share falls 4.75%, by its dividend. Somebody tries to liquidate.";
+    case "dividend":
+      return "The dividend arrives, in new shares.";
+    case "compare":
+      return day.ends.plain === undefined
+        ? "With SplitProof you are home with all of it. Blend alone is still selling."
+        : `It was a healthy loan. SplitProof leaves you ${dollars(saved(day))} more.`;
+    default:
+      return "The same shares go into both.";
+  }
+}
+
+/** What is going on while the next step of the large dividend is on its way. */
+export const DOING_DAY: Partial<Record<Step, string>> = {
+  borrow: "Opening two pools and the same $10,000 loan in each…",
+  fall: "The fund announces its dividend, and its value falls…",
+  dividend: "The dividend is on its way to both…",
+  compare: "Paying the loan back and taking the shares home…",
+};
+
+/** What the drawing shows on the day of the large dividend, for whoever cannot see it. */
+export function drawingDay(side: Side, step: Step | null): string {
+  const paid = step === "dividend" || step === "compare";
+  if (side === "vault") return drawing(side, paid ? "dividend" : null);
+  if (paid) return "More than half of your shares are for sale. The dividend's new shares went to the pool's insurance fund.";
+  return step === "fall" ? "More than half of your shares are for sale." : drawing(side, null);
+}
+
+/** The rows of the receipts of a large dividend: what each one is, and the names that go in it. */
+const ROWS_DAY: readonly [title: string, plain: readonly string[], vault: readonly string[]][] = [
+  ["Approval", ["Approval", "Pool approved"], ["Approval"]],
+  ["Borrow", ["Loan"], ["Loan", "Announcement"]],
+  // One feed gives the value of a share to both.
+  ["Fall", ["Fall"], ["Fall"]],
+  ["Somebody liquidates", ["Liquidation"], ["Liquidation"]],
+  ["Dividend", ["Dividend", "Insurance fund"], ["Dividend", "New price"]],
+  ["The way home", ["Liquidator approved", "Sold", "Pay back"], ["Pay back", "Withdraw"]],
+];
+export type Line = { title: string } & Record<Side, Receipt[]>;
+
+/** The receipts of a large dividend as a table. Each try to liquidate says how it ended. */
+export function linesDay({ receipts, answers }: Large): Line[] {
+  const plain = named(receipts, "plain", answers.plain);
+  const vault = named(receipts, "vault", answers.vault);
+  const pick = (from: Receipt[], names: readonly string[]) =>
+    names.flatMap((name) => from.filter((one) => one.name === name || one.name?.startsWith(`${name},`)));
+  return ROWS_DAY.map(([title, left, right]) => ({
+    title,
+    plain: pick(title === "Fall" ? vault : plain, left),
+    vault: pick(vault, right),
+  }));
+}
+/** The receipts of one night as the same table. */
+export const lines = ({ receipts }: Run): Line[] =>
+  ROWS.map((row) => ({ title: ROW[row], plain: receipts[row]?.plain ?? [], vault: receipts[row]?.vault ?? [] }));
+
+/** Everything on screen that depends on the step, for either story. */
+export type View = {
+  tally(side: Side): { number: string; unit: string };
+  drawing(side: Side): string;
+  say: string;
+  /** What the borrower has more with SplitProof, once the numbers show it. */
+  more: string;
+  /** The dividend arrived, and a part of the shares is for sale or sold in Blend alone. */
+  paid: boolean;
+  sold: boolean;
+};
+export const viewNight = (step: Step | null, run: Run): View => {
+  const paid = step !== null && step !== "borrow";
+  return {
+    tally: (side) => tally(side, step, run),
+    drawing: (side) => drawing(side, step),
+    say: sentence(step, run),
+    more: paid ? `+${count(kept(run))}` : "",
+    paid,
+    sold: false,
+  };
+};
+export const viewDay = (step: Step | null, day: Large): View => {
+  const paid = step === "dividend" || step === "compare";
+  return {
+    tally: (side) => tallyDay(side, step, day),
+    drawing: (side) => drawingDay(side, step),
+    say: sentenceDay(step, day),
+    more: step === "compare" && day.ends.plain !== undefined ? `+${dollars(saved(day))}` : "",
+    paid,
+    sold: paid || step === "fall",
+  };
+};
+
+/** Under the receipts. */
+export const NOTE: Record<Story, string> = {
+  large:
+    "One transaction lowers the value for both loans. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
+  night: "The fund approves everybody in one transaction, and pays both loans in another.",
+};
+
+/** The days that are not a dividend, and the split of a stock. */
+export type Shown = Exclude<Case, "dividend"> | "split";
 
 /** How each day ended, and why. */
 export const CASE: Record<Shown, string> = {
-  dividend:
-    "Somebody tries to liquidate the same healthy loan in both. Blend alone only sees the fall, and starts to sell the collateral. With SplitProof there is no price until the new shares are there, and then the loan is as safe as before.",
   crash:
     "Nobody announced a dividend, so SplitProof gives the lower value at once. A liquidator buys a part of the loan, the borrower pays the rest, and the lender gets everything back.",
   mismatch:
@@ -183,6 +370,8 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">
 
 /** The results that anyone can read again from Stellar testnet, as `index.html` gives them. */
 export const RESULTS = {
+  "ends-plain": "$11,274.56",
+  "ends-vault": "$11,991.49",
   "night-plain": "1,000,000.00",
   "night-vault": "1,000,113.30",
   "fund-plain": "113.30",
@@ -192,8 +381,8 @@ export const RESULTS = {
   "crash-vault": "$10,700.04",
   "split-plain": "$16,807 or more",
   "split-vault": "$0.00",
-  "code-plain": "3 of 3",
-  "code-vault": "4 of 4",
+  "code-plain": "4 of 4",
+  "code-vault": "5 of 5",
 } as const;
 export type Result = keyof typeof RESULTS;
 export type Found = { right: boolean; found: string };

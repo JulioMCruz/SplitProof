@@ -8,6 +8,7 @@ import { CASES, DAY, LENT, LOAN, type Case, type Receipt } from "./fund.ts";
 import {
   ANSWERS,
   DOING,
+  NOTE,
   NO_RECEIPT,
   RESULTS,
   ROWS,
@@ -22,8 +23,15 @@ import {
   nightWords,
   reached,
   sentence,
+  freshDay,
+  goOn,
+  linesDay,
+  reachedDay,
+  saved,
   splitReceipts,
-  tally,
+  viewDay,
+  viewNight,
+  type Large,
   type Run,
 } from "./home-words.ts";
 import splits from "./recorded.json" with { type: "json" };
@@ -33,7 +41,8 @@ import { ending, said } from "./words.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const words = html.replace(/\s+/g, " ");
-const run = recorded as Run;
+const run = recorded as unknown as Run;
+const large = recorded.whole as unknown as Large;
 const cases = recorded.cases as Record<Case, Receipt[]>;
 
 test("the page opens on a run recorded on testnet, with a receipt in every cell", () => {
@@ -48,16 +57,20 @@ test("the page opens on a run recorded on testnet, with a receipt in every cell"
 });
 
 test("the page shows the same numbers before its code runs", () => {
+  const { tally, more, say, paid, sold } = viewDay("compare", large);
   for (const side of ["plain", "vault"] as const) {
-    assert.ok(html.includes(`data-field="number">${tally(side, "compare", run).number}<`));
+    const { number, unit } = tally(side);
+    assert.ok(html.includes(`data-field="number">${number}<`), number);
+    assert.ok(html.includes(`data-field="unit">${unit}<`), unit);
   }
-  assert.ok(html.includes(`+${count(kept(run))}</mark>`));
-  assert.ok(html.includes(`>${sentence("compare", run)}</p>`));
+  assert.ok(html.includes(`${more}</mark>`));
+  assert.ok(html.includes(`>${say}</p>`));
+  assert.ok(paid && sold && html.includes('class="loan paid sold" id="plain"'));
 });
 
 test("the page gives the loan, the fall and the approval of the real runs", () => {
   const loan = `$${LOAN.toLocaleString("en-US")}`;
-  for (const text of [words, DOING.borrow, sentence("borrow", run)]) assert.ok(text.includes(loan));
+  for (const text of [words, DOING.borrow!, sentence("borrow", run)]) assert.ok(text.includes(loan));
   const fall = `${(100 * (1 - DAY.after / DAY.before)).toFixed(2)}%`;
   assert.equal(words.split(`−${fall}`).length - 1, CASES.length);
   assert.ok(words.includes(`fell ${fall} in a day`));
@@ -67,7 +80,7 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
 test("docs/RECEIPTS.md links the same runs", () => {
   const receipts = readFileSync(new URL("../../docs/RECEIPTS.md", import.meta.url), "utf8");
   const hashes = ROWS.flatMap((row) => Object.values(run.receipts[row]!).flat());
-  hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts);
+  hashes.push(...Object.values(cases).flat(), ...recorded.liquidation.receipts, ...large.receipts);
   for (const { hash } of hashes) assert.ok(receipts.includes(hash), hash);
 });
 
@@ -79,7 +92,7 @@ test("each day has one receipt for every time somebody tried to liquidate", () =
   assert.deepEqual(tries("crash", "vault"), ["Liquidation, done"]);
   assert.deepEqual(tries("mismatch", "vault"), ["Liquidation, refused", "Liquidation, refused"]);
   // Where Blend alone has no receipts, the page says why.
-  for (const one of CASES) assert.equal(Boolean(NO_RECEIPT[one]), named(cases[one]!, "plain").length === 0, one);
+  for (const one of CASES) assert.equal(one in NO_RECEIPT, named(cases[one]!, "plain").length === 0, one);
 });
 
 test("the four cases give the numbers of the recorded runs", () => {
@@ -104,6 +117,8 @@ test("the results that the page reads again are the ones it gives", () => {
   const given = [...words.matchAll(/data-result="([^"]+)">(.+?) <small>/g)].map(([, one, text]) => [one, text]);
   assert.deepEqual(given, Object.entries(RESULTS));
   assert.ok(words.includes(`${given.length} results to compare`));
+  assert.equal(RESULTS["ends-plain"], `$${count(large.ends.plain!)}`);
+  assert.equal(RESULTS["ends-vault"], `$${count(large.ends.vault!)}`);
   assert.equal(RESULTS["night-plain"], count(run.returned.plain));
   assert.equal(RESULTS["night-vault"], count(run.returned.vault));
   assert.equal(RESULTS["fund-plain"], count(kept(run)));
@@ -154,7 +169,38 @@ test("a step counts once both loans took it", () => {
     ["dividend", "payback"],
   ]);
   assert.equal(kept(live), 1);
-  assert.equal(STEPS.at(-1), "compare");
+});
+
+test("a live day of the large dividend goes through the same steps, and stops at the sale", () => {
+  assert.equal(large.came, DAY.shares * DAY.before);
+  assert.equal(large.loan, DAY.loan);
+  assert.ok(saved(large) > large.paid * DAY.after);
+  let live = freshDay("2026-12-28", large);
+  const seen = new Set([reachedDay(live)]);
+  for (const receipt of large.receipts.filter(({ name }) => !["Liquidator approved", "Sold"].includes(name!))) {
+    live = goOn(live, { receipt });
+    seen.add(reachedDay(live));
+  }
+  live = { ...live, ends: { vault: large.ends.vault! } };
+  seen.add(reachedDay(live));
+  assert.deepEqual([...seen], [null, ...STEPS.large]);
+  assert.equal(viewDay("compare", live).more, "");
+  assert.match(viewDay("compare", live).tally("plain").unit, /still up for sale/);
+});
+
+test("the receipts of the large dividend are all in its table, once for each side", () => {
+  const rows = linesDay(large);
+  const shown = rows.flatMap(({ plain, vault }) => [...plain, ...vault].map(({ hash }) => hash));
+  for (const { hash } of large.receipts) assert.ok(shown.includes(hash), hash);
+  // The fall is one transaction for both.
+  assert.equal(shown.length, large.receipts.length + 1);
+  assert.deepEqual(rows[3]!.plain.map(({ name }) => name), ["Liquidation, done"]);
+  assert.deepEqual(rows[3]!.vault.map(({ name }) => name), ["Liquidation, refused", "Liquidation, refused"]);
+});
+
+test("the night shows its new shares from the dividend on", () => {
+  assert.deepEqual(STEPS.night.map((step) => viewNight(step, run).more !== ""), [false, true, true, true]);
+  assert.ok(Object.values(NOTE).every((note) => note.endsWith(".")));
 });
 
 test("a night is the last one for a day, and then goes by its date", () => {

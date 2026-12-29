@@ -49,8 +49,8 @@ async function code(contract: string): Promise<string> {
   return executable.type === "contractExecutableWasm" ? hex(executable.wasmHash.value) : executable.type;
 }
 
-const { contracts, receipts, cases, returned, days, liquidation } = recorded();
-if (!contracts || !receipts || !returned || !days || !liquidation) throw new Error("No run is recorded. See fund-record.ts.");
+const { contracts, receipts, cases, returned, days, liquidation, whole } = recorded();
+if (!contracts || !receipts || !returned || !days || !liquidation || !whole) throw new Error("No run is recorded. See fund-record.ts.");
 
 console.log("The code on testnet");
 const running: [what: string, contract: string, name: string, hash: string][] = [
@@ -60,6 +60,9 @@ const running: [what: string, contract: string, name: string, hash: string][] = 
   ["the pool with the vault", contracts.guarded, "", deployment.wasm.blend_pool_v2],
   ["the pool without it", contracts.plain!, "", deployment.wasm.blend_pool_v2],
   ["the pool without it on the day of the dividend", days.dividend!.plain!, "", deployment.wasm.blend_pool_v2],
+  ["the pool without it, until the borrower is home", whole.contracts.plain!, "", deployment.wasm.blend_pool_v2],
+  ["the pool with the vault, until the borrower is home", whole.contracts.guarded, "", deployment.wasm.blend_pool_v2],
+  ["its SplitProof", whole.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
   ["the pool of the liquidation", liquidation.contracts.guarded, "", deployment.wasm.blend_pool_v2],
   ["its SplitProof", liquidation.contracts.oracle, "splitproof_oracle", FUND.wasm.splitproof_oracle],
 ];
@@ -87,7 +90,7 @@ const admin = storage?.find(({ key }) => key.toXDR("base64") === ADMIN())?.val;
 check("only the stage administers it", admin?.type === "scvAddress" && Address.fromScVal(admin).toString() === FUND.stage);
 
 console.log("\nEach vault holds what its tokens stand for");
-const vaults = { "the quiet night": contracts, ...days, "the liquidation": liquidation.contracts };
+const vaults = { "the quiet night": contracts, ...days, "the whole day": whole.contracts, "the liquidation": liquidation.contracts };
 const backing = await Promise.all(
   Object.values(vaults).map(async ({ vault }) => {
     const ask = <T>(method: string): Promise<T> => patiently(() => read(vault, method, []));
@@ -109,8 +112,7 @@ for (const [index, name] of Object.keys(vaults).entries()) {
 }
 
 console.log("\nThe day of the dividend, in both pools");
-{
-  const { plain, oracle, guarded } = days.dividend!;
+for (const { plain, oracle, guarded } of [days.dividend!, whole.contracts]) {
   const [alone, withIt, feed] = await Promise.all([
     patiently(() => read(plain!, "get_config", [])),
     patiently(() => read(guarded, "get_config", [])),
@@ -133,10 +135,28 @@ for (const side of ["plain", "vault"] as const) {
 }
 
 console.log("\nWhat the page says");
-const answers = results({ contracts, days, liquidation });
+const answers = results({ contracts, days, liquidation, whole });
 for (const one of Object.keys(RESULTS) as Result[]) {
   const { right, found } = await answers[one];
   check(`${one}, ${RESULTS[one]}`, right, found);
+}
+
+console.log("\nWhat the borrowers have after the day of the dividend");
+{
+  const { ends, sale, paid } = whole;
+  const all = (DAY.shares + paid) * DAY.after;
+  check("with SplitProof, every share and the dividend, but for the interest", ends.vault! < all && ends.vault! > all - 1);
+  // It lost the dividend, and the liquidator earned a part of what was for sale.
+  const earned = DAY.shares * DAY.after - ends.plain!;
+  const lost = `the dividend of $${(paid * DAY.after).toFixed(2)}, and $${earned.toFixed(2)} for the liquidator and the interest`;
+  check("in Blend alone, less than that", earned > 0 && earned < 0.03 * sale * DAY.after, lost);
+  for (const side of ["plain", "vault"] as const) {
+    const pool = side === "plain" ? whole.contracts.plain! : whole.contracts.guarded;
+    const holder = new Address(whole.contracts.borrowers[side]!).toScVal();
+    const { liabilities, collateral } = await patiently(() => read(pool, "get_positions", [holder]));
+    const left = Object.keys(liabilities).length + Object.keys(collateral).length;
+    check(`${side === "plain" ? "Blend alone" : "with the vault"}, nothing left in the pool`, left === 0);
+  }
 }
 
 console.log("\nWhat everybody has after the liquidation");
@@ -163,7 +183,7 @@ check("no share is missing", all === units(DAY.shares), `${all / UNIT} of ${DAY.
 
 console.log("\nThe receipts");
 const hashes = new Set(
-  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts]
+  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), liquidation.receipts, whole.receipts]
     .flat()
     .map(({ hash }) => hash),
 );

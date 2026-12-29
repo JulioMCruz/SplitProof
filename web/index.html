@@ -27,6 +27,10 @@
         <pattern id="icon-ink" width="10" height="10" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#0f0f0f" />
         </pattern>
+        <pattern id="icon-gone" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="10" height="10" fill="#fff" />
+          <rect width="8" height="8" fill="#d9d9d9" />
+        </pattern>
         <pattern id="icon-paid" width="10" height="10" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#fdda24" />
         </pattern>
@@ -56,9 +60,9 @@
         <div>
           <h1>Borrow against the funds and stocks on Stellar, and keep what they pay you.</h1>
           <p class="lead">
-            In a Blend pool, a fund's dividend goes to the pool's insurance fund, and a large one looks
-            like a crash. With SplitProof the dividend stays yours, and the pool can tell an announced
-            dividend from a crash. A new pool can use it today with 47 stock and fund tokens.
+            When a fund pays a large dividend, its value falls, and a Blend pool can sell the collateral
+            of a healthy loan. With SplitProof nothing is sold, and the dividend stays yours. A new pool can
+            start with tokens like SanDisk and SPY.
           </p>
         </div>
         <div class="night">
@@ -69,14 +73,19 @@
         </div>
       </div>
 
-      <section class="demo" id="demo" aria-label="The same loan twice, over one night of dividends">
+      <section class="demo" id="demo" aria-label="The same loan twice, with and without SplitProof">
+        <fieldset class="switch" id="stories">
+          <legend>Which dividend</legend>
+          <label><input type="radio" name="story" value="large" autocomplete="off" checked />A large dividend</label>
+          <label><input type="radio" name="story" value="night" autocomplete="off" />One night of BENJI</label>
+        </fieldset>
         <div class="loans">
-          <article class="loan" id="plain">
+          <article class="loan paid sold" id="plain">
             <h2>Blend alone</h2>
             <div class="scene" role="img">
               <div class="end"><svg><use href="#icon-person" /></svg>You</div>
               <svg class="arrow"><use href="#icon-right" /></svg>
-              <div class="stack"><svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /></svg></div>
+              <div class="stack"><svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg></div>
               <svg class="arrow"><use href="#icon-right" /></svg>
               <div class="end"><svg><use href="#icon-bank" /></svg>Blend pool</div>
               <div class="lost">
@@ -87,10 +96,10 @@
                 </div>
               </div>
             </div>
-            <p class="number" data-field="number">1,000,000.00</p>
-            <p class="unit"><span data-field="unit">shares come back</span></p>
+            <p class="number" data-field="number">$11,274.56</p>
+            <p class="unit"><span data-field="unit">at the end of the day, from $11,990</span></p>
           </article>
-          <article class="loan" id="vault">
+          <article class="loan paid" id="vault">
             <h2>Blend with SplitProof</h2>
             <div class="scene" role="img">
               <div class="end"><svg><use href="#icon-person" /></svg>You</div>
@@ -103,21 +112,21 @@
               <svg class="arrow"><use href="#icon-right" /></svg>
               <div class="end"><svg><use href="#icon-bank" /></svg>Blend pool</div>
             </div>
-            <p class="number" data-field="number">1,000,113.30</p>
-            <p class="unit"><span data-field="unit">shares come back</span> <mark id="more">+113.30</mark></p>
+            <p class="number" data-field="number">$11,991.49</p>
+            <p class="unit"><span data-field="unit">at the end of the day, from $11,990</span> <mark id="more">+$716.93</mark></p>
           </article>
         </div>
         <div class="run">
-          <button id="go" type="button"><span id="go-text">Pay the dividend</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
+          <button id="go" type="button"><span id="go-text">Run it on testnet</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
           <div class="says">
-            <p id="say" role="status" aria-live="polite">You keep 113.30 more shares. That is one night. A year of BENJI paid 36,785.</p>
-            <p id="origin"></p>
+            <p id="say" role="status" aria-live="polite">It was a healthy loan. SplitProof leaves you $716.93 more.</p>
+            <p class="origin"><span id="origin"></span> <a id="ends" href="#check" hidden>Check how both ended</a></p>
           </div>
           <ol id="steps">
-            <li data-step="borrow">Borrow</li>
-            <li data-step="dividend">Dividend</li>
-            <li data-step="payback">Pay back</li>
-            <li data-step="compare">Compare</li>
+            <li>Borrow</li>
+            <li>Fall</li>
+            <li>Dividend</li>
+            <li>Compare</li>
           </ol>
           <button class="text" id="again" type="button"><svg aria-hidden="true"><use href="#icon-again" /></svg> <span>Watch it again</span></button>
         </div>
@@ -131,17 +140,16 @@
         </p>
         <fieldset class="switch" id="cases">
           <legend>What happened</legend>
-          <label><input type="radio" name="case" value="dividend" checked />Dividend</label>
-          <label><input type="radio" name="case" value="crash" />Crash</label>
-          <label><input type="radio" name="case" value="mismatch" />Mismatch</label>
-          <label><input type="radio" name="case" value="split" />Split</label>
+          <label><input type="radio" name="case" value="crash" autocomplete="off" checked />Crash</label>
+          <label><input type="radio" name="case" value="mismatch" autocomplete="off" />Mismatch</label>
+          <label><input type="radio" name="case" value="split" autocomplete="off" />Split</label>
         </fieldset>
         <table class="cases">
           <thead>
             <tr><th scope="col">What happened</th><th scope="col">Value of a share</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
           </thead>
           <tbody>
-            <tr data-case="dividend">
+            <tr>
               <th scope="row">It pays a dividend</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
               <td data-side="Blend alone">A healthy loan goes up for sale.</td>
@@ -188,7 +196,7 @@
       </section>
 
       <section class="part">
-        <h2>Who can use it today</h2>
+        <h2>Who can use it first</h2>
         <p class="lead">
           Whoever opens a Blend pool for the 47 stock and fund tokens on Stellar. Any contract can hold
           them. A pool can never change its price oracle, so it has to be right from the first day.
@@ -203,7 +211,7 @@
           </dl>
           <div>
             <p>
-              <b>Stocks, now.</b>
+              <b>Stocks, first.</b>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/mainnet_stock.rs" target="_blank" rel="noreferrer">A test borrows against the real SanDisk token</a>,
               on a copy of Stellar's main network, and only the borrower signs.
             </p>
@@ -239,13 +247,18 @@
         </p>
         <div class="check-run">
           <button class="solid" id="check-go" type="button">Read them now</button>
-          <p id="check-say" role="status" aria-live="polite">11 results to compare.</p>
+          <p id="check-say" role="status" aria-live="polite">13 results to compare.</p>
         </div>
         <table class="results">
           <thead>
             <tr><th scope="col">What happened</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
           </thead>
           <tbody>
+            <tr>
+              <th scope="row">A large dividend. The borrower came with $11,990 of shares, and ends with</th>
+              <td data-side="Blend alone" data-result="ends-plain">$11,274.56 <small></small></td>
+              <td data-side="With SplitProof" data-result="ends-vault">$11,991.49 <small></small></td>
+            </tr>
             <tr>
               <th scope="row">One night of dividends. Shares that came back</th>
               <td data-side="Blend alone" data-result="night-plain">1,000,000.00 <small></small></td>
@@ -257,7 +270,7 @@
               <td data-side="With SplitProof" data-result="fund-vault">0.00 <small></small></td>
             </tr>
             <tr>
-              <th scope="row">A fund falls by its dividend. The healthy loan</th>
+              <th scope="row">A large dividend, in a run that stops there. The healthy loan</th>
               <td data-side="Blend alone" data-result="sale-plain">281.74 shares for sale <small></small></td>
               <td data-side="With SplitProof" data-result="sale-vault">Nothing for sale <small></small></td>
             </tr>
@@ -273,8 +286,8 @@
             </tr>
             <tr>
               <th scope="row">Pools that run Blend's own v2.1 contract</th>
-              <td data-side="Blend alone" data-result="code-plain">3 of 3 <small></small></td>
-              <td data-side="With SplitProof" data-result="code-vault">4 of 4 <small></small></td>
+              <td data-side="Blend alone" data-result="code-plain">4 of 4 <small></small></td>
+              <td data-side="With SplitProof" data-result="code-vault">5 of 5 <small></small></td>
             </tr>
           </tbody>
         </table>
@@ -293,8 +306,7 @@
           <tbody id="receipts"></tbody>
         </table>
         <p class="small">
-          <span id="receipts-from"></span> The fund approves everybody in one transaction, and pays
-          both loans in another.
+          <span id="receipts-from"></span> <span id="receipts-note"></span>
         </p>
       </section>
 

@@ -307,5 +307,122 @@
         "shares": 0.0001
       }
     }
+  },
+  "whole": {
+    "date": "2026-12-29",
+    "came": 11990,
+    "loan": 10000,
+    "sale": 281.7426,
+    "paid": 25.0217863,
+    "ends": {
+      "plain": 11274.555897679998,
+      "vault": 11991.494343392002
+    },
+    "receipts": [
+      {
+        "hash": "768f7b08095d00c54930bfbfcd7e092479d7e3c5e36659f5e8832c371fd790cf",
+        "name": "Approval"
+      },
+      {
+        "hash": "786dac0a16fad286bd0e5fcee0c372d106455c1efcf5b3cca724f425ead20912",
+        "name": "Loan"
+      },
+      {
+        "hash": "1e94622f21d6347a7e4900a6f4a2ecb405beb20a7c51999988380a9404968b30",
+        "name": "Approval",
+        "side": "plain"
+      },
+      {
+        "hash": "1d08b516f2a2c198f14c444c29292e0fc70a5be309438cd5ef8b79832d016c84",
+        "name": "Pool approved",
+        "side": "plain"
+      },
+      {
+        "hash": "194a2134790532367e1c92b9cc1bbebb752932f92f6ecc5aced09630284e3ff6",
+        "name": "Loan",
+        "side": "plain"
+      },
+      {
+        "hash": "aec14e05441aa2fe44fe54fb0e12c23f29c07907f750ae7781d9bf85a643382f",
+        "name": "Announcement"
+      },
+      {
+        "hash": "eef56a6163fca9b709de4b84cf99a7360aae248d2f4bec32ee8e71890174f34c",
+        "name": "Fall"
+      },
+      {
+        "hash": "21efb579ba9ad8474f1d166efb51bbda0ef5a21badde169583d58aa673e187db",
+        "name": "Liquidation",
+        "side": "plain"
+      },
+      {
+        "hash": "321605e4daca3c6c3771cfea0af7cf48547dbcb3f0ab4f0849fe33e5ede635b0",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "1c1089ce0f671d895013d119742cfa8d36547c3559f824027ad396d08595d551",
+        "name": "Dividend"
+      },
+      {
+        "hash": "c15d1b792f8520b0bc67de3c25a43f443460ba53c47e028537dfd4ebd127e7e4",
+        "name": "New price"
+      },
+      {
+        "hash": "724036f3220e6d31bfcecf78922a79d55cc98e775a707f90b0aefecf3672043d",
+        "name": "Liquidation"
+      },
+      {
+        "hash": "e22be727b54180dd448434799076e5a6ef649f75325906f3cfbd65f3e9d8d6b2",
+        "name": "Pay back"
+      },
+      {
+        "hash": "e118df9b76550d392cd0145fa36df18f3c387ae8e982719ca370815ddcfcef04",
+        "name": "Withdraw"
+      },
+      {
+        "hash": "746338b8d4bf72521c112308e682a699c6a4d46629776d45274d7f68d77ed495",
+        "name": "Liquidator approved",
+        "side": "plain"
+      },
+      {
+        "hash": "8bc15645757366001912eb3317cfac0dd4850f8c653be6e4d17ebbbdc31e3ecc",
+        "name": "Dividend",
+        "side": "plain"
+      },
+      {
+        "hash": "d19ef7aa74cfca4484fee2d1d1a4db4026a1e205b9588bd2cacea85307e8d28a",
+        "name": "Insurance fund",
+        "side": "plain"
+      },
+      {
+        "hash": "ad90ae4f62126689fa31526e5f60d98f10e7731848402e13541f5070cefcd139",
+        "name": "Sold",
+        "side": "plain"
+      },
+      {
+        "hash": "e83e4b3693cee2fa08e8ed1ebe2d29d8cf9d7f32ae2316c9e571ff3434c35835",
+        "name": "Pay back",
+        "side": "plain"
+      }
+    ],
+    "answers": {
+      "plain": [
+        "went-through"
+      ],
+      "vault": [
+        "no-price",
+        "healthy-loan"
+      ]
+    },
+    "contracts": {
+      "vault": "CABJDV5MLT4JP6NKUVMSMZBXTNOKF3SAIWX2SPNWAB5UKRKL7S4HCPVT",
+      "oracle": "CBNWK52LZRVE3YTZJMMFCPQ7KLDYDIEC6FH423UQU6HDANRKIVWP4J6Y",
+      "guarded": "CDO6GAUHI46TVTW5GVZD2SIE4DO4MOXIBJTLO7MS6ECGWAI3JSH6HW7D",
+      "plain": "CD5TGTFKF4TZ5C3AM4NWP4HXOSXG3S2CIQWKWYFXRVETP2IBLO27AXDL",
+      "borrowers": {
+        "plain": "GBWQ2QGZ3JCECUV3DNXIDCF4DUO5HAOXAMIQAAJI6SYMXT37Q4ZS4GAU",
+        "vault": "GBBUGWF5WVG7H5NCDBDEEA5SWR4AMTENZ45RNE4AUW3VENUI5PVARXOC"
+      }
+    }
   }
 }

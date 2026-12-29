@@ -1,9 +1,9 @@
-/* The home page: one loan, two pools, one night of dividends. */
+/* The home page: one loan, two pools, and what a dividend does in each. */
 
 :root {
   color-scheme: light;
   --ink: #0f0f0f;
-  /* The dividend's shares. Nothing else is yellow. */
+  /* The dividend's shares, and what they are worth to the borrower. Nothing else is yellow. */
   --paid: #fdda24;
   --wash: #f2f2f2;
   --line: #d9d9d9;
@@ -188,6 +188,24 @@ header {
   scroll-margin-top: 1rem;
 }
 
+/* Which dividend, on the edge of the demo. */
+.demo .switch {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  width: 100%;
+
+  /* Not as wide as a loan, so nobody takes one for the title of the loan under it. */
+  label {
+    padding-inline: 1.5rem;
+  }
+
+  label + label {
+    border-left: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
 .loans {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -262,6 +280,15 @@ header {
 }
 
 .paid .strip {
+  visibility: visible;
+}
+
+/* The part of the shares that Blend alone puts up for sale. */
+.offer {
+  visibility: hidden;
+}
+
+.sold .offer {
   visibility: visible;
 }
 
@@ -388,10 +415,10 @@ mark {
   width: 0.875rem;
 }
 
-/* Room for three lines, so the row keeps its height. */
+/* Room for four lines, so the row keeps its height. */
 .says {
   align-content: center;
-  min-height: 4rem;
+  min-height: 5.25rem;
 }
 
 #say {
@@ -399,7 +426,7 @@ mark {
   line-height: 1.35;
 }
 
-#origin {
+.origin {
   color: var(--soft);
   font-size: 0.875rem;
   line-height: 1.35;
@@ -955,7 +982,8 @@ footer {
     padding: 2.5rem 0;
   }
 
-  .switch {
+  .switch,
+  .demo .switch {
     width: 100%;
 
     label {
@@ -963,6 +991,10 @@ footer {
       padding-inline: 0.25rem;
       text-align: center;
     }
+  }
+
+  .demo .switch label + label {
+    border-right: 0;
   }
 
   /* Each case is a small block: its name, the fall, and what each pool does. */
