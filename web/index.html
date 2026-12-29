@@ -78,9 +78,9 @@
           </fieldset>
         </div>
         <div class="run">
-          <button id="go" type="button"><span id="go-text">Run it on testnet</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
+          <button id="go" type="button"><span id="go-text">Try the $20,000 loan</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
           <div class="says">
-            <p id="say" role="status" aria-live="polite">The pool that multiplies ends $16,807 short. With SplitProof, nothing is missing.</p>
+            <p id="say" role="status" aria-live="polite">The same $20,000 request, on the same stock. The pool that lends it ends $16,807 short.</p>
             <p class="origin"><span id="origin" role="status" aria-live="polite"></span> <button class="text" id="again" type="button"><span>Watch it again</span></button> <button class="text" id="whole" type="button" hidden><span>Run the whole day, about 20 minutes</span></button></p>
           </div>
           <ol id="steps">
@@ -95,9 +95,9 @@
           <article class="loan" id="plain">
             <div class="sum">
               <h2>Latest price × shares</h2>
-              <p class="number" data-field="number">$16,807</p>
-              <p class="unit" data-field="unit">missing in the pool</p>
-              <p class="now"><a class="check" target="_blank" rel="noreferrer">Reading the account from Stellar…</a><progress max="1" value="0" aria-label="How far the sale is" hidden></progress></p>
+              <p class="number" data-field="number">Lent $20,000</p>
+              <p class="unit" data-field="unit">on stock that is not there</p>
+              <p class="now"><a class="check" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322">See the transaction</a><progress max="1" value="0" aria-label="How far the sale is" hidden></progress></p>
             </div>
             <div class="picture" data-name="Latest price × shares">
               <div class="scene" role="img">
@@ -116,7 +116,7 @@
                   <svg viewBox="0 0 118 18"><rect data-cover="loan" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="68" height="10" fill="url(#icon-ink)" /></svg>
                 </div>
               </div>
-              <p class="why" data-field="why">It saw 8 shares at the old price, $60,413, and lent on that</p>
+              <p class="why" data-field="why">It sees 8 shares at the old price, $60,413, and lends on that</p>
             </div>
           </article>
           <article class="loan paid half sold" id="solo" hidden>
@@ -140,9 +140,9 @@
           <article class="loan" id="vault">
             <div class="sum">
               <h2>With SplitProof</h2>
-              <p class="number"><span data-field="number">$0</span> <mark id="more" hidden></mark></p>
-              <p class="unit" data-field="unit">missing, and it lends again: $500</p>
-              <p class="now"><a class="check" target="_blank" rel="noreferrer">Reading the account from Stellar…</a><progress max="1" value="0" aria-label="How far the sale is" hidden></progress></p>
+              <p class="number"><span data-field="number">Refused</span> <mark id="more" hidden></mark></p>
+              <p class="unit" data-field="unit">so the loan is still $4,000</p>
+              <p class="now"><a class="check" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322">See the transaction</a><progress max="1" value="0" aria-label="How far the sale is" hidden></progress></p>
             </div>
             <div class="picture" data-name="With SplitProof">
               <div class="scene" role="img">
@@ -154,18 +154,13 @@
                 <div class="cover">
                   <p>Stock <b data-worth="stock">$7,193</b></p>
                   <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="10" fill="url(#icon-ink)" /></svg>
-                  <p>Loan <b data-worth="loan">$4,500</b></p>
-                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="45" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="0" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="45" height="10" fill="url(#icon-ink)" /></svg>
+                  <p>Loan <b data-worth="loan">$4,000</b></p>
+                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="38" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="0" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="38" height="10" fill="url(#icon-ink)" /></svg>
                 </div>
               </div>
-              <p class="why" data-field="why">Now both numbers are right. $20,000 more is still too much</p>
+              <p class="why" data-field="why">No price until both numbers have changed, so nothing is lent</p>
             </div>
           </article>
-        </div>
-        <div class="check-run">
-          <button class="line" data-check type="button">Check all 17 results</button>
-          <p data-check-say role="status" aria-live="polite">The results of the recorded runs, read again from Stellar testnet.</p>
-          <a href="#check">See each one</a>
         </div>
       </section>
 
@@ -189,6 +184,12 @@
           <dd>from SanDisk's split to a price again: its issuer that day, and a replay of the same trades. The price was stopped for 12 h 18 min that day, and for 6 h in the replay. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#the-day-it-really-happened" target="_blank" rel="noreferrer">The test</a></dd>
         </div>
       </dl>
+
+      <div class="check-run">
+        <button class="line" data-check type="button">Check all 17 results</button>
+        <p data-check-say role="status" aria-live="polite">The results of the recorded runs, read again from Stellar testnet.</p>
+        <a href="#check">See each one</a>
+      </div>
 
       <section class="part">
         <h2>How it can tell</h2>
@@ -259,6 +260,32 @@
             <span id="case-from"></span>
           </p>
         </div>
+      </section>
+
+      <section class="part" id="limits">
+        <h2>When it works, and when it does not</h2>
+        <p class="lead">
+          These stocks have had 85 splits, stock dividends and one spin-off since 1970.
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">A test</a>
+          announces each one before it happens. SanDisk's was on Robinhood Chain 11 hours and 44 minutes ahead.
+        </p>
+        <dl class="sums">
+          <div>
+            <dt>The numbers fit</dt>
+            <dd class="sum-of">76 of 85</dd>
+            <dd>Anyone can open the price again, with one transaction. Nobody has to decide anything.</dd>
+          </div>
+          <div>
+            <dt>They could mean two things</dt>
+            <dd class="sum-of">9 of 85</dd>
+            <dd>After a small split, such as 5 for 4, the new price also fits the old count. There is no price until a person, the guardian, opens it. Paying back still works. On testnet, <a href="https://stellar.expert/explorer/testnet/tx/ca0d8c62783dc11de043a9eb0e273c88e00a1746c65d0d8cb4a0c43e8282ac1d" target="_blank" rel="noreferrer">it did</a>, and then <a href="https://stellar.expert/explorer/testnet/tx/845f36023091bcbaf95a1b382d8343368130d0bad75e3b3df3d4f8f6b2474aa2" target="_blank" rel="noreferrer">the guardian spoke</a>.</dd>
+          </div>
+          <div>
+            <dt>Nobody reports the split</dt>
+            <dd class="sum-of">A wrong price</dd>
+            <dd>SplitProof takes it for a real move: too low after a split, and too high after a reverse one. Once somebody reports it, the price stops, and the guardian checks it. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/rules.rs" target="_blank" rel="noreferrer">A test plays both</a>.</dd>
+          </div>
+        </dl>
       </section>
 
       <section class="part" id="stock">
@@ -488,7 +515,7 @@ make pool</code></pre>
           and compares. It needs no wallet and signs nothing.
         </p>
         <div class="check-run">
-          <button class="solid" data-check type="button">Read them now</button>
+          <button class="solid" data-check type="button">Check all 17 results</button>
           <p data-check-say role="status" aria-live="polite">17 results to compare.</p>
         </div>
         <table class="results">

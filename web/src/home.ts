@@ -3,7 +3,7 @@ import "./home.css";
 import type { Contracts, Offer, Receipt, Way } from "./fund.ts";
 import fundRecorded from "./fund-recorded.json";
 import { cardPause, linesPause, pauseAsTold, reachedPause, sentencePause, type PauseStep } from "./home-pause.ts";
-import { cardSplit, linesSplit, reachedSplit, sentenceSplit, splitAsTold, type SplitStep } from "./home-split.ts";
+import { cardSplit, linesSplit, opensOn, reachedSplit, sentenceSplit, splitAsTold, type SplitStep } from "./home-split.ts";
 import {
   ANSWERS,
   MISMATCH,
@@ -11,6 +11,7 @@ import {
   NOTE,
   RESULTS,
   SELLING,
+  START,
   STEP,
   STEPS,
   WITHOUT,
@@ -90,7 +91,7 @@ const STOCK = {
 /** One of the stories at the top. All of them can run at the same time. */
 type Play = {
   live: boolean;
-  /** The last step that is done, or none at the start. The page opens at the end. */
+  /** The last step that is done, or none at the start. The page opens at the end, and a split where both answer. */
   step: Step | null;
   /** Sending a run to testnet, waiting for the visitor to sell the loans, or only playing one again. */
   busy: "" | "live" | "yours" | "replay";
@@ -110,7 +111,7 @@ const opening = (where?: Contracts): Play => ({ live: false, step: "compare", bu
 const plays: Record<Story, Play> = {
   dividend: opening(recorded.whole.dividend.contracts),
   crash: opening(recorded.whole.crash.contracts),
-  split: opening(),
+  split: { ...opening(), step: "ask" },
   pause: opening(),
   night: opening(recorded.contracts),
 };
@@ -185,7 +186,7 @@ function render(moved = false) {
   setText($("origin"), origin());
   // Nobody has to look for the other parts of the test.
   const other = nextStory();
-  let text = story === "night" ? "Pay the dividend" : "Run it on testnet";
+  let text = START[story];
   if (live) text = other?.button ?? "Run it again";
   if (failed) text = "Try again";
   if (busy === "live") text = "Working…";
@@ -212,7 +213,11 @@ function render(moved = false) {
 /** The sentence for a step that is done. */
 function told(story: Story, step: Step | null): string {
   if (story === "night") return sentence(step, night);
-  if (story === "split") return sentenceSplit(step as SplitStep, stocks.split.frames);
+  if (story === "split") {
+    const { live, busy } = plays.split;
+    if (step === "ask" && !live && !busy) return opensOn(stocks.split.frames);
+    return sentenceSplit(step as SplitStep, stocks.split.frames);
+  }
   if (story === "pause") return sentencePause(step as PauseStep, stocks.pause.frames);
   return sentenceDay(story, step, falls[story]);
 }
@@ -237,11 +242,15 @@ function renderCover(way: Way, { stock, loan, square }: NonNullable<Card["cover"
   setText(inside(way, "[data-worth=loan]"), `$${Math.round(loan).toLocaleString("en-US")}`);
 }
 
+/** The step where both pools of a stock answer the same request, in one transaction. */
+const ANSWERED: Record<StockStory, Step> = { split: "ask", pause: "sell" };
+const answered = (story: Story) => isStock(story) && plays[story].step === ANSWERED[story];
+
 /** Where to see what is behind a final number: the account, or with a stock the last answer of the pool. */
 function proof(way: Way): string | undefined {
   const { story } = state;
   if (isStock(story)) {
-    const last = story === "split" && way === "vault" ? "lent" : "struck";
+    const last = story === "split" && way === "vault" && !answered(story) ? "lent" : "struck";
     const hash = stocks[story].frames.find(({ step }) => step === last)?.hash;
     return hash && `${EXPLORER}/testnet/tx/${hash}`;
   }
@@ -268,9 +277,10 @@ function renderCard(way: Way, now: Card, moved: boolean) {
   if (offer) bar.value = Math.min(1, offer.ledger / offer.of);
   const link = inside(way, ".check") as HTMLAnchorElement;
   const where = proof(way);
-  link.hidden = !now.final || !where;
+  link.hidden = !where || !(now.final || answered(story));
   if (link.hidden || !where) return;
   link.href = where;
+  if (!now.final) return setText(link, "See the transaction");
   // The numbers of a live run were read from those accounts just now.
   const found = live ? { right: true, found: now.number } : accounts[story]?.[way];
   setText(link, checkWords(found));
@@ -286,10 +296,11 @@ function origin(): string {
   const receipts = sent ? ` ${sent} receipt${sent === 1 ? "" : "s"} so far.` : "";
   if (busy === "yours") return `Live on Stellar testnet.${receipts} The run waits for you.`;
   if (busy === "live" && whole) return `Live on Stellar testnet.${receipts} It takes about 20 minutes, so keep this page open.`;
-  if (busy === "live") return `Live on Stellar testnet.${receipts} It takes about a minute${story === "dividend" ? " and a half" : ""}.`;
+  const half = story === "dividend" ? " and a half" : "";
+  if (busy === "live") return `Live on Stellar testnet.${receipts} It takes about a minute${half}.`;
   if (live && !whole && Object.keys(offers).length) return "Your run, on Stellar testnet. Keep this page open, and the sale goes on to its end.";
   if (live) return "Your run, on Stellar testnet.";
-  return `Recorded on ${day(dateOf(story))}. Your run needs no wallet.`;
+  return `Recorded on ${day(dateOf(story))}. Yours runs live on Stellar testnet, in about a minute${half}, with no wallet.`;
 }
 
 const dateOf = (story: Story) => (story === "night" ? night : isStock(story) ? stocks[story] : falls[story]).date;

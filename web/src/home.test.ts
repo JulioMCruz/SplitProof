@@ -20,7 +20,7 @@ import {
   TOKENS,
   cardSplit,
   linesSplit,
-  missing,
+  missing, opensOn,
   reachedSplit,
   sentenceSplit,
   splitAsTold,
@@ -41,6 +41,7 @@ import {
   STORIES,
   WITHOUT,
   YEAR,
+  START,
   YOURS,
   card,
   cardNight,
@@ -104,13 +105,13 @@ test("the page opens on a run recorded on testnet, with a receipt in every cell"
 test("the page shows the same numbers before its code runs", () => {
   const { frames } = splits.runs["count-first"] as SplitRun;
   for (const side of ["plain", "vault"] as const) {
-    const { number, unit, why, final } = cardSplit(side, "compare", frames);
-    assert.ok(final, side);
+    const { number, unit, why } = cardSplit(side, "ask", frames);
     const mine = html.split(`class="loan" id="${side}"`)[1]!.split("</article>")[0]!;
     for (const [field, text] of Object.entries({ number, unit, why })) assert.ok(mine.includes(`data-field="${field}">${text}<`), text);
   }
   assert.ok(html.includes(`data-name="${WITHOUT.split}"`) && html.includes(`<h2>${WITHOUT.split}</h2>`));
-  assert.ok(html.includes(`>${sentenceSplit("compare", frames)}</p>`));
+  assert.ok(html.includes(`>${opensOn(frames)}</p>`) && html.includes(`<span id="go-text">${START.split}</span>`));
+  assert.equal(html.split(`testnet/tx/${frames.find(({ step }) => step === "struck")!.hash}">See the transaction<`).length, 3);
 });
 
 test("the page gives the loan, the fall and the approval of the real runs", () => {
@@ -308,15 +309,15 @@ test("a token is worth its shares, and around a split there is no price", () => 
   assert.ok(html.includes(`Show all ${stocks.length}<`));
 });
 
-test("each token says whether a pool can lend on it right now", () => {
+test("each token says whether it has a price right now", () => {
   assert.deepEqual([stateOf(0, "open"), stateOf(null, "unlisted")], ["ready", "unlisted"]);
   assert.deepEqual((["open", "no-price", "stale-count", "closing", "old-price", "unannounced", "value-moved"] as const).map((one) => stateOf(null, one)), [
     "price", "price", "price", "split", "split", "guardian", "guardian",
   ]);
-  assert.equal(stateWords("ready", 0, 45 * 60_000), "Ready, priced 45 minutes ago");
+  assert.equal(stateWords("ready", 0, 45 * 60_000), "Priced 45 minutes ago");
   const states = [...Array(40).fill("ready"), ...Array(5).fill("price"), ...Array(2).fill("unlisted")];
-  assert.equal(statesWords(states), "40 of 47 ready to lend on now, 5 wait for a price, 2 not listed yet");
-  assert.equal(statesWords(["ready", "guardian"]), "1 of 2 ready to lend on now, 1 needs the guardian");
+  assert.equal(statesWords(states), "40 of 47 have a price now, 5 wait for a price, 2 not listed yet");
+  assert.equal(statesWords(["ready", "guardian"]), "1 of 2 have a price now, 1 needs the guardian");
 });
 
 test("the prices of today say how old they are", () => {
@@ -366,7 +367,7 @@ test("both pages have the switch, and the dark theme changes every color that is
 
 test("a check says how many results match, and which ones have no answer", () => {
   const [yes, no] = [{ right: true, found: "1" }, { right: false, found: "2" }];
-  assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now.");
+  assert.equal(checked([yes, yes]), "All 2 match what Stellar has right now. Two loans are still open, and grow with their interest.");
   assert.equal(checked([yes, no]), "1 of 2 match. The others changed since the run was recorded.");
   assert.equal(checked([yes, null]), "1 of 2 match. Stellar did not answer for 1.");
 });

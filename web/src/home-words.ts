@@ -334,7 +334,15 @@ export const YOURS: Partial<Record<Story, { say: string; button: string }>> = {
   dividend: FALLEN,
   crash: FALLEN,
   pause: { say: `You are the liquidator. IBM just fell ${FELL}%, and there was no split.`, button: "Sell both loans" },
-  split: { say: "You are the borrower. For now, a token counts as 8 shares at the old price.", button: "Ask for $20,000 more" },
+  split: { say: "Your turn. For now, a token counts as 8 shares at the old price.", button: "Ask for $20,000 more" },
+};
+/** The button that starts a run, before the visitor's first one. */
+export const START: Record<Story, string> = {
+  split: "Try the $20,000 loan",
+  pause: "Try to sell the loan",
+  dividend: "Try to sell the loan",
+  crash: "Try to sell the loan",
+  night: "Pay the dividend",
 };
 /** The other two tests, for whoever has just done one. */
 export const NEXT: Partial<Record<Story, { story: Story; button: string }>> = {
@@ -483,7 +491,7 @@ export function checked(found: readonly (Found | null)[]): string {
   const all = found.length;
   if (silent) return `${right} of ${all} match. Stellar did not answer for ${silent}.`;
   if (right < all) return `${right} of ${all} match. The others changed since the run was recorded.`;
-  return `All ${all} match what Stellar has right now.`;
+  return `All ${all} match what Stellar has right now. Two loans are still open, and grow with their interest.`;
 }
 
 /** A loan as a percentage of its shares, a real fall on the day of a dividend, and the dollars of debt that
@@ -507,7 +515,7 @@ export function tokenWords(shares: number, dollars: number | null): [share: stri
   return [`$${count(dollars / shares)}`, many, `$${count(dollars)}`];
 }
 
-/** Whether a pool can lend on a token right now, or what it waits for. */
+/** Whether a token has a price right now, or what it waits for. */
 export type State = "ready" | "split" | "price" | "guardian" | "unlisted";
 export function stateOf(time: number | null, status: Status | "unlisted"): State {
   if (time !== null) return "ready";
@@ -517,7 +525,7 @@ export function stateOf(time: number | null, status: Status | "unlisted"): State
 }
 /** In the table. `time` is when its price is from. */
 export function stateWords(state: State, time: number | null, now: number): string {
-  if (state === "ready") return `Ready, priced ${ago(time!, now)} ago`;
+  if (state === "ready") return `Priced ${ago(time!, now)} ago`;
   return { price: "Waits for a price", split: "Closed around a split", guardian: "Needs its guardian", unlisted: "Not listed, no price so far" }[state];
 }
 /** Over the table, once all of them have answered. */
@@ -531,7 +539,7 @@ export function statesWords(states: readonly State[]): string {
     guardian && `${guardian} need${s(guardian)} the guardian`,
     unlisted && `${unlisted} not listed yet`,
   ];
-  return [`${many("ready")} of ${states.length} ready to lend on now`, ...rest.filter(Boolean)].join(", ");
+  return [`${many("ready")} of ${states.length} have a price now`, ...rest.filter(Boolean)].join(", ");
 }
 
 /** The three steps of the loan on a stock once they are done, from what each one says. */

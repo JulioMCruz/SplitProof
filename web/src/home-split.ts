@@ -102,6 +102,10 @@ export function sentenceSplit(step: SplitStep | null, frames: readonly Frame[]):
   }
 }
 
+/** What the page says when it opens, at the step where both pools answer. */
+export const opensOn = (frames: readonly Frame[]) =>
+  `The same ${dollars(TOKENS.ask)} request, on the same stock. The pool that lends it ends ${dollars(missing("plain", frames))} short.`;
+
 /** What is going on while the next step is on its way. */
 export const DOING_SPLIT: Record<SplitStep, string> = {
   borrow: "Opening two pools, with the same $4,000 loan in each…",
