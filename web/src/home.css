@@ -6,7 +6,7 @@
   --ink: #0f0f0f;
   /* A button under the pointer. */
   --press: #2b2b2b;
-  /* The dividend's shares, and what they are worth to the borrower. Nothing else is yellow. */
+  /* The dividend's shares, what they are worth to the borrower, and the button that waits for the visitor. */
   --paid: #fdda24;
   --wash: #f2f2f2;
   --line: #d9d9d9;
@@ -230,7 +230,22 @@ header {
     text-underline-offset: 4px;
   }
 
-  /* Which dividend. */
+}
+
+/* The question, and the two answers. */
+.ask {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 0.75rem 2rem;
+  justify-content: space-between;
+  padding-top: 0.875rem;
+
+  h2 {
+    font-size: 1.75rem;
+    letter-spacing: -0.045em;
+  }
+
   .switch {
     font-size: 0.9375rem;
     margin: 0;
@@ -239,6 +254,11 @@ header {
       padding: 0.4375rem 0.875rem;
     }
   }
+}
+
+.demo[data-story="night"] .fell,
+.demo:not([data-story="night"]) .nights {
+  display: none;
 }
 
 /* What it did with every split and dividend of the past. */
@@ -302,9 +322,15 @@ header {
     width: 1.28%;
   }
 
+  /* Wrong prices: five, and none. */
+  .wrong i:last-of-type {
+    width: 0;
+  }
+
   b {
     font-variant-numeric: tabular-nums;
     text-align: right;
+    white-space: nowrap;
   }
 }
 
@@ -319,7 +345,8 @@ header {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 
-  &:has(> [hidden]) {
+  /* The night has two loans. */
+  .demo[data-story="night"] & {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -328,10 +355,6 @@ header {
   min-width: 0;
   padding: 1.125rem 1.25rem 1rem;
   text-align: center;
-
-  &[hidden] {
-    display: none;
-  }
 
   & + & {
     border-left: 1px solid var(--line);
@@ -382,7 +405,12 @@ header {
   visibility: visible;
 }
 
-/* The part of the shares that Blend alone puts up for sale. */
+/* Where half of the shares were sold, half of the dividend stayed with the loan. */
+.half .strip rect {
+  width: 80px;
+}
+
+/* The part of the shares that is up for sale. */
 .offer {
   visibility: hidden;
 }
@@ -467,34 +495,65 @@ header {
   text-wrap: balance;
 }
 
-/* A recorded number next to a live run. */
-.loan.apart .sum {
-  color: var(--soft);
+/* What the account has on Stellar right now, or how far the sale is. The line is always there. */
+.now {
+  align-items: center;
+  display: flex;
+  height: 1.75rem;
+  justify-content: center;
+
+  a {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+
+  progress {
+    appearance: none;
+    background: var(--line);
+    border: 0;
+    height: 0.25rem;
+    width: 12rem;
+  }
+
+  ::-webkit-progress-bar {
+    background: var(--line);
+  }
+
+  ::-webkit-progress-value {
+    background: var(--ink);
+  }
+
+  ::-moz-progress-bar {
+    background: var(--ink);
+  }
+}
+
+[hidden] {
+  display: none !important;
 }
 
 mark {
   background: var(--paid);
   color: var(--on-paid);
   font-weight: 750;
-  margin-left: 0.375rem;
   padding: 0.125rem 0.375rem;
+
+  .number & {
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+    vertical-align: middle;
+  }
 }
 
 /* The button, what is going on, and how far it is */
 
 .run {
   align-items: center;
-  border-top: 1px solid var(--line);
   display: grid;
   gap: 2rem;
-  grid-template-columns: auto auto minmax(0, 1fr) 19rem;
-  padding: 0.875rem 0;
-}
-
-.more {
-  display: grid;
-  gap: 0.25rem;
-  justify-items: start;
+  grid-template-columns: auto minmax(0, 1fr) 24rem;
+  padding: 0.75rem 0 0.875rem;
 }
 
 #go,
@@ -526,7 +585,18 @@ mark {
 }
 
 #go {
-  min-width: 13rem;
+  min-width: 15rem;
+}
+
+/* It waits for the visitor. */
+#go.yours {
+  background: var(--paid);
+  border-color: var(--paid);
+  color: var(--on-paid);
+
+  &:hover {
+    filter: brightness(0.94);
+  }
 }
 
 .next {
@@ -534,7 +604,6 @@ mark {
   width: 0.875rem;
 }
 
-/* Room for three lines, so the row keeps its height. */
 /* Room for two lines of each, so that nothing below moves while a run goes on. */
 .says {
   align-content: center;
@@ -558,7 +627,7 @@ mark {
   display: grid;
   font-size: 0.875rem;
   gap: 0.375rem;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   list-style: none;
   padding: 0;
 
@@ -714,10 +783,6 @@ thead th {
   }
 }
 
-#case-go[hidden] {
-  display: none;
-}
-
 .fall {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -769,23 +834,20 @@ thead th {
 .receipts {
   table-layout: fixed;
 
-  td .receipt + .receipt {
-    margin-left: 1.25rem;
+  /* One after the other, and never wider than their column. */
+  td .receipt {
+    display: inline-block;
+    margin-right: 1.25rem;
+    white-space: normal;
   }
 }
 
-#receipts-solo .receipt {
-  margin-left: 0.75rem;
-}
-
-/* A quiet button inside a line of small text. */
-.outcome .text {
+/* A quiet button inside a line of text. */
+:is(.outcome, .who, .cases, .origin) .text {
   color: var(--ink);
   display: inline-block;
   font-size: inherit;
-  margin-right: 0.75rem;
   min-height: 0;
-  padding-block: 0.375rem;
   text-decoration: underline;
   text-underline-offset: 4px;
 
@@ -793,6 +855,11 @@ thead th {
     color: var(--soft);
     text-decoration: none;
   }
+}
+
+.outcome .text {
+  margin-right: 0.75rem;
+  padding-block: 0.375rem;
 }
 
 .who {
@@ -891,15 +958,166 @@ thead th {
   }
 }
 
-.today {
-  margin-top: 1.5rem;
+/* Three sums, and what each one says. */
+.sums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1.75rem;
 
-  td {
-    height: 3.25rem;
+  > div {
+    padding-right: 1.5rem;
   }
 
-  td:last-child {
+  > div + div {
+    border-left: 1px solid var(--line);
+    padding-left: 1.5rem;
+  }
+
+  dt {
     font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  dd {
+    margin: 0.5rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .sum-of {
+    font-size: clamp(1.75rem, 3vw, 2.375rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.25;
+  }
+}
+
+/* How large a loan can be: two choices, and what is left in each pool. */
+.sizes {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 1.5rem 3rem;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.25rem;
+  padding-bottom: 1rem;
+
+  .switch {
+    border: 0;
+    margin: 0;
+    width: 100%;
+
+    legend {
+      clip-path: none;
+      font-weight: 650;
+      height: auto;
+      padding: 0 0 0.5rem;
+      position: static;
+      width: auto;
+    }
+
+    > div {
+      border: 1px solid var(--ink);
+      display: flex;
+    }
+
+    label {
+      flex: 1;
+      padding: 0.5rem 0;
+      text-align: center;
+    }
+  }
+
+  .switch {
+    display: block;
+  }
+
+  p {
+    margin-top: 0.75rem;
+  }
+
+  b {
+    display: block;
+    font-size: clamp(2.25rem, 3.6vw, 2.875rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+    line-height: 1.15;
+  }
+
+  span {
+    font-weight: 600;
+  }
+
+  & + .small {
+    margin-top: 0.75rem;
+  }
+}
+
+#open h3 {
+  margin-top: 2.5rem;
+
+  & + .lead {
+    margin-top: 0.5rem;
+  }
+}
+
+#open a {
+  text-underline-offset: 4px;
+}
+
+.find {
+  align-items: end;
+  display: flex;
+  gap: 0.75rem 2rem;
+  justify-content: space-between;
+
+  input {
+    background: var(--page);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.4375rem 0.75rem;
+    width: 14rem;
+  }
+
+  input::placeholder {
+    color: var(--soft);
+  }
+}
+
+/* One line for each token. */
+.tokens {
+  margin-top: 0.75rem;
+
+  :is(th, td) {
+    padding-block: 0.625rem;
+  }
+
+  td,
+  th + th {
+    font-variant-numeric: tabular-nums;
+    padding-right: 0;
+    text-align: right;
+  }
+
+  tbody th {
+    font-weight: 700;
+
+    span {
+      color: var(--soft);
+      font-weight: 500;
+      margin-left: 0.5rem;
+    }
+  }
+
+  td:nth-child(n + 4) {
+    font-weight: 700;
+  }
+
+  & ~ p {
+    margin-top: 0.75rem;
   }
 }
 
@@ -1026,6 +1244,14 @@ footer {
     }
   }
 
+  .ask {
+    padding-top: 0.625rem;
+
+    h2 {
+      font-size: 1.625rem;
+    }
+  }
+
   .run {
     padding-block: 0.5rem;
   }
@@ -1051,8 +1277,8 @@ footer {
 
 @media (max-width: 75rem) {
   .run {
-    gap: 1rem 2rem;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   #steps {
@@ -1069,21 +1295,23 @@ footer {
     width: calc(100% - 3rem);
   }
 
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  .hero,
   .run {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .ask {
+    align-items: start;
+    flex-direction: column;
+  }
+
   /* All the numbers come before the first picture. */
   .loans,
-  .loans:has(> [hidden]) {
+  .demo[data-story="night"] .loans {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .loan:not([hidden]) {
+  .loan {
     display: contents;
   }
 
@@ -1121,7 +1349,8 @@ footer {
     min-height: 0;
   }
 
-  .history {
+  .history,
+  .sums {
     gap: 1.125rem;
     grid-template-columns: minmax(0, 1fr);
 
@@ -1168,13 +1397,30 @@ footer {
     padding-block: 0.875rem 1rem;
   }
 
-  .more {
-    display: flex;
-    justify-content: space-between;
-  }
-
   .text {
     min-height: 2.75rem;
+  }
+
+  /* Both choices first, and then both answers. */
+  .sizes {
+    grid-template-columns: minmax(0, 1fr);
+
+    > div {
+      display: contents;
+    }
+
+    p {
+      order: 1;
+    }
+  }
+
+  .find {
+    align-items: start;
+    flex-direction: column;
+
+    input {
+      width: 100%;
+    }
   }
 
   /* First the numbers, one under the other, and then the pictures. */
@@ -1200,6 +1446,23 @@ footer {
     .unit {
       font-size: 0.875rem;
     }
+
+    .now {
+      grid-column: 1 / -1;
+      justify-content: start;
+      height: 1.5rem;
+
+      a {
+        font-size: 0.9375rem;
+      }
+    }
+
+    mark {
+      display: block;
+      font-size: 0.875rem;
+      width: fit-content;
+      margin-left: auto;
+    }
   }
 
   .part {
@@ -1215,8 +1478,7 @@ footer {
     }
   }
 
-  .switch,
-  .hero .switch {
+  .switch {
     width: 100%;
 
     label {
@@ -1227,7 +1489,7 @@ footer {
   }
 
   /* Each case is a small block: its name, the fall, and what each pool does. */
-  :is(.cases, .results) {
+  :is(.cases, .results, .receipts, .tokens) {
     thead {
       clip-path: inset(50%);
       height: 1px;
@@ -1257,17 +1519,28 @@ footer {
       text-align: right;
     }
 
-    &.today tr {
-      grid-template-columns: 1fr 1fr 1.25fr;
-    }
-
-    &.today td:last-child {
-      font-size: inherit;
-    }
-
     /* Two numbers side by side, under what they count. */
-    &.results tbody th {
+    &:not(.cases) tbody th {
       grid-column: 1 / -1;
+    }
+
+    &.receipts tr {
+      grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    }
+
+    &.tokens tr {
+      gap: 0.25rem 0.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-inline: 0;
+    }
+
+    &.tokens :is(th, td) {
+      font-size: 0.9375rem;
+      padding-inline: 0;
+    }
+
+    td {
+      text-align: left;
     }
 
     [data-side]::before {
@@ -1296,23 +1569,15 @@ footer {
   .receipts {
     font-size: 0.9375rem;
 
-    th:first-child {
-      width: 26%;
-    }
-
     td .receipt {
       display: block;
-      padding-right: 0.5rem;
-      white-space: normal;
+      margin-right: 0.5rem;
 
       svg {
         display: none;
       }
     }
 
-    td .receipt + .receipt {
-      margin-left: 0;
-    }
   }
 }
 
