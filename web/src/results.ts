@@ -6,10 +6,12 @@ import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { FUND, dollarsOf, endsWith, sharesOf, type Way } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
 import { RESULTS, count, type Found, type Result, type Story } from "./home-words.ts";
-import { UNIT, look, patiently, read, server } from "./stage.ts";
+import { UNIT, look, patiently, read, server, type View } from "./stage.ts";
 
 /** Who ran the recorded split of `recorded.json`. The stage keeps its two pools under this account. */
 const SPLIT_RUN = "GAZJZLWCNHVG27TPCBQOZWJOR6DJCK4T7O4CVK6SAZFENFOCK7EQVTS5";
+/** What was missing in Blend alone right after it, in whole dollars. */
+const SHORT = 16_807;
 /** Blend's number for the sale of a part of a loan. */
 const LOAN_SALE = 0;
 
@@ -49,6 +51,18 @@ async function same(one: Result, answer: Promise<string>): Promise<Found> {
   return { right: found === RESULTS[one], found };
 }
 
+/** Dollars that the stock of a loan does not cover, in one of the two pools of the recorded split. */
+async function missing(side: "careful" | "guarded", split: Promise<View>): Promise<number> {
+  const { [side]: loan, sharesPerToken, sharePrice } = await split;
+  return Math.max(0, loan.debt - loan.collateral * sharesPerToken * sharePrice);
+}
+/** That loan is still open, so what is missing grows with the interest. */
+const shortBy = async (split: Promise<View>): Promise<Found> => {
+  const dollars = await missing("careful", split);
+  return { right: dollars >= SHORT, found: `$${count(dollars)}` };
+};
+const splitNow = () => patiently(() => look({ address: SPLIT_RUN }));
+
 /** What the accounts behind the numbers of a recorded story have right now. */
 export function finalBalances(story: Story, { contracts, returned, whole }: Runs): Partial<Record<Way, Promise<Found>>> {
   const compare = async (answer: Promise<number>, said: number, sign = "$") => {
@@ -58,6 +72,10 @@ export function finalBalances(story: Story, { contracts, returned, whole }: Runs
   if (story === "night") {
     const { plain, vault } = contracts.borrowers;
     return { plain: compare(sharesOf(plain!), returned.plain, ""), vault: compare(sharesOf(vault!), returned.vault, "") };
+  }
+  if (story === "split") {
+    const split = splitNow();
+    return { plain: shortBy(split), vault: same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)) };
   }
   const { ways, contracts: where } = whole[story]!;
   const end = (way: Way) =>
@@ -73,12 +91,7 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
   const day = days.dividend!;
   const large = whole.dividend!.contracts;
   const crash = whole.crash!.contracts;
-  const split = patiently(() => look({ address: SPLIT_RUN }));
-  const missing = async (side: "careful" | "guarded") => {
-    const view = await split;
-    const { debt, collateral } = view[side];
-    return Math.max(0, debt - collateral * view.sharesPerToken * view.sharePrice);
-  };
+  const split = splitNow();
   const code = async (pools: string[]) => {
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
@@ -86,6 +99,7 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
   const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
   return {
     "ends-plain": ends!.plain!,
+    "ends-solo": ends!.solo!,
     "ends-vault": ends!.vault!,
     "night-plain": nights!.plain!,
     "night-vault": nights!.vault!,
@@ -95,9 +109,8 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
     "sale-vault": same("sale-vault", forSale(day.guarded, day.borrowers.vault!, day.vault)),
     "crash-plain": lenders!.plain!,
     "crash-vault": lenders!.vault!,
-    // This loan is still open, so what is missing grows with the interest.
-    "split-plain": missing("careful").then((dollars) => ({ right: dollars >= 16_807, found: `$${count(dollars)}` })),
-    "split-vault": same("split-vault", missing("guarded").then((dollars) => `$${count(dollars)}`)),
+    "split-plain": shortBy(split),
+    "split-vault": same("split-vault", missing("guarded", split).then((dollars) => `$${count(dollars)}`)),
     "code-plain": same(
       "code-plain",
       split.then(({ scene }) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, scene.careful])),

@@ -256,8 +256,9 @@ header {
   }
 }
 
-.demo[data-story="night"] .fell,
-.demo:not([data-story="night"]) .nights {
+.demo:is([data-story="night"], [data-story="split"]) .fell,
+.demo:not([data-story="night"]) .nights,
+.demo:not([data-story="split"]) .eight {
   display: none;
 }
 
@@ -345,8 +346,8 @@ header {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 
-  /* The night has two loans. */
-  .demo[data-story="night"] & {
+  /* The night and the split have two loans. */
+  .demo:is([data-story="night"], [data-story="split"]) & {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -472,6 +473,40 @@ header {
   }
 }
 
+/* In a split: what the stock is worth, and the loan on it. One square is $1,000, and a pale one has nothing behind it. */
+.cover {
+  display: none;
+  gap: 0.375rem;
+  text-align: left;
+
+  .demo[data-story="split"] & {
+    display: grid;
+  }
+
+  p {
+    display: flex;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    justify-content: space-between;
+    line-height: 1.25;
+  }
+
+  p + svg + p {
+    margin-top: 0.375rem;
+  }
+
+  svg {
+    display: block;
+    shape-rendering: crispEdges;
+    stroke: none;
+    width: 100%;
+  }
+}
+
+.demo[data-story="split"] :is(.stack, .lost) {
+  display: none;
+}
+
 .number {
   font-size: clamp(2.25rem, 3.6vw, 2.875rem);
   font-weight: 700;
@@ -557,7 +592,8 @@ mark {
 }
 
 #go,
-.solid {
+.solid,
+.line {
   align-items: center;
   background: var(--ink);
   border: 1px solid var(--ink);
@@ -572,10 +608,6 @@ mark {
   padding: 0 1.25rem;
   white-space: nowrap;
 
-  &:hover:enabled {
-    background: var(--press);
-  }
-
   &:disabled {
     background: var(--wash);
     border-color: var(--line);
@@ -584,8 +616,34 @@ mark {
   }
 }
 
+#go:hover:enabled,
+.solid:hover:enabled {
+  background: var(--press);
+}
+
 #go {
-  min-width: 15rem;
+  min-width: 15.5rem;
+}
+
+/* Beside the main button, and quieter. */
+.line {
+  background: none;
+  color: var(--ink);
+  min-height: 2.75rem;
+
+  &:hover:enabled {
+    background: var(--ink);
+    color: var(--page);
+  }
+}
+
+/* The one result of a third pool, which has no column of its own. */
+[data-result="ends-solo"]::before {
+  color: var(--soft);
+  content: attr(data-side);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 /* It waits for the visitor. */
@@ -802,8 +860,8 @@ thead th {
   display: grid;
   gap: 0.375rem;
   margin-top: 1rem;
-  /* Room for what the longest day says, so the page below stays where it is. */
-  min-height: 15rem;
+  /* Room for all of its receipts, so the page below stays where it is. */
+  min-height: 9rem;
 
   p:first-child {
     max-width: 56rem;
@@ -1125,6 +1183,27 @@ thead th {
   color: var(--soft);
 }
 
+/* What to type, and a button that copies it. */
+.command {
+  align-items: start;
+  background: var(--wash);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  padding: 1rem 1rem 1rem 1.25rem;
+
+  pre {
+    font: 500 1rem/1.6 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0;
+    overflow-x: auto;
+  }
+
+  & + .small {
+    margin-top: 0.75rem;
+  }
+}
+
 .two {
   display: grid;
   gap: 2rem 4rem;
@@ -1307,7 +1386,7 @@ footer {
 
   /* All the numbers come before the first picture. */
   .loans,
-  .demo[data-story="night"] .loans {
+  .demo:is([data-story="night"], [data-story="split"]) .loans {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1399,6 +1478,14 @@ footer {
 
   .text {
     min-height: 2.75rem;
+  }
+
+  .command {
+    flex-direction: column;
+
+    pre {
+      max-width: 100%;
+    }
   }
 
   /* Both choices first, and then both answers. */

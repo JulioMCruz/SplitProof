@@ -4,6 +4,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crashDay } from "./crash-day.ts";
+import {
+  SPLIT_STEPS,
+  TOKENS,
+  cardSplit,
+  linesSplit,
+  missing,
+  reachedSplit,
+  sentenceSplit,
+  splitAsTold,
+} from "./home-split.ts";
 import recorded from "./fund-recorded.json" with { type: "json" };
 import { CASES, DAY, LENT, LOAN, SALE, WAYS, type Case, type Receipt } from "./fund.ts";
 import {
@@ -11,7 +21,7 @@ import {
   DOING,
   LOANS,
   NOTE,
-  NO_RECEIPT,
+  NEXT,
   RESULTS,
   ROWS,
   SHARE,
@@ -43,7 +53,6 @@ import {
   sentence,
   sentenceDay,
   sizeWords,
-  splitReceipts,
   todayFrom,
   tokenWords,
   type Fall,
@@ -100,7 +109,7 @@ test("the page gives the loan, the fall and the approval of the real runs", () =
   const { shares, before, after, paid, loan: large } = DAY;
   assert.deepEqual(LOANS, { shares, came: shares * before, loan: large, lent: LENT.day });
   assert.deepEqual(SHARE, { before, after, paid, extra: Math.round((100 * shares * paid) / after) / 100 });
-  for (const price of [before, after]) assert.ok(YOURS.includes(`$${price}`));
+  for (const price of [before, after]) assert.ok(YOURS.dividend!.say.includes(`$${price}`));
   assert.ok(html.includes(`testnet/tx/${run.receipts.deposit!.vault![0]!.hash}`));
 });
 
@@ -178,8 +187,7 @@ test("each day has one receipt for every time somebody tried to liquidate", () =
     const names = named(crash.receipts, way, crash.ways[way].answers).map(({ name }) => name);
     assert.ok(names.indexOf("Auction started") < names.indexOf("Sold"), way);
   }
-  // Where Blend alone has no receipts, the page says why.
-  assert.deepEqual(Object.keys(NO_RECEIPT), ["mismatch"]);
+  // That day has no loan in Blend alone.
   assert.equal(named(cases.mismatch, "plain").length, 0);
 });
 
@@ -196,18 +204,40 @@ test("the four cases give the numbers of the recorded runs", () => {
   assert.ok(cell("split", "With SplitProof")!.includes(`${short("guarded").amount} ${short("guarded").unit}`));
   assert.ok(words.includes(`−${(100 * (1 - AFTER.price / BEFORE.price)).toFixed(2)}%`));
   for (const [side, pool] of [["plain", "careful"], ["vault", "guarded"]] as const) {
-    const tried = split.frames.filter(({ outcome }) => outcome);
-    const names = splitReceipts(split.frames, side).map(({ name }) => name);
-    assert.deepEqual(names, ["Loan", ...tried.map((frame) => said(pool, frame, split))]);
+    const names = linesSplit(split.frames).flatMap((line) => line[side].map(({ hash, name }) => [hash, name]));
+    for (const frame of split.frames.filter(({ outcome }) => outcome)) {
+      const [, name] = names.find(([hash]) => hash === frame.hash)!;
+      assert.equal(name, said(pool, frame, split));
+    }
   }
+});
+
+test("a split goes through its steps, and only Blend alone ends short", () => {
+  const { frames } = splits.runs["count-first"] as SplitRun;
+  assert.ok(splitAsTold(frames));
+  assert.deepEqual([...new Set(frames.map((_, at) => reachedSplit(frames.slice(0, at + 1))))], [null, ...SPLIT_STEPS]);
+  assert.deepEqual([Math.round(missing("plain", frames)), missing("vault", frames)], [16_807, 0]);
+  const at = (side: "plain" | "vault") => SPLIT_STEPS.map((step) => cardSplit(side, step, frames).number);
+  assert.deepEqual(at("plain"), ["$7,552", "$60,413", "Lent $20,000", "$24,000", "$16,807"]);
+  assert.deepEqual(at("vault"), ["$7,552", "No price", "Refused", "Open again", "$0"]);
+  assert.match(sentenceSplit("compare", frames), /Blend alone is \$16,807 short/);
+  // What the page says without the code that talks to Stellar is what that code uses.
+  assert.deepEqual([TOKENS.before, TOKENS.after, TOKENS.shares], [BEFORE.price, AFTER.price, AFTER.shares]);
+  assert.ok(html.includes(`fell from $${BEFORE.price} to $${AFTER.price}`));
+  // Every transaction of the run is in its table.
+  const shown = new Set(linesSplit(frames).flatMap(({ plain, vault }) => [...plain, ...vault].map(({ hash }) => hash)));
+  assert.deepEqual([...shown].sort(), frames.map(({ hash }) => hash).sort());
+  // And one test leads to the next.
+  assert.deepEqual([NEXT.dividend?.story, NEXT.split?.story, NEXT.crash], ["split", "crash", undefined]);
 });
 
 test("the results that the page reads again are the ones it gives", () => {
   const given = [...words.matchAll(/data-result="([^"]+)">(.+?) <small>/g)].map(([, one, text]) => [one, text]);
   assert.deepEqual(given, Object.entries(RESULTS));
   assert.ok(words.includes(`${given.length} results to compare`));
+  for (const way of WAYS) assert.equal(RESULTS[`ends-${way}`], `$${count(dividend.ways[way].ends!)}`);
+  assert.ok(words.includes(`Check all ${given.length} results`));
   for (const way of ["plain", "vault"] as const) {
-    assert.equal(RESULTS[`ends-${way}`], `$${count(dividend.ways[way].ends!)}`);
     assert.equal(RESULTS[`crash-${way}`], `$${count(crash.ways[way].back!)}`);
   }
   assert.equal(RESULTS["night-plain"], count(run.returned.plain));

@@ -1,16 +1,18 @@
 // What the home page shows and says. No page here, so the tests can read it too.
 
 import type { Case, DayStep, Landed, Offer, Receipt, Row, Side, Way } from "./fund.ts";
+import { DOING_SPLIT, SPLIT_STEPS } from "./home-split.ts";
 import type { Night } from "./night.ts";
 import type { Answer } from "./stage.ts";
 
-/** What the loans at the top go through: a large dividend, a real crash, or one night of small dividends. */
-export type Story = "dividend" | "crash" | "night";
-export const STORIES: readonly Story[] = ["dividend", "crash", "night"];
+/** What the loans at the top go through: a large dividend, a split, a real crash, or one night of small dividends. */
+export type Story = "dividend" | "split" | "crash" | "night";
+export const STORIES: readonly Story[] = ["dividend", "split", "crash", "night"];
 /** The steps over the loans. */
 export const STEPS = {
   dividend: ["borrow", "fall", "sell", "dividend", "compare"],
   crash: ["borrow", "fall", "sell", "compare"],
+  split: SPLIT_STEPS,
   night: ["borrow", "dividend", "payback", "compare"],
 } as const;
 export type Step = (typeof STEPS)[Story][number];
@@ -21,6 +23,9 @@ export const STEP: Record<Step, string> = {
   dividend: "Dividend",
   payback: "Pay back",
   compare: "Compare",
+  split: "Split",
+  ask: "You ask",
+  price: "New price",
 };
 /** The rows of the receipts, in the order they happen. */
 export const ROWS: readonly Row[] = ["deposit", "borrow", "dividend", "payback", "withdraw"];
@@ -197,10 +202,12 @@ export type Card = {
   sold: boolean;
   /** The number is what an account has at the end. */
   final: boolean;
+  /** In a split, what the stock is worth and the loan on it, in dollars. */
+  cover?: { stock: number; loan: number };
 };
 
-/** The two days when a share falls. */
-export type FallStory = Exclude<Story, "night">;
+/** The two days when a share of the fund falls. */
+export type FallStory = Extract<Story, "dividend" | "crash">;
 /** What the last step of a live run has to add: what is on offer right now, and the day that went on to the end. */
 type Still = { offer?: Pick<Offer, "ledger" | "of">; recorded: Fall };
 
@@ -282,7 +289,7 @@ export function sentenceDay(story: FallStory, step: Step | null, day: Fall): str
     case "compare":
       if (crash) {
         return day.ways.vault.back === undefined
-          ? "In a real crash, SplitProof does not get in the way. All three pools sell at once."
+          ? "In a real crash, SplitProof does not get in the way. All three loans go up for sale at once."
           : "In a real crash, all three pools sell, and every lender is paid in full.";
       }
       if (day.ways.plain.ends === undefined) return "SplitProof kept your loan. Blend alone is still selling its shares.";
@@ -301,8 +308,21 @@ export const DOING_DAY: Partial<Record<Step, string>> = {
   dividend: "The dividend is on its way…",
   compare: "Paying the loan back and taking the shares home…",
 };
-/** While the run waits for the visitor. */
-export const YOURS = "You are the liquidator. A share just fell from $23.98 to $22.84.";
+/** While the run waits for the visitor: what is going on, and what the button does. */
+const FALLEN = { say: "You are the liquidator. A share just fell from $23.98 to $22.84.", button: "Sell all three loans" };
+export const YOURS: Partial<Record<Story, { say: string; button: string }>> = {
+  dividend: FALLEN,
+  crash: FALLEN,
+  split: { say: "You are the borrower. For now, a token counts as 8 shares at the old price.", button: "Ask for $20,000 more" },
+};
+/** The other two tests, for whoever has just done one. */
+export const NEXT: Partial<Record<Story, { story: Story; button: string }>> = {
+  dividend: { story: "split", button: "Now try a stock split" },
+  split: { story: "crash", button: "Now try a real crash" },
+};
+/** What the page says while the next step of a run is on its way. */
+export const doing = (story: Story, next: Step): string =>
+  (story === "night" ? DOING : story === "split" ? (DOING_SPLIT as Partial<Record<Step, string>>) : DOING_DAY)[next]!;
 
 /** The rows of the receipts of a day with a fall: what each one is, and the names that go in it. */
 const ROWS_DAY: readonly [title: string, names: readonly string[]][] = [
@@ -356,6 +376,7 @@ export const NOTE: Record<Story, string> = {
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
   crash:
     "One transaction lowers the value for all three. Blend's sale starts at nothing, and the liquidator waits until it is worth it.",
+  split: "Every transaction is for both pools. Blend alone reads a price that multiplies the latest two numbers.",
   night: "The fund approves everybody in one transaction, and pays both loans in another.",
 };
 
@@ -366,31 +387,9 @@ export function checkWords(found: Found | null | undefined): string {
   return found.right ? "✓ On Stellar right now" : `✗ On Stellar now: ${found.found}`;
 }
 
-/** The two days that are not at the top. */
-export type Shown = "mismatch" | "split";
-
-/** How each day ended, and why. */
-export const CASE: Record<Shown, string> = {
-  mismatch:
-    "Only a tenth of the new shares arrived, and that does not explain the fall. SplitProof gives no price, and the borrower can still pay back.",
-  split:
-    "The shares in a token change first, and the price of a share is still the old one. Blend alone lends $20,000 more on that. SplitProof gives no price until both have changed.",
-};
-
-/** Where Blend alone was not run on testnet, why. */
-export const NO_RECEIPT: Partial<Record<Shown, string>> = {
-  mismatch: "Expected, and not run on testnet. It sees the same fall as with the dividend.",
-};
-
-/** Each try at the split is one transaction for both pools: what it is called on each side. */
-const SPLIT: Record<string, Record<Side, string>> = {
-  opened: { plain: "Loan", vault: "Loan" },
-  struck: { plain: "Lent $20,000", vault: "Refused, no price" },
-  retried: { plain: "Refused, not enough stock", vault: "Refused, not enough stock" },
-  lent: { plain: "Refused, not enough stock", vault: "Lent $500" },
-};
-export const splitReceipts = (frames: readonly { step: string; hash: string }[], side: Side): Receipt[] =>
-  frames.flatMap(({ step, hash }) => (SPLIT[step] ? { hash, name: SPLIT[step][side] } : []));
+/** How the day ended when the numbers did not match, and why. */
+export const MISMATCH =
+  "Only a tenth of the new shares arrived, and that does not explain the fall. SplitProof gives no price, and the borrower can still pay back.";
 
 /** What each pool has to say in each case, every time somebody tries to liquidate the loan. */
 export const ANSWERS: Record<Case, Partial<Record<Way, readonly Answer[]>>> = {
@@ -430,6 +429,7 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate">
 export const RESULTS = {
   "ends-plain": "$11,306.73",
   "ends-vault": "$11,992.13",
+  "ends-solo": "$11,571.62",
   "night-plain": "1,000,000.00",
   "night-vault": "1,000,113.30",
   "fund-plain": "113.30",

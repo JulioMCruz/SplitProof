@@ -66,10 +66,11 @@
 
       <section class="demo" id="demo" data-story="dividend" aria-label="The same loan, three ways">
         <div class="ask">
-          <h2><span class="fell">A share fell 4.75% in one day. Why?</span><span class="nights">A fund pays a small dividend every night.</span></h2>
+          <h2><span class="fell">A share fell 4.75% in one day. Why?</span><span class="eight">A share fell from $755.16 to $89.91. Why?</span><span class="nights">A fund pays a small dividend every night.</span></h2>
           <fieldset class="switch" id="stories">
             <legend>Why the share fell</legend>
             <label><input type="radio" name="story" value="dividend" autocomplete="off" checked />It paid a dividend</label>
+            <label><input type="radio" name="story" value="split" autocomplete="off" />It split, 8&nbsp;for&nbsp;1</label>
             <label><input type="radio" name="story" value="crash" autocomplete="off" />It really crashed</label>
             <label hidden><input type="radio" name="story" value="night" autocomplete="off" />One night of BENJI</label>
           </fieldset>
@@ -105,6 +106,12 @@
                     <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
                     The pool's insurance fund
                   </div>
+                </div>
+                <div class="cover">
+                  <p>Stock <b data-worth="stock">$7,193</b></p>
+                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="10" fill="url(#icon-ink)" /></svg>
+                  <p>Loan <b data-worth="loan">$24,000</b></p>
+                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="118" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="68" height="10" fill="url(#icon-ink)" /></svg>
                 </div>
               </div>
               <p class="why" data-field="why">Shares are sold, and the pool's insurance fund gets the dividend</p>
@@ -142,10 +149,21 @@
                   <svg class="strip" viewBox="0 0 178 8"><rect width="180" height="8" fill="url(#icon-paid)" /></svg>
                   <svg class="block" viewBox="0 0 178 78"><rect width="180" height="80" fill="url(#icon-ink)" /><rect class="offer" x="80" width="100" height="80" fill="url(#icon-gone)" /></svg>
                 </div>
+                <div class="cover">
+                  <p>Stock <b data-worth="stock">$7,193</b></p>
+                  <svg viewBox="0 0 118 8"><rect data-cover="stock" width="68" height="10" fill="url(#icon-ink)" /></svg>
+                  <p>Loan <b data-worth="loan">$4,500</b></p>
+                  <svg viewBox="0 0 118 18"><rect data-cover="loan" width="45" height="10" fill="url(#icon-gone)" /><rect data-cover="rest" y="10" width="0" height="10" fill="url(#icon-gone)" /><rect data-cover="covered" width="45" height="10" fill="url(#icon-ink)" /></svg>
+                </div>
               </div>
               <p class="why" data-field="why">No price until the dividend is here, so nothing is sold</p>
             </div>
           </article>
+        </div>
+        <div class="check-run">
+          <button class="line" data-check type="button">Check all 15 results</button>
+          <p data-check-say role="status" aria-live="polite">The results of the recorded runs, read again from Stellar testnet.</p>
+          <a href="#check">See each one</a>
         </div>
       </section>
 
@@ -155,7 +173,7 @@
             <span>A 20% pause</span> <i></i> <b>5 wrong prices</b>
             <span>SplitProof</span> <i></i> <b>0</b>
           </dt>
-          <dd>after 85 splits, stock dividends and a spin-off. Anyone can open the price again after 76, and 9 wait for a person. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">The test</a></dd>
+          <dd>after 85 splits, stock dividends and a spin-off. Anyone can open the price again after 76, and 9 wait for a person. A pause also stops a real crash: in a year, <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/DESIGN.md#eight-crashes-one-split" target="_blank" rel="noreferrer">these stocks opened 20% lower eight times</a>. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/real_splits.rs" target="_blank" rel="noreferrer">The test</a></dd>
         </div>
         <div>
           <dt>184 of 184</dt>
@@ -179,8 +197,8 @@
         <dl class="sums">
           <div>
             <dt>A dividend</dt>
-            <dd class="sum-of">$22.84 + <mark>$1.14</mark><br />= $23.98</dd>
-            <dd>The $1.14 came in new shares, so a holder has what they had the day before. The price opens again, and nothing was sold.</dd>
+            <dd class="sum-of">$22.84 + <mark>$1.143</mark><br />= $23.983</dd>
+            <dd>The $1.143 came in new shares, and together they are the $23.98 of the day before. The price opens again, and nothing was sold.</dd>
           </div>
           <div>
             <dt>A split, 8 for 1</dt>
@@ -193,11 +211,6 @@
             <dd>Nobody announced anything. The pool gets the lower price at once, and it can sell.</dd>
           </div>
         </dl>
-        <fieldset class="switch" id="cases">
-          <legend>What happened</legend>
-          <label><input type="radio" name="case" value="mismatch" autocomplete="off" checked />The numbers do not match</label>
-          <label><input type="radio" name="case" value="split" autocomplete="off" />A split</label>
-        </fieldset>
         <table class="cases">
           <thead>
             <tr><th scope="col">What happened</th><th scope="col">Value of a share</th><th scope="col">Blend alone</th><th scope="col">With SplitProof</th></tr>
@@ -215,14 +228,14 @@
               <td data-side="Blend alone">The pool can liquidate at once. The lender gets back $10,700.04 of $10,700.</td>
               <td data-side="With SplitProof">The same, at once. The lender gets back $10,700.04 of $10,700.</td>
             </tr>
-            <tr data-case="mismatch">
+            <tr>
               <th scope="row">The numbers do not match</th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −4.75%</td>
               <td data-side="Blend alone">It liquidates. It only sees the fall.</td>
               <td data-side="With SplitProof">No price until they do. Paying back still works.</td>
             </tr>
             <tr data-case="split">
-              <th scope="row">A stock splits, 8 for 1</th>
+              <th scope="row"><button class="text" type="button" data-show="split"><span>A stock splits, 8 for 1</span></button></th>
               <td class="fall"><svg aria-hidden="true"><use href="#icon-fall" /></svg> −88.09%</td>
               <td data-side="Blend alone">The pool ends $16,807 short.</td>
               <td data-side="With SplitProof">$0 short.</td>
@@ -230,20 +243,11 @@
           </tbody>
         </table>
         <div class="outcome">
+          <h3>When the numbers do not match</h3>
           <p id="case-say" role="status" aria-live="polite"></p>
-          <div class="two">
-            <div>
-              <h3>Blend alone</h3>
-              <ul id="case-plain"></ul>
-            </div>
-            <div>
-              <h3>With SplitProof</h3>
-              <ul id="case-vault"></ul>
-            </div>
-          </div>
+          <ul id="case-vault"></ul>
           <p class="small">
             <button class="text" id="case-go" type="button">Run it on testnet</button>
-            <a id="case-more" href="./splits.html" hidden>See the split, step by step</a>
             <span id="case-from"></span>
           </p>
         </div>
@@ -273,7 +277,7 @@
       </section>
 
       <section class="part" id="open">
-        <h2>Open a pool with the 47 tokens</h2>
+        <h2>Open a pool for the stocks on Stellar</h2>
         <p class="lead">
           These stock and fund tokens on Stellar need nobody's approval, so any contract can hold them. A
           pool can never change its price oracle, so it has to be right from the first day.
@@ -393,7 +397,26 @@
         <p class="small">
           <span id="today-from" role="status">Read from Stellar testnet on December 28, 2026.</span> The price
           of a share comes from PerkOS PriceFeed, a service I run that is not part of this repository. Without a
-          fresh price from it, SplitProof gives none.
+          fresh price from it, SplitProof gives none. On December 28, 2026, 40 of the 47 had one. A pool can keep
+          a margin below these loans, like the one above, which lends 5% less.
+        </p>
+        <h3>Open yours, with one command</h3>
+        <p class="lead">
+          It puts SplitProof in front of those prices, lists the test SanDisk token, opens a Blend pool that
+          reads it, and asks that pool for a loan it gives and for one it refuses.
+        </p>
+        <div class="command">
+          <pre tabindex="0"><code id="command">git clone https://github.com/JulioMCruz/SplitProof
+cd SplitProof
+make pool</code></pre>
+          <button class="line" id="copy" type="button">Copy</button>
+        </div>
+        <p class="small">
+          For testnet, with Node and the Stellar CLI. It makes its own test account, and takes about two
+          minutes. On December&nbsp;29 it <a href="https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a" target="_blank" rel="noreferrer">opened</a> <a href="https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM" target="_blank" rel="noreferrer">this pool</a>, which
+          <a href="https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b" target="_blank" rel="noreferrer">lent $100</a> and <a href="https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d" target="_blank" rel="noreferrer">refused $368 more</a>. The guide has the rules for
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#use-it-in-a-blend-pool" target="_blank" rel="noreferrer">a stock</a> and for
+          <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/INTEGRATION.md" target="_blank" rel="noreferrer">a fund</a>.
         </p>
       </section>
 
@@ -449,8 +472,8 @@
           and compares. It needs no wallet and signs nothing.
         </p>
         <div class="check-run">
-          <button class="solid" id="check-go" type="button">Read them now</button>
-          <p id="check-say" role="status" aria-live="polite">14 results to compare.</p>
+          <button class="solid" data-check type="button">Read them now</button>
+          <p data-check-say role="status" aria-live="polite">15 results to compare.</p>
         </div>
         <table class="results">
           <thead>
@@ -461,6 +484,10 @@
               <th scope="row">A large dividend. The borrower came with $11,990 of shares, and ends with</th>
               <td data-side="Blend alone" data-result="ends-plain">$11,306.73 <small></small></td>
               <td data-side="With SplitProof" data-result="ends-vault">$11,992.13 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">The same day, in a third pool. The borrower ends with</th>
+              <td colspan="2" data-side="With the vault alone" data-result="ends-solo">$11,571.62 <small></small></td>
             </tr>
             <tr>
               <th scope="row">One night of dividends. Shares that came back</th>

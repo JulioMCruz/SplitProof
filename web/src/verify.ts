@@ -11,6 +11,7 @@ import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { crashDay, sharesIn } from "./crash-day.ts";
 import { DAY, FUND, LENT, SHARES, WAYS, dollarsOf, sharesOf, type Way } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
+import splits from "./recorded.json" with { type: "json" };
 import { RESULTS, type Result } from "./home-words.ts";
 import { finalBalances, results } from "./results.ts";
 import { ONE_SHARE, UNIT, patiently, read, server } from "./stage.ts";
@@ -194,7 +195,7 @@ console.log("\nA real crash on the day of a dividend");
 
 console.log("\nThe receipts");
 const hashes = new Set(
-  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), whole.dividend.receipts, whole.crash.receipts, hit.receipts]
+  [...Object.values(receipts).flatMap((row) => Object.values(row)), ...Object.values(cases ?? {}), whole.dividend.receipts, whole.crash.receipts, hit.receipts, ...Object.values(splits.runs).map(({ frames }) => frames)]
     .flat()
     .map(({ hash }) => hash),
 );
