@@ -1,25 +1,27 @@
 # SplitProof
 
-**Borrow against the funds and stocks on Stellar, and keep what they pay you.**
+**When a stock splits, a lending pool can see eight times the money. SplitProof is a price oracle, with a vault, for whoever opens a Blend pool with the stocks and funds on Stellar.**
 
 [![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml) · [Try it in your browser](https://splitproof-oracle.vercel.app), on Stellar testnet and with no wallet
 
-SPY, QQQ, SanDisk and 44 other stock and fund tokens are on Stellar, and any contract can hold them without asking. Lending on them takes more than a price. On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. In between, a pool that multiplies them sees about eight times the stock, and lends on it.
+SPY, QQQ, SanDisk and 44 other stock and fund tokens are on Stellar, and any contract can hold them without asking. Lending on them takes more than a price. On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. If the shares change first, a pool that multiplies the two sees about eight times the stock, and lends on it. If the price changes first, it sees an eighth, and a healthy loan goes up for sale.
 
-SplitProof is for whoever opens a [Blend](https://www.blend.capital) pool that takes those tokens. It is a price oracle and a vault in front of the pool, with Blend's own v2.1 code left as it is. The **oracle** checks that the price of a share and the number of shares belong together. While only one of them has changed, there is no price, so nobody borrows on stock that is not there, and nobody sells the collateral of a healthy loan. The **vault** is for funds that pay in new shares. It holds them, so what they pay stays with the borrower.
+SplitProof goes in front of a [Blend](https://www.blend.capital) pool, and leaves Blend's own v2.1 code as it is. The **oracle** checks that the price of a share and the number of shares belong together. While only one of them has changed, there is no price, so nobody borrows on stock that is not there, and nobody sells the collateral of a healthy loan. It has to hear about the split beforehand: SanDisk's was on Robinhood Chain 11 hours and 44 minutes ahead. The **vault** is for funds that pay in new shares. It holds them, so what they pay stays with the borrower.
 
 **A split, on Stellar testnet.** Two pools have the same loan of $4,000 on 10 SanDisk test tokens. In the middle of the split, somebody asks both for $20,000 more. The pool that multiplies [lends it](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322) and ends **$16,807 short**. SplitProof refuses, and lends again once the price is right.
+
+**A real crash, on Stellar testnet.** A pause that stops the price when it jumps 20% would also stop that split. But on July 14, 2026, IBM opened 22% lower, and there was no split. Two pools have the same loan of $1,900 on 10 IBM test tokens. The one with the pause [has no price, so nobody can liquidate the loan](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a), and the real stock was not back within 20% until August 4. The one with SplitProof puts it up for sale at once, in the same transaction.
 
 **A dividend, on Stellar testnet.** On December 26, 2025, TECHX, a WisdomTree fund, lost 4.75% of its value in a day, because its yearly dividend had left the price. To a pool, that is a crash. Three borrowers went through a day like that, each with $11,990 of a test fund and a loan of $10,000 that they paid back. In Blend alone the borrower [was left with $11,306.73](https://stellar.expert/explorer/testnet/tx/fc31e312d9f4940c982528712e5814677bf0a84c9b1b84b296fc4374e82013d7), and with SplitProof [with $11,992.13](https://stellar.expert/explorer/testnet/tx/a706f05b1ce3ee5ace9796aa9fb9153af00a634c809cb7d7d6a7e71b7f6011b1). That is **$685.40 more**. The vault alone is not enough: with the usual price, which does not wait for the dividend, [the healthy loan is sold too](https://stellar.expert/explorer/testnet/tx/b415f34641b2eaee97199780bb249e505703782d7aabad0424f8e1187483cf54), and [$11,571.62](https://stellar.expert/explorer/testnet/tx/ac87d3b3b1d919a12c3294750fbd938920d1d4ddab77bfa7c26a803d9d0ee689) is left. Of the $685.40, the vault brings $264.89, and waiting for the right price the other $420.51. When the same fall is a real crash, all three pools sell, and every lender is paid in full.
 
 **Try it in a few minutes,** with no wallet and no keys:
 
-1. **[Open the page](https://splitproof-oracle.vercel.app) and press "Run it on testnet".** A fund pays a dividend, and you try to sell the same loan in three pools. SplitProof refuses. The other sales take longer than your visit, so the page also shows the recorded run, where they are over.
-2. **The yellow button goes on with a stock split.** You ask two pools for $20,000 more. Blend alone lends it and ends [$16,807 short](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322). SplitProof refuses, and lends again once the price is right. Then comes a real crash, where all the loans go up for sale.
-3. **Press "Check all 15 results".** It reads the pools and accounts of the recorded runs again.
+1. **[Open the page](https://splitproof-oracle.vercel.app) and press "Run it on testnet".** A stock splits, and you ask two pools for $20,000 more. The one that multiplies lends it and ends [$16,807 short](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322). SplitProof refuses, and lends again once the price is right.
+2. **The yellow button goes on with a real crash,** against a 20% pause, **and then with a dividend,** in three pools. With SplitProof the loan of the dividend is home in a minute and a half. A sale in Blend takes about 15 minutes, so the page shows how the recorded run ended, and "Run the whole day" waits until all three are home.
+3. **Press "Check all 17 results".** It reads the pools and accounts of the recorded runs again.
 4. **In a terminal,** `cd web && npm ci && npm run verify` checks those results, the code of the pools and the transactions of the recorded runs. `make proof` runs the tests behind the amounts, and needs Rust.
 
-| Tested on what really happened | Without it | SplitProof |
+| Tested on what really happened | Without it | With SplitProof |
 |---|---|---|
 | **[85 splits](contracts/oracle/tests/real_splits.rs)**, stock dividends and one spin-off since 1970, of the stocks on Stellar | A simpler guard, a pause when the value jumps 20%, lets a wrong value through in **5** | In **none** |
 | **[184 dividends](contracts/oracle/tests/fund_days.rs)** of 12 WisdomTree funds since 2023 | The pool's insurance fund gets them. In 2025 that was $36,207 on $1,000,000, on average | The right value after **all 184**, with nobody's permission. The borrower keeps them |
@@ -153,42 +155,42 @@ A split is the same problem with bigger numbers. When SanDisk split 8 for 1 on N
 sequenceDiagram
     actor you as You
     participant page as The page
-    participant alone as Blend alone
+    participant alone as Blend without it
     participant sp as Blend with SplitProof
 
-    you->>page: It paid a dividend, it split, or it really crashed?
+    you->>page: It split, it really crashed, or it paid a dividend?
     you->>page: Run it on testnet
     page->>alone: A new pool and a loan
     page->>sp: A new pool and the same loan
     Note over alone,sp: One of the two numbers changes,<br>in one transaction for both
     page-->>you: It is your turn
 
-    alt It paid a dividend
-        you->>page: Sell all three loans
-        alone-->>you: Sold, and the loan was healthy
-        sp-->>you: Refused, there is no price yet
-        Note over sp: The dividend arrives,<br>and both numbers fit
-        sp-->>you: Every share comes home, and the dividend too
-    else It split, 8 for 1
+    alt It split, 8 for 1
         you->>page: Ask for $20,000 more
         alone-->>you: Lent, on stock that is not there
         sp-->>you: Refused, there is no price yet
         Note over sp: The new price arrives,<br>and both numbers fit
         sp-->>you: An ordinary loan of $500 goes through
     else It really crashed
-        you->>page: Sell all three loans
-        alone-->>you: For sale at once
+        you->>page: Sell both loans
+        alone-->>you: Refused, a 20% pause took the price away
         sp-->>you: For sale at once
+    else It paid a dividend
+        you->>page: Sell all three loans
+        alone-->>you: Sold, and the loan was healthy
+        sp-->>you: Refused, there is no price yet
+        Note over sp: The dividend arrives,<br>and both numbers fit
+        sp-->>you: Every share comes home, and the dividend too
     end
 
     page-->>you: What is left in each, with a receipt for every step
-    you->>page: Check all 15 results
+    you->>page: Check all 17 results
     page-->>you: The recorded runs, read again from Stellar
 ```
 
-With a dividend or a crash there is a third pool too, with the vault and the usual price. The page also says what each of the 47 tokens is worth to a pool today, and how large a loan on it can be. [The second page](https://splitproof-oracle.vercel.app/splits.html) goes through a split step by step.
+With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, what it is worth to a pool, how old its price is, and whether a pool can lend on it right now. [The second page](https://splitproof-oracle.vercel.app/splits.html) goes through a split step by step.
 
-**A pool of your own.** `make pool` opens a Blend pool on testnet with SplitProof as its only oracle. Then it asks that pool for a loan it gives, and for one it refuses. It needs Node and the Stellar CLI, and makes its own test account. On December 29 it [opened](https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a) [this pool](https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM), which [lent $100](https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b) and [refused $368 more](https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d).
+**A pool of your own.** `make pool` opens a Blend pool on testnet with SplitProof as its only oracle. Then it asks that pool for a loan it gives, and for one it refuses. It needs Node and the Stellar CLI, and makes its own test account. On December 29 it [opened](https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a) [this pool](https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM), which [lent $100](https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b) and [refused too large a loan](https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d).
 
 **On your computer.** `make proof` needs Rust and no keys, and prints the amounts of the table above:
 
@@ -255,7 +257,8 @@ To open a pool of your own with it, follow [docs/INTEGRATION.md](docs/INTEGRATIO
 - **The announcer is trusted** to be right and on time. A wrong announcement leaves the pool without a price, and the vault without deposits, until a week after its date.
 - **A real crash while a dividend is on its way** has to wait. If the dividend arrives, it explains only a part of the fall, and the guardian has to open the price again. If it does not arrive, the lower value counts a week after its date. No liquidation can start before that, so the size of the loan has to cover everything the value falls in that week. A loan of 70% is covered through a real fall of 25%, even without the dividend, and one of 85% through 10%. Past that, a part of the debt is not covered. On $1,000,000, with a loan of 85% and a real fall of 20%, that is $51,166, or $90,191 when the dividend never arrives. In Blend alone, which can sell at once, it is $88,032. [The table](docs/INTEGRATION.md#a-crash-on-the-day-of-a-dividend) has the rest.
 - **Vault tokens move freely.** An account the issuer has not approved can hold them or win them in a liquidation, and has to be approved to take the shares out.
-- **The feed, the guardian and whoever reports share counts are trusted.** SplitProof compares numbers around a dividend or a split. The rest of the time it passes the feed's price on.
+- **A split that nobody reports in time gives a wrong price.** If the price of a share changes before the registry hears about the split, SplitProof takes it for a real move and passes it on: too low after a split, and too high after a reverse split. [A test](contracts/oracle/tests/rules.rs) plays both. Once it is reported there is no price, until the guardian checks it. SanDisk's split was on Robinhood Chain 11 hours and 44 minutes ahead.
+- **The feed, the guardian and whoever reports share counts are trusted.** SplitProof compares numbers around a dividend or a split. The rest of the time it passes the feed's price on. On testnet, one key signs the prices of the stocks and one account reports the share counts.
 - **The stock pool on testnet** reads its prices from PerkOS PriceFeed, a service I run whose code is not in this repository. Any SEP-40 feed that quotes one share can take its place, and the other demos do not use it.
 
 ## Tests and code
@@ -265,7 +268,7 @@ make test    # needs Rust and stellar-cli 30
 make check   # formatting and lints
 ```
 
-There are 176 tests of the contracts. The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
+There are  tests of the contracts. The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
 
 | Folder | What it is |
 |---|---|
