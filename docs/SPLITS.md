@@ -31,7 +31,7 @@ flowchart LR
 
 ## The day it really happened
 
-On November 20, 2026, SanDisk split 8 for 1. On Robinhood Chain, where people borrow against these stocks today, the issuer [stopped the token's price by hand](https://robinhoodchain.blockscout.com/tx/0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528). It [started it again by hand](https://robinhoodchain.blockscout.com/tx/0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e) 12 hours and 18 minutes later. Chainlink, which publishes that price, [describes the step](https://docs.chain.link/data-feeds/tokenized-equity-feeds/robinhood): a big change "requires a scheduled pause window and manual confirmation before unpause".
+On November 20, 2026, SanDisk split 8 for 1. On Robinhood Chain, where people borrow against these stocks today, the issuer [stopped the token's price by hand](https://robinhoodchain.blockscout.com/tx/0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528). It [started it again by hand](https://robinhoodchain.blockscout.com/tx/0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e) 12 hours and 18 minutes later, 33 minutes and 50 seconds after the split. Chainlink, which publishes that price, [describes the step](https://docs.chain.link/data-feeds/tokenized-equity-feeds/robinhood): a big change "requires a scheduled pause window and manual confirmation before unpause".
 
 | | That day, by hand | SplitProof, replaying the same trades |
 |---|---|---|
