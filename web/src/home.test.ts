@@ -59,6 +59,9 @@ import {
   linesDay,
   loanFor,
   loanStep,
+  POOL_FAILED,
+  TODAY_FAILED,
+  holdWords,
   mainnetWords,
   more,
   named,
@@ -443,6 +446,22 @@ test("the loan on a stock says what the pool lent and what it refused", () => {
   assert.equal(Number(share) * Number(many) - Number(token) < 0.1, true);
   assert.ok(html.includes(`data-live="limit">$${lends(Number(token)).toFixed(2)}<`));
   assert.ok(html.includes(`data-live="alone">$${lends(Number(token) / Number(many)).toFixed(2)}<`));
+});
+
+test("the table says who can hold each token, and from when its numbers are", () => {
+  const table = /<table class="tokens"[^]*?<\/table>/.exec(html)![0];
+  const rows = table.match(/<tr data-stock=/g)!.length;
+  assert.equal(table.split(`<td data-side="A pool can hold it">${holdWords(true)}</td>`).length - 1, rows);
+  assert.ok(table.includes('<th scope="col">A pool can hold it</th>'));
+  assert.equal(holdWords(false), "With approval");
+  // What the page opens with has a date, and the words for a testnet that does not answer give the same one.
+  const [, opened] = /id="today-from" role="status">Read from Stellar testnet on ([^.]+)\./.exec(html)!;
+  assert.ok(TODAY_FAILED.includes(opened!) && POOL_FAILED.includes(opened!));
+  assert.ok(html.includes(`id="pool-from" role="status">At the price of ${opened}.`));
+  // The command that looks after a new pool is the one `make pool` prints.
+  const script = readFileSync(new URL("../../scripts/new-pool.sh", import.meta.url), "utf8");
+  assert.ok(script.includes('echo "   npm run --prefix web keep -- $oracle"'));
+  assert.ok(html.includes("<code>npm run --prefix web keep -- ORACLE</code>"));
 });
 
 test("the page opens on one of the sizes that the test in Rust measured", () => {
