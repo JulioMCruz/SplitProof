@@ -351,6 +351,15 @@ test("a loan that is still open matches only with what the run left, and no more
   assert.deepEqual(asLeft("early", "plain", sold, early), { right: true, found: "For sale" });
   assert.deepEqual(asLeft("early", "vault", sold, early), { right: true, found: "Not for sale" });
   assert.equal(asLeft("early", "vault", now(loan(4_000.1), loan(4_500.1, { inLiquidation: true })), early).right, false);
+
+  // After a real fall, the pool with SplitProof matches only while its loan is for sale, with a price or without one.
+  const fall: Left = { ...left, frames: splits.runs.crash.frames as Left["frames"] };
+  const { sharesPerToken, sharePrice } = fall.frames.at(-1)!;
+  const fallen = (careful: object, guarded: object) => ({ ...now(careful, guarded), sharesPerToken, sharePrice });
+  const stuck = loan(1_900.03);
+  assert.deepEqual(asLeft("pause", "plain", fallen(stuck, stuck), fall), { right: true, found: "$1,900.03" });
+  assert.deepEqual(asLeft("pause", "vault", fallen(stuck, { ...stuck, inLiquidation: true }), fall), { right: true, found: "$0.00" });
+  assert.equal(asLeft("pause", "vault", fallen(stuck, { ...stuck, price: 226.37 }), fall).right, false);
 });
 
 test("what the main network says is on the page as it was, and then as it is", () => {

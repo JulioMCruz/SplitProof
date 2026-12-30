@@ -87,7 +87,9 @@ export function asLeft(story: StockStory, side: Side, now: View, { since, frames
     return { right: kept && loan.inLiquidation === wrong, found: loan.inLiquidation ? "For sale" : "Not for sale" };
   }
   const dollars = story === "split" ? Math.max(0, loan.debt - stock) : heldUp(loan);
-  return { right: kept && (wrong ? dollars > 0 : dollars === 0), found: `$${count(dollars)}` };
+  // After a real fall, nothing is stuck only because the sale of the loan has begun.
+  const selling = story === "split" || loan.inLiquidation !== wrong;
+  return { right: kept && selling && (wrong ? dollars > 0 : dollars === 0), found: `$${count(dollars)}` };
 }
 
 /** A run as the page tells it, and the accounts and contracts that have its numbers. */
