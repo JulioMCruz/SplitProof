@@ -592,6 +592,11 @@ export function loanStep(index: number, say: string): [title: string, detail: st
 /** When the prices on screen are from. They reach testnet once an hour. */
 export const todayFrom = (time: number, now: number) =>
   `Read from Stellar testnet right now. The latest price is from ${ago(time, now)} ago.`;
+/** The numbers the page opens with have a date. When testnet does not answer, they stay, and it says so. */
+export const TODAY_FAILED = "Stellar testnet did not answer just now, so these are the numbers of December 28, 2026.";
+export const NO_ANSWER = "No answer";
+export const POOL_NOW = "At the price on Stellar testnet right now.";
+export const POOL_FAILED = "Stellar testnet did not answer just now. This is at the price of December 28, 2026.";
 function ago(time: number, now: number): string {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
   if (minutes < 1) return "less than a minute";

@@ -32,6 +32,8 @@ import {
   lines,
   linesDay,
   loanStep,
+  POOL_FAILED,
+  POOL_NOW,
   mainnetWords,
   more,
   named,
@@ -692,6 +694,7 @@ async function renderPool() {
   show("count", String(count));
   show("alone", upTo(token && token / count));
   show("limit", upTo(token));
+  setText($("pool-from"), POOL_NOW);
   return token;
 }
 
@@ -791,5 +794,15 @@ render();
 renderMismatch();
 void lastNight().then(renderNight, (error) => console.warn(error));
 void fund()
-  .then(() => Promise.all([readAccounts("split"), openPool(), renderPool()]))
+  .then(() =>
+    Promise.all([
+      readAccounts("split"),
+      openPool(),
+      // The two limits stay as the page opened with them, and it says from when they are.
+      renderPool().catch((error) => {
+        console.warn(error);
+        setText($("pool-from"), POOL_FAILED);
+      }),
+    ]),
+  )
   .catch((error) => console.warn(error));

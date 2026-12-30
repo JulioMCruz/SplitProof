@@ -1,7 +1,7 @@
 // The part of the home page for whoever opens a pool: how large its loans can be, and what SplitProof says
 // about each of the 47 stock and fund tokens on Stellar right now.
 
-import { HOLD_NOW, holdWords, loanFor, sizeWords, stateOf, stateWords, statesWords, todayFrom, tokenWords, type Size, type State } from "./home-words.ts";
+import { HOLD_NOW, NO_ANSWER, TODAY_FAILED, holdWords, loanFor, sizeWords, stateOf, stateWords, statesWords, todayFrom, tokenWords, type Size, type State } from "./home-words.ts";
 import sizes from "./loan-sizes.json";
 import type { Stock } from "./stocks.ts";
 
@@ -60,6 +60,14 @@ export function showHolds(symbols: readonly string[]) {
   $("hold-from").textContent = HOLD_NOW;
 }
 
+/** Testnet did not answer for these: what the page opened with stays, with its date, and the rest says so. */
+function unanswered(symbols: readonly string[]) {
+  for (const symbol of symbols) {
+    for (const cell of rowOf(symbol).cells) if (cell.textContent === "…") cell.textContent = NO_ANSWER;
+  }
+  $("today-from").textContent = TODAY_FAILED;
+}
+
 /** Reads some tokens from testnet, and writes down what it finds. */
 async function read(symbols: readonly string[]) {
   const { STOCKS, fromRegistry, fromSplitProof, shares, whyNot } = await import("./stocks.ts");
@@ -95,7 +103,11 @@ function readAll(): Promise<void> {
     const missing = STOCKS.filter(({ symbol }) => !FIRST.includes(symbol));
     rows.append(...missing.map(newRow));
     arrange();
-    void read(missing.map(({ symbol }) => symbol)).catch((error) => console.warn(error));
+    const symbols = missing.map(({ symbol }) => symbol);
+    void read(symbols).catch((error) => {
+      console.warn(error);
+      unanswered(symbols);
+    });
   })());
 }
 
@@ -120,7 +132,6 @@ export async function openPool() {
     void readAll().then(arrange);
   });
   $("tokens-find").addEventListener("input", () => void readAll().then(arrange));
-  await read(FIRST);
   const near = new IntersectionObserver((seen) => {
     if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
     near.disconnect();
@@ -128,6 +139,10 @@ export async function openPool() {
     void import("./stocks.ts")
       .then(({ inContracts }) => inContracts())
       .then(({ closed }) => showHolds(closed), (error) => console.warn(error));
+  });
+  await read(FIRST).catch((error) => {
+    console.warn(error);
+    unanswered(FIRST);
   });
   near.observe($("tokens"));
 }

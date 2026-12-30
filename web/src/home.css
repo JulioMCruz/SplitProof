@@ -1343,6 +1343,10 @@ footer {
 }
 
 /* A whole loan on one stock token, in three steps. */
+.lends + .small {
+  margin-top: 0.75rem;
+}
+
 .take {
   align-items: start;
   display: grid;
