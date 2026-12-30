@@ -1,0 +1,58 @@
+{
+  "chain": 4663,
+  "symbol": "QQQ",
+  "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+  "block": "150087022",
+  "blockHash": "0x98b44678712969a10c8bfb6b95a27808ac16572f52fa7164abf0518c6fc4b4c2",
+  "at": "2026-12-30T22:25:10.000Z",
+  "marketUrl": "https://api.morpho.org/v0/blue/markets/4663:0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+  "collateral": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+  "loan": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  "oracle": "0xb245B8073Ff100341b53458231e706B678a8AcF8",
+  "oraclePrice": "671791891220000000000000000",
+  "sharesPerToken": "1001904344008846442",
+  "totalBorrowShares": "251635505592018976",
+  "totalBorrowAssets": "252456933916",
+  "balances": [
+    {
+      "collateralUnits": "361145105694984857749",
+      "borrowShares": "130498381786039767"
+    },
+    {
+      "collateralUnits": "215783877305981211833",
+      "borrowShares": "79813802210683233"
+    },
+    {
+      "collateralUnits": "51820100010594788199",
+      "borrowShares": "19952864995443967"
+    },
+    {
+      "collateralUnits": "62487149632028334828",
+      "borrowShares": "13319359581328974"
+    },
+    {
+      "collateralUnits": "22456254525249396673",
+      "borrowShares": "7478723938554872"
+    },
+    {
+      "collateralUnits": "1620000000000000000",
+      "borrowShares": "567993656346746"
+    },
+    {
+      "collateralUnits": "7574706951969177",
+      "borrowShares": "2395620214207"
+    },
+    {
+      "collateralUnits": "2294171296119777",
+      "borrowShares": "1073684489599"
+    },
+    {
+      "collateralUnits": "6184865633794106",
+      "borrowShares": "910000000000"
+    },
+    {
+      "collateralUnits": "416783840960012",
+      "borrowShares": "118917611"
+    }
+  ]
+}

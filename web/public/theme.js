@@ -75,7 +75,7 @@ addEventListener("DOMContentLoaded", () => {
     ["./","Stellar testnet · Recorded loan with test tokens. No real funds lost."],
     ["./mainnet.html","Mainnet swap · Local loan simulation. The trade is real, the debt is modeled."],
     ["./mainnet.html#recovery","Stellar testnet · A separate, accelerated recovery drill. Inspect the contract and receipts."],
-    ["./operators.html#qqq","Read-only estimate · Check the price age and export the decision. No loan is issued."]
+    ["./operators.html#qqq","QQQ · Compare $35,000 and $50,000 before expiry, on hold and after recovery. Check the live report separately."]
   ] : allStops;
   const current = Number(params.get(key)) - 1;
   if (!Number.isInteger(current) || !stops[current]) return;

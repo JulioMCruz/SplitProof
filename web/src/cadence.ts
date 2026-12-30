@@ -42,3 +42,14 @@ export function cadence() {
     firstHold:held[0]?.time, lastHold:held.at(-1)?.time,
   };
 }
+
+// Sensitivity analysis only. Repeat each observed price age at publication
+// with a fixed interval between posts. Isolate the price gate from all others.
+export function priceBudget(interval:number,posts=history.feed){
+  if(!Number.isSafeInteger(interval)||interval<=0||!posts.length)throw Error("Invalid cadence");
+  const ages=posts.map(p=>p.time-p.asOf);
+  if(ages.some(a=>!Number.isSafeInteger(a)||a<0))throw Error("Invalid publication age");
+  const covered=ages.reduce((n,age)=>n+Math.min(interval,Math.max(0,300-age)),0);
+  return {interval,posts:ages.length,minAge:Math.min(...ages),maxAge:Math.max(...ages),
+    covered,total:interval*ages.length,share:covered/(interval*ages.length)};
+}

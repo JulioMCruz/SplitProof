@@ -22,6 +22,6 @@ Press Next. Point to the four testnet batches and the guard hash. Open the repro
 
 ## 66–90 · An operator’s decision
 
-Press Next. Point to the QQQ position and $38,905.86 of modeled capacity. Click Verify signed report. Show the signature and current testnet result even if the price is stale. Open Five-session pilot.
+Press Next. Show the three time-stamped rows, switch from $35,000 to $50,000, then scroll to the live report. Keep the historical label visible.
 
-> This is a real Morpho position. At seventy percent loan to value, it has about thirty-nine thousand dollars of room. A fifty-thousand-dollar request would only fit with the bad price. A curator can verify the signed report and inspect our five-session trial before listing. The balances are real. The request is simulated.
+> A curator can test a listing before opening a Blend pool. Using real external QQQ balances, thirty-five thousand dollars fit. The price expired. The estimate disappeared until the next verified price. Fifty thousand exceeded capacity. Under a simulated eightfold mispricing, five of ten decisions flip. You can check every signature here.

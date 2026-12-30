@@ -16,3 +16,27 @@
  #signature-status{color:var(--ink);font-weight:620}
  #pilot-panel{border-top:1px solid var(--line);padding-top:.7rem}
 }
+.sp-operators #real-case {
+  #qqq-cycle {margin:1rem 0; padding:1.1rem 1.2rem; background:var(--paper); border:1px solid var(--line); border-radius:6px; scroll-margin-top:6rem}
+  .cycle-header,#cycle-size {display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; align-items:center}
+  .cycle-header span, #cycle-check {font-size:.78rem; color:var(--soft)}
+  .cycle-header h3 {font-size:1.2rem; margin:.15rem 0}
+  #cycle-check {margin:.6rem 0}
+  #cycle-size {gap:.3rem}
+  #cycle-size button {min-width:5.5rem; padding:.4rem .75rem}
+  .cycle-row {display:grid; grid-template-columns:1fr 1fr 1fr 1.4fr 4rem; gap:.55rem; align-items:center; padding:.7rem 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums}
+  .cycle-row small {color:var(--soft);margin-bottom:.12rem}
+  .cycle-row[data-result=above] div:nth-child(4),.cycle-row[data-result=hold] div:first-child {color:var(--risk)}
+  .cycle-row[data-result=within] div:nth-child(4) {color:var(--good)}
+  .cycle-row a {text-align:right}
+  .book-study {border-left:3px solid var(--accent); background:var(--wash); padding:.75rem 1rem; margin:1rem 0; font-size:.85rem}
+  .book-study p {margin:.35rem 0}
+  #case-stress {margin:1rem 0}
+  #case-stress summary {cursor:pointer}
+  @media (max-width:50rem){
+    #qqq-cycle {padding:.85rem}
+    .cycle-row {grid-template-columns:1fr 1fr; position:relative; gap:.65rem .25rem}
+    .cycle-row a {text-align:left; grid-column:1/-1}
+    .cycle-row b {font-size:.82rem}
+  }
+}

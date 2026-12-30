@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inspect, reportDeadline, exitStatus } from "./watch.ts";
 import { quote, defaultInputs } from "./pool-quote.ts";
-import { cadence, paired } from "./cadence.ts";
+import { cadence, paired, priceBudget } from "./cadence.ts";
 import { priceTick, GET } from "./refresh.ts";
 import config from "../../vercel.json" with { type:"json" };
 import {earlyReplay} from "./early-check.ts";
@@ -40,7 +40,7 @@ test("weekday price-only slots complement the hourly refresh with no shared minu
   assert.equal(cron.slice(1).join(" "),"13-20 * * 1-5");
   assert.equal(config.crons.find(c=>c.path==="/api/refresh")!.schedule,"23 * * * *");
   assert.deepEqual([...cron[0].split(",").map(Number),23].sort((a,b)=>a-b),
-    Array.from({length:12},(_,i)=>3+i*5));
+    Array.from({length:20},(_,i)=>2+i*3));
 });
 
 test("neither scheduler route accepts an unauthenticated request",async()=>{
@@ -68,4 +68,12 @@ test("early testnet replay refuses before hard expiry and rejects inconsistent r
     Object.assign(copy.steps[9],change);
     assert.throws(()=>earlyReplay(copy));
   }
+});
+
+test("fixed interval price-only budget uses publication age and leaves a margin for delay",()=>{
+  assert.equal(priceBudget(300).covered,14199);
+  assert.equal(priceBudget(180).covered,9900);
+  assert.equal(priceBudget(180).total,9900);
+  assert.throws(()=>priceBudget(0));
+  assert.throws(()=>priceBudget(180,[]));
 });

@@ -135,11 +135,39 @@
           <div class="case-tools"><div id="case-tabs" role="group" aria-label="Replay a position"></div>
             <a id="case-source" target="_blank" rel="noreferrer"></a>
           </div>
+          <section id="qqq-cycle" aria-labelledby="cycle-title" hidden>
+            <div class="cycle-header">
+              <div><span>Recorded · 30 Dec 2026 · Stellar testnet</span>
+                <h3 id="cycle-title">When can this pool quote QQQ?</h3></div>
+              <div role="group" aria-label="Hypothetical additional debt" id="cycle-size">
+                <button type="button" class="line" aria-pressed="true" data-size="35000">$35,000</button>
+                <button type="button" class="line" aria-pressed="false" data-size="50000">$50,000</button>
+              </div>
+            </div>
+            <p class="case-note">361.1451056 QQQ · 130,924.18 USDG debt · 70% LTV at USDG parity. Morpho balances from Robinhood Chain, applied to a hypothetical Blend listing. No loan was issued.</p>
+            <p id="cycle-check" role="status">Checking three archived signatures…</p>
+            <div id="cycle-body" hidden>
+              <div id="cycle-rows" aria-live="polite" aria-atomic="true"></div>
+              <p class="case-note" id="cycle-gap"></p>
+              <div class="book-study">
+                <b>Listing review · All 10 QQQ debt positions</b>
+                <p id="book-result" aria-live="polite"></p>
+                <p class="case-note">Separate Morpho snapshot · $252,456.93 outstanding at block 150087022. Same request tested individually at 70% LTV. The 8:1 split is hypothetical. These borrowers have no known relationship with SplitProof.</p>
+                <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/qqq-book.json" target="_blank" rel="noreferrer">Inspect the anonymized balances ↗</a>
+              </div>
+              <div class="case-tools"><a href="/qqq-cycle.json" download>Download signed reports ↓</a>
+                <a id="cycle-count" target="_blank" rel="noreferrer">Count receipt ↗</a>
+                <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/QQQ-CYCLE.md" target="_blank" rel="noreferrer">Reproduce the run ↗</a>
+              </div>
+            </div>
+          </section>
+          <details id="case-stress"><summary>Position at the Morpho block · 8:1 split stress test</summary>
           <div id="case-numbers" aria-live="polite"></div>
           <p class="case-note" id="case-caption"></p>
+          </details>
           <div class="case-tools" id="case-actions">
             <button class="solid" type="button" id="load-position">Load into estimator</button>
-            <button class="line" type="button" id="verify-position">Verify signed report</button>
+            <button class="line" type="button" id="verify-position">Check live report</button>
             <a id="save-position" hidden>Download verified JSON ↓</a>
           </div>
           <p class="case-note" id="signature-status" role="status"></p>

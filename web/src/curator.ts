@@ -1,3 +1,4 @@
+import {renderCycle} from "./cycle-view.ts";
 import {firstDay,verifyDay} from "./session.ts";
 import {replayPosition,symbols} from "./replay-position.ts";
 import {authentic} from "./verify-report.ts";
@@ -11,7 +12,8 @@ const widget=()=>document.querySelector<PoolQuote>("splitproof-quote")!;
 const verify=el<HTMLButtonElement>("verify-position");
 const save=el<HTMLAnchorElement>("save-position");
 const load=el<HTMLButtonElement>("load-position");
-let version=0,blob="";
+let version=0,blob="",expiryTimer=0;
+void renderCycle();
 for(const symbol of symbols){
   const b=document.createElement("button");
   b.type="button"; b.textContent=symbol; b.className="line";
@@ -30,7 +32,11 @@ function clearFile(){
 }
 export function showCase(symbol:string){
   const id=++version, replay=replayPosition(symbol);
+  clearTimeout(expiryTimer);
   clearFile();verify.disabled=false;
+  el("qqq-cycle").hidden=symbol!=="QQQ";
+  const stress=el<HTMLDetailsElement>("case-stress");
+  stress.hidden=!replay; stress.open=symbol!=="QQQ";
   const source=el<HTMLAnchorElement>("case-source");
   const numbers=el("case-numbers");
   for(const b of el("case-tabs").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.textContent===symbol));
@@ -51,24 +57,33 @@ export function showCase(symbol:string){
     };
   }
   const status=el("signature-status");
-  status.textContent="Verify the "+(replay?"position":"reference case")+" with fresh testnet data. A valid signature can also confirm a hold.";
-  verify.onclick=async()=>{
+  status.textContent="Live testnet · 300s maximum price age. Check the current decision separately.";
+  const checkLive=async()=>{
+    clearTimeout(expiryTimer);
     clearFile();verify.disabled=true;status.textContent="Reading sources and checking the Ed25519 signature…";
     try{
       const response=await fetch("/api/risk?asset="+symbol+(replay?"&case=morpho":""),{cache:"no-store",signal:AbortSignal.timeout(28000)});
       const result=await response.json();
       if(!(await authentic(result))||result.symbol!==symbol||canonical(result.replay)!==canonical(replay)||
-        result.network!=="testnet"||result.poolCalled!==false||result.advisoryOnly!==true)throw Error();
+        result.network!=="testnet"||result.poolCalled!==false||result.advisoryOnly!==true||result.maxPriceAgeSeconds!==300)throw Error();
       if(id!==version)return;
       blob=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
       save.href=blob;save.download="SplitProof-"+symbol+"-"+result.issuedAt+".json";save.hidden=false;
       const approved=response.ok&&result.state==="estimate"&&result.expiresAt*1000>Date.now();
       const text=approved?"Testnet capacity at read "+amount(result.availableCents)+" · expires "+new Date(result.expiresAt*1000).toISOString().slice(11,19)+" UTC":
         "No current estimate · "+(result.state==="hold"?result.reason:"Reading expired.");
-      status.textContent="Ed25519 verified · "+text;
+      const at=new Date(result.issuedAt*1000).toISOString().slice(11,19);
+      const age=result.priceAt?" · price age "+(result.issuedAt-result.priceAt)+"s / 300s":"";
+      const prefix="Ed25519 verified · "+at+" UTC"+age+" · ";
+      status.textContent=prefix+text;
+      if(approved)expiryTimer=window.setTimeout(()=>{
+        if(id===version)status.textContent=prefix+"Estimate expired. Check the live report again.";
+      },Math.max(0,result.expiresAt*1000-Date.now()));
     }catch{if(id===version)status.textContent="Could not verify this report. Treat it as unavailable."}
     finally{if(id===version)verify.disabled=false}
   };
+  verify.onclick=checkLive;
+  if(symbol==="QQQ"&&location.hostname==="splitproof.cc")void checkLive();
 }
 function renderMetrics(id:string, rows:ReturnType<typeof metrics>[]){
     const display=(n:number|null,suffix:string)=>n===null?"—":n+suffix;

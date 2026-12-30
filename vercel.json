@@ -17,7 +17,7 @@
     { "path": "/api/pilot-tick", "schedule": "* 14-20 4-7 1 *" },
     { "path": "/api/refresh", "schedule": "23 * * * *" },
     { "path": "/api/recovery", "schedule": "26,31 * * * *" },
-    { "path": "/api/prices", "schedule": "3,8,13,18,28,33,38,43,48,53,58 13-20 * * 1-5" }
+    { "path": "/api/prices", "schedule": "2,5,8,11,14,17,20,26,29,32,35,38,41,44,47,50,53,56,59 13-20 * * 1-5" }
   ],
   "headers": [
     {

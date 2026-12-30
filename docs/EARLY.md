@@ -36,7 +36,7 @@ The run used eight additional storage extensions to prepay the testnet lifetime 
 
 [Two independent signed QQQ posts](../web/src/price-run.json) confirmed at 19:58:47 and 20:03:47 UTC, exactly 300 seconds apart. Signed price age at ledger close was 43s and 38s. An additional [price-only handler invocation](https://stellar.expert/explorer/testnet/tx/e37490d781df4a7c06d7fa169f28e350e8ba288eb12c3c4bc2f52baee52438b1) returned HTTP 200 after checking the QQQ timestamp advanced.
 
-The [schedule](../vercel.json) retains the hourly full refresh at :23. At other five-minute slots (:03, :08, …, :58 except :23) the authenticated price-only route runs from 13:00 through 20:59 UTC on weekdays. This window covers the regular US session across both daylight time and standard time, with extra runs around the session and on weekday holidays. It adds 88 calls per weekday. Testnet funds cover the price purchases. The new route never invokes the share reporter. Only a deployment activates the new schedule.
+The [schedule](../vercel.json) retains the hourly full refresh at :23. During 13:00–20:59 UTC on weekdays the authenticated price-only route covers the other 19 three-minute slots per hour, starting at :02. This includes weekday holidays. These 152 price-only runs per weekday use testnet funds and never call the share reporter. The old five-minute cadence allowed no delivery margin against a strict 300-second expiry. A three-minute interval leaves 120 seconds for combined upstream age and publication delay in steady conditions. Delays, missing source quotes and RPC outages can still lead to a hold.
 
 ## Paired historical comparison
 

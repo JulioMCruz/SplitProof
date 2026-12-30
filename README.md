@@ -4,6 +4,12 @@
 
 [90-second tour](https://splitproof.cc/?pitch=1) · [Compare both orders and a real crash](https://splitproof.cc/#compare) · [Receipts](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?asset=QQQ#qqq)
 
+## Would you list QQQ in a new Blend pool?
+
+[Try $35,000, then $50,000](https://splitproof.cc/operators.html?pitch=4#qqq). Three [signed reports](https://splitproof.cc/qqq-cycle.json) show the same position before price expiry, on hold and after a fresh post. At $38,823.32 of estimated capacity the smaller request fit. The larger one exceeded the limit by $11,176.68. At 301 seconds of price age, the service withheld capacity. A controlled price refresh restored the estimate at $38,767.73, 19 seconds after the signed hold. The current check is separate. No loan was issued.
+
+[All ten QQQ debt positions](web/src/qqq-book.json) in the sampled Morpho market held $252,456.93 of debt at Robinhood Chain block 150087022. At 70% LTV, none could add $50,000. A simulated 8:1 split with a stale share price would make five appear eligible. This measures changed decisions on external balances. [Method and limits](docs/QQQ-CYCLE.md).
+
 ## How to run
 
 Use Node 24 from a clean checkout. No wallet, secrets or .env needed for the replay.
@@ -11,6 +17,8 @@ Use Node 24 from a clean checkout. No wallet, secrets or .env needed for the rep
 ```sh
 cd web && npm ci && npm run dev
 ```
+
+Run `npm run verify:cycle` in web to recheck the signatures, calculations and three Stellar testnet receipts. Use `-- --offline` for the signed replay without RPC.
 
 Open the printed URL with `?pitch=1`. See the same loan in two pools, trace a historical trade, check a missed report and test a real position. The replay uses recorded data. Public RPC checks need internet. For signed results use [production](https://splitproof.cc/operators.html#pilot-panel). Vite alone does not host the Vercel functions.
 
@@ -33,11 +41,11 @@ A curator selecting collateral for a **new Blend pool** must choose the oracle a
 
 At Robinhood Chain block 150066672 a Morpho position held 361.1451 QQQ with 130,924.18 USDG debt. At 70% LTV and USDG at par, $38,905.86 remained. A hypothetical $50,000 request fails. An eightfold stale valuation flips that decision for QQQ and SPY. NVDA already fits. [Replay all three](docs/PILOT.md).
 
-QQQ, NVDA and SPY backed $617,900 of $877,261 borrowed in a [25-market external snapshot](https://splitproof.cc/operators.html#demand). This shows borrowing demand elsewhere. SplitProof has no confirmed pool adoption. The [self-run pilot](https://splitproof.cc/operators.html#pilot-panel) compares availability, valuation error, in-band holds and recovery across five sessions. [Dec 31 log](https://splitproof.cc/api/pilot?day=2026-12-31) covers 14:30–21:00 UTC. Missing minutes count against availability. In-band holds are a proxy for false positives.
+In an earlier [25-market external snapshot](https://splitproof.cc/operators.html#demand), QQQ, NVDA and SPY backed $617,900 of $877,261 borrowed. SplitProof has no confirmed pool adoption. The [self-run pilot](https://splitproof.cc/operators.html#pilot-panel) compares availability, valuation error, in-band holds and recovery across five sessions. [Dec 31 log](https://splitproof.cc/api/pilot?day=2026-12-31) covers 14:30–21:00 UTC. Missing minutes count against availability. In-band holds are a proxy for false positives.
 
 ## Verify the implementation
 
-From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 53 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
+From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 56 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
 
 SplitProof is a hackathon prototype. The pool uses [existing Blend code](vendor/README.md). Market histories and third-party tools are credited below. No external audit or production lending.
 
@@ -53,7 +61,7 @@ SplitProof is a hackathon prototype. The pool uses [existing Blend code](vendor/
 
 **A missed report can stop a loan before expiry.** [11 Stellar testnet receipts](docs/EARLY.md) trace a synthetic 1-for-8 reverse split through two Blend v2.1 pools. A report due at +30s never arrived. After 5s of grace the new oracle withheld its price. At +45s the prior count still had 15s left. In [one transaction](https://stellar.expert/explorer/testnet/tx/74fd94df851ca96237b3595e04e0426e91c9520ad560cf54c649f8b00769ae41) the control lent $20,000 and SplitProof refused. [Repayment of $100](https://stellar.expert/explorer/testnet/tx/2513d6213c64d2a1b07dae0166bcca6b28dd0c9e497e347bfa4dddbf1f8baa84) worked at +50s. Run `cd web && npm ci && npm run verify:early`. The test clock is accelerated. A request before the missed deadline can still pass. New listings can require an hourly confirmation by :28 UTC. The existing QQQ oracle still uses a six-hour age check. The widget now holds early. On the 780 archived QQQ minutes, this would withhold 90 in-band minutes.
 
-**Separate price and share-count updates.** [Two signed QQQ posts](web/history.html#cadence) landed exactly 300s apart on Stellar testnet. The new weekday schedule targets five-minute pricing during US hours without renewing the count. On 621 paired minutes, simulating both schedules with identical QQQ closes and a one-minute publication lag cut mean absolute error from 0.139% to 0.039%. Gaps over 0.50% fell from 37 to zero in that simulation. The two live posts verify timing only. Run `npm run cadence` and `node verify-prices.mjs`.
+**Separate price and share-count updates.** [Two signed QQQ posts](web/history.html#cadence) landed exactly 300s apart on Stellar testnet. The current weekday schedule targets three-minute pricing with a strict five-minute cutoff. Price-only runs never renew the count. The following historical simulation compares the former five-minute schedule with hourly prices. On 621 paired minutes, simulating both schedules with identical QQQ closes and a one-minute publication lag cut mean absolute error from 0.139% to 0.039%. Gaps over 0.50% fell from 37 to zero in that simulation. The two live posts verify timing only. Run `npm run cadence` and `node verify-prices.mjs`.
 
 **Historical validation, Dec 30.** [Replay QQQ](web/history.html) at 780 one-minute closes over 48 hours. We reconstructed quotes from 48 Stellar testnet count reports and 55 price posts. Against QQQ closes times Robinhood Chain shares per token, the current 6h count / 24h price limits kept inputs fresh 100% of the window. Mean absolute gap was 0.143%, peak 0.752%. 41 minutes exceeded a 0.50% tolerance. Cutting count age to 1h would pause 80 in-band minutes and catch none of those 41. Price lag matters even when every count matches. This measures historical inputs, not service uptime.
 

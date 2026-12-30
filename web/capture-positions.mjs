@@ -42,6 +42,18 @@ async function capture(asset){
   const numerator=BigInt(pick.borrow_shares)*(BigInt(state.total_borrow_assets)+1n);
   const debt=(numerator+denominator-1n)/denominator;
   assert(BigInt(pick.borrow_assets)===debt || BigInt(pick.borrow_assets)===numerator/denominator);
+  if (process.argv.includes("--qqq-book")) {
+    const balances=rows.map(row=>{
+      const raw=BigInt(row.borrow_shares)*(BigInt(state.total_borrow_assets)+1n);
+      assert(BigInt(row.borrow_assets)===raw/denominator || BigInt(row.borrow_assets)===(raw+denominator-1n)/denominator);
+      assert(BigInt(row.collateral_assets)>0n && BigInt(row.borrow_shares)>0n);
+      return {collateralUnits:row.collateral_assets,borrowShares:row.borrow_shares};
+    }).sort((a,b)=>BigInt(a.borrowShares)>BigInt(b.borrowShares)?-1:BigInt(a.borrowShares)<BigInt(b.borrowShares)?1:0);
+    return {chain:4663,symbol:asset.symbol,marketId,block:check.block,blockHash:header.hash,
+      at:new Date(Number(header.timestamp)*1000).toISOString(),marketUrl:url,collateral:meta.collateral_token,
+      loan:meta.loan_token,oracle:meta.oracle_address,oraclePrice:String(BigInt(price)),sharesPerToken:String(BigInt(multiplier)),
+      totalBorrowShares:state.total_borrow_shares,totalBorrowAssets:state.total_borrow_assets,balances};
+  }
   return {...check,symbol:asset.symbol,chainId:4663,blockHash:header.hash,at:new Date(Number(header.timestamp)*1000).toISOString(),
     marketUrl:url,collateral:meta.collateral_token,loan:meta.loan_token,oracle:meta.oracle_address,
     oraclePrice:BigInt(price).toString(),sharesPerToken:BigInt(multiplier).toString(),lltvWad:meta.lltv_wad,
@@ -49,10 +61,10 @@ async function capture(asset){
     totalBorrowShares:state.total_borrow_shares,totalBorrowAssets:state.total_borrow_assets,debtUnits:String(debt)};
 }
 const output=[];
-for(const symbol of ["QQQ","NVDA","SPY"]){
+for(const symbol of process.argv.includes("--qqq-book")?["QQQ"]:["QQQ","NVDA","SPY"]){
   for(let attempt=1;;attempt++){
     try{output.push(await capture(sample.rows.find(r=>r.symbol===symbol)));break}
     catch(error){if(attempt>=7)throw error;await wait(1200)}
   }
 }
-console.log(JSON.stringify(output,null,2));
+console.log(JSON.stringify(process.argv.includes("--qqq-book")?output[0]:output,null,2));

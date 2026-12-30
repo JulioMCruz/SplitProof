@@ -1,0 +1,441 @@
+{
+  "count": {
+    "time": 1798669387,
+    "ledger": 6529145,
+    "tx": "bf0190e180fb39ad2705c4ea105feb65da728872b0a9ff81d0d7f03231dca7e0",
+    "count": "1001904344008846442",
+    "effective": 1797902153
+  },
+  "prices": [
+    {
+      "time": 1798669407,
+      "ledger": 6529149,
+      "tx": "d760312574b2384ee5e3dd50464efc18b30268e66c6375be5f7b31934e757416",
+      "price": 6701891372,
+      "asOf": 1798669362
+    },
+    {
+      "time": 1798669682,
+      "ledger": 6529204,
+      "tx": "1762028131a537600d788afcbb583de610b64ded05191baa37aff8253a97cdc3",
+      "price": 6699696422,
+      "asOf": 1798669669
+    }
+  ],
+  "reports": [
+    {
+      "schemaVersion": 2,
+      "mode": "morpho",
+      "replay": {
+        "source": {
+          "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "block": "150066672",
+          "positions": 10,
+          "topShareBps": 5186,
+          "symbol": "QQQ",
+          "chainId": 4663,
+          "blockHash": "0x5873e9a297cc7b85782186fb460bb88b54ddfd191c6f4ef64e92ff2ec3aba737",
+          "at": "2026-12-30T21:45:13.000Z",
+          "marketUrl": "https://api.morpho.org/v0/blue/markets/4663:0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "collateral": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "loan": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "oracle": "0xb245B8073Ff100341b53458231e706B678a8AcF8",
+          "oraclePrice": "671791891220000000000000000",
+          "sharesPerToken": "1001904344008846442",
+          "lltvWad": "770000000000000000",
+          "collateralUnits": "361145105694984857749",
+          "borrowShares": "130498381786039767",
+          "borrowAssets": "130924176187",
+          "totalBorrowShares": "251635505592018976",
+          "totalBorrowAssets": "252456550173",
+          "debtUnits": "130924176187"
+        },
+        "inputs": {
+          "tokens": "361.1451056",
+          "debt": "130924.18",
+          "ltv": "70"
+        },
+        "requested": "50000.00",
+        "requestedCents": "5000000",
+        "historical": {
+          "collateralCents": "24261435",
+          "availableCents": "3890586",
+          "within": false
+        },
+        "stress": {
+          "simulated": true,
+          "ratio": 8,
+          "staleAvailableCents": "122771618",
+          "staleWithin": true,
+          "excessCapacityCents": "118881032",
+          "policy": "hold",
+          "reason": "Share counts disagree. Check the reporter before using the quote."
+        },
+        "assumptions": "Stored borrow balance at indexed block. USDG assumed at par. Tokens rounded down to 7 decimals, debt up to cents. Hypothetical 70% LTV and $50,000 increase. No actual loan or split implied."
+      },
+      "symbol": "QQQ",
+      "exampleOnly": true,
+      "marketSnapshot": {
+        "external": {
+          "source": "Morpho",
+          "chainId": 4663,
+          "borrowedUsd": 252453.06,
+          "usdAsOf": "2026-12-30T18:49:20.639Z",
+          "positionsAsOf": "2026-12-30T20:51:26.093Z",
+          "symbol": "QQQ",
+          "addresses": 10,
+          "positions": 10,
+          "markets": [
+            {
+              "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+              "block": "150039736",
+              "positions": 10,
+              "topShareBps": 5186
+            }
+          ]
+        },
+        "stellarMainnet": {
+          "asOf": "2026-12-30T20:57:35.199Z",
+          "source": "https://horizon.stellar.org/assets?asset_issuer=GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA&limit=200",
+          "asset": {
+            "symbol": "QQQ",
+            "code": "QQQ",
+            "accounts": {
+              "authorized": 9,
+              "authorized_to_maintain_liabilities": 0,
+              "unauthorized": 0
+            },
+            "balances": {
+              "authorized": "0.0000000",
+              "authorized_to_maintain_liabilities": "0.0000000",
+              "unauthorized": "0.0000000"
+            },
+            "contracts": 1,
+            "tokens": "70.0000000",
+            "pools": 0
+          }
+        },
+        "adoption": "Unverified. External debt and Stellar balances do not identify SplitProof users."
+      },
+      "network": "testnet",
+      "sourceContract": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "stellar": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "oracle": "CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI",
+      "registry": "CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX",
+      "observed": 1798669408,
+      "reading": {
+        "symbol": "QQQ",
+        "level": "match",
+        "reason": "Share counts agree.",
+        "source": "1.001904344008846442",
+        "registry": "1.001904344008846442",
+        "sourceChange": null,
+        "registryChange": null,
+        "checkedAt": 1798669387
+      },
+      "priceAt": 1798669362,
+      "priceUnits": "6714654078",
+      "decimals": 7,
+      "inputs": {
+        "tokens": "361.1451056",
+        "debt": "130924.18",
+        "ltv": "70"
+      },
+      "expiresAt": 1798669468,
+      "state": "estimate",
+      "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+      "collateralCents": "24249644",
+      "limitCents": "16974750",
+      "availableCents": "3882332",
+      "advisoryOnly": true,
+      "poolCalled": false,
+      "maxPriceAgeSeconds": 300,
+      "comparison": {
+        "state": "above",
+        "requestedCents": "5000000",
+        "differenceCents": "1117668"
+      },
+      "issuer": "splitproof.cc",
+      "issuedAt": 1798669409,
+      "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+      "signatureVersion": 1,
+      "signature": "jLnZH08BQHLkEwFfjMoApgtOdfWleSMfdEPNiEJZvNwnaxUNvePUkXcKmpdPoNDP7Z/T+8sNqUywqv0RJuXZDw=="
+    },
+    {
+      "schemaVersion": 2,
+      "mode": "morpho",
+      "replay": {
+        "source": {
+          "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "block": "150066672",
+          "positions": 10,
+          "topShareBps": 5186,
+          "symbol": "QQQ",
+          "chainId": 4663,
+          "blockHash": "0x5873e9a297cc7b85782186fb460bb88b54ddfd191c6f4ef64e92ff2ec3aba737",
+          "at": "2026-12-30T21:45:13.000Z",
+          "marketUrl": "https://api.morpho.org/v0/blue/markets/4663:0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "collateral": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "loan": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "oracle": "0xb245B8073Ff100341b53458231e706B678a8AcF8",
+          "oraclePrice": "671791891220000000000000000",
+          "sharesPerToken": "1001904344008846442",
+          "lltvWad": "770000000000000000",
+          "collateralUnits": "361145105694984857749",
+          "borrowShares": "130498381786039767",
+          "borrowAssets": "130924176187",
+          "totalBorrowShares": "251635505592018976",
+          "totalBorrowAssets": "252456550173",
+          "debtUnits": "130924176187"
+        },
+        "inputs": {
+          "tokens": "361.1451056",
+          "debt": "130924.18",
+          "ltv": "70"
+        },
+        "requested": "50000.00",
+        "requestedCents": "5000000",
+        "historical": {
+          "collateralCents": "24261435",
+          "availableCents": "3890586",
+          "within": false
+        },
+        "stress": {
+          "simulated": true,
+          "ratio": 8,
+          "staleAvailableCents": "122771618",
+          "staleWithin": true,
+          "excessCapacityCents": "118881032",
+          "policy": "hold",
+          "reason": "Share counts disagree. Check the reporter before using the quote."
+        },
+        "assumptions": "Stored borrow balance at indexed block. USDG assumed at par. Tokens rounded down to 7 decimals, debt up to cents. Hypothetical 70% LTV and $50,000 increase. No actual loan or split implied."
+      },
+      "symbol": "QQQ",
+      "exampleOnly": true,
+      "marketSnapshot": {
+        "external": {
+          "source": "Morpho",
+          "chainId": 4663,
+          "borrowedUsd": 252453.06,
+          "usdAsOf": "2026-12-30T18:49:20.639Z",
+          "positionsAsOf": "2026-12-30T20:51:26.093Z",
+          "symbol": "QQQ",
+          "addresses": 10,
+          "positions": 10,
+          "markets": [
+            {
+              "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+              "block": "150039736",
+              "positions": 10,
+              "topShareBps": 5186
+            }
+          ]
+        },
+        "stellarMainnet": {
+          "asOf": "2026-12-30T20:57:35.199Z",
+          "source": "https://horizon.stellar.org/assets?asset_issuer=GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA&limit=200",
+          "asset": {
+            "symbol": "QQQ",
+            "code": "QQQ",
+            "accounts": {
+              "authorized": 9,
+              "authorized_to_maintain_liabilities": 0,
+              "unauthorized": 0
+            },
+            "balances": {
+              "authorized": "0.0000000",
+              "authorized_to_maintain_liabilities": "0.0000000",
+              "unauthorized": "0.0000000"
+            },
+            "contracts": 1,
+            "tokens": "70.0000000",
+            "pools": 0
+          }
+        },
+        "adoption": "Unverified. External debt and Stellar balances do not identify SplitProof users."
+      },
+      "network": "testnet",
+      "sourceContract": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "stellar": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "oracle": "CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI",
+      "registry": "CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX",
+      "observed": 1798669663,
+      "reading": {
+        "symbol": "QQQ",
+        "level": "match",
+        "reason": "Share counts agree.",
+        "source": "1.001904344008846442",
+        "registry": "1.001904344008846442",
+        "sourceChange": null,
+        "registryChange": null,
+        "checkedAt": 1798669387
+      },
+      "priceAt": 1798669362,
+      "priceUnits": "6714654078",
+      "decimals": 7,
+      "inputs": {
+        "tokens": "361.1451056",
+        "debt": "130924.18",
+        "ltv": "70"
+      },
+      "expiresAt": 1798669662,
+      "state": "hold",
+      "reason": "Price exceeds the selected age limit.",
+      "collateralCents": null,
+      "limitCents": null,
+      "availableCents": null,
+      "advisoryOnly": true,
+      "poolCalled": false,
+      "maxPriceAgeSeconds": 300,
+      "comparison": {
+        "state": "hold",
+        "requestedCents": "5000000",
+        "differenceCents": null
+      },
+      "issuer": "splitproof.cc",
+      "issuedAt": 1798669663,
+      "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+      "signatureVersion": 1,
+      "signature": "2one+KQT6InCq1k0zumdszzIJ+XTLitgYKxZ6YjfhN/WVXoU0eQXursk+GB0YIz6VljfrtNqEla9Aa03msEBAQ=="
+    },
+    {
+      "schemaVersion": 2,
+      "mode": "morpho",
+      "replay": {
+        "source": {
+          "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "block": "150066672",
+          "positions": 10,
+          "topShareBps": 5186,
+          "symbol": "QQQ",
+          "chainId": 4663,
+          "blockHash": "0x5873e9a297cc7b85782186fb460bb88b54ddfd191c6f4ef64e92ff2ec3aba737",
+          "at": "2026-12-30T21:45:13.000Z",
+          "marketUrl": "https://api.morpho.org/v0/blue/markets/4663:0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "collateral": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "loan": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "oracle": "0xb245B8073Ff100341b53458231e706B678a8AcF8",
+          "oraclePrice": "671791891220000000000000000",
+          "sharesPerToken": "1001904344008846442",
+          "lltvWad": "770000000000000000",
+          "collateralUnits": "361145105694984857749",
+          "borrowShares": "130498381786039767",
+          "borrowAssets": "130924176187",
+          "totalBorrowShares": "251635505592018976",
+          "totalBorrowAssets": "252456550173",
+          "debtUnits": "130924176187"
+        },
+        "inputs": {
+          "tokens": "361.1451056",
+          "debt": "130924.18",
+          "ltv": "70"
+        },
+        "requested": "50000.00",
+        "requestedCents": "5000000",
+        "historical": {
+          "collateralCents": "24261435",
+          "availableCents": "3890586",
+          "within": false
+        },
+        "stress": {
+          "simulated": true,
+          "ratio": 8,
+          "staleAvailableCents": "122771618",
+          "staleWithin": true,
+          "excessCapacityCents": "118881032",
+          "policy": "hold",
+          "reason": "Share counts disagree. Check the reporter before using the quote."
+        },
+        "assumptions": "Stored borrow balance at indexed block. USDG assumed at par. Tokens rounded down to 7 decimals, debt up to cents. Hypothetical 70% LTV and $50,000 increase. No actual loan or split implied."
+      },
+      "symbol": "QQQ",
+      "exampleOnly": true,
+      "marketSnapshot": {
+        "external": {
+          "source": "Morpho",
+          "chainId": 4663,
+          "borrowedUsd": 252453.06,
+          "usdAsOf": "2026-12-30T18:49:20.639Z",
+          "positionsAsOf": "2026-12-30T20:51:26.093Z",
+          "symbol": "QQQ",
+          "addresses": 10,
+          "positions": 10,
+          "markets": [
+            {
+              "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+              "block": "150039736",
+              "positions": 10,
+              "topShareBps": 5186
+            }
+          ]
+        },
+        "stellarMainnet": {
+          "asOf": "2026-12-30T20:57:35.199Z",
+          "source": "https://horizon.stellar.org/assets?asset_issuer=GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA&limit=200",
+          "asset": {
+            "symbol": "QQQ",
+            "code": "QQQ",
+            "accounts": {
+              "authorized": 9,
+              "authorized_to_maintain_liabilities": 0,
+              "unauthorized": 0
+            },
+            "balances": {
+              "authorized": "0.0000000",
+              "authorized_to_maintain_liabilities": "0.0000000",
+              "unauthorized": "0.0000000"
+            },
+            "contracts": 1,
+            "tokens": "70.0000000",
+            "pools": 0
+          }
+        },
+        "adoption": "Unverified. External debt and Stellar balances do not identify SplitProof users."
+      },
+      "network": "testnet",
+      "sourceContract": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "stellar": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "oracle": "CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI",
+      "registry": "CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX",
+      "observed": 1798669682,
+      "reading": {
+        "symbol": "QQQ",
+        "level": "match",
+        "reason": "Share counts agree.",
+        "source": "1.001904344008846442",
+        "registry": "1.001904344008846442",
+        "sourceChange": null,
+        "registryChange": null,
+        "checkedAt": 1798669387
+      },
+      "priceAt": 1798669669,
+      "priceUnits": "6712454948",
+      "decimals": 7,
+      "inputs": {
+        "tokens": "361.1451056",
+        "debt": "130924.18",
+        "ltv": "70"
+      },
+      "expiresAt": 1798669742,
+      "state": "estimate",
+      "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+      "collateralCents": "24241702",
+      "limitCents": "16969191",
+      "availableCents": "3876773",
+      "advisoryOnly": true,
+      "poolCalled": false,
+      "maxPriceAgeSeconds": 300,
+      "comparison": {
+        "state": "above",
+        "requestedCents": "5000000",
+        "differenceCents": "1123227"
+      },
+      "issuer": "splitproof.cc",
+      "issuedAt": 1798669682,
+      "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+      "signatureVersion": 1,
+      "signature": "k4lmEv/cZyNOPC6Z4++8JC2ghkgRRnXlFx/V1eDeIxs21CyKtV+JnTorYBEEJr6blMgnLta8FdobS2oPesZlAQ=="
+    }
+  ]
+}
