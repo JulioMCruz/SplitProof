@@ -57,7 +57,7 @@ export function cardSplit(side: Side, step: SplitStep | null, frames: readonly F
   const early = step === null || step === "borrow";
   const right = step === "price" || step === "compare";
   const why = plain
-    ? `It ${right ? "saw" : "sees"} ${TOKENS.shares * TOKENS.many} shares at the old price, ${dollars(TOKENS.shares * TOKENS.before * TOKENS.many)}, and ${right ? "lent" : "lends"} on that`
+    ? `It ${right ? "saw" : "sees"} ${TOKENS.shares * TOKENS.many} shares at the old price, ${dollars(TOKENS.shares * TOKENS.before * TOKENS.many)}, and ${right ? "lent" : step === "split" ? "would lend" : "lends"} on that`
     : right
       ? "Now both numbers are right. $20,000 more is still too much"
       : "No price until both numbers have changed, so nothing is lent";
@@ -104,7 +104,7 @@ export function sentenceSplit(step: SplitStep | null, frames: readonly Frame[]):
 
 /** What the page says when it opens, at the step where both pools answer. */
 export const opensOn = (frames: readonly Frame[]) =>
-  `The same ${dollars(TOKENS.ask)} request, on the same stock. The pool that lends it ends ${dollars(missing("plain", frames))} short.`;
+  `One transaction asks two Blend pools for the same ${dollars(TOKENS.ask)}. The one that lends it ends ${dollars(missing("plain", frames))} short.`;
 
 /** What is going on while the next step is on its way. */
 export const DOING_SPLIT: Record<SplitStep, string> = {

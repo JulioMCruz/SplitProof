@@ -62,7 +62,8 @@
         <h1>When a stock splits, a lending pool can see eight times the money.</h1>
         <p class="lead">
           SplitProof is a price oracle for Blend pools on Stellar that understands splits and dividends. It
-          gives no price until the price and the number of shares agree. On testnet, with test tokens.
+          gives no price until the price and the number of shares agree. It is for whoever opens a pool,
+          because a pool chooses its oracle once. On testnet, with test tokens.
         </p>
         <p class="opener">
           <b>Opening a pool?</b> It can never change its oracle, so it has to be right from the first day.
@@ -86,7 +87,7 @@
         <div class="run">
           <button id="go" type="button"><span id="go-text">Try the $20,000 loan</span> <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
           <div class="says">
-            <p id="say" role="status" aria-live="polite">The same $20,000 request, on the same stock. The pool that lends it ends $16,807 short.</p>
+            <p id="say" role="status" aria-live="polite">One transaction asks two Blend pools for the same $20,000. The one that lends it ends $16,807 short.</p>
             <p class="origin"><span id="origin" role="status" aria-live="polite"></span> <button class="text" id="again" type="button"><span>Watch it again</span></button> <button class="text" id="whole" type="button" hidden><span>Run the whole day, about 20 minutes</span></button> <button class="text" id="early" type="button" data-show="early"><span>What if the price changes first?</span></button></p>
           </div>
           <ol id="steps">
