@@ -8,7 +8,7 @@
 
 **The problem.** On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. If it is the share count, a pool that multiplies the two sees about eight times the stock, and lends on it. If it is the price, it sees an eighth, and a healthy loan goes up for sale.
 
-**What SplitProof does.** Its contract does the sum. 8 shares at $755.16 are $6,041, far from the $755 of the day before, so there is no price, and nobody borrows on stock that is not there. 8 shares at $89.91 are $719, so the price is right again, and **anyone can start it, with no approval**. A real crash has no split or dividend announced, so it goes straight through to the pool. The same sum works for a fund's dividend, and a **vault** keeps the new shares it pays with the borrower.
+**What SplitProof does.** Its contract does the sum. 8 shares at $755.16 are $6,041, far from the $755 of the day before, so there is no price, and nobody borrows on stock that is not there. 8 shares at $89.91 are $719, so the price is right again, and **anyone can start it, with no approval**. A real crash, with no split or dividend announced, goes straight through to the pool. The same sum works for a fund's dividend, and a **vault** keeps the new shares it pays with the borrower.
 
 A split has to be reported before it happens. SanDisk's was on Robinhood Chain 11 hours and 44 minutes ahead. [Around a split](#around-a-split) says what happens when nobody does.
 
@@ -28,7 +28,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 **Try it,** with no wallet, no keys and no environment variables:
 
 1. **[Open the page](https://splitproof.cc) and press "Try the $20,000 loan".** You ask two new pools on testnet for the same loan, in about a minute. "What if the price changes first?" plays the opposite case, and the yellow button goes on with the crash and the dividend.
-2. **Press "Check all 19 results".** It reads the pools and accounts of the recorded runs from Stellar again.
+2. **Press "Check all 27 results".** It reads the recorded runs from Stellar again: what each pool answered, from the receipts, and what it has left.
 3. **In a terminal,** `cd web && npm ci && npm run verify` checks those results, what both pools answered to each request, and the code they run. `make verify` also builds every contract here and compares the code. `make proof` runs the tests behind the amounts, and needs Rust.
 
 ## Tested on what really happened
@@ -215,7 +215,7 @@ sequenceDiagram
     end
 
     page-->>you: What is left in each, with a receipt for every step
-    you->>page: Check all 19 results
+    you->>page: Check all 27 results
     page-->>you: The recorded runs, read again from Stellar
 ```
 
