@@ -58,7 +58,7 @@ export function cardEarly(side: Side, step: EarlyStep | null, frames: readonly F
   const tricked = plain && step === "price";
   const right = step === "split" || step === "compare";
   const why = plain
-    ? `It ${right ? "saw" : "sees"} one share at the new price, ${dollars(WORTH.seen)}, and ${right ? "took" : "takes"} a good loan for a bad one`
+    ? `It ${right ? "saw" : "sees"} ${TOKENS.many} shares at the new price, ${dollars(WORTH.seen)}, and ${right ? "took" : "takes"} a good loan for a bad one`
     : right
       ? "Both numbers are right again, and the loan is healthy"
       : "No price until both numbers have changed, so nobody can sell";

@@ -283,6 +283,17 @@ test("when the price of a share changes first, only the pool that multiplies sel
   }
 });
 
+test("the shares that a pool sees, times their price, are the dollars it sees", () => {
+  const dollarsSeen = (why: string, price: number) => {
+    const [, shares, dollars] = why.match(/(\d+) shares at the (?:old|new) price, \$([\d,]+)/) ?? [];
+    assert.equal(Math.round(Number(shares) * price), Number(dollars?.replaceAll(",", "")), why);
+  };
+  const runs = splits.runs as unknown as Record<"count-first" | "price-first", SplitRun>;
+  for (const step of SPLIT_STEPS.slice(1)) dollarsSeen(cardSplit("plain", step, runs["count-first"].frames).why, TOKENS.before);
+  for (const step of EARLY_STEPS.slice(1)) dollarsSeen(cardEarly("plain", step, runs["price-first"].frames).why, TOKENS.after);
+  dollarsSeen(html.match(/data-field="why">([^<]+)</)?.[1] ?? "", TOKENS.before);
+});
+
 test("a stock that really falls 22% freezes the pool with a pause, and not the one with SplitProof", () => {
   const run = splits.runs.crash as SplitRun;
   const { frames } = run;

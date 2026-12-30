@@ -57,7 +57,7 @@ export function cardSplit(side: Side, step: SplitStep | null, frames: readonly F
   const early = step === null || step === "borrow";
   const right = step === "price" || step === "compare";
   const why = plain
-    ? `It ${right ? "saw" : "sees"} 8 shares at the old price, ${dollars(TOKENS.shares * TOKENS.before * TOKENS.many)}, and ${right ? "lent" : "lends"} on that`
+    ? `It ${right ? "saw" : "sees"} ${TOKENS.shares * TOKENS.many} shares at the old price, ${dollars(TOKENS.shares * TOKENS.before * TOKENS.many)}, and ${right ? "lent" : "lends"} on that`
     : right
       ? "Now both numbers are right. $20,000 more is still too much"
       : "No price until both numbers have changed, so nothing is lent";

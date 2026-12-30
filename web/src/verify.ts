@@ -126,8 +126,8 @@ console.log(`        ${built} of ${running.length} compared with the files in th
 
 console.log("\nWhat both pools answered to the same request");
 const ASKED = {
-  "count-first": { struck: "$20,000 more, on 8 shares at the old price", retried: "the same again, at the right price", lent: "$500 more" },
-  "price-first": { struck: "sell the loan, on 1 share at the new price", retried: "sell it again, at the right price", lent: "$500 more" },
+  "count-first": { struck: "$20,000 more, on 80 shares at the old price", retried: "the same again, at the right price", lent: "$500 more" },
+  "price-first": { struck: "sell the loan, on 10 shares at the new price", retried: "sell it again, at the right price", lent: "$500 more" },
   crash: { struck: "sell the loan, with IBM 22% lower", retried: "sell it again, days later" },
 } as Record<string, Record<string, string>>;
 for (const { story, step, hash, outcome } of asked) {
