@@ -174,7 +174,7 @@ In the test with 184 dividends, each announcement uses only what is known before
 
 ### Stocks
 
-[docs/SPLITS.md](docs/SPLITS.md) has the story of the split, a comparison against six simpler rules over 294 splits, and [a testnet pool](https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM) that lends on SanDisk at today's price.
+[docs/SPLITS.md](docs/SPLITS.md) has the story of the split, a comparison against six simpler rules over a grid of 294 splits (14 ratios, 7 moves of the stock and 3 orders of events), and [a testnet pool](https://stellar.expert/explorer/testnet/contract/CAJOBE4VPAX3XQRM43HT7M2C4DBVIQZI56JUNGJ2KS4OOP6MWIAK46SM) that lends on SanDisk at today's price.
 
 The stocks on testnet run SplitProof as of commit `4354955`, before it learned about dividends, and the funds run today's code. `make verify` builds both and gets the hashes that testnet has.
 
@@ -219,7 +219,7 @@ sequenceDiagram
     page-->>you: The recorded runs, read again from Stellar
 ```
 
-With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, if a pool can use its price today, and how old that price is. [The second page](https://splitproof.cc/splits.html) goes through a split step by step.
+With a dividend there is a third pool too, with the vault and the usual price. Under "Can my pool use this token?" the page says, for each of the 47 tokens, whether a pool can hold it on the main network, how many shares it stands for, what a pool would lend on it, and how old its price is. [The second page](https://splitproof.cc/splits.html) goes through a split step by step.
 
 **A pool of your own.** `make pool` opens a Blend pool on testnet with SplitProof as its only oracle. Then it asks that pool for a loan it gives and for one it refuses, and pays the first one back. It needs Node and the Stellar CLI, and makes its own test account. On December 30 it [opened](https://stellar.expert/explorer/testnet/tx/86982cc09561c19de4e78f199c2840209f3ae5ee8a95972c748a85203825770d) [this pool](https://stellar.expert/explorer/testnet/contract/CAFRZMYWSI2WYJOMXOCMLE2Q26AUMQ5UJZYEMCHLIEQIYSBTIHFHGM4R), which [lent $100](https://stellar.expert/explorer/testnet/tx/e8fff9019ec8519a1bfbc011a75a90e6e7d5aea6e54fcd45953a1e3e1331f12c), [refused $365 more](https://stellar.expert/explorer/testnet/tx/77f3664b2ead4e32e1a0ee92cde9ccc79c865c48770de5055ff3184fc691fdde) and [was paid back](https://stellar.expert/explorer/testnet/tx/4892cee74ccc5d03e0b4ef19828b6049288261192d0a2775f2518e87b2e57fe0). `npm run --prefix web keep -- ORACLE`, with the address it prints, is [the look it needs once an hour](docs/SPLITS.md#once-it-is-open).
 
