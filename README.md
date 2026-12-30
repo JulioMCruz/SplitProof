@@ -2,9 +2,9 @@
 
 **When a stock splits, a lending pool can see eight times the money. SplitProof is a price oracle, with a vault, for whoever opens a Blend pool with the stocks and funds on Stellar.**
 
-[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml) · [Try it in your browser](https://splitproof-oracle.vercel.app), on Stellar testnet and with no wallet
+[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml) · [Try it in your browser](https://splitproof.cc), on Stellar testnet and with no wallet
 
-**On Stellar's main network today** there are 47 stock and fund tokens, SPY, QQQ and SanDisk among them, and any contract can hold all 47 without asking. A token is not always one share: for 17 of them it already stands for more, and for SanDisk it stands for 8. [The page](https://splitproof-oracle.vercel.app/#open) asks the main network live.
+**On Stellar's main network today** there are 47 stock and fund tokens, SPY, QQQ and SanDisk among them, and any contract can hold all 47 without asking. A token is not always one share: for 17 of them it already stands for more, and for SanDisk it stands for 8. [The page](https://splitproof.cc/#open) asks the main network live.
 
 **The problem.** On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. If it is the share count, a pool that multiplies the two sees about eight times the stock, and lends on it. If it is the price, it sees an eighth, and a healthy loan goes up for sale.
 
@@ -27,7 +27,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 **Try it,** with no wallet, no keys and no environment variables:
 
-1. **[Open the page](https://splitproof-oracle.vercel.app) and press "Try the $20,000 loan".** You ask two new pools on testnet for the same loan, in about a minute. "What if the price changes first?" plays the opposite case, and the yellow button goes on with the crash and the dividend.
+1. **[Open the page](https://splitproof.cc) and press "Try the $20,000 loan".** You ask two new pools on testnet for the same loan, in about a minute. "What if the price changes first?" plays the opposite case, and the yellow button goes on with the crash and the dividend.
 2. **Press "Check all 19 results".** It reads the pools and accounts of the recorded runs from Stellar again.
 3. **In a terminal,** `cd web && npm ci && npm run verify` checks those results, what both pools answered to each request, and the code they run. `make verify` also builds every contract here and compares the code. `make proof` runs the tests behind the amounts, and needs Rust.
 
@@ -43,7 +43,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 ## Who can use it first
 
-**Whoever opens a new Blend pool for those 47 tokens.** A pool can never change its oracle, so it has to be right about splits and dividends from the first day. `make pool` opens one on testnet with SplitProof as its oracle, and [the page](https://splitproof-oracle.vercel.app) says what each token is worth to a pool, and what a loan of 70% on it comes to.
+**Whoever opens a new Blend pool for those 47 tokens.** A pool can never change its oracle, so it has to be right about splits and dividends from the first day. `make pool` opens one on testnet with SplitProof as its oracle, and [the page](https://splitproof.cc) says what each token is worth to a pool, and what a loan of 70% on it comes to.
 
 **It decides how much a pool can lend.** In [a test](contracts/oracle/tests/mainnet_stock.rs) with the real SanDisk token, on a local copy of the main network, 10 of them back a loan of $4,602. A pool that takes a token for one share, when it stands for eight, lends $575.
 
@@ -51,7 +51,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 **Funds come next, when their issuer agrees.** A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through.
 
-**Useful today, for whoever holds these tokens.** The dividends that a pool has to understand already reach about a thousand accounts on Stellar. BENJI, Franklin Templeton's fund, pays them almost every night, in new shares, and a wallet shows each payment on its own. [Your shares](https://splitproof-oracle.vercel.app/shares.html) takes the address of an account and gives a statement: what it held, bought, was paid and sold in each month. It checks every night against the rate the fund published, and says if one is missing. For stock tokens, it says how many shares they stand for and what they are worth, with the counts and prices of the testnet contracts. It reads the account on the main network, and asks for no signature. [See an example](https://splitproof-oracle.vercel.app/shares.html#example).
+**Useful today, for whoever holds these tokens.** The dividends that a pool has to understand already reach about a thousand accounts on Stellar. BENJI, Franklin Templeton's fund, pays them almost every night, in new shares, and a wallet shows each payment on its own. [Your shares](https://splitproof.cc/shares.html) takes the address of an account and gives a statement: what it held, bought, was paid and sold in each month. It checks every night against the rate the fund published, and says if one is missing. For stock tokens, it says how many shares they stand for and what they are worth, with the counts and prices of the testnet contracts. It reads the account on the main network, and asks for no signature. [See an example](https://splitproof.cc/shares.html#example).
 
 Real-world assets on Stellar passed $6 billion on December 17, and the Stellar Development Foundation [says what comes next](https://stellar.org/blog/foundation-news/stellar-2026-year-in-review): "a tokenized fund share posted as collateral". There is little of that so far. On October 16, RedStone counted [$4.2 million behind loans, out of $3.56 billion](https://www.redstone.finance/research/next-phase-rwa-stellar-2026/). Outside of pools it has started: Nonco used BENJI on Stellar as collateral for a derivatives trade, and [kept earning on it](https://stellar.org/case-studies/nonco).
 
@@ -180,7 +180,7 @@ The stocks on testnet run SplitProof as of commit `4354955`, before it learned a
 
 ## How to run
 
-**In the browser.** Open [the demo](https://splitproof-oracle.vercel.app), choose why the share fell, and press the yellow button. It opens new Blend pools with the same loan in each, and then it waits for you. The split takes about a minute. A dividend takes a minute and a half with SplitProof, and "Run the whole day" waits about 20 minutes, until the sales in the other pools end.
+**In the browser.** Open [the demo](https://splitproof.cc), choose why the share fell, and press the yellow button. It opens new Blend pools with the same loan in each, and then it waits for you. The split takes about a minute. A dividend takes a minute and a half with SplitProof, and "Run the whole day" waits about 20 minutes, until the sales in the other pools end.
 
 ```mermaid
 sequenceDiagram
@@ -219,7 +219,7 @@ sequenceDiagram
     page-->>you: The recorded runs, read again from Stellar
 ```
 
-With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, if a pool can use its price today, and how old that price is. [The second page](https://splitproof-oracle.vercel.app/splits.html) goes through a split step by step.
+With a dividend there is a third pool too, with the vault and the usual price. The page also says, for each of the 47 tokens, if a pool can use its price today, and how old that price is. [The second page](https://splitproof.cc/splits.html) goes through a split step by step.
 
 **A pool of your own.** `make pool` opens a Blend pool on testnet with SplitProof as its only oracle. Then it asks that pool for a loan it gives, and for one it refuses. It needs Node and the Stellar CLI, and makes its own test account. On December 29 it [opened](https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a) [this pool](https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM), which [lent $100](https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b) and [refused too large a loan](https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d).
 
