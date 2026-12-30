@@ -165,6 +165,11 @@ async function go() {
 async function toggleWallet() {
   if (state.busy || state.connecting) return;
   const leaving = Boolean(state.wallet);
+  if (!leaving && !state.step) {
+    // Whoever connects is about to sign the run, so the page goes back to its first step.
+    clearInterval(replay);
+    state.shown = 1;
+  }
   state.note = leaving ? "" : "Asking Varial for your account…";
   state.connecting = true;
   render();
@@ -179,6 +184,7 @@ async function toggleWallet() {
     }
   } catch (error) {
     state.note = error instanceof StageError ? error.message : "Varial did not answer. Try again.";
+    if (!state.step) state.shown = state.run.frames.length;
   } finally {
     state.connecting = false;
     render();
