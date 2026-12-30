@@ -41,3 +41,8 @@ echo "   $EXPLORER/contract/$pool"
 
 echo "4. A loan it gives, and one it refuses"
 POOL=$pool npm run -s --prefix web loan | sed -n 's/^/   /p'
+
+# What to run on a schedule: it notes the price before a split, and starts it again when the sum fits.
+echo "5. The look it needs once an hour, from any account"
+npm run -s --prefix web keep -- "$oracle" | sed 's/^/   /'
+echo "   npm run --prefix web keep -- $oracle"

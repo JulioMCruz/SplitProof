@@ -214,3 +214,13 @@ stellar contract invoke --id splitproof --source guardian --network testnet -- l
 
 `expected` is what the guardian checked outside the network: 8 shares per token, and what a token is worth today. The contract refuses it when it is more than 2% away. Assets that are not listed go straight to the feed, so one address serves the whole pool. If testnet is busy, `export STELLAR_INCLUSION_FEE=1000000` helps. `ORACLE=splitproof SOURCE=guardian ./scripts/pool.sh` then opens a Blend pool on it, with 1,000 test dollars to lend. [docs/DESIGN.md](DESIGN.md#choosing-the-rules) explains each rule.
 
+### Once it is open
+
+```bash
+npm run --prefix web keep -- ORACLE
+```
+
+This is the look it needs once an hour. It notes the price of a share before a split, and starts the price again once the sum fits. The contract checks both, so any account can do it, and on testnet the command makes its own. It fails when only the guardian can go on, so whoever runs it on a schedule gets to know. After `ORACLE` it takes the address of a share registry, if yours is not the one of this repository.
+
+People do two things. Somebody reports each split before it happens, and [a registry can ask for several who agree](DESIGN.md#limits). And the guardian decides when the numbers could mean two things.
+

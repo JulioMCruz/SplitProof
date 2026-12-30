@@ -84,6 +84,6 @@ export async function lookAfter(
     say(`${stock?.symbol ?? token} was "${status}". ${what}`);
   }
   const count = (duty: Duty) => done.filter((one) => one.duty === duty).length;
-  say(`${tokens.length} stocks, ${count("nothing")} of them open with nothing to do.`);
+  say(`${count("nothing")} of ${tokens.length} open, with nothing to do.`);
   return count("call");
 }
