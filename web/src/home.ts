@@ -1,5 +1,7 @@
 import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
+import "./workspace.css";
+import "./simulator.css";
 import type { Contracts, Offer, Receipt, Way } from "./fund.ts";
 import fundRecorded from "./fund-recorded.json";
 import { cardEarly, earlyAsTold, linesEarly, reachedEarly, sentenceEarly, type EarlyStep } from "./home-early.ts";
@@ -319,7 +321,7 @@ function origin(): string {
   if (busy === "live") return `Live on Stellar testnet.${receipts} It takes about a minute${half}.`;
   if (live && !whole && Object.keys(offers).length) return "Your run, on Stellar testnet. Keep this page open, and the sale goes on to its end.";
   if (live) return "Your run, on Stellar testnet.";
-  return `Recorded on ${day(dateOf(story))}. Yours runs live on Stellar testnet, in about a minute${half}, with no wallet.`;
+  return `Recorded ${day(dateOf(story))}. New runs take about a minute${half}. No wallet needed.`;
 }
 
 const dateOf = (story: Story) => (story === "night" ? night : isStock(story) ? stocks[story] : falls[story]).date;

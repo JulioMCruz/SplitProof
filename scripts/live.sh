@@ -20,12 +20,13 @@ me=$(testnet keys address "$STELLAR_ACCOUNT")
 feed=$(testnet contract deploy --wasm "$OUT/signed_feed.wasm" -- --publisher "$key")
 router=$(testnet contract deploy --wasm "$OUT/feed_router.wasm" -- --main "$feed" \
   --routes "[{\"asset\":{\"Stellar\":\"$USDC\"},\"feed\":\"$REFLECTOR\",\"name\":{\"Other\":\"USDC\"}}]")
-oracle=$(testnet contract deploy --wasm-hash "$(deployed wasm.splitproof_oracle)" -- \
+oracle_hash=$(upload "$OUT/splitproof_oracle.wasm")
+oracle=$(testnet contract deploy --wasm-hash "$oracle_hash" -- \
   --guardian "$me" --feed "$router")
 # The real SNDK token lives on Stellar's main network. This one stands for the same 8 shares.
 stock=$(testnet contract id asset --asset "SNDK:$me")
 stellar contract asset deploy --asset "SNDK:$me" >/dev/null 2>&1 || true
-write_live publisher "$publisher" feed "$feed" router "$router" oracle "$oracle" \
+write_live oracle_hash "$oracle_hash" publisher "$publisher" feed "$feed" router "$router" oracle "$oracle" \
   stock "$stock" issuer "$me" usdc "$USDC"
 echo "Feed $feed, router $router, oracle $oracle"
 
@@ -35,7 +36,10 @@ while read -r symbol token feed_asset source expected; do
   testnet contract invoke --id "$oracle" -- list --token "$token" --feed_asset "$feed_asset" \
     --source "$source" --expected "$expected" \
     --rules '{"close_before":21600,"max_move_bps":2000,"max_price_age":86400,"max_mark_age":86400,
-      "max_count_age":21600,"watch_for":259200}' >/dev/null && echo "Listed $symbol"
+      "max_count_age":21600,"watch_for":259200}' >/dev/null
+  testnet contract invoke --id "$oracle" -- set_schedule --token "$token" \
+    --schedule '{"period":3600,"offset":1380,"grace":300}' >/dev/null
+  echo "Listed $symbol with hourly confirmations"
 done < target/listings.txt
 
 ./scripts/pool.sh

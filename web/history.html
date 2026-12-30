@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QQQ history | SplitProof</title>
+    <meta
+      name="description"
+      content="Compare QQQ testnet inputs with market prices and replay two changes in shares per token."
+    />
+    <meta property="og:title" content="QQQ history" />
+    <meta
+      property="og:description"
+      content="Compare QQQ testnet inputs with market prices and replay two changes in shares per token."
+    />
+    <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/history-page.ts"></script>
+  </head>
+  <body class="sp sp-history">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html" aria-current="page">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" tabindex="-1" class="wrap operator">
+
+      <section id="replay">
+        <div class="rail"><p class="eyebrow">QQQ · Historical replay</p><a href="./operators.html#qqq">Live estimate</a><a href="#early">Early refusal</a><a href="#stress">Missing reports</a><a href="./mainnet.html#impact">Retry impact</a><a href="#review">AI review</a></div>
+        <h1>QQQ price history</h1>
+        <p class="intro">From Dec 28 to 30, 2026, the recorded share counts matched Robinhood Chain. A testnet price could still lag the market. See what changes when a pool stops using older data.</p>
+        <div class="pick">
+          <label>Freshness policy<select id="policy"></select></label>
+          <label>Maximum gap<select id="threshold">
+            <option value="10">0.10%</option><option value="25">0.25%</option>
+            <option value="50" selected>0.50%</option><option value="100">1.00%</option>
+          </select></label>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div><b id="coverage"></b>48h input availability</div>
+          <div><b id="mean"></b>mean absolute gap on served quotes</div>
+          <div><b id="false"></b>false positives among in-band minutes</div>
+        </div>
+        <h2>780 market minutes</h2>
+        <p id="takeaway"></p>
+        <figure>
+          <svg id="trace" viewBox="0 0 960 170" preserveAspectRatio="none" role="img" aria-label="Absolute gap by market minute, with a dashed tolerance line"></svg>
+          <div class="days"><span>Dec 28</span><span>Dec 29</span><span>Dec 30</span></div>
+          <figcaption>Bar height shows the absolute gap from zero to 1%. Dark bars show available quotes. Gray bars show pauses. Yellow marks a served quote above the dashed limit. Overnight hours are omitted.</figcaption>
+        </figure>
+        <label class="explore">Inspect a market minute <input id="minute" type="range" min="0" max="779" step="1"></label>
+        <div class="probe"><b id="at"></b><p id="gap"></p><a id="price-link" target="_blank" rel="noreferrer">Price receipt ↗</a> · <a id="count-link" target="_blank" rel="noreferrer">Count receipt ↗</a></div>
+        <div id="policy-table"></div>
+        <p class="hint">A false positive is a pause when the reconstructed estimate would have been within your chosen limit. Input availability measures the seconds with both inputs fresh over 48 hours. It does not measure network uptime. Policies allow 24-hour prices unless otherwise marked.</p>
+        <div class="actions"><a id="csv" download="QQQ-minutes.csv">Download minute data ↓</a><a id="raw" download="QQQ-inputs.json">Download all inputs ↓</a></div>
+      </section>
+      <section id="early">
+        <div class="rail"><p class="eyebrow">Stellar testnet · Two Blend pools</p><a id="early-json" download="early-run.json">Download receipts ↓</a></div>
+        <h2>The report is missing. The count is still valid.</h2>
+        <p>In a simulated 1-for-8 reverse split, the old share count made $7,551.60 look like $60,412.80. A report was due at 30 seconds. SplitProof waited five more seconds, then stopped serving a price.</p>
+        <div class="metrics">
+          <div><b id="blocked-at"></b>loan request after last report</div>
+          <div><b id="lead"></b>before the 60s age limit</div>
+          <div><b>$100</b>repaid while paused</div>
+        </div>
+        <div class="probe">
+          <b>Same request for $20,000</b>
+          <p>Control lent $20,000. SplitProof refused. The borrower could still repay.</p>
+          <a id="early-loan" target="_blank" rel="noreferrer">Loan receipt ↗</a> · <a id="early-repay" target="_blank" rel="noreferrer">Repayment ↗</a> · <a id="early-hold" target="_blank" rel="noreferrer">Oracle status ↗</a>
+        </div>
+        <div class="pick">
+          <button type="button" class="solid" id="verify-early">Verify 11 receipts</button>
+          <span id="receipt-status" role="status">Check against Stellar testnet history.</span>
+        </div>
+        <p>The clock is accelerated. The new hourly policy expects a report at :23 UTC and pauses at :28. The age limit remains six hours. A wrong loan can still pass before the deadline. A pause can delay liquidations.</p>
+        <p id="held-minutes"></p>
+      </section>
+      <section id="cadence">
+        <div class="rail"><p class="eyebrow">QQQ · Publication frequency</p><a id="cadence-json" download="cadence.json">Download comparison ↓</a></div>
+        <h2>What if prices arrived every five minutes?</h2>
+        <p id="paired"></p>
+        <div id="cadence-table"></div>
+        <p>Both simulations sample the same minute closes with a one-minute publication delay. Minutes before the first hourly sample in each session are excluded. The signed feed can differ from these closes.</p>
+        <div class="probe"><b>Two real QQQ price posts on testnet</b>
+          <p id="post-distance"></p>
+          <a id="post-one" target="_blank" rel="noreferrer">First price ↗</a> · <a id="post-two" target="_blank" rel="noreferrer">Second price ↗</a>
+        </div>
+        <p>Extra price updates run independently of count confirmations. This short trial measures delivery timing. It cannot establish a sustained error reduction.</p>
+      </section>
+      <section id="stress">
+        <p class="eyebrow">83 sessions · Sep 1 – Dec 29, 2026</p>
+        <h2>What if the share count stops updating?</h2>
+        <p class="intro">Two recorded changes increased shares per token. Replay 575 hourly opening prices with the same share price on both sides. Only the count can cause a gap here. Reporting interruptions are simulated.</p>
+        <div id="events"></div>
+        <div class="pick"><label>Simulated interruption<select id="outage">
+          <option value="0">None</option><option value="6">6 hours</option><option value="12">12 hours</option>
+          <option value="24" selected>24 hours</option><option value="48">48 hours</option>
+        </select></label><p>Count error limit · 0.05%</p></div>
+        <p id="stress-result" role="status"></p>
+        <div id="stress-table"></div>
+        <p class="hint">Hourly reports are scheduled at minute 23 UTC. In an interruption, confirmations stop from announcement until the chosen number of hours after the change. Trading samples are at minute 30. A 60-second count limit misses every such sample, even without an interruption.</p>
+        <p><a id="stress-csv" download="QQQ-counts.csv">Download count replay ↓</a></p>
+      </section>
+      <section id="review">
+        <p class="eyebrow">Eight historical cases · Advisory only</p>
+        <h2>Did AI catch more gaps?</h2>
+        <p>We chose two cases from each outcome of the 30-minute price rule. Ollama and TypeSafe saw input ages and the gap to a five-minute-old close. They did not see the current close or its label. Each reviewed one batch.</p>
+        <div id="ai-table"></div>
+        <p>Both models matched the simple price comparison. Each missed three of the four gaps over 0.50%. This balanced sample cannot estimate live accuracy. The models have no control over a price or a loan.</p>
+        <a id="review-json" download="QQQ-review.json">Download the eight cases and answers ↓</a>
+      </section>
+      <section id="method">
+        <h2>Check the inputs</h2>
+        <p>48 count confirmations and 55 signed price posts, including the latest of each before the window, came from Stellar testnet. At each completed minute, we use only inputs already on the ledger. The benchmark is the QQQ minute close times the effective shares per token on Robinhood Chain.</p>
+        <p>Feed timing, bid versus trade and vendor differences can all contribute to a gap. The replay tests freshness rules, not actual pool execution. The market sample spans parts of three sessions. It cannot establish a long-run error rate or financial losses.</p>
+        <p><a id="minute-source">Minute prices ↗</a> · <a id="hour-source">Hourly prices ↗</a> · <a href="https://docs.robinhood.com/chain/stock-token-apis/">Robinhood data ↗</a></p>
+        <p>Run <code>npm run history:qqq</code> from the web directory for the fixed sample. The JSON includes timestamps, transaction hashes and source URLs.</p>
+      </section>
+    </main>
+  </body>
+</html>

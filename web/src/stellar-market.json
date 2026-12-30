@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-30T20:57:35.199Z",
+  "source": "https://horizon.stellar.org/assets?asset_issuer=GDYUTHY75A7WUZJQDPOP66FB32BOYGZRXHWTWO4Q6LQTANT5X3V5HNFA&limit=200",
+  "rows": [
+    {
+      "symbol": "QQQ",
+      "code": "QQQ",
+      "accounts": {
+        "authorized": 9,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0000000",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "70.0000000",
+      "pools": 0
+    },
+    {
+      "symbol": "NVDA",
+      "code": "NVDA",
+      "accounts": {
+        "authorized": 17,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.1195732",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "221.8795359",
+      "pools": 1
+    },
+    {
+      "symbol": "SPY",
+      "code": "SPY",
+      "accounts": {
+        "authorized": 18,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0036731",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 4,
+      "tokens": "64.9865938",
+      "pools": 5
+    },
+    {
+      "symbol": "AAPL",
+      "code": "AAPL",
+      "accounts": {
+        "authorized": 16,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0916871",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "153.9070436",
+      "pools": 1
+    },
+    {
+      "symbol": "GOOGL",
+      "code": "GOOGL",
+      "accounts": {
+        "authorized": 10,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0253257",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "140.9736111",
+      "pools": 1
+    },
+    {
+      "symbol": "SPCX",
+      "code": "SPCX",
+      "accounts": {
+        "authorized": 15,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0932143",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "354.8978294",
+      "pools": 1
+    },
+    {
+      "symbol": "TSLA",
+      "code": "TSLA",
+      "accounts": {
+        "authorized": 11,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0330558",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "137.9669442",
+      "pools": 0
+    },
+    {
+      "symbol": "PLTR",
+      "code": "PLTR",
+      "accounts": {
+        "authorized": 5,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0000000",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "285.0000000",
+      "pools": 0
+    },
+    {
+      "symbol": "ANT",
+      "code": "ANT",
+      "accounts": {
+        "authorized": 3,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0135532",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "540.9864468",
+      "pools": 0
+    },
+    {
+      "symbol": "MSFT",
+      "code": "MSFT",
+      "accounts": {
+        "authorized": 6,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0061097",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "99.9938903",
+      "pools": 0
+    },
+    {
+      "symbol": "AMZN",
+      "code": "AMZN",
+      "accounts": {
+        "authorized": 8,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0107172",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "197.9880118",
+      "pools": 1
+    },
+    {
+      "symbol": "META",
+      "code": "META",
+      "accounts": {
+        "authorized": 7,
+        "authorized_to_maintain_liabilities": 0,
+        "unauthorized": 0
+      },
+      "balances": {
+        "authorized": "0.0153149",
+        "authorized_to_maintain_liabilities": "0.0000000",
+        "unauthorized": "0.0000000"
+      },
+      "contracts": 1,
+      "tokens": "72.9846851",
+      "pools": 0
+    }
+  ]
+}

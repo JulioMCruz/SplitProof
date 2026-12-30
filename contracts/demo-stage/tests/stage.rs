@@ -343,3 +343,104 @@ fn steps_in_the_wrong_order_are_refused() {
     assert_eq!(d.stage.try_change_other(&d.visitor), wrong);
     assert!(d.stage.try_look(&Address::generate(&d.e)).is_err());
 }
+
+#[cfg(feature = "late-demo")]
+#[test]
+fn late_replay_exposes_then_pauses_then_recovers() {
+    let d = demo(Story::PriceFirst);
+    let v = &d.visitor;
+    let ask = || d.stage.borrow(v, &(100 * UNIT));
+    assert!(d.stage.try_late_review(v).is_err());
+    let old = d.stage.late_price(v);
+    d.fits("late_price");
+    assert_eq!(old.guarded.price, SHARE_AFTER);
+    assert!(d.stage.try_late_report(v).is_err());
+    assert_eq!(
+        ask(),
+        Outcome {
+            careful: NOT_ENOUGH_COLLATERAL,
+            guarded: NOT_ENOUGH_COLLATERAL,
+        }
+    );
+    d.pass(120);
+    let (source, at, registry, _) = d.stage.late_watch(v);
+    assert_eq!(source, 8 * registry);
+    assert_eq!(at, old.now);
+    let hold = d.stage.late_report(v);
+    d.fits("late_report");
+    assert_eq!(hold.guarded.price, 0);
+    assert_eq!(hold.careful.price, 8 * SHARE_AFTER);
+    assert_eq!(
+        ask(),
+        Outcome {
+            careful: 0,
+            guarded: NO_PRICE
+        }
+    );
+    d.pass(60);
+    let reviewed = d.stage.late_review(v);
+    d.fits("late_review");
+    assert_eq!(reviewed.guarded.price, 8 * SHARE_AFTER);
+    assert_eq!(
+        ask(),
+        Outcome {
+            careful: 0,
+            guarded: 0
+        }
+    );
+}
+
+#[cfg(feature = "missing-demo")]
+#[test]
+fn missing_count_expires_only_after_the_configured_age() {
+    let d = demo(Story::PriceFirst);
+    let v = &d.visitor;
+    let (checked, _) = d.stage.count_age(v);
+    let (actual, before) = d.stage.reverse_price(v);
+    assert_eq!(actual * 8, before.shares_per_token);
+    assert_eq!(before.guarded.price, 8 * SHARE_BEFORE);
+    d.pass(60);
+    assert_eq!(d.status(), OPEN);
+    d.pass(1);
+    let (same, expired) = d.stage.count_age(v);
+    assert_eq!(checked, same);
+    assert_eq!(expired.oracle_status, 9);
+    assert_eq!(expired.guarded.price, 0);
+    let result = d.stage.borrow(v, &(20_000 * UNIT));
+    assert_eq!((result.careful, result.guarded), (0, NO_PRICE));
+    let paid = d.stage.pay_back(v);
+    assert_eq!(paid.guarded.debt / UNIT, 3900);
+    assert_eq!(paid.careful.debt / UNIT, 24000);
+    assert_eq!(paid.guarded.price, 0);
+}
+
+#[cfg(feature = "missing-demo")]
+#[test]
+fn before_expiry_a_missing_report_can_still_allow_the_loan() {
+    let d = demo(Story::PriceFirst);
+    d.stage.reverse_price(&d.visitor);
+    d.pass(10);
+    let result = d.stage.borrow(&d.visitor, &(20_000 * UNIT));
+    assert_eq!((result.careful, result.guarded), (0, 0));
+}
+
+#[cfg(feature = "missing-demo")]
+#[test]
+fn missed_slot_blocks_borrow_while_confirmation_is_still_valid() {
+    let d = demo(Story::PriceFirst);
+    let v = &d.visitor;
+    let (checked, _) = d.stage.count_age(v);
+    assert_eq!(d.stage.arm_schedule(v), checked + 35);
+    d.stage.reverse_price(v);
+    d.pass(34);
+    assert_eq!(d.status(), OPEN);
+    d.pass(1);
+    assert_eq!(d.status(), 13);
+    let result = d.stage.borrow(v, &(20_000 * UNIT));
+    assert_eq!((result.careful, result.guarded), (0, NO_PRICE));
+    let paid = d.stage.pay_back(v);
+    assert_eq!(paid.guarded.debt / UNIT, 3900);
+    assert_eq!(paid.careful.debt / UNIT, 24000);
+    d.pass(26);
+    assert_eq!(d.status(), 9);
+}

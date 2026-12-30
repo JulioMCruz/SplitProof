@@ -1,0 +1,145 @@
+{
+  "at": "2026-12-30T20:13:24.621Z",
+  "cases": [
+    {
+      "id": "q1",
+      "time": 1798560000,
+      "features": {
+        "priceAgeSeconds": 2224,
+        "countAgeSeconds": 2214,
+        "gapToFiveMinuteOldCloseBps": 9.911
+      },
+      "expected": "quiet",
+      "ageRule": "flag",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q2",
+      "time": 1798562160,
+      "features": {
+        "priceAgeSeconds": 776,
+        "countAgeSeconds": 774,
+        "gapToFiveMinuteOldCloseBps": 4.235
+      },
+      "expected": "quiet",
+      "ageRule": "quiet",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q3",
+      "time": 1798644180,
+      "features": {
+        "priceAgeSeconds": 3607,
+        "countAgeSeconds": 3593,
+        "gapToFiveMinuteOldCloseBps": 30.917
+      },
+      "expected": "quiet",
+      "ageRule": "flag",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q4",
+      "time": 1798645080,
+      "features": {
+        "priceAgeSeconds": 901,
+        "countAgeSeconds": 893,
+        "gapToFiveMinuteOldCloseBps": 32.157
+      },
+      "expected": "flag",
+      "ageRule": "quiet",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q5",
+      "time": 1798645560,
+      "features": {
+        "priceAgeSeconds": 1381,
+        "countAgeSeconds": 1373,
+        "gapToFiveMinuteOldCloseBps": 46.57
+      },
+      "expected": "flag",
+      "ageRule": "quiet",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q6",
+      "time": 1798646760,
+      "features": {
+        "priceAgeSeconds": 2581,
+        "countAgeSeconds": 2573,
+        "gapToFiveMinuteOldCloseBps": 47.955
+      },
+      "expected": "flag",
+      "ageRule": "flag",
+      "lagRule": "quiet"
+    },
+    {
+      "id": "q7",
+      "time": 1798647720,
+      "features": {
+        "priceAgeSeconds": 3541,
+        "countAgeSeconds": 3533,
+        "gapToFiveMinuteOldCloseBps": 68.447
+      },
+      "expected": "flag",
+      "ageRule": "flag",
+      "lagRule": "flag"
+    },
+    {
+      "id": "q8",
+      "time": 1798648260,
+      "features": {
+        "priceAgeSeconds": 475,
+        "countAgeSeconds": 473,
+        "gapToFiveMinuteOldCloseBps": 9.03
+      },
+      "expected": "quiet",
+      "ageRule": "quiet",
+      "lagRule": "quiet"
+    }
+  ],
+  "results": {
+    "ollama": {
+      "model": "gpt-oss:20b",
+      "decisions": [
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "flag",
+        "quiet"
+      ],
+      "totals": {
+        "correct": 5,
+        "total": 8,
+        "fp": 0,
+        "fn": 3,
+        "tp": 1,
+        "tn": 4
+      }
+    },
+    "typesafe": {
+      "model": "jev-1.14.0",
+      "decisions": [
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "quiet",
+        "flag",
+        "quiet"
+      ],
+      "totals": {
+        "correct": 5,
+        "total": 8,
+        "fp": 0,
+        "fn": 3,
+        "tp": 1,
+        "tn": 4
+      }
+    }
+  }
+}

@@ -245,6 +245,9 @@ impl DemoStage {
                 max_move_bps: 2_000,
                 max_price_age: DAY,
                 max_mark_age: DAY,
+                #[cfg(feature = "missing-demo")]
+                max_count_age: 60,
+                #[cfg(not(feature = "missing-demo"))]
                 max_count_age: DAY,
                 watch_for: DAY,
             },
@@ -380,6 +383,134 @@ impl DemoStage {
             guarded: loan(&e, &scene.guarded, &scene),
             scene,
         }
+    }
+}
+
+// Only built for the isolated late-report replay. The fixture source changes
+// independently of the registry. A fresh scene gets a fresh registry address.
+#[cfg(feature = "late-demo")]
+#[contractimpl]
+impl DemoStage {
+    pub fn late_price(e: Env, visitor: Address) -> View {
+        visitor.require_auth();
+        let mut scene = load(&e, &visitor);
+        if scene.story != Story::PriceFirst || scene.step != Step::Opened {
+            panic_with_error!(&e, StageError::WrongStep);
+        }
+        scene.step = Step::OneChanged;
+        save(&e, &visitor, &scene);
+        scene.quote(&e, SHARE_AFTER);
+        e.storage()
+            .temporary()
+            .set(&scene.registry, &e.ledger().timestamp());
+        Self::look(e, visitor)
+    }
+
+    pub fn late_watch(e: Env, visitor: Address) -> (i128, u64, i128, u64) {
+        let scene = load(&e, &visitor);
+        let at: u64 = e.storage().temporary().get(&scene.registry).unwrap_or(0);
+        let count = RegistryClient::new(&e, &scene.registry).share_info_of(&scene.stock);
+        (
+            if at == 0 { ONE } else { SHARES_AFTER * ONE },
+            at,
+            count.multiplier,
+            e.ledger().timestamp(),
+        )
+    }
+
+    pub fn late_report(e: Env, visitor: Address) -> View {
+        let scene = enter(&e, &visitor, Step::BothChanged);
+        let at: u64 = e.storage().temporary().get(&scene.registry).unwrap();
+        if e.ledger().timestamp() <= at {
+            panic_with_error!(&e, StageError::WrongStep);
+        }
+        report(&e, &scene.registry, &scene.stock, (SHARES_AFTER * ONE, at));
+        Self::look(e, visitor)
+    }
+
+    pub fn late_review(e: Env, visitor: Address) -> View {
+        visitor.require_auth();
+        let scene = load(&e, &visitor);
+        if scene.step != Step::BothChanged || !e.storage().temporary().has(&scene.registry) {
+            panic_with_error!(&e, StageError::WrongStep);
+        }
+        OracleClient::new(&e, &scene.oracle).list(
+            &scene.stock,
+            &ticker(&e, scene.story),
+            &Source::Registry(scene.registry.clone()),
+            &Rules {
+                close_before: 15 * 60,
+                max_move_bps: 2_000,
+                max_price_age: DAY,
+                max_mark_age: DAY,
+                max_count_age: DAY,
+                watch_for: DAY,
+            },
+            &Expected {
+                multiplier: SHARES_AFTER * ONE,
+                price: SHARES_AFTER * SHARE_AFTER,
+            },
+        );
+        Self::look(e, visitor)
+    }
+}
+
+// Isolated reverse-split fixture. Only the share quote changes. There is
+// deliberately no registry update, mark or intervention by a watcher.
+#[cfg(feature = "missing-demo")]
+#[contractimpl]
+impl DemoStage {
+    /// Accelerated test only. The count stays valid for 60s, the next report is due at +30s.
+    pub fn arm_schedule(e: Env, visitor: Address) -> u64 {
+        visitor.require_auth();
+        let scene = load(&e, &visitor);
+        let checked = RegistryClient::new(&e, &scene.registry)
+            .share_info_of(&scene.stock)
+            .checked_at;
+        OracleClient::new(&e, &scene.oracle).set_schedule(
+            &scene.stock,
+            &Some(parts::Schedule {
+                period: 30,
+                offset: checked % 30,
+                grace: 5,
+            }),
+        );
+        checked + 35
+    }
+
+    pub fn reverse_price(e: Env, visitor: Address) -> (i128, View) {
+        visitor.require_auth();
+        let mut scene = load(&e, &visitor);
+        if scene.story != Story::PriceFirst || scene.step != Step::Opened {
+            panic_with_error!(&e, StageError::WrongStep);
+        }
+        scene.step = Step::OneChanged;
+        save(&e, &visitor, &scene);
+        scene.quote(&e, SHARE_BEFORE * 8);
+        (ONE / 8, Self::look(e, visitor))
+    }
+
+    pub fn count_age(e: Env, visitor: Address) -> (u64, View) {
+        let scene = load(&e, &visitor);
+        let count = RegistryClient::new(&e, &scene.registry).share_info_of(&scene.stock);
+        (count.checked_at, Self::look(e, visitor))
+    }
+
+    pub fn pay_back(e: Env, visitor: Address) -> View {
+        visitor.require_auth();
+        let scene = load(&e, &visitor);
+        let me = e.current_contract_address();
+        const REPAY: u32 = 5;
+        let amount = 100 * UNIT;
+        let payment = request(&e, REPAY, &scene.usd, amount);
+        sign(
+            &e,
+            &scene.usd,
+            "transfer",
+            (&me, &scene.guarded, amount).into_val(&e),
+        );
+        blend::Client::new(&e, &scene.guarded).submit(&me, &me, &me, &payment);
+        Self::look(e, visitor)
     }
 }
 

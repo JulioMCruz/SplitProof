@@ -1,0 +1,246 @@
+{
+  "source": "https://api.morpho.org/v0/blue/markets/",
+  "chainId": 4663,
+  "usdAsOf": "2026-12-30T18:49:20.639Z",
+  "since": "2026-12-30T20:51:16.500Z",
+  "until": "2026-12-30T20:51:26.093Z",
+  "markets": 25,
+  "addresses": 140,
+  "positions": 177,
+  "rows": [
+    {
+      "symbol": "QQQ",
+      "addresses": 10,
+      "positions": 10,
+      "markets": [
+        {
+          "marketId": "0x7508bd22c3b5623163666c34ef911c0bc36e36b4fce1a9093b7f22237e9016b0",
+          "block": "150039736",
+          "positions": 10,
+          "topShareBps": 5186
+        }
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "addresses": 46,
+      "positions": 46,
+      "markets": [
+        {
+          "marketId": "0xf5ff7d546af5e72f3912d2aa723088fd0bf66fddc158714995637714d9db6e4c",
+          "block": "150039739",
+          "positions": 25,
+          "topShareBps": 7007
+        },
+        {
+          "marketId": "0x95312f02c1dae8407b2c80468a5657a9bd19c45ac277f1a61aa52c11444c5314",
+          "block": "150039743",
+          "positions": 11,
+          "topShareBps": 4700
+        },
+        {
+          "marketId": "0x8b16891f032a93b771347c9cb470a780e6699dd701553d3402aa3cdba6189c3e",
+          "block": "150039743",
+          "positions": 2,
+          "topShareBps": 9999
+        },
+        {
+          "marketId": "0x66306c087add8907752320b309934abcc354d21626de8115c79df49d9c214edc",
+          "block": "150039747",
+          "positions": 8,
+          "topShareBps": 9330
+        }
+      ]
+    },
+    {
+      "symbol": "SPY",
+      "addresses": 40,
+      "positions": 40,
+      "markets": [
+        {
+          "marketId": "0xeb1739b2a69dd22a4285d366a06698a01018b37c24d2994fefe19cc72f313613",
+          "block": "150039752",
+          "positions": 36,
+          "topShareBps": 5109
+        },
+        {
+          "marketId": "0x50bc39b5722fb5634c436d74c6787f3c125b879e7b73cf9e9ecc01bbb57b8e55",
+          "block": "150039753",
+          "positions": 4,
+          "topShareBps": 9985
+        }
+      ]
+    },
+    {
+      "symbol": "AAPL",
+      "addresses": 12,
+      "positions": 12,
+      "markets": [
+        {
+          "marketId": "0xdeb4782d012d5fd3b24962538c2f6559049d70bda4dabd2e4212dacb96c28d45",
+          "block": "150039753",
+          "positions": 6,
+          "topShareBps": 9995
+        },
+        {
+          "marketId": "0x947ae981cc823024ea00b602f6ea72d049cac05d66ef096198ceeb998651c175",
+          "block": "150039758",
+          "positions": 6,
+          "topShareBps": 9893
+        }
+      ]
+    },
+    {
+      "symbol": "GOOGL",
+      "addresses": 27,
+      "positions": 27,
+      "markets": [
+        {
+          "marketId": "0xba01f6625137b692c5dd86afb8e654b4016d7b64e36dfca4124e84bef98bc4d2",
+          "block": "150039763",
+          "positions": 5,
+          "topShareBps": 8172
+        },
+        {
+          "marketId": "0x7fa81b10e5d21b2e4c571f862442bc11aff2ed14f02335868d0ff933fd40d0ba",
+          "block": "150039763",
+          "positions": 1,
+          "topShareBps": 10000
+        },
+        {
+          "marketId": "0x7408b08b03e05ffd2d21c797489a0e77a28e4bb36acb4e827c69e805d06272b4",
+          "block": "150039768",
+          "positions": 21,
+          "topShareBps": 6678
+        }
+      ]
+    },
+    {
+      "symbol": "SPCX",
+      "addresses": 18,
+      "positions": 18,
+      "markets": [
+        {
+          "marketId": "0x9b4b47cdf7e295341c6c6cdfd3efb9805c4a5b3d580dba0c0c39d3a4232b297b",
+          "block": "150039772",
+          "positions": 3,
+          "topShareBps": 8940
+        },
+        {
+          "marketId": "0x21ea2a012b888120e328775c2a7bf6fb4619cf4c4c631ad1c9b6db51f8882d5a",
+          "block": "150039776",
+          "positions": 4,
+          "topShareBps": 9999
+        },
+        {
+          "marketId": "0x10151e2ac82a820153520d9d77d56de1c84775e23b79bdc11e2e34282d9afa10",
+          "block": "150039779",
+          "positions": 11,
+          "topShareBps": 8067
+        }
+      ]
+    },
+    {
+      "symbol": "TSLA",
+      "addresses": 15,
+      "positions": 15,
+      "markets": [
+        {
+          "marketId": "0xf4dff250826a86627545e5c6594b3b249db3ad2ec5eed56c02833d2a67acf445",
+          "block": "150039779",
+          "positions": 2,
+          "topShareBps": 7896
+        },
+        {
+          "marketId": "0xe29c7d3790037800101ecbad9c45de2067698d206cbcab7c25069a9f43c9eb98",
+          "block": "150039784",
+          "positions": 5,
+          "topShareBps": 9995
+        },
+        {
+          "marketId": "0xb41b34c5989420ad080e79363a9cfe3e23bec7459fcd2d88029250da370288df",
+          "block": "150039788",
+          "positions": 2,
+          "topShareBps": 9999
+        },
+        {
+          "marketId": "0x22e4598e5cc16cff0056e72d61c5f1f2f8bf5bbffc22da5277ab196939c8a59e",
+          "block": "150039788",
+          "positions": 6,
+          "topShareBps": 9999
+        }
+      ]
+    },
+    {
+      "symbol": "PLTR",
+      "addresses": 1,
+      "positions": 1,
+      "markets": [
+        {
+          "marketId": "0xb5ba72c0d55c353fa37c0bea104eb117afb2f4934473bcb736d2218ae5686746",
+          "block": "150039793",
+          "positions": 1,
+          "topShareBps": 10000
+        }
+      ]
+    },
+    {
+      "symbol": "ANT",
+      "addresses": 1,
+      "positions": 1,
+      "markets": [
+        {
+          "marketId": "0xe4d2c0b014bebe73408e190eba2ed19719dc1bf479e4762a165208db86c7dc06",
+          "block": "150039798",
+          "positions": 1,
+          "topShareBps": 10000
+        }
+      ]
+    },
+    {
+      "symbol": "MSFT",
+      "addresses": 3,
+      "positions": 3,
+      "markets": [
+        {
+          "marketId": "0x6a3c410359177f0a921fc0990373c9ebb8703f079442c566e9d1b3a47dcbab09",
+          "block": "150039803",
+          "positions": 2,
+          "topShareBps": 9627
+        },
+        {
+          "marketId": "0x2e1859aa8f143b7220088f80562c6dfe0bf8e52b87d9cedf8da8805f231994ce",
+          "block": "150039803",
+          "positions": 1,
+          "topShareBps": 10000
+        }
+      ]
+    },
+    {
+      "symbol": "AMZN",
+      "addresses": 2,
+      "positions": 2,
+      "markets": [
+        {
+          "marketId": "0xb35a172b251c20798f57c94c00533f68c55d7b887980ea859c3f8327d7879e42",
+          "block": "150039808",
+          "positions": 2,
+          "topShareBps": 9598
+        }
+      ]
+    },
+    {
+      "symbol": "META",
+      "addresses": 2,
+      "positions": 2,
+      "markets": [
+        {
+          "marketId": "0x54f3f301f3a45a9c3093269159a3163f321b3992a498829ed16c129d6927c31d",
+          "block": "150039814",
+          "positions": 2,
+          "topShareBps": 9549
+        }
+      ]
+    }
+  ]
+}

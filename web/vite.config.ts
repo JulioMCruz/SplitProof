@@ -13,7 +13,7 @@ export default defineConfig({
     target: "es2023",
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
-    // The home page, what the shares in one account have paid, and the page about stock splits.
-    rolldownOptions: { input: ["index.html", "shares.html", "splits.html"] },
+    // All pages use the same build and response headers.
+    rolldownOptions: { input: ["index.html", "shares.html", "splits.html", "evidence.html", "operators.html", "history.html", "mainnet.html"] },
   },
 });

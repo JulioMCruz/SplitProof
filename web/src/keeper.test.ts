@@ -24,7 +24,7 @@ test("a price that moved first passes by itself only while the split is ahead", 
 });
 
 test("everything else needs the guardian", () => {
-  const rest: Status[] = ["no-mark", "value-moved", "unannounced", "no-count", "stale-count"];
+  const rest: Status[] = ["no-mark", "value-moved", "unannounced", "no-count", "stale-count", "missed-report"];
   for (const status of rest) assert.equal(duty(status, false), "call");
   assert.equal(STATUS.length, rest.length + 8);
 });

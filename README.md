@@ -1,16 +1,71 @@
 # SplitProof
 
-**When a stock splits, a lending pool can see eight times the money. SplitProof is a price oracle for Blend pools on Stellar that understands stock splits and dividends.**
+**A stock feed prices one share. A Blend pool lends against one token.** When SanDisk split 8 for 1 on November 20, combining the new share count with the old price made $7,192.80 look like $60,412.80. In [one Stellar testnet transaction](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322), one pool lent $20,000 more. The pool using SplitProof refused.
 
-[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml) · [Try it in your browser](https://splitproof.cc), on Stellar testnet and with no wallet
+[90-second tour](https://splitproof.cc/?pitch=1) · [Compare both orders and a real crash](https://splitproof.cc/#compare) · [Receipts](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?asset=QQQ#qqq)
 
-**On Stellar's main network today** there are 47 stock and fund tokens, SPY, QQQ and SanDisk among them, and any contract can hold all 47 without asking. A token is not always one share: for 17 of them it already stands for more, and for SanDisk it stands for 8. [The page](https://splitproof.cc/#open) asks the main network live.
+## How to run
 
-**The problem.** On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. If it is the share count, a pool that multiplies the two sees about eight times the stock, and lends on it. If it is the price, it sees an eighth, and a healthy loan goes up for sale.
+Use Node 24 from a clean checkout. No wallet, secrets or .env needed for the replay.
 
-**What SplitProof does.** Its contract does the sum for one token. 8 shares at $755.16 are $6,041, far from the $755 of the day before, so there is no price, and nobody borrows on stock that is not there. 8 shares at $89.91 are $719, so the price is right again, and **anyone can start it, with no approval**. A real crash, with no split or dividend announced, goes straight through to the pool. Comparing two price feeds is not enough: when they agree, the price of a share is right, and nobody has said how many shares a token stands for. The same sum works for a fund's dividend, and a **vault** keeps the new shares it pays with the borrower.
+```sh
+cd web && npm ci && npm run dev
+```
 
-A split has to be reported before it happens. SanDisk's was on Robinhood Chain 11 hours and 44 minutes ahead. [Around a split](#around-a-split) says what happens when nobody does.
+Open the printed URL with `?pitch=1`. See the same loan in two pools, trace a historical trade, check a missed report and test a real position. The replay uses recorded data. Public RPC checks need internet. For signed results use [production](https://splitproof.cc/operators.html#pilot-panel). Vite alone does not host the Vercel functions.
+
+## Why two matching prices can still be wrong
+
+In the [Stellar Full Orbit collateral and price guard ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas), the hard part for adjustable tokens is the unit. Two sources can agree on $755.16 per share without knowing whether a token represents one share or eight. The demo duplicates a quote to illustrate this. The pool decisions below are recorded transactions.
+
+| Event for ten tokens | Ordinary feed or 20% guard | SplitProof on Blend v2.1 |
+|---|---|---|
+| Count first, 80 × $755.16 | Allows $20,000 more | Withholds the quote |
+| [Price first](https://stellar.expert/explorer/testnet/tx/1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc), 10 × $89.91 | Liquidates a healthy loan | Stops the auction from starting |
+| [Aligned](https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c), 80 × $89.91 | Count-first pool already overextended | Lends $500 |
+| [IBM drops 22%](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a), no split | A 20% halt traps $1,900 of debt | Permits liquidation |
+
+A [Soroban SEP-40 oracle](contracts/oracle/src/lib.rs) checks the issuer’s count and per-share quote together during announced changes. Blend's lending code stays unchanged. An unannounced change can still slip through before a reporting deadline. [11 receipts](docs/EARLY.md) show a missing report stopping a loan before expiry while repayment succeeds.
+
+## Who would use it
+
+A curator selecting collateral for a **new Blend pool** must choose the oracle at creation. [Monitor 47 tokens](https://splitproof.cc/operators.html), compare the pool's capacity with a [signed report](https://splitproof.cc/api/risk?asset=QQQ&case=morpho), then [test the integration](docs/INTEGRATION.md). Existing pools can use the [read-only widget](docs/POOL-WIDGET.md).
+
+At Robinhood Chain block 150066672 a Morpho position held 361.1451 QQQ with 130,924.18 USDG debt. At 70% LTV and USDG at par, $38,905.86 remained. A hypothetical $50,000 request fails. An eightfold stale valuation flips that decision for QQQ and SPY. NVDA already fits. [Replay all three](docs/PILOT.md).
+
+QQQ, NVDA and SPY backed $617,900 of $877,261 borrowed in a [25-market external snapshot](https://splitproof.cc/operators.html#demand). This shows borrowing demand elsewhere. SplitProof has no confirmed pool adoption. The [self-run pilot](https://splitproof.cc/operators.html#pilot-panel) compares availability, valuation error, in-band holds and recovery across five sessions. [Dec 31 log](https://splitproof.cc/api/pilot?day=2026-12-31) covers 14:30–21:00 UTC. Missing minutes count against availability. In-band holds are a proxy for false positives.
+
+## Verify the implementation
+
+From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 53 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
+
+SplitProof is a hackathon prototype. The pool uses [existing Blend code](vendor/README.md). Market histories and third-party tools are credited below. No external audit or production lending.
+
+## Further evidence and reporting limits
+
+**What the public ledgers say.** The [issuer scheduled the 8-for-1 split](https://robinhoodchain.blockscout.com/tx/0x7c1b0cee7947ebd40e1f6d3d08b166c5420b022b0091dd34b4ca288c9d8d0f8f) on Robinhood Chain. At 14:30:14 UTC a [swap](https://robinhoodchain.blockscout.com/tx/0x14410916127bebbe19f4c674a7dcd0ee08f7c7c99f7e5a6d762892bf57aa1215) exchanged 142.893294 USDG for 0.199805367125040175 SNDK. The issuer resumed its feed at 15:03:50. On Stellar mainnet we verified a [prior SNDK/USDC trade](https://stellar.expert/explorer/public/tx/a35689083f08ac58d047a3d9d5b7b6258021e4b643953027cb779d26727c664a), the stock and USDC contracts and the deployed Blend v2.1 code. Two public Stellar nodes matched the saved entries.
+
+**The same $20,000 loan on a Stellar mainnet snapshot.** In a [local execution of Blend](contracts/oracle/tests/mainnet_stock.rs), both pools started with $4,000 debt. When the count changed first the control lent another $20,000. SplitProof withheld the price. Using the swap as a hypothetical price input at +14 seconds, assuming USDG at par, it refused $20,000 and allowed $500. The modeled uncovered debt was **$16,848.42 vs $0**. The loan, timing of the price mismatch and balances are simulated. A single trade is never used to reopen a live pool. Run `cargo test --locked -p splitproof-oracle --test mainnet_stock -- --nocapture`.
+
+**Recovering a missed confirmation.** [11 Stellar testnet receipts](web/src/recovery-run.json) show 47 assets and a test token reconfirmed in four batches in **37 seconds**, including [QQQ at +27s](https://stellar.expert/explorer/testnet/tx/9aa9d96b2a91244d674d02c652e86eb82e1d1630941f021abc467524fd0484cb). A repeat made zero writes. The reporter compares two advancing source blocks. A [Soroban contract](contracts/report-guard/src/lib.rs) checks the registry again in the same transaction. It cannot replace a newer confirmation, change a multiplier or cancel a pending split. This is a retry by the trusted reporter. If the source or reporter stays down, the hold remains.
+
+**What would change for QQQ?** Applying a 37-second recovery to 780 historical market minutes reduced simulated unnecessary pauses from 90 to 1. The separate 41 price discrepancies above 0.50% remained. Run `cd web && npm ci && npm run verify:mainnet` to check public receipts and source blocks or `npm run replay:mainnet` to replay offline. [Methods, limits and reproduction](docs/MAINNET-RECOVERY.md).
+
+**A missed report can stop a loan before expiry.** [11 Stellar testnet receipts](docs/EARLY.md) trace a synthetic 1-for-8 reverse split through two Blend v2.1 pools. A report due at +30s never arrived. After 5s of grace the new oracle withheld its price. At +45s the prior count still had 15s left. In [one transaction](https://stellar.expert/explorer/testnet/tx/74fd94df851ca96237b3595e04e0426e91c9520ad560cf54c649f8b00769ae41) the control lent $20,000 and SplitProof refused. [Repayment of $100](https://stellar.expert/explorer/testnet/tx/2513d6213c64d2a1b07dae0166bcca6b28dd0c9e497e347bfa4dddbf1f8baa84) worked at +50s. Run `cd web && npm ci && npm run verify:early`. The test clock is accelerated. A request before the missed deadline can still pass. New listings can require an hourly confirmation by :28 UTC. The existing QQQ oracle still uses a six-hour age check. The widget now holds early. On the 780 archived QQQ minutes, this would withhold 90 in-band minutes.
+
+**Separate price and share-count updates.** [Two signed QQQ posts](web/history.html#cadence) landed exactly 300s apart on Stellar testnet. The new weekday schedule targets five-minute pricing during US hours without renewing the count. On 621 paired minutes, simulating both schedules with identical QQQ closes and a one-minute publication lag cut mean absolute error from 0.139% to 0.039%. Gaps over 0.50% fell from 37 to zero in that simulation. The two live posts verify timing only. Run `npm run cadence` and `node verify-prices.mjs`.
+
+**Historical validation, Dec 30.** [Replay QQQ](web/history.html) at 780 one-minute closes over 48 hours. We reconstructed quotes from 48 Stellar testnet count reports and 55 price posts. Against QQQ closes times Robinhood Chain shares per token, the current 6h count / 24h price limits kept inputs fresh 100% of the window. Mean absolute gap was 0.143%, peak 0.752%. 41 minutes exceeded a 0.50% tolerance. Cutting count age to 1h would pause 80 in-band minutes and catch none of those 41. Price lag matters even when every count matches. This measures historical inputs, not service uptime.
+
+**What changes a curator's decision?** [575 hourly QQQ observations across 83 sessions](docs/QQQ-HISTORY.md) include two real share-count changes. In a simulated 24h reporting interruption around each, a 6h count limit blocked all 14 deviations over 0.05% with zero false pauses. A day-old count passed all 14. An eight-case alert comparison using Ollama and TypeSafe did no better than a simple rule. AI cannot authorize loans. Run `npm run history:qqq` in web for the offline metrics and download prices, timestamps and transaction IDs on the replay page.
+
+**Age-only comparison without the new schedule.** [17 Stellar testnet receipts](docs/MISSING-REPORT.md) cover two controlled Blend comparisons. In a synthetic 1-for-8 reverse split, $7,551.60 looked like $60,412.80. We configured SplitProof's count expiry at 60 seconds instead of the control's day. At +70 seconds the [control lent $20,000 and SplitProof refused in one transaction](https://stellar.expert/explorer/testnet/tx/6ab536e6afe3c497cb1f28e08e71d75301be8177c3a120f2d6a9f22cbb09f25f). A $100 repayment still worked. The same bad loan can pass before expiry, as a [boundary test](contracts/demo-stage/tests/stage.rs) shows. With a fresh count and a genuine price decline in a separate replay, a 20% guard froze while SplitProof allowed the liquidation auction. Check `npm run verify:missing` or create new pools with `npm run demo:missing`. The QQQ testnet listing uses six hours, not this accelerated policy.
+
+- **Check the limits.** In [294 simulated splits](docs/SPLITS.md#how-it-compares), a 20% pause let 22 wrong values through and blocked all five real-drop scenarios. SplitProof let through zero values more than 5% off, blocked zero crashes and needed a person in 36 cases. In a [local replay of 150 SanDisk trades](docs/SPLITS.md#the-day-it-really-happened), reopening was possible after 26 seconds. Live reporting can be slower.
+
+- **What happens if the reporter is late?** [Two Blend pools on Stellar testnet](docs/LATE-REPORT.md) valued $7,192.80 at $899.10. Our local monitor flagged the mismatch at +56.7s. At [+125s the report paused SplitProof](https://stellar.expert/explorer/testnet/tx/0843cd048fd9316bde604154cf5c98280e7a667f9c4b2d34597c342a9d282117). At +130s the control lent $100 while SplitProof withheld the price. A scripted guardian confirmed the value at +190s. Both lent at +195s. We deliberately delayed both actions. The alert alone cannot stop a loan. Check all [14 receipts](web/src/late-run.json) and the three paired decisions with `npm run verify:late`. Repeat with `npm run demo:late`. [If no report arrives](contracts/oracle/tests/blend.rs), both can stay wrong.
+
+- **For a holder.** [Your shares](https://splitproof.cc/shares.html#example) checks Stellar mainnet payments without signing. In the Dec 30 public BENJI example, 394 of 397 payments matched the fund’s rate, three needed review and no eligible night was missing. Inspect receipts or export a CSV. Stock counts and prices come from testnet. BENJI needs issuer approval before its vault can hold real shares.
 
 ## The same request, with and without it
 
@@ -27,7 +82,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 **Try it,** with no wallet, no keys and no environment variables:
 
-1. **[Open the page](https://splitproof.cc) and press "Try the $20,000 loan".** You ask two new pools on testnet for the same loan, in about a minute. "What if the price changes first?" plays the opposite case, and the yellow button goes on with the crash and the dividend.
+1. **[Open the page](https://splitproof.cc) and press "Run testnet loan".** You ask two new pools on testnet for the same loan, in about a minute. "What if the price changes first?" plays the opposite case, and the yellow button goes on with the crash and the dividend.
 2. **Press "Check all 27 results".** It reads the recorded runs from Stellar again: what each pool answered, from the receipts, and what it has left.
 3. **In a terminal,** `cd web && npm ci && npm run verify` checks those results, what both pools answered to each request, and the code they run. `make verify` also builds every contract here and compares the code. `make proof` runs the tests behind the amounts, and needs Rust.
 
@@ -178,7 +233,7 @@ In the test with 184 dividends, each announcement uses only what is known before
 
 The stocks on testnet run SplitProof as of commit `4354955`, before it learned about dividends, and the funds run today's code. `make verify` builds both and gets the hashes that testnet has.
 
-## How to run
+## Running new testnet loans
 
 **In the browser.** Open [the demo](https://splitproof.cc), choose why the share fell, and press the yellow button. It opens new Blend pools with the same loan in each, and then it waits for you. The split takes about a minute. A dividend takes a minute and a half with SplitProof, and "Run the whole day" waits about 20 minutes, until the sales in the other pools end.
 
@@ -266,7 +321,7 @@ npm run verify       # checks the contracts, balances and transactions recorded 
 | Circle's test dollars, bought on Stellar's own exchange | The value of a share, which the demo publishes |
 | The rate BENJI paid on December 27, 2026, and last night's payment, read from the main network | Blend's insurance fund. A small contract counts what the pool sends it, so the demo holds no BLND |
 | The value of TECHX before and after December 26, 2025, and its dividend | The dates. A night takes seconds |
-| Every transaction, on testnet | Franklin Templeton and WisdomTree have no part in this |
+| Every demo loan, on testnet | Franklin Templeton and WisdomTree have no part in this |
 
 To open a pool of your own with it, follow [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
@@ -300,7 +355,7 @@ make check   # formatting and lints
 make earlier # the code of the stocks on testnet, built again and compared
 ```
 
-There are 178 tests of the contracts. The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
+The vault's include random deposits, payments and withdrawals that never take from the others. The oracle's play the night, the dividend, the crash and the mismatch inside Blend's own contract, and a year of payments with the real BENJI.
 
 | Folder | What it is |
 |---|---|

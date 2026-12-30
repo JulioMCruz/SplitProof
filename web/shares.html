@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>What have your shares paid you? | SplitProof</title>
+    <title>Your shares and dividends | SplitProof</title>
     <meta
       name="description"
       content="Paste a Stellar address and see every dividend that BENJI paid it, added up, and how many shares its stock tokens stand for. It only reads."
     />
-    <meta property="og:title" content="What have your shares paid you?" />
+    <meta property="og:title" content="Your shares and dividends" />
     <meta
       property="og:description"
       content="Paste a Stellar address and see every dividend that BENJI paid it, added up, and how many shares its stock tokens stand for. It only reads."
@@ -20,47 +20,92 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/shares.ts"></script>
   </head>
-  <body>
+  <body class="sp sp-shares">
+    <a class="skip-link" href="#workspace">Skip to content</a>
     <svg class="sprite" aria-hidden="true">
       <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
       <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
       <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
     </svg>
 
-    <header>
-      <div class="wrap mast">
-        <a class="wordmark" href="./">SplitProof</a>
-        <nav>
-          <a href="./splits.html">Stock splits</a>
-          <a href="./shares.html" aria-current="page">Your shares</a>
-          <a class="code" href="https://github.com/JulioMCruz/SplitProof">Source code <svg class="out" aria-hidden="true"><use href="#icon-out" /></svg></a>
-          <button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.500 9.800A6 6 0 0 1 6.200 2.500a6 6 0 1 0 7.300 7.300Z" /></svg>
-            <span></span>
-          </button>
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html" aria-current="page">Holdings</a>
+          <a href="./splits.html">Split lab</a>
         </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
       </div>
     </header>
 
-    <main class="wrap">
+    <main id="workspace" tabindex="-1" class="wrap">
       <div class="top">
-        <h1>What have your shares paid you?</h1>
+        <h1>Your shares and dividends</h1>
         <p class="lead">
-          BENJI pays almost every night, in new shares, and a wallet shows each payment on its own. Paste a
-          Stellar address and get a statement: what it held, bought, was paid and sold in each month. This page
-          only reads, and it asks for no signature.
+          See how many shares your tokens represent and check BENJI dividends against the fund’s rate.
+          Use a public Stellar address. No signature or transfer.
         </p>
         <form id="look" novalidate>
           <label class="hush" for="address">Stellar address</label>
-          <input id="address" type="text" placeholder="G…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="say" />
-          <button class="solid" type="submit">Show it <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
+          <input id="address" type="text" placeholder="Public address (G…)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="say" />
+          <button class="solid" type="submit">Get report <svg class="next" aria-hidden="true"><use href="#icon-next" /></svg></button>
         </form>
         <p class="ways">
           <button class="text" id="wallet" type="button"><span>Use my wallet</span></button>
-          <button class="text" id="example" type="button"><span>See an example</span></button>
+          <button class="text" id="example" type="button"><span>Try BENJI</span></button>
+          <button class="text" id="sandisk" type="button"><span>Try SanDisk</span></button>
         </p>
         <p class="tell" id="say" role="status"></p>
       </div>
+
+      <section id="scenario" hidden aria-labelledby="scenario-title">
+        <p class="origin-note">Historical simulation · Nov 20, 2026 · Announced split</p>
+        <h2 id="scenario-title">10 tokens now represent 80 SanDisk shares.</h2>
+        <p>What happens to a $4,000 loan when only one input updates?</p>
+        <fieldset class="switch" id="order">
+          <legend>Update order</legend>
+          <label><input type="radio" name="order" value="count" checked />Shares first</label>
+          <label><input type="radio" name="order" value="price" />Price first</label>
+          <label><input type="radio" name="order" value="both" />Both updated</label>
+        </fieldset>
+        <div aria-live="polite">
+          <p id="formula"></p>
+          <div class="comparison">
+            <div>Without SplitProof<strong id="apparent"></strong><p id="plain-effect"></p></div>
+            <div>With SplitProof<strong id="protected"></strong><p id="protected-effect"></p></div>
+          </div>
+        </div>
+        <a href="./evidence.html">Inspect the testnet receipts ↗</a>
+      </section>
+
+      <section id="summary" hidden aria-labelledby="summary-title">
+        <p class="origin-note" id="report-source"></p>
+        <h2 id="summary-title">BENJI dividend check</h2>
+        <dl class="metrics">
+          <div><dt>Rate matches</dt><dd id="matched"></dd></div>
+          <div><dt>To review</dt><dd id="different"></dd></div>
+          <div><dt>Possible gaps</dt><dd id="gaps"></dd></div>
+        </dl>
+        <p id="missed" role="status"></p>
+        <p><span id="agree"></span> <span id="other"></span></p>
+        <div class="report-actions">
+          <button class="text" id="see" type="button" hidden><span></span></button>
+          <a class="line" id="save" download="benji-dividends.csv"><span></span> <svg aria-hidden="true"><use href="#icon-save" /></svg></a>
+        </div>
+      </section>
 
       <section id="paid" aria-label="What BENJI paid this account" hidden>
         <div class="told">
@@ -78,17 +123,6 @@
         <ol class="months" id="months" aria-label="Paid in each month"></ol>
         <p class="small">Paid in each month. <span id="striped">Striped months are not whole.</span></p>
 
-        <div class="agree">
-          <div>
-            <p class="missed" id="missed"></p>
-            <p>
-              <span id="agree"></span> <span id="other"></span>
-              <button class="text" id="see" type="button" hidden><span></span></button>
-            </p>
-          </div>
-          <a class="line" id="save" download="benji-dividends.csv"><span></span> <svg aria-hidden="true"><use href="#icon-save" /></svg></a>
-        </div>
-
         <p class="lent">
           <b>If these shares had backed a loan all this time:</b> a Blend pool that takes them as they are would have
           sent the <span id="lost"></span> to its insurance fund. SplitProof's vault keeps it for the borrower.
@@ -97,7 +131,7 @@
         </p>
 
         <div class="lists">
-          <h2 id="list-name">Month by month</h2>
+          <h2 tabindex="-1" id="list-name">Month by month</h2>
           <fieldset class="switch" id="lists">
             <legend>What to list</legend>
             <label><input type="radio" name="list" value="months" autocomplete="off" checked />By month</label>
@@ -126,11 +160,13 @@
       </section>
 
       <section id="stocks" hidden>
-        <h2>Its stock tokens</h2>
+        <p class="origin-note" id="stock-source"></p>
+        <h2>Stock exposure</h2>
+        <p id="exposure"></p>
         <p class="lead"><b id="worth"></b> A wallet counts tokens. After a split or a dividend, one token stands for more than one share.</p>
         <table class="held">
           <thead>
-            <tr><th scope="col">Token</th><th scope="col">Tokens held</th><th scope="col">Shares in one</th><th scope="col">Shares</th><th scope="col">Worth now</th><th scope="col">Next change</th></tr>
+            <tr><th scope="col">Token</th><th scope="col">Tokens held</th><th scope="col">Shares in one</th><th scope="col">Shares</th><th scope="col">Testnet value</th><th scope="col">Next change</th></tr>
           </thead>
           <tbody id="held-stocks"></tbody>
         </table>
@@ -144,7 +180,7 @@
     <footer class="wrap">
       <p>
         This page reads public records of Stellar's main network, straight from your browser. It keeps
-        nothing, and it moves no money. Each share of BENJI counts as $1.00. This is information and not
+        the address in the page link. Anyone you share that link with can see it. It moves no money. Each share of BENJI counts as $1.00. This is information and not
         advice, and the fund's own statement is the one that counts.
       </p>
       <p>

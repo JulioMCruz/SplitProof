@@ -437,3 +437,52 @@ fn a_repeated_old_price_does_not_liquidate_after_a_reverse_split() {
     m.oracle.reopen(&m.stock);
     assert_eq!(m.liquidate(&m.guarded), Err(HEALTHY_LOAN));
 }
+
+/// A controlled delay, not a network latency measurement. Two local Blend pools have
+/// the same loan. The source changes at t=0 but neither pool sees the new count yet.
+#[test]
+fn late_report_timeline() {
+    for delay in [None, Some(120u64)] {
+        let m = market();
+        let at = T0 + HOUR;
+        m.at(at);
+        m.publish(AFTER);
+        assert_eq!(m.value(), Some(AFTER));
+        for pool in [&m.careful, &m.guarded] {
+            assert_eq!(m.borrow(pool, 100 * USD), Err(NOT_ENOUGH_COLLATERAL));
+        }
+
+        m.at(at + 120);
+        if let Some(lag) = delay {
+            assert_eq!(m.e.ledger().timestamp() - at, lag);
+            m.report(8 * ONE, 8 * ONE, at);
+            assert_eq!(m.value(), None);
+            assert_eq!(m.borrow(&m.careful, 100 * USD), Ok(()));
+            assert_eq!(m.borrow(&m.guarded, 100 * USD), Err(Refused::NoPrice));
+            m.at(at + 180);
+            m.oracle.list(
+                &m.stock,
+                &Asset::Other(Symbol::new(&m.e, "SNDK")),
+                &Source::Registry(m.registry.address.clone()),
+                &rules(),
+                &expect(8 * ONE, 8 * AFTER),
+            );
+            assert_eq!(m.value(), Some(8 * AFTER));
+            for pool in [&m.careful, &m.guarded] {
+                assert_eq!(m.borrow(pool, 100 * USD), Ok(()));
+            }
+            std::println!(
+                "late | +0s both undervalue | +120s plain lends, guarded pauses | +180s both lend"
+            );
+        } else {
+            for offset in [120, 180] {
+                m.at(at + offset);
+                assert_eq!(m.value(), Some(AFTER));
+                for pool in [&m.careful, &m.guarded] {
+                    assert_eq!(m.borrow(pool, 100 * USD), Err(NOT_ENOUGH_COLLATERAL));
+                }
+            }
+            std::println!("absent | +0s +120s +180s both undervalue and refuse");
+        }
+    }
+}

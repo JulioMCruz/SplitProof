@@ -14,7 +14,7 @@ const states = new Map<string, State>();
 const rows = $<HTMLTableElement>("tokens").tBodies[0]!;
 /** The ones on the page from the start. The others show up once somebody asks for them. */
 const FIRST = [...rows.rows].map((row) => row.dataset.stock!);
-let expanded = false;
+let expanded = new URLSearchParams(location.search).get("tokens") === "all";
 /** The columns after the name, as each cell calls itself. */
 const SIDES = ["A pool can hold it", "One share", "Shares", "SplitProof", "Loan", "Right now"] as const;
 const cellOf = (row: HTMLTableRowElement, side: (typeof SIDES)[number]) =>
@@ -132,6 +132,7 @@ export async function openPool() {
     void readAll().then(arrange);
   });
   $("tokens-find").addEventListener("input", () => void readAll().then(arrange));
+  if (expanded) void readAll().then(arrange);
   const near = new IntersectionObserver((seen) => {
     if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
     near.disconnect();

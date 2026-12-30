@@ -1,0 +1,33 @@
+{
+  "network": "testnet",
+  "symbol": "QQQ",
+  "sourceContract": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+  "stellar": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+  "oracle": "CANE5XGFERPAGQMTVBN3URNQ7ZZYUT5DZL7JPUXGURG7PSNMYP6AVWVI",
+  "registry": "CDT466Q73HRRFGPVLLAQM6B5LEQ5VJZ4ZBTOGL2B4SYH67JTG3C54OTX",
+  "observed": 1798658969,
+  "reading": {
+    "symbol": "QQQ",
+    "level": "match",
+    "reason": "Share counts agree.",
+    "source": "1.001904344008846442",
+    "registry": "1.001904344008846442",
+    "sourceChange": null,
+    "registryChange": null,
+    "checkedAt": 1798658587
+  },
+  "priceAt": 1798658543,
+  "priceUnits": "6691617078",
+  "decimals": 7,
+  "inputs": {
+    "tokens": "10",
+    "ltv": "70",
+    "debt": "1000"
+  },
+  "expiresAt": 1798659029,
+  "state": "estimate",
+  "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+  "collateralCents": "669161",
+  "limitCents": "468412",
+  "availableCents": "368412"
+}

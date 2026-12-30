@@ -59,6 +59,7 @@ export const STATUS = [
   "ambiguous",
   "new-price",
   "old-price",
+  "missed-report",
 ] as const;
 export type Status = (typeof STATUS)[number];
 
@@ -286,7 +287,7 @@ const bytes = (hex: string) => Uint8Array.from(hex.match(/../g)!, (byte) => pars
  * Send one operation. After a problem, the same one by the same visitor picks up the transaction already
  * signed for as long as it can still land, so trying again never does a step twice.
  */
-async function transact<T>(
+export async function transact<T>(
   visitor: Visitor,
   method: string,
   operation: xdr.Operation,

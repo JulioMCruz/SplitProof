@@ -1,21 +1,19 @@
 // What people borrow against these same stock tokens on Robinhood Chain: `npm run market`.
 // Reads Morpho's public data and changes nothing.
 
-import { STOCKS } from "./stocks.ts";
+import { debt, demand, loansByAsset, usd, type Market } from "./demand.ts";
+import { STOCK_ISSUER } from "./issuers.ts";
+import { fromRobinhoodChain, fromSplitProof, STOCKS } from "./stocks.ts";
 
 const MORPHO = "https://api.morpho.org/graphql";
 const ROBINHOOD_CHAIN = 4663;
 const PAGE = 100;
 const QUERY = `query ($chains: [Int!], $skip: Int) {
   markets(first: ${PAGE}, skip: $skip, where: { chainId_in: $chains }) {
-    items { collateralAsset { address } state { borrowAssetsUsd } }
+    items { marketId collateralAsset { address } state { borrowAssetsUsd } }
   }
 }`;
 
-type Market = {
-  collateralAsset: { address: string } | null;
-  state: { borrowAssetsUsd: number | null } | null;
-};
 
 async function markets(skip = 0): Promise<Market[]> {
   const response = await fetch(MORPHO, {
@@ -25,23 +23,36 @@ async function markets(skip = 0): Promise<Market[]> {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Morpho answered ${response.status}.`);
-  const { items } = ((await response.json()) as { data: { markets: { items: Market[] } } }).data.markets;
+  const body = await response.json() as { errors?: unknown[]; data?: { markets: { items: Market[] } } };
+  if (body.errors?.length || !body.data?.markets?.items || skip >= 10_000) throw new Error("Incomplete Morpho response");
+  const { items } = body.data.markets;
   return items.length < PAGE ? items : [...items, ...(await markets(skip + PAGE))];
 }
 
-const symbols = new Map(STOCKS.map(({ origin, symbol }) => [origin.toLowerCase(), symbol]));
-const totals = new Map<string, number>();
-let open = 0;
-for (const { collateralAsset, state } of await markets()) {
-  const symbol = symbols.get(collateralAsset?.address.toLowerCase() ?? "");
-  const borrowed = state?.borrowAssetsUsd ?? 0;
-  if (!symbol || borrowed < 1) continue;
-  totals.set(symbol, (totals.get(symbol) ?? 0) + borrowed);
-  open++;
+const since = new Date().toISOString();
+const loans = loansByAsset(await markets(), STOCKS);
+if (!process.argv.includes("--json")) {
+  const totals = [...loans].map(([symbol, items]) => ({ symbol, value: items.reduce((n, i) => n + i.usd, 0), count: items.length }));
+  for (const { symbol, value } of totals.sort((a, b) => b.value - a.value)) console.log(symbol.padEnd(7), usd(value));
+  console.log(usd(totals.reduce((n, t) => n + t.value, 0)), "borrowed on Morpho against", totals.length,
+    "of the", STOCKS.length, "stocks, in", totals.reduce((n, t) => n + t.count, 0), "markets.");
+} else {
+  const active = STOCKS.filter(stock => loans.has(stock.symbol));
+  const horizon = "https://horizon.stellar.org/assets?asset_issuer=" + STOCK_ISSUER + "&limit=200";
+  const [response, counts, prices] = await Promise.all([
+    fetch(horizon, { signal: AbortSignal.timeout(20_000) }), fromRobinhoodChain(), fromSplitProof(active),
+  ]);
+  if (!response.ok || active.length === 0) throw new Error("No complete market snapshot");
+  type Holding = { contract_id: string; num_contracts: number; contracts_amount: string };
+  const { _embedded: { records } } = await response.json() as { _embedded: { records: Holding[] } };
+  const rows = active.map((stock, i) => {
+    const holding = records.find(asset => asset.contract_id === stock.stellar);
+    if (!holding) throw new Error("Missing Stellar asset " + stock.symbol);
+    return {
+      ...stock, loans: loans.get(stock.symbol)!, multiplier: String(counts[STOCKS.indexOf(stock)]!.now),
+      priced: prices[i] != null, contractBalances: holding.num_contracts, tokensInContracts: holding.contracts_amount,
+    };
+  }).sort((a, b) => debt(b) - debt(a));
+  console.log(JSON.stringify({ since, until: new Date().toISOString(), horizon, source: MORPHO,
+    chainId: ROBINHOOD_CHAIN, sampleSize: STOCKS.length, summary: demand(rows), rows }, null, 2));
 }
-const dollars = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`;
-for (const [symbol, value] of [...totals].sort(([, a], [, b]) => b - a)) {
-  console.log(`${symbol.padEnd(6)}${dollars(value).padStart(12)}`);
-}
-const all = [...totals.values()].reduce((sum, value) => sum + value, 0);
-console.log(`\n${dollars(all)} borrowed on Morpho against ${totals.size} of the ${STOCKS.length} stocks, in ${open} markets.`);

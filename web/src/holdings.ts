@@ -13,6 +13,9 @@ export type Holding = {
   next: { each: number; at: number } | null;
   /** What one token is worth in dollars, or `null` while SplitProof gives no price. */
   worth: number | null;
+  /** Registry confirmation and oracle price, in Unix seconds. */
+  checkedAt: number;
+  pricedAt: number | null;
 };
 
 /** The stock tokens among the balances of an account, largest number first. An empty line is left out. */
@@ -45,6 +48,8 @@ export async function holdings(balances: Balance[]): Promise<Holding[]> {
       tokens,
       each: Number(count.now) / 1e18,
       next: announced(count),
+      checkedAt: count.checkedAt,
+      pricedAt: values[place]?.time ?? null,
       worth: values[place]?.dollars ?? null,
     };
   });

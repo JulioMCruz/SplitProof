@@ -1,5 +1,6 @@
 import "@fontsource-variable/manrope/wght.css";
 import "./style.css";
+import "./workspace.css";
 import recorded from "./recorded.json";
 import { erred, frame, real, settled, since, stepsOf, take, type Frame, type Run, type Step } from "./run.ts";
 import { drawSheet, layOut, misses } from "./sheet.ts";

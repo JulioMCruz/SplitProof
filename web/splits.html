@@ -20,25 +20,35 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/main.ts"></script>
   </head>
-  <body>
-    <header>
-      <div class="wrap mast">
-        <a class="wordmark" href="./">SplitProof</a>
-        <nav>
-          <a href="./">Home</a>
+  <body class="sp sp-splits">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html" aria-current="page">Split lab</a>
+        </nav>
+        <div class="utilities">
           <button class="quiet" id="wallet" type="button">
             <span id="signer"></span> <span id="account"></span>
           </button>
-          <a href="https://github.com/JulioMCruz/SplitProof">Source code</a>
-          <button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.500 9.800A6 6 0 0 1 6.200 2.500a6 6 0 1 0 7.300 7.300Z" /></svg>
-            <span></span>
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
           </button>
-        </nav>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
       </div>
     </header>
 
-    <main class="wrap">
+    <main id="workspace" tabindex="-1" class="wrap">
       <div class="intro">
         <div>
           <h1 id="title">One stock split. Two&nbsp;outcomes.</h1>

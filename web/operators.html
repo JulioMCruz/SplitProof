@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pool monitor | SplitProof</title>
+    <meta
+      name="description"
+      content="Check upcoming changes and compare the original shares per token with the Stellar testnet registry."
+    />
+    <meta property="og:title" content="Pool monitor" />
+    <meta
+      property="og:description"
+      content="Check upcoming changes and compare the original shares per token with the Stellar testnet registry."
+    />
+    <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/operators.ts"></script>
+  </head>
+  <body class="sp sp-operators">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html" aria-current="page">Monitor</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" tabindex="-1" class="wrap operator">
+      <section id="watch">
+        <div class="rail">
+          <p class="eyebrow">Pool operations · Read only</p>
+          <a href="#alert-log">Alert log</a>
+          <a href="#alert-replay">Replay SNDK alert</a>
+          <a href="#qqq">Quote QQQ</a>
+          <a href="#demand">Markets</a>
+          <a href="#delay">Stress test</a>
+        </div>
+        <h1>Share count monitor</h1>
+        <p class="intro">Compare shares per token on Robinhood Chain with the Stellar testnet registry across 47 assets.</p>
+        <div class="scan-band">
+          <div id="notice" role="status">Waiting for both sources…</div>
+          <div class="actions">
+            <button type="button" id="scan" class="solid">Check now</button>
+            <button type="button" id="toggle" class="line">Pause updates</button>
+            <button type="button" id="export" class="text" disabled><span>Export JSON</span></button>
+          </div>
+        </div>
+        <div id="changes" role="alert"></div>
+        <div class="tools">
+          <label>Find asset <input id="search" type="search" autocomplete="off" placeholder="SNDK, QQQ…"></label>
+          <label><input type="checkbox" id="attention"> Only alerts</label>
+          <span id="count" role="status"></span>
+        </div>
+        <div id="list" aria-busy="true" tabindex="-1">
+          <table id="readings" aria-label="Share counts by asset" hidden>
+            <thead><tr><th scope="col">Asset</th><th scope="col">Source</th><th scope="col">Registry</th><th scope="col">Confirmed · UTC</th><th scope="col">Status</th></tr></thead>
+            <tbody id="readings-body"></tbody>
+          </table>
+          <p id="no-results" class="hint">Reading source and registry…</p>
+          <button type="button" id="more-readings" class="line" aria-controls="readings-body" aria-expanded="false" hidden>Show all assets</button>
+        </div>
+        <p id="cadence" class="hint">Updates every 60 seconds while this tab is open. Select an asset to inspect the confirmation.</p>
+        <details class="how">
+          <summary>How to interpret an alert</summary>
+          <p>If the report due at minute 23 is missing at minute 28, the quote widget holds estimates until the next confirmation. A count match alone cannot confirm the price. <a href="./?tokens=all#use">Check oracle prices</a>.</p>
+          <p>The monitor can miss an event absent from both sources. It never stops a pool or approves a loan. <a href="./mainnet.html">Replay the mainnet split</a> or <a href="./evidence.html#missing">inspect a missing report on testnet</a>.</p>
+        </details>
+        <details class="how">
+          <summary>Run an independent check from a terminal</summary>
+          <p>In the web directory after <code>npm ci</code>, run <code>npm run --silent alerts -- QQQ SNDK</code>. Add <code>--watch</code> for repeated checks. An empty watchlist selects all 47 tokens.</p>
+          <p>The single check returns 0 for matching counts, 1 for changes needing review and 2 for missing, stale or invalid data. Your integration decides whether to proceed.</p>
+        </details>
+      </section>
+      <section id="alert-log">
+        <div class="rail"><p class="eyebrow">Local activity · This tab only</p><a href="#alert-replay">Replay a recorded alert</a></div>
+        <h2>Alert log</h2>
+        <p class="hint">Up to 200 changes in observation order. Only a fresh match clears an alert. Times are recorded by this browser in UTC.</p>
+        <div class="log-tools">
+          <label>Asset <select id="log-symbol"><option value="">All assets</option></select></label>
+          <span id="log-count" role="status"></span>
+          <button class="text" type="button" id="log-download" disabled><span>Export log</span></button>
+        </div>
+        <ol id="alert-history" aria-label="Observed changes, newest first"></ol>
+        <p class="hint" id="empty-log">No alerts recorded in this tab.</p>
+        <button type="button" id="more-alerts" class="line" hidden>Show all changes</button>
+      </section>
+      <section id="alert-replay">
+        <div class="rail"><p class="eyebrow">Recorded testnet run · 30 Dec 2026</p><a href="./evidence.html#late-run">Inspect all 14 receipts</a></div>
+        <h2>SNDK alert replay</h2>
+        <p class="intro">A simulated 8-for-1 split with a late report. Step through measured events without changing the live monitor.</p>
+        <div id="alert-track" role="group" aria-label="Recorded events"></div>
+        <div class="alert-focus">
+          <div role="status" aria-atomic="true">
+            <p class="eyebrow" id="event-when"></p>
+            <h3 id="event-title"></h3>
+            <p id="event-detail"></p>
+          </div>
+          <div class="event-actions">
+            <button type="button" id="next-event" class="line">Next event</button>
+            <a id="event-source"></a>
+          </div>
+        </div>
+        <p class="hint">Offsets start at the price change. The observer used a local clock. Transactions use Stellar ledger time.</p>
+      </section>
+      <section id="qqq">
+        <p class="eyebrow">For pool curators · 47 assets</p>
+        <h2>Would the same loan go through?</h2>
+        <div id="real-case">
+          <div class="case-tools"><div id="case-tabs" role="group" aria-label="Replay a position"></div>
+            <a id="case-source" target="_blank" rel="noreferrer"></a>
+          </div>
+          <div id="case-numbers" aria-live="polite"></div>
+          <p class="case-note" id="case-caption"></p>
+          <div class="case-tools" id="case-actions">
+            <button class="solid" type="button" id="load-position">Load into estimator</button>
+            <button class="line" type="button" id="verify-position">Verify signed report</button>
+            <a id="save-position" hidden>Download verified JSON ↓</a>
+          </div>
+          <p class="case-note" id="signature-status" role="status"></p>
+          <details id="pilot-panel"><summary>Five-session pilot · <span id="pilot-state">Checking schedule…</span></summary>
+            <p class="case-note">Dec 31 and Jan 4–7 · 14:30–21:00 UTC. Each completed minute compares Stellar testnet with a Morpho oracle on Robinhood Chain. Missing minutes count against availability. An in-band hold means the two prices differ by at most 0.50%. It may still be justified.</p>
+            <h3>Dec 31 · First session</h3>
+            <p class="case-note" id="session-status" role="status">Open to verify the signed minute log.</p>
+            <div id="session-grid"></div>
+            <a href="/api/pilot?day=2026-12-31" target="_blank" rel="noreferrer">Dec 31 signed log ↗</a>
+            <h3>All five sessions</h3>
+            <div id="pilot-grid"></div>
+            <p class="case-note" id="pilot-probe"></p>
+            <p class="case-note" id="pilot-days"></p>
+            <a href="/api/pilot" target="_blank" rel="noreferrer">Signed results ↗</a> · <a href="/report-key.json" target="_blank" rel="noreferrer">Public key ↗</a>
+          </details>
+        </div>
+        <p class="intro">Compare a request against testnet collateral. A count mismatch, pending change or price outside the selected age limit puts the estimate on hold.</p>
+        <div class="market-source" id="market-proof">
+          <div><b id="demand-title">QQQ · External demand</b><p id="qqq-debt"></p></div>
+          <button id="check-positions" class="line" type="button">Check QQQ on Morpho</button>
+          <p id="position-status" role="status" aria-live="polite"></p>
+          <small id="stellar-balance"></small>
+          <small><a id="report-page" href="?asset=QQQ#qqq">QQQ report</a> · <a id="report-json" target="_blank" rel="noreferrer" href="/api/risk?asset=QQQ">Signed example ↗</a> · <a href="./operators.html#demand">View 25 markets</a></small>
+          <small>Reference case uses 10 tokens, 70% LTV, $1,000 debt and a 5-minute price limit. Custom widget exports are unsigned. External borrowing on Robinhood Chain. SplitProof adoption is unverified.</small>
+        </div>
+        <splitproof-quote symbol="QQQ" tokens="10" ltv="70" debt="1000"></splitproof-quote>
+        <details class="how">
+          <summary>Embed the read-only estimate in your lending app</summary>
+          <p>For a web integration, use the <a href="https://splitproof.cc/widget/splitproof.js">public module</a> or host it on your own site. No wallet, account or admin key required.</p>
+          <p>Self-host the <a download href="./widget/splitproof.js">ES module</a> next to your page and include these lines. Each update emits a <code>splitproof-quote</code> event. Treat a hold as unavailable.</p>
+          <p><code>&lt;script type="module" src="./splitproof.js"&gt;&lt;/script&gt;<br>
+          &lt;splitproof-quote symbol="QQQ" tokens="10" ltv="70" debt="1000"&gt;&lt;/splitproof-quote&gt;</code></p>
+          <p>From the web directory, run <code>npm run --silent quote -- QQQ 10 70 1000</code> for JSON in cents. This widget reads data only. Enforcement requires a pool using the oracle.</p>
+        </details>
+        <p class="hint"><a href="./history.html">Compare errors and availability across 780 market minutes ↗</a> · <a href="./evidence.html#missing">Check the 17 receipts from the 60-second experiment ↗</a></p>
+      </section>
+      <section id="demand">
+        <p class="eyebrow">Market snapshot · <span id="as-of"></span></p>
+        <h2>Which assets already back loans?</h2>
+        <p class="intro">Morpho markets on Robinhood Chain use collateral that also trades on Stellar. These figures describe borrowing elsewhere. SplitProof has no verified production borrowers.</p>
+        <div class="metrics">
+          <div><b id="total"></b>outstanding debt</div>
+          <div><b id="portion"></b>against adjusted tokens</div>
+          <div><b id="priced"></b>assets priced on testnet</div>
+        </div>
+        <p id="context"></p>
+        <div class="market-counts">
+          <p id="position-total"></p>
+          <a id="position-file" download="splitproof-position-counts.json">Download position counts ↓</a>
+        </div>
+        <p class="hint" id="position-method"></p>
+        <p class="hint">Select a ticker to inspect its share count and check loan capacity. Multipliers are rounded. A multiplier of 1.002 means 1,000 tokens represent 1,002 shares.</p>
+        <div id="loans"></div>
+        <button type="button" class="line" id="expand" aria-expanded="false">Show all assets</button>
+        <details class="how">
+          <summary>Reproduce the numbers</summary>
+          <p>We matched collateral by exact contract address on chain 4663, counted markets with at least $1 outstanding and summed borrowed USD once per market. An adjusted token has a multiplier different from 1. This is not an estimate of losses or revenue.</p>
+          <p>We checked Stellar mainnet for tokens held by contracts and testnet for price availability. Contracts can include bridges. Balances are not unique users. Prices and balances change after the snapshot.</p>
+          <p><a id="snapshot" download="splitproof-market.json">Download the market IDs and amounts</a> · <a id="horizon" target="_blank" rel="noreferrer">Stellar issuer records ↗</a></p>
+          <p>In the web directory run <code>npm run --silent market -- --json</code> for a new snapshot.</p>
+        </details>
+      </section>
+      <section id="delay">
+        <p class="eyebrow">Local Blend test · Simulated time</p>
+        <h2>What if the report is late?</h2>
+        <p><a href="./evidence.html#missing">See an unreported reverse split on testnet ↗</a></p>
+        <p class="intro">A SanDisk token now represents eight shares. The new price arrives first. Two pools each have a $4,000 loan backed by ten tokens worth $7,192.80 in total. Both receive the same request for $100 more at each step.</p>
+        <p class="more"><a href="./evidence.html#late-run">Measured on testnet · Alert at 56.7s, pause at 125s ↗</a></p>
+        <fieldset class="switch" id="delay-mode">
+          <legend>Report timing</legend>
+          <label><input type="radio" name="delay" value="late" autocomplete="off" checked>Two minutes late</label>
+          <label><input type="radio" name="delay" value="absent" autocomplete="off">Never reported</label>
+        </fieldset>
+        <div id="timeline" aria-live="polite"></div>
+        <p id="outcome"></p>
+        <p class="hint">The source and registry diverge at zero. The first monitor poll during that gap can raise an alert. This example uses controlled ledger times, not observed network latency.</p>
+        <p class="more"><a href="./#demo">Replay an announced split</a></p>
+        <details class="how">
+          <summary>Repeat the two-pool test locally</summary>
+          <p>From the repo root run <code>cargo test --locked -p splitproof-oracle --test blend late_report_timeline -- --nocapture</code>. It runs the same Blend WASM in two local pools and asserts each decision. The page summarizes those assertions.</p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+{
+  "pause": {
+    "hash": "0xe9d3cc34db8675163ca980b9d54455fead391e6c51ccb6b05d827b12d0127528",
+    "block": 118718933,
+    "blockHash": "0x46d3fd043a3d5703c147012b7f3811f9a4860bdfe7e759a49eed358ac2496dd8",
+    "time": 1795142715,
+    "index": 5,
+    "symbol": "SNDK",
+    "contract": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
+    "topic": "0xe28b7053f432ae5400c6168140cbe15638399715519a0a39b16b505fb9fc9d9a",
+    "before": "0",
+    "after": "0",
+    "effective": 0
+  },
+  "split": {
+    "hash": "0x7c1b0cee7947ebd40e1f6d3d08b166c5420b022b0091dd34b4ca288c9d8d0f8f",
+    "block": 118719204,
+    "blockHash": "0xde15ba1b2e010a9fd56fe7a0e55c6c044aa29bba88cfde439c868f3da8971346",
+    "time": 1795142743,
+    "index": 0,
+    "symbol": "SNDK",
+    "contract": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
+    "topic": "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+    "before": "1000000000000000000",
+    "after": "8000000000000000000",
+    "effective": 1795185000
+  },
+  "resume": {
+    "hash": "0x6133adb5ea1f0abfe6a55089e5d95fa353a0f2cf87a5db2d0cec05188c033d2e",
+    "block": 119140646,
+    "blockHash": "0xcbc2e0b080961f8da72d35b1fd801b3c61226c12e5121db2b83588cae440ef40",
+    "time": 1795187030,
+    "index": 73,
+    "symbol": "SNDK",
+    "contract": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
+    "topic": "0xa274116fec684497d55e11cc9516edaa8d206c8b5f84c4603e32572c37f8e6dd",
+    "before": "0",
+    "after": "0",
+    "effective": 0
+  },
+  "qqq": {
+    "hash": "0x5232150fd0aaa0ccf3d41394bd9f5f47d782c99f0bbc1462cd8e03a280b6ef21",
+    "block": 143740003,
+    "blockHash": "0x67b81efcd057cefb7ef2156e455f814689d858775a7cfb15c4c5924d404e7e75",
+    "time": 1797901559,
+    "index": 0,
+    "symbol": "QQQ",
+    "contract": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68",
+    "topic": "0x2205df4534432b2f60654a3fdb48737ffdaf3e9edb1a498bd985bc026b15b055",
+    "before": "1000700791241405425",
+    "after": "1001904344008846442",
+    "effective": 1797902153
+  },
+  "market": {
+    "pool": "0x93ac768bc4980028bdf3c332a0a569ff173e5321",
+    "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+    "low": 119120050,
+    "high": 119120630,
+    "swaps": [
+      {
+        "hash": "0x14410916127bebbe19f4c674a7dcd0ee08f7c7c99f7e5a6d762892bf57aa1215",
+        "block": 119120475,
+        "blockHash": "0x3122082a93b3dc4da66b5c47746346214ddee5f63fecccb1d35ca3fc0b49ee59",
+        "time": 1795185014,
+        "index": 28,
+        "usdgUnits": "142893294",
+        "tokenUnits": "-199805367125040175",
+        "priceMicros": 715162440
+      },
+      {
+        "hash": "0x0ea2a0e8049d9236161a1f4a7bd474fc5b3880373c55a51d3cf91bd5968d8815",
+        "block": 119120487,
+        "blockHash": "0x09a867bcdf2e17778fcd7d872f95c98c8a0bc7dc36ded771e9c7d96bc0554f80",
+        "time": 1795185015,
+        "index": 31,
+        "usdgUnits": "39193927",
+        "tokenUnits": "-54669530421719607",
+        "priceMicros": 716924522
+      },
+      {
+        "hash": "0xdf13f51cd9bbb911d0c4fa839e33fb83ce61ece2616030076dbeb51e144398bc",
+        "block": 119120598,
+        "blockHash": "0x308fa681cdf37b45d598fa808ebb4b63efa53f3d6cbdfa8fb25a912846a8942a",
+        "time": 1795185026,
+        "index": 6,
+        "usdgUnits": "443266215",
+        "tokenUnits": "-614286009171833761",
+        "priceMicros": 721595817
+      },
+      {
+        "hash": "0xb1c8b24f9d0bed355f1036908953e55ccbe43180f22f533128c0ad77659d7e73",
+        "block": 119120606,
+        "blockHash": "0x27c99728272b71e6938215d6ec68f345f441784459e41061314ad89c3deadd31",
+        "time": 1795185027,
+        "index": 5,
+        "usdgUnits": "-134559652",
+        "tokenUnits": "186634137258185520",
+        "priceMicros": 720980920
+      },
+      {
+        "hash": "0x75463e5ff2b43e5c2d74dcc747c40e06b7c378e2b82021183d920e20db7322ec",
+        "block": 119120625,
+        "blockHash": "0x6d620b042c6e20a3b6aa92a08f7b60223cfa5b7f50797d4902f766db44ac54fe",
+        "time": 1795185029,
+        "index": 138,
+        "usdgUnits": "21351704",
+        "tokenUnits": "-29511869770838744",
+        "priceMicros": 723495466
+      }
+    ]
+  },
+  "stellar": {
+    "op": "281167534362599425",
+    "trade": "281167534362599425-2",
+    "tx": "a35689083f08ac58d047a3d9d5b7b6258021e4b643953027cb779d26727c664a",
+    "ledger": 65464418,
+    "time": 1794608132,
+    "sndk": "0.0000032",
+    "usdc": "0.0034504"
+  }
+}

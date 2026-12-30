@@ -105,6 +105,16 @@ pub trait Oracle {
         expected: Expected,
     ) -> PriceData;
     fn mark(e: Env, token: Address) -> Val;
+    #[cfg(feature = "missing-demo")]
+    fn set_schedule(e: Env, token: Address, schedule: Option<Schedule>);
     fn status(e: Env, token: Address) -> u32;
     fn lastprice(e: Env, asset: Asset) -> Option<PriceData>;
+}
+
+#[contracttype]
+#[derive(Clone)]
+pub struct Schedule {
+    pub period: u64,
+    pub offset: u64,
+    pub grace: u64,
 }

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transaction evidence | SplitProof</title>
+    <meta
+      name="description"
+      content="Compare the recorded SplitProof results with Stellar testnet and inspect source code and receipts."
+    />
+    <meta property="og:title" content="Check the evidence" />
+    <meta
+      property="og:description"
+      content="Compare the recorded SplitProof results with Stellar testnet and inspect source code and receipts."
+    />
+    <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/evidence.ts"></script>
+  </head>
+  <body class="sp sp-evidence">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html" aria-current="page">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" tabindex="-1" class="wrap evidence">
+      <section class="intro">
+        <p class="eyebrow">Stellar testnet · Read only</p>
+        <h1>Check the evidence</h1>
+        <p>Compare the recorded results with transaction receipts, balances and contract code. No wallet or signature required.</p>
+        <div class="jump"><a href="#late-run">Late report</a><a href="#missing">Missing report</a><a href="./history.html#early">Early refusal</a><a href="./mainnet.html#recovery">Report recovery</a></div>
+        <div class="verify">
+          <button class="solid" id="verify" type="button">Check all 27 results</button>
+          <p id="status" role="status">No live checks yet.</p>
+        </div>
+      </section>
+      <section class="trail">
+        <h2>One request, two pools</h2>
+        <p>SanDisk split 8 for 1. With the old price and the new share count, the first pool lent $20,000 more. That left $24,000 of debt on $7,193 of stock.</p>
+        <ol id="receipts"></ol>
+        <details class="late" id="recovery">
+          <summary>Earlier test · Can a borrower repay during a pause?</summary>
+          <p><a href="./operators.html#delay">Compare late vs. missing reports in two local Blend pools →</a></p>
+          <p><b>Before the report · Local test.</b> A new price can pass with the old share count. The oracle can undervalue a split or overvalue a reverse split. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/rules.rs#L1027-L1055">Read both cases</a></p>
+          <p><b>After the report · Separate testnet run.</b> Without advance notice, a guardian must confirm the value. Repayment stays open. These receipts show the recovery on Dec 28, 2026, in UTC. They do not measure how long reporting took.</p>
+          <ol>
+            <li><a href="https://stellar.expert/explorer/testnet/tx/c1eabd9f9681a37a8e4f9eb6ef374a5e0ca0a8c8b2336a39e75840d859a9f756" target="_blank" rel="noreferrer">18:24:36 · Repaid $20 ↗</a><p>New borrowing paused.</p></li>
+            <li><a href="https://stellar.expert/explorer/testnet/tx/928c3661f4c28a3daf0e55ed536df641563b1e4b14e001641b80fb4ca61c20d9" target="_blank" rel="noreferrer">18:24:41 · Reviewed ↗</a><p>The guardian confirms $640 per token.</p></li>
+            <li><a href="https://stellar.expert/explorer/testnet/tx/95e278e6f802e7eb8362edf61c7a1b1119a424444f94357dabcf3df13b7c6c1a" target="_blank" rel="noreferrer">18:24:46 · Lent $50 ↗</a><p>Borrowing resumes.</p></li>
+          </ol>
+          <p><a href="https://github.com/JulioMCruz/SplitProof/blob/main/scripts/surprise-split.sh">Review the recovery script</a>. These three receipts are separate from the 27 checks below.</p>
+        </details>
+      </section>
+      <section id="missing" aria-labelledby="missing-title">
+        <p class="eyebrow">Stellar testnet · Dec 30, 2026 · Two controlled comparisons</p>
+        <h2 id="missing-title">What if the count never arrives?</h2>
+        <p>Ten test tokens backed a $4,000 loan in each Blend pool. In a simulated 1-for-8 reverse split, the share price rose eightfold to $6,041.28. Each token should now represent ⅛ share. The registry stayed at one.</p>
+        <div class="late-metrics">
+          <p><b>$7,551.60</b>underlying collateral</p>
+          <p><b>$60,412.80</b>stale valuation</p>
+          <p><b>$20,000</b>extra loan refused by SplitProof</p>
+        </div>
+        <p><b>The first minute still matters.</b> Both pools accepted the wrong price while the count was fresh. A local test shows both could lend during that window. This testnet run waited until expiry to retry the loan.</p>
+        <ol id="missing-main"></ol>
+        <p>The control allowed day-old counts. SplitProof used a 60-second limit for this experiment. The QQQ listing allows six hours. The first stale reading was 65 seconds after confirmation, 50 seconds after the price change. A slow but accurate reporter could also trigger a pause.</p>
+        <p class="late-note"><b>A price fall without a split.</b> With a fresh count in two new pools, the share price fell from $290.23 to $226.37. A 20% price guard stopped quoting. SplitProof passed the lower price and Blend opened a liquidation auction.</p>
+        <div class="verify">
+          <button class="solid" type="button" id="check-missing">Check 17 receipts</button>
+          <p id="missing-status" role="status">Includes the repayment and the separate auction.</p>
+        </div>
+        <details class="late">
+          <summary>Inspect every transaction and timestamp</summary>
+          <p>Times are UTC. Offsets start at the last count confirmation in the first pair. The second pair has its own registry.</p>
+          <div id="missing-list"></div>
+        </details>
+        <p><a href="./operators.html#qqq">Check QQQ with the pool widget →</a></p>
+      </section>
+      <section id="late-run" aria-labelledby="late-title">
+        <p class="eyebrow">Stellar testnet · Dec 30, 2026 · UTC</p>
+        <h2 id="late-title">When the price arrives first</h2>
+        <p>Each pool lent $4,000 against ten test tokens. At the split, one token represented eight shares at $89.91 each. Until the registry caught up, both pools valued $7,192.80 of collateral at just $899.10.</p>
+        <div class="late-metrics" id="late-metrics"></div>
+        <p id="late-alert"></p>
+        <ol id="late-asks"></ol>
+        <p id="late-recovery"></p>
+        <p class="late-note">One scripted run with a simulated source on testnet. We waited about two minutes to report and one more minute to confirm the value as guardian. The alert uses the local clock. All other offsets use Stellar ledger close times from the price change.</p>
+        <div class="verify">
+          <button class="solid" type="button" id="check-late">Check 14 receipts</button>
+          <p role="status" id="late-status">Separate from the 27 results above.</p>
+        </div>
+        <details class="late">
+          <summary>See all transactions and times</summary>
+          <p>A successful transaction can contain two refusals. The verifier checks the saved return values and events against Stellar’s transaction results.</p>
+          <div id="late-list"></div>
+        </details>
+        <p><a href="./operators.html#delay">What if nobody reports the split? →</a></p>
+      </section>
+      <aside class="coverage">
+        <a href="./operators.html">Monitor 47 assets ↗</a>
+        <p>Compare the source with the testnet registry, or <a href="./?tokens=all#use">inspect all 47 prices and lending limits</a>.</p>
+      </aside>
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Recorded vs. observed</h2>
+        <p>Open loans accrue interest. The check allows for that growth. A missing response stays unverified.</p>
+        <label class="filter"><input type="checkbox" id="issues" disabled /> Only differences and unanswered checks</label>
+        <p id="empty" hidden>All recorded results match.</p>
+        <div id="proofs"></div>
+      </section>
+      <section class="scope">
+        <h2>What these checks cover</h2>
+        <p><b>Testnet.</b> The loans use test tokens. The crash comparison uses a simple 20% pause. Check the implementation in <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/results.ts">results.ts</a> or run <code>npm run verify</code> in the web directory after installing dependencies.</p>
+        <p><b>Local tests.</b> In <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#how-it-compares">294 simulated cases</a>, 36 required human judgment. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/contracts/oracle/tests/compare.rs">Review the comparison</a>.</p>
+        <p><b>Mainnet.</b> <a href="./shares.html#example">Check public BENJI payments</a> on Stellar. Stock balances also come from mainnet. The share factors and valuations in the report are testnet readings.</p>
+        <p><a href="./#use">Check a token for a new pool</a> · <a href="./#demo">Return to the loan</a></p>
+      </section>
+    </main>
+  </body>
+</html>

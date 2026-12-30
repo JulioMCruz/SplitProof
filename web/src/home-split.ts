@@ -78,7 +78,7 @@ export function cardSplit(side: Side, step: SplitStep | null, frames: readonly F
       if (plain) return { number: dollars(loan), unit: `is owed, on ${dollars(stock)} of stock`, ...card };
       return { number: "Open again", unit: `8 × $${TOKENS.after} fits the $${TOKENS.before} before`, ...card };
     case "compare": {
-      const unit = plain ? "missing in the pool" : `missing, and it lends again: ${dollars(TOKENS.more)}`;
+      const unit = plain ? "missing in the pool" : `short. Refused ${dollars(TOKENS.ask)} again. Lent ${dollars(TOKENS.more)}.`;
       return { number: dollars(missing(side, frames)), unit, ...card, final: true };
     }
   }
@@ -104,7 +104,7 @@ export function sentenceSplit(step: SplitStep | null, frames: readonly Frame[]):
 
 /** What the page says when it opens, at the step where both pools answer. */
 export const opensOn = (frames: readonly Frame[]) =>
-  `One transaction asks two Blend pools for the same ${dollars(TOKENS.ask)}. The one that lends it ends ${dollars(missing("plain", frames))} short.`;
+  `Without SplitProof, ${dollars(cover("plain", "ask", frames).loan)} of debt is backed by ${dollars(cover("plain", "ask", frames).stock)} of stock. With SplitProof, the ${dollars(TOKENS.ask)} request is refused.`;
 
 /** What is going on while the next step is on its way. */
 export const DOING_SPLIT: Record<SplitStep, string> = {

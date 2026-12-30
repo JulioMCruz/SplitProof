@@ -233,6 +233,8 @@ pub enum Status {
     /// After reopening, the feed went back to a price that fits the old share count, or to the value
     /// that a fund had before its dividend.
     OldPrice = 12,
+    /// The registry missed a scheduled confirmation, before the hard age limit.
+    MissedReport = 13,
 }
 
 #[contracttype]
@@ -243,6 +245,23 @@ enum Key {
     Tokens,
     Listing(Address),
     Mark(Address),
+    Schedule(Address),
+}
+
+/// UTC slots are offset + n * period. Reports at the slot qualify.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Schedule {
+    pub period: u64,
+    pub offset: u64,
+    pub grace: u64,
+}
+
+#[contractevent(topics = ["schedule"])]
+pub struct ScheduleChanged {
+    #[topic]
+    pub token: Address,
+    pub schedule: Option<Schedule>,
 }
 
 #[contractevent(topics = ["listed"])]
@@ -329,6 +348,9 @@ impl SplitProofOracle {
             }
             // Action numbers only mean something next to the source they came from.
             if old.listing.source != source {
+                if Self::schedule(e.clone(), token.clone()).is_some() {
+                    panic_with_error!(&e, OracleError::InvalidRules);
+                }
                 drop_mark(&e, &token);
             }
             before = if is_small(&e, old.listing.multiplier, info.multiplier) {
@@ -376,6 +398,34 @@ impl SplitProofOracle {
         }
         .publish(&e);
         price
+    }
+
+    /// Registry listings may require a confirmation for every scheduled slot.
+    /// A late confirmation covers all prior slots. None restores age-only checks.
+    pub fn set_schedule(e: Env, token: Address, schedule: Option<Schedule>) {
+        require_guardian(&e);
+        let listing = load_listing(&e, &token);
+        let key = Key::Schedule(token.clone());
+        let store = e.storage().persistent();
+        if let Some(ref rule) = schedule {
+            if !matches!(listing.source, Source::Registry(_))
+                || rule.offset >= rule.period
+                || rule.grace >= rule.period
+                || rule.period.saturating_add(rule.grace) >= listing.rules.max_count_age
+            {
+                panic_with_error!(&e, OracleError::InvalidRules);
+            }
+            store.set(&key, rule);
+            store.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        } else {
+            store.remove(&key);
+        }
+        extend_instance(&e);
+        ScheduleChanged { token, schedule }.publish(&e);
+    }
+
+    pub fn schedule(e: Env, token: Address) -> Option<Schedule> {
+        e.storage().persistent().get(&Key::Schedule(token))
     }
 
     /// Hand the guardian's role over. Both have to sign.
@@ -595,8 +645,26 @@ fn decide(
     if info.next_action_id != 0 && now >= closes_at {
         return Status::Closing;
     }
-    if info.checked_at.saturating_add(rules.max_count_age) < now {
+    if info.checked_at > now || info.checked_at.saturating_add(rules.max_count_age) < now {
         return Status::StaleCount;
+    }
+    if matches!(listing.source, Source::Registry(_)) {
+        if let Some(rule) = e
+            .storage()
+            .persistent()
+            .get::<_, Schedule>(&Key::Schedule(token.clone()))
+        {
+            // The first slot strictly after this confirmation, anchored to UTC.
+            let slot = if info.checked_at < rule.offset {
+                rule.offset
+            } else {
+                info.checked_at
+                    .saturating_add(rule.period - (info.checked_at - rule.offset) % rule.period)
+            };
+            if now >= slot.saturating_add(rule.grace) {
+                return Status::MissedReport;
+            }
+        }
     }
     let Some(price) = price else {
         return Status::NoPrice;

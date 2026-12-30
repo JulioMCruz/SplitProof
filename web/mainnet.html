@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mainnet replay | SplitProof</title>
+    <meta
+      name="description"
+      content="Trace the SanDisk split through two local Blend pools and replay a missed QQQ report."
+    />
+    <meta property="og:title" content="Mainnet replay" />
+    <meta
+      property="og:description"
+      content="Trace the SanDisk split through two local Blend pools and replay a missed QQQ report."
+    />
+    <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/mainnet-page.ts"></script>
+  </head>
+  <body class="sp sp-mainnet">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./mainnet.html" aria-current="page">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" tabindex="-1" class="wrap operator proof">
+      <section>
+        <div class="rail"><p class="eyebrow">01 / Robinhood Chain mainnet · 20 Nov 2026 · UTC</p><a href="#recovery">Testnet receipts ↓</a><a href="#impact">QQQ replay ↓</a></div>
+        <h1>SanDisk split replay</h1>
+        <p class="intro">The issuer changed the share count from one to eight. Select an event to see what two local Blend pools would do with the same $20,000 request.</p>
+        <div id="events" role="group" aria-label="Select a moment on the split day"></div>
+        <div class="moment" aria-live="polite"><p id="explain"></p><a id="receipt">View transaction ↗</a></div>
+        <div class="rail"><p class="eyebrow">Simulated loan · $4,000 starting debt per pool</p></div>
+        <table class="comparison" aria-label="Local Blend loan comparison">
+          <thead><tr><th scope="col">10 SNDK · Local model</th><th scope="col">Control pool</th><th scope="col">With SplitProof</th></tr></thead>
+          <tbody aria-live="polite">
+            <tr><th scope="row">$20,000 request</th><td id="debt"></td><td id="decision"></td></tr>
+            <tr><th scope="row">Principal after decisions</th><td id="control-principal"></td><td id="safe-principal"></td></tr>
+            <tr><th scope="row">Uncovered debt <small>Incl. interest</small></th><td id="control"></td><td id="safe"></td></tr>
+          </tbody>
+        </table>
+        <p class="hint" id="small-loan"></p>
+        <p class="hint">Only the issuer events and swaps occurred on mainnet. We assumed USDG at par and used the first observed trade in this pool as a lab price. The <a href="./">home demo</a> uses the stock opening price instead.</p>
+        <details class="how"><summary>What happened on Stellar?</summary>
+          <p>On Nov 13, a <a id="stellar">Stellar mainnet trade ↗</a> exchanged 0.0000032 SNDK for 0.0034504 USDC. This proves a transfer at a tiny size. It says nothing about lending demand or market depth. The local test uses saved Stellar ledger entries and the deployed Blend code. No loan was submitted to mainnet.</p>
+          <p>To reproduce the loan locally run <code>cargo test --locked -p splitproof-oracle --test mainnet_stock -- --nocapture</code> after building the contracts.</p>
+        </details>
+      </section>
+      <section id="recovery">
+        <div class="rail"><p class="eyebrow">02 / Stellar testnet · Isolated registry</p><a href="./operators.html">Monitor assets ↗</a></div>
+        <h2>Missed report recovery</h2>
+        <p class="intro">We skipped a scheduled confirmation in an accelerated test. Two successive source blocks had to agree with the saved count. The contract checked again for a newer report or pending change before writing.</p>
+        <div class="metrics"><div><b id="assets"></b>47 assets + a test token</div><div><b id="elapsed"></b>Start to final ledger close</div><div><b id="repeat"></b>Writes on repeat</div></div>
+        <div id="batches"></div>
+        <div class="code-record">
+          <div><strong>Report guard · Soroban</strong>
+            <p>The contract rechecks the original timestamp, token, multiplier and scheduled action before it accepts an unchanged count. Both source reads use the same reporter.</p>
+            <a id="guard-upload" target="_blank" rel="noreferrer">WASM upload ↗</a>
+            <code id="guard-hash"></code>
+          </div>
+          <div><strong>Local verification · Dec 30, 2026</strong>
+            <p>182 Rust tests and 152 web tests passed. The rebuilt guard matched the testnet upload. Check 53 receipts across four runs with one command.</p>
+            <details><summary>Reproduce the checks</summary>
+              <code>cargo test --locked --workspace</code><code>cd web &amp;&amp; npm test &amp;&amp; npm run verify:demo</code>
+            </details>
+          </div>
+        </div>
+        <p class="hint">Four recovery transactions cost <strong id="fees"></strong> in total, excluding setup. Each batch holds 12 entries. Times start at the first recovery attempt. Both reads use the same source and the original reporter. A lasting outage still blocks recovery. <a href="./mainnet.html#impact">Model the effect on QQQ</a>.</p>
+        <p class="hint">For the separate loan test, <a href="./evidence.html#late-run">see both pools at +130 seconds and after reopening ↗</a></p>
+        <details class="how"><summary>All 11 transactions</summary><ol id="transactions"></ol></details>
+        <div class="actions"><button class="solid" id="verify">Verify public records</button><a id="bundle" download="splitproof-replay.json">Download evidence ↓</a></div>
+        <p id="status" role="status" class="hint">Saved receipts shown. Verification reads public records on both networks without a wallet.</p>
+      </section>
+      <section id="impact">
+        <div class="rail"><p class="eyebrow">03 / QQQ · Modeled retries over 780 historical minutes</p><a href="./history.html">Explore the inputs ↗</a></div>
+        <h2>QQQ availability with retries</h2>
+        <p class="intro">The reporter normally runs at minute 23. The pool stops quoting at minute 28 if confirmation is missing. Simulate retries at minutes 26 and 31 with the measured full-batch latency.</p>
+        <div class="tools"><label><input type="checkbox" id="online" checked>Source and reporter available for retries</label></div>
+        <div class="metrics" aria-live="polite"><div><b id="before"></b>In-band minutes paused before retries</div><div><b id="after"></b>In-band minutes paused after retries</div><div><b id="coverage"></b>Minutes available after retries</div></div>
+        <p id="gaps"></p>
+        <p class="hint">An in-band pause means the input was within 0.50% of the minute close. The retry changes only share confirmations. The price history is identical in both scenarios. The replay assumes stable counts and uses no future prices to trigger a retry.</p>
+        <details class="how"><summary>Separate price audit · three trading sessions</summary>
+          <p>QQQ prices from testnet compared with one-minute market closes through Dec 30 at 20:20 UTC. Eligibility allows prices up to 24 hours old. The final session is partial.</p>
+          <div id="audit"></div>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

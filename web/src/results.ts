@@ -100,7 +100,7 @@ export type Told =
   | { story: FallStory; ways: Fall["ways"]; contracts: Contracts };
 
 /** What the accounts behind the final numbers of a run have right now. A number that is not there yet is left out. */
-export function balancesOf(told: Told): Partial<Record<Way, Promise<Found>>> {
+export function balancesOf(told: Told, includeSolo = true): Partial<Record<Way, Promise<Found>>> {
   if ("left" in told) {
     const { story, left } = told;
     const pools = patiently(() => look({ address: left.by }));
@@ -123,7 +123,7 @@ export function balancesOf(told: Told): Partial<Record<Way, Promise<Found>>> {
     if (said === undefined) return {};
     return { [way]: compare(crash ? dollarsOf(contracts.lenders![way]!) : endsWith(contracts.borrowers[way]!), said) };
   };
-  return { ...end("plain"), ...end("solo"), ...end("vault") };
+  return { ...end("plain"), ...(includeSolo ? end("solo") : {}), ...end("vault") };
 }
 
 /** What the accounts behind the numbers of a recorded story have right now. */
@@ -146,7 +146,10 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
     const same = await Promise.all(pools.map(runsBlend));
     return `${same.filter(Boolean).length} of ${pools.length}`;
   };
-  const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
+  const ends = finalBalances("dividend", runs);
+  const nights = finalBalances("night", runs);
+  // The 27 checks compare only two lenders. Don't start an unobserved third RPC request.
+  const lenders = balancesOf({ story: "crash", ...whole.crash! }, false);
   return {
     ...answersNow(),
     "split-plain": of("split", "plain"),
@@ -155,17 +158,17 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
     "early-vault": of("early", "vault"),
     "pause-plain": of("pause", "plain"),
     "pause-vault": of("pause", "vault"),
-    "ends-plain": ends!.plain!,
-    "ends-solo": ends!.solo!,
-    "ends-vault": ends!.vault!,
-    "night-plain": nights!.plain!,
-    "night-vault": nights!.vault!,
+    "ends-plain": ends.plain!,
+    "ends-solo": ends.solo!,
+    "ends-vault": ends.vault!,
+    "night-plain": nights.plain!,
+    "night-vault": nights.vault!,
     "fund-plain": same("fund-plain", putAside(contracts.plain!, FUND.token)),
     "fund-vault": same("fund-vault", putAside(contracts.guarded, contracts.vault)),
     "sale-plain": same("sale-plain", forSale(day.plain!, day.borrowers.plain!, FUND.token)),
     "sale-vault": same("sale-vault", forSale(day.guarded, day.borrowers.vault!, day.vault)),
-    "crash-plain": lenders!.plain!,
-    "crash-vault": lenders!.vault!,
+    "crash-plain": lenders.plain!,
+    "crash-vault": lenders.vault!,
     "code-plain": same(
       "code-plain",
       demos.then((all) => code([contracts.plain!, day.plain!, large.plain!, crash.plain!, ...all.map(({ scene }) => scene.careful)])),

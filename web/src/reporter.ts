@@ -2,7 +2,7 @@
 
 import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { EXPLORER, patiently, send, type Visitor } from "./stage.ts";
-import { REGISTRY, STAND_IN, STOCKS, fromRobinhoodChain } from "./stocks.ts";
+import { REGISTRY, STAND_IN, STOCKS, fromRobinhoodChain, type Count, type Stock } from "./stocks.ts";
 
 /** `secret` has to belong to one of the reporters of the registry. */
 export async function report(secret: string | undefined, say: (line: string) => void) {
@@ -17,8 +17,15 @@ export async function report(secret: string | undefined, say: (line: string) => 
   };
 
   const counts = await fromRobinhoodChain();
-  const reports = [...STOCKS, STAND_IN].map(({ symbol, stellar, origin }) => {
-    const { now, next, effectiveAt } = counts[STOCKS.findIndex((stock) => stock.symbol === symbol)]!;
+  const batch = [...STOCKS, STAND_IN];
+  const {hash}=await publishCounts(reporter, REGISTRY, batch, batch.map(({ symbol }) =>
+    counts[STOCKS.findIndex((stock) => stock.symbol === symbol)]!));
+  say(`Reported ${STOCKS.length} share counts: ${EXPLORER}/tx/${hash}`);
+}
+
+export async function publishCounts(reporter: Visitor, registry:string, stocks: Stock[], counts: Count[]) {
+  const reports = stocks.map(({ stellar, origin }, index) => {
+    const { now, next, effectiveAt } = counts[index];
     const count = nativeToScVal(
       {
         after: next,
@@ -42,6 +49,5 @@ export async function report(secret: string | undefined, say: (line: string) => 
   });
 
   const args = [new Address(reporter.address).toScVal(), xdr.ScVal.scvVec(reports)];
-  const { hash } = await patiently(() => send(reporter, REGISTRY, "report", args));
-  say(`Reported ${STOCKS.length} share counts: ${EXPLORER}/tx/${hash}`);
+  return patiently(() => send(reporter, registry, "report", args));
 }

@@ -1,0 +1,18 @@
+.sp-operators #real-case{
+ margin:1rem 0; border-block:1px solid var(--line); padding:1rem 0; font-size:.875rem;
+ & [hidden]{display:none!important}
+ .case-tools, #case-tabs, #pilot-days{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap}
+ .case-tools:first-child{justify-content:space-between}
+ #case-tabs{gap:.25rem}
+ button{font-size:.85rem;min-height:40px}
+ button[aria-pressed=true]{background:var(--ink);color:var(--wash)}
+ #case-numbers,:is(#pilot-grid,#session-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));margin:1rem 0;border-block:1px solid var(--line);gap:1px;background:var(--line)}
+ #case-numbers>div,:is(#pilot-grid,#session-grid)>div{padding:.85rem;background:var(--wash);font-size:.8rem;line-height:1.55}
+ strong,small{display:block;font-variant-numeric:tabular-nums}
+ strong{font-size:clamp(1rem,1.35vw,1.18rem);letter-spacing:-.03em}
+ small{font-size:.78rem}
+ .case-note{color:var(--soft);font-size:.85rem;margin:.75rem 0;line-height:1.55}
+ summary{font-weight:750;cursor:pointer}
+ #signature-status{color:var(--ink);font-weight:620}
+ #pilot-panel{border-top:1px solid var(--line);padding-top:.7rem}
+}

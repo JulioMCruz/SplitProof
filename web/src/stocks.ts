@@ -31,9 +31,9 @@ export const STAND_IN: Stock = {
 /** Shares per token have 18 decimals, and dates are in seconds. */
 export type Count = { now: bigint; next: bigint; effectiveAt: number };
 
-export async function fromRegistry(): Promise<(Count & { checkedAt: number })[]> {
-  const tokens = xdr.ScVal.scvVec(STOCKS.map(({ stellar }) => new Address(stellar).toScVal()));
-  const infos = await patiently(() => read(REGISTRY, "share_infos", [tokens]));
+export async function fromRegistry(stocks = STOCKS, registry = REGISTRY): Promise<(Count & { checkedAt: number })[]> {
+  const tokens = xdr.ScVal.scvVec(stocks.map(({ stellar }) => new Address(stellar).toScVal()));
+  const infos = await patiently(() => read(registry, "share_infos", [tokens]));
   return infos.map((info: Record<string, bigint>) => ({
     now: info.multiplier,
     next: info.next_multiplier || info.multiplier,
@@ -122,15 +122,15 @@ async function inBatches<T>(stocks: Stock[], ask: (stock: Stock) => Promise<T>):
   return answers;
 }
 
-export async function fromRobinhoodChain(): Promise<Count[]> {
+export async function fromRobinhoodChain(stocks = STOCKS, block = "latest"): Promise<Count[]> {
   const counts: Count[] = [];
-  for (let start = 0; start < STOCKS.length; start += BATCH) {
-    counts.push(...(await ask(STOCKS.slice(start, start + BATCH))));
+  for (let start = 0; start < stocks.length; start += BATCH) {
+    counts.push(...(await ask(stocks.slice(start, start + BATCH), block)));
   }
   return counts;
 }
 
-async function ask(stocks: Stock[], attempt = 1): Promise<Count[]> {
+async function ask(stocks: Stock[], block: string, attempt = 1): Promise<Count[]> {
   const calls = stocks.flatMap(({ origin }) => CALLS.map((data) => ({ to: origin, data })));
   const response = await fetch(ROBINHOOD_RPC, {
     method: "POST",
@@ -140,22 +140,24 @@ async function ask(stocks: Stock[], attempt = 1): Promise<Count[]> {
         jsonrpc: "2.0",
         id,
         method: "eth_call",
-        params: [call, "latest"],
+        params: [call, block],
       })),
     ),
     signal: AbortSignal.timeout(20_000),
   });
   if (response.status === 429 && attempt < 6) {
     await new Promise((done) => setTimeout(done, 1_000 * attempt));
-    return ask(stocks, attempt + 1);
+    return ask(stocks, block, attempt + 1);
   }
   if (!response.ok) throw new Error(`Robinhood Chain answered ${response.status}.`);
   const answers = (await response.json()) as { id: number; result?: string }[];
   const results = new Map(answers.map(({ id, result }) => [id, result]));
+  if (answers.length !== calls.length || results.size !== calls.length)
+    throw new Error("Incomplete RPC response.");
   return stocks.map(({ symbol }, index) => {
     const word = (call: number) => {
       const result = results.get(CALLS.length * index + call);
-      if (!result || result === "0x") throw new Error(`${symbol} did not answer.`);
+      if (!result || !/^0x[0-9a-f]{64}$/i.test(result)) throw new Error(`${symbol} did not answer.`);
       return BigInt(result);
     };
     const now = word(0);

@@ -1,6 +1,8 @@
 import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import "./shares.css";
+import "./workspace.css";
+import { exposure, paymentCounts, scenario } from "./exposure.ts";
 import type { Holding } from "./holdings.ts";
 import { STOCK_ISSUER } from "./issuers.ts";
 import { lastNight } from "./night.ts";
@@ -47,7 +49,7 @@ const SLOW = 8_000;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const field = $<HTMLInputElement>("address");
-const SECTIONS = ["paid", "stocks"] as const;
+const SECTIONS = ["summary", "scenario", "paid", "stocks"] as const;
 
 /** The last question asked. An answer to an older one is left out. */
 let asked = 0;
@@ -102,8 +104,9 @@ async function show(address: string, who = "") {
     const slow = setTimeout(() => {
       if (turn === asked) say("Stellar testnet is slow right now. Still reading its stock tokens…");
     }, SLOW);
-    const held = await stocks.finally(() => clearTimeout(slow));
+    const held = await stocks.catch(() => null).finally(() => clearTimeout(slow));
     if (turn !== asked) return;
+    if (!held) return void say("Stellar testnet did not return stock data. Stock exposure is unknown.");
     if (held.length > 0) renderStocks(held);
     if (found.nights.length > 0) return void say(done);
     if (found.shares > 0n) say("This account holds BENJI, and its first dividend has not arrived yet.");
@@ -132,6 +135,12 @@ function renderPaid({ shares, nights, months: all, whole: complete }: Statement)
   $("held").textContent = `${sharesOf(shares)} BENJI`;
   $("lost").textContent = dollars(total(nights));
 
+  const counts = paymentCounts(nights);
+  $("report-source").textContent = `Stellar mainnet · ${complete ? "Payments" : "Partial history"} through ${dayOf(last.date)}`;
+  $("matched").textContent = plain(counts.matched);
+  $("different").textContent = plain(counts.review);
+  $("gaps").textContent = "…";
+  $("summary").hidden = false;
   const months = all.slice(-MONTHS);
   const most = months.reduce((top, { amount }) => (amount > top ? amount : top), 1n);
   const open = months.map((month) => !whole(month, nights));
@@ -169,10 +178,14 @@ async function compare({ quiet }: Statement, turn: number) {
   $("missed").textContent = "Looking for nights that are missing…";
   try {
     const days = await missed(quiet);
-    if (turn === asked) $("missed").textContent = missing(days, quiet.length);
+    if (turn !== asked) return;
+    $("gaps").textContent = plain(days.length);
+    $("missed").textContent = missing(days, quiet.length);
   } catch (error) {
     console.warn(error);
-    if (turn === asked) $("missed").textContent = "Stellar did not answer about the nights that could be missing.";
+    if (turn !== asked) return;
+    $("gaps").textContent = "—";
+    $("missed").textContent = "Stellar did not answer. Possible gaps are unknown.";
   }
 }
 
@@ -194,7 +207,7 @@ function renderList() {
   );
   const { see } = agree(nights);
   $("see").hidden = !see || list === "others";
-  $("see").querySelector("span")!.textContent = see;
+  $("see").querySelector("span")!.textContent = "Review payments on Stellar →";
   const all = $("all");
   all.hidden = list !== "others" && every.length <= FEW;
   all.textContent = list === "few" ? `Show all ${every.length}` : `Show the last ${Math.min(FEW, (byMonth ? months : nights).length)}`;
@@ -247,8 +260,20 @@ function cell(words: string, side: string): HTMLTableCellElement {
 }
 
 function renderStocks(held: Holding[]) {
+  const { adjusted, pending, unpriced } = exposure(held);
+  $("stock-source").textContent = `Mainnet balances · Testnet counts and prices · Read ${new Date().toUTCString()}`;
+  const factors = adjusted === 1 ? "1 position has" : `${adjusted} positions have`;
+  $("exposure").textContent = `${factors} a different number of shares than tokens. ${pending} upcoming changes. ${unpriced} unpriced.`;
+  const stamp = (seconds: number | null) => seconds ? new Date(seconds * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "Time unavailable";
+  const dated = (value: string, title: string, when: number | null) => {
+    const box = cell(value, title);
+    const time = document.createElement("small");
+    time.textContent = stamp(when);
+    box.append(time);
+    return box;
+  };
   $("held-stocks").replaceChildren(
-    ...held.map(({ stock, tokens, each, next, worth }) => {
+    ...held.map(({ stock, tokens, each, next, worth, checkedAt, pricedAt }) => {
       const line = document.createElement("tr");
       const name = document.createElement("th");
       name.scope = "row";
@@ -260,9 +285,9 @@ function renderStocks(held: Holding[]) {
       line.append(
         name,
         cell(plain(tokens), "Tokens held"),
-        cell(plain(each), "Shares in one"),
+        dated(plain(each), "Shares in one", checkedAt),
         cell(plain(tokens * each), "Shares"),
-        cell(worth === null ? "No price now" : money(tokens * worth), "Worth now"),
+        worth === null ? cell("No oracle price", "Testnet value") : dated(money(tokens * worth), "Testnet value", pricedAt),
         cell(change, "Next change"),
       );
       line.classList.toggle("still", !next);
@@ -273,12 +298,14 @@ function renderStocks(held: Holding[]) {
   const sum = priced.reduce((all, { tokens, worth }) => all + tokens * worth!, 0);
   const rest = held.length - priced.length;
   $("worth").textContent =
-    priced.length === 0 ? "" : `Worth ${money(sum)} now${rest ? `, without the ${rest} that have no price` : ""}.`;
+    priced.length === 0 ? "" : `Testnet estimate ${money(sum)}${rest ? `, without the ${rest} that have no price` : ""}.`;
   $("stocks").hidden = false;
 }
 
 /** The account that received the largest payment last night. Nobody's address is written in this code. */
 async function example() {
+  field.value = "";
+  history.replaceState(null, "", "#example");
   const turn = ++asked;
   hide();
   say("Looking for the account that received the largest payment last night…");
@@ -293,6 +320,7 @@ async function example() {
 
 async function wallet() {
   const turn = ++asked;
+  hide();
   say("Varial asks if you want to share your address. Nothing is signed.");
   try {
     const { walletAddress } = await import("./wallet.ts");
@@ -312,6 +340,7 @@ $("wallet").addEventListener("click", () => void wallet());
 $("see").addEventListener("click", () => {
   [view, list] = ["nights", "others"];
   renderList();
+  $("list-name").focus({ preventScroll: true });
   $("list-name").scrollIntoView({ block: "start" });
 });
 $("lists").addEventListener("change", (event) => {
@@ -324,11 +353,40 @@ $("all").addEventListener("click", () => {
   renderList();
 });
 
+function drawScenario() {
+  const order = document.querySelector<HTMLInputElement>("#order input:checked")?.value;
+  const data = scenario(order === "price" || order === "both" ? order : "count");
+  $("formula").textContent = data.formula;
+  $("apparent").textContent = data.apparent;
+  $("protected").textContent = data.guarded;
+  $("plain-effect").textContent = data.plain;
+  $("protected-effect").textContent = data.action;
+}
+
+function sandisk() {
+  ++asked;
+  hide();
+  field.value = "";
+  history.replaceState(null, "", "#sandisk");
+  say("Example only. No account was read.");
+  drawScenario();
+  $("scenario").hidden = false;
+}
+$("sandisk").addEventListener("click", sandisk);
+$("order").addEventListener("change", drawScenario);
+
 /** What a link asks for: an account, or the example. */
 function follow() {
   const next = location.hash.slice(1);
   if (next === "example") void example();
-  else if (next && next !== field.value) void show(next);
+  else if (next === "sandisk") sandisk();
+  else if (next) void show(next);
+  else {
+    ++asked;
+    hide();
+    field.value = "";
+    say("");
+  }
 }
 follow();
 addEventListener("hashchange", follow);

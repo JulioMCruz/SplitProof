@@ -265,9 +265,13 @@ impl<'a> Market<'a> {
     /// The dollars that are gone if Ana does not pay back: what she owes, less what her shares are
     /// worth after the split.
     fn short(&self, pool: &Pool) -> i128 {
+        self.short_at(pool, 8 * AFTER)
+    }
+
+    fn short_at(&self, pool: &Pool, token_price: i128) -> i128 {
         let owed = pool.get_positions(&self.ana).liabilities.get(1).unwrap();
         let rate = pool.get_reserve(&self.usdc.address).data.d_rate;
-        let worth = self.balance(&self.sndk, &pool.address) * 8 * AFTER / UNIT;
+        let worth = self.balance(&self.sndk, &pool.address) * token_price / UNIT;
         (owed * rate / RATE - worth).max(0)
     }
 }
@@ -382,4 +386,47 @@ fn when_real_sndk_splits_only_the_pool_without_splitproof_ends_short() {
     assert_eq!(short, [168_072_443_836, 0]);
     let [alone, with] = short.map(|short| format!("the pool ends ${} short", amount(short)));
     proof("Real SNDK splits 8 for 1", &alone, &with);
+}
+
+/// Robinhood Chain block 119120475. The pool exchanged 142.893294 USDG for
+/// 0.199805367125040175 SNDK. This is a counterfactual input, not a trusted feed.
+/// For the local experiment alone assume USDG at par and divide by eight shares.
+#[test]
+fn replay_first_observed_usdg_swap_on_the_stellar_snapshot() {
+    let m = market(1_795_142_715, (ONE, ONE, 0), BEFORE);
+    let sndk = &m.sndk.address;
+    let ticker = demo_feed::Asset::Other(Symbol::new(&m.e, "SNDK"));
+    let multiply = m.e.register(
+        DemoMultiply,
+        (&m.feed.address, &m.registry.address, sndk, &ticker, 0u32),
+    );
+    let control = m.pool(&multiply);
+    let guarded = m.pool(&m.oracle.address);
+    for pool in [&control, &guarded] {
+        assert_eq!(m.borrow(pool, 4000 * USD), Ok(()));
+    }
+    m.e.ledger().set_timestamp(1_795_142_743);
+    m.report((ONE, 8 * ONE, SPLIT));
+    m.e.ledger().set_timestamp(SPLIT - 90 * 60);
+    m.publish(BEFORE);
+    m.oracle.mark(sndk);
+    m.e.ledger().set_timestamp(SPLIT);
+    m.publish(BEFORE);
+    assert_eq!(m.borrow(&control, 20_000 * USD), Ok(()));
+    assert_eq!(m.borrow(&guarded, 20_000 * USD), Err(NO_PRICE));
+    assert!(m.oracle.try_reopen(sndk).is_err());
+    m.e.ledger().set_timestamp(SPLIT + 14);
+    let micros = 142_893_294i128 * ONE / 199_805_367_125_040_175;
+    assert_eq!(micros, 715_162_440);
+    m.publish(micros * 10 / 8);
+    assert_eq!(m.oracle.reopen(sndk).price, 715_162_440 * 10);
+    assert_eq!(m.borrow(&guarded, 20_000 * USD), Err(NOT_ENOUGH_COLLATERAL));
+    assert_eq!(m.borrow(&guarded, 500 * USD), Ok(()));
+    assert_eq!(m.short_at(&guarded, micros * 10), 0);
+    assert_eq!(amount(m.short_at(&control, micros * 10)), "16,848.42");
+    proof(
+        "SNDK / USDG at +14s",
+        &format!("short by {}", amount(m.short_at(&control, micros * 10))),
+        "no shortfall",
+    );
 }

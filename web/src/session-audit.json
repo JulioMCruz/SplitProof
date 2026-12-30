@@ -1,0 +1,29 @@
+{
+  "end": 1798662000,
+  "days": {
+    "2026-12-28": {
+      "minutes": 390,
+      "eligible": 275,
+      "withinFive": 35,
+      "above50bps": 0,
+      "meanBps": 8.159450243214009,
+      "distinctPrices": 9
+    },
+    "2026-12-29": {
+      "minutes": 390,
+      "eligible": 390,
+      "withinFive": 26,
+      "above50bps": 0,
+      "meanBps": 8.252805511800627,
+      "distinctPrices": 7
+    },
+    "2026-12-30": {
+      "minutes": 350,
+      "eligible": 350,
+      "withinFive": 34,
+      "above50bps": 41,
+      "meanBps": 22.852915279077077,
+      "distinctPrices": 9
+    }
+  }
+}

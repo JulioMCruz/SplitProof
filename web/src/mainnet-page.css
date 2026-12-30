@@ -1,0 +1,33 @@
+.sp-mainnet .proof {
+  #events { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem; margin-top:1.6rem; }
+  #events button { font:600 .84rem/1.4 "Manrope Variable",sans-serif; text-align:left; cursor:pointer; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-top:3px solid var(--line); padding:1rem; }
+  #events button:hover { border-color:var(--ink); }
+  #events strong { display:block; font:600 1.18rem/1.4 var(--mono); margin-bottom:.3rem; }
+  #events [aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); border-top-color:var(--paid); }
+  .moment,#batches { display:flex; gap:1.5rem; align-items:center; justify-content:space-between; padding-block:1rem; }
+  .moment { min-height:6rem; margin-bottom:1.4rem; border-bottom:1px solid var(--line); }
+  .moment p { max-width:43rem; }
+  .moment a { flex-shrink:0; font-size:.9rem; }
+  table.comparison { border-collapse:collapse; background:var(--paper); width:100%; border:1px solid var(--line); table-layout:fixed; }
+  .comparison :is(td,th) { text-align:right; padding:.78rem 1.2rem; border-bottom:1px solid var(--line); font-size:.94rem; }
+  .comparison th:first-child { text-align:left; }
+  .comparison thead th { font-weight:700; background:var(--wash); color:var(--ink); }
+  .comparison small { display:block; font-weight:500; }
+  .comparison tbody tr:last-child td { font-size:clamp(1.3rem,2.6vw,2.1rem); font-weight:750; letter-spacing:-.04em; }
+  #control { color:var(--risk); }
+  #safe { color:var(--good); }
+  #batches { padding-top:0; flex-wrap:wrap; font-size:.9rem; gap:1rem; }
+  #transactions { padding:1rem 2rem; overflow-wrap:anywhere; }
+  #bundle { margin-left:.65rem; font-size:.9rem; }
+  @media(max-width:51rem) {
+    #events { grid-template-columns:repeat(2,1fr); }
+    #events button:last-child { grid-column:span 2; }
+    #events button { padding:.65rem; }
+    .moment { flex-direction:column; align-items:flex-start; gap:.6rem; }
+    .comparison :is(td,th),.comparison small { font-size:.8rem; padding:.65rem .35rem; overflow-wrap:anywhere; }
+    .comparison small { padding:0; }
+    .comparison tbody tr:last-child td { font-size:clamp(.96rem,4vw,1.3rem); }
+    .comparison th:first-child { width:30%; }
+    .metrics { grid-template-columns:1fr; }
+  }
+}

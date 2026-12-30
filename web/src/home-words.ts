@@ -17,8 +17,8 @@ export type StockStory = Extract<Story, "split" | "early" | "pause">;
 export const isStock = (story: Story): story is StockStory => story === "split" || story === "early" || story === "pause";
 /** What the pool without SplitProof goes by. All of them run Blend's own contract. */
 export const WITHOUT: Record<Story, string> = {
-  split: "Latest price × shares",
-  early: "Latest price × shares",
+  split: "Without SplitProof",
+  early: "Without SplitProof",
   pause: "With a 20% pause",
   dividend: "Blend alone",
   crash: "Blend alone",
@@ -343,7 +343,7 @@ export const YOURS: Partial<Record<Story, { say: string; button: string }>> = {
 };
 /** The button that starts a run, before the visitor's first one. */
 export const START: Record<Story, string> = {
-  split: "Try the $20,000 loan",
+  split: "Run testnet loan",
   early: "Try to sell the loan",
   pause: "Try to sell the loan",
   dividend: "Try to sell the loan",

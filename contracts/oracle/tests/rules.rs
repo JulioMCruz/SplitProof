@@ -1058,3 +1058,66 @@ fn a_split_that_nobody_reports_gives_a_wrong_price_until_the_report() {
         assert_eq!(w.oracle.lastprice(&asset).unwrap().price, 400 * USD);
     }
 }
+
+#[test]
+fn registry_deadlines_follow_slots_not_the_previous_delivery_delay() {
+    use splitproof_oracle::Schedule;
+    let w = world();
+    let (registry, token, id) = registry(&w);
+    let confirm = || report(&registry, &token, (ONE, ONE, 0));
+    confirm();
+    w.oracle.list(
+        &token,
+        &w.acme(),
+        &Source::Registry(id),
+        &rules(),
+        &expect(ONE, 400 * USD),
+    );
+    let slot = Schedule {
+        period: 3600,
+        offset: 1380,
+        grace: 300,
+    };
+    for invalid in [
+        Schedule {
+            period: 0,
+            ..slot.clone()
+        },
+        Schedule {
+            offset: 3600,
+            ..slot.clone()
+        },
+        Schedule {
+            grace: 3600,
+            ..slot.clone()
+        },
+        Schedule {
+            period: DAY,
+            ..slot.clone()
+        },
+    ] {
+        assert!(w.oracle.try_set_schedule(&token, &Some(invalid)).is_err());
+    }
+    w.oracle.set_schedule(&token, &Some(slot.clone()));
+    assert_eq!(w.oracle.schedule(&token), Some(slot));
+    let asset = Asset::Stellar(token.clone());
+    w.at(T0 + 1379);
+    confirm();
+    w.at(T0 + 1679);
+    assert!(w.oracle.lastprice(&asset).is_some());
+    w.at(T0 + 1680);
+    assert_eq!(w.oracle.status(&token), Status::MissedReport);
+    assert!(w.oracle.lastprice(&asset).is_none());
+    assert!(w.oracle.price(&asset, &T0).is_none());
+    assert!(w.oracle.prices(&asset, &1).is_none());
+    confirm();
+    assert_eq!(w.oracle.status(&token), Status::Open);
+    w.at(T0 + 4980);
+    confirm();
+    w.at(T0 + 5280);
+    assert_eq!(w.oracle.status(&token), Status::Open);
+    w.at(T0 + 8880);
+    assert_eq!(w.oracle.status(&token), Status::MissedReport);
+    w.oracle.set_schedule(&token, &None);
+    assert_eq!(w.oracle.status(&token), Status::Open);
+}
