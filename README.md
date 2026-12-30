@@ -43,7 +43,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 ## Who can use it first
 
-**Whoever opens a new Blend pool for those 47 tokens.** A pool can never change its oracle, so it has to be right about splits and dividends from the first day. `make pool` opens one on testnet with SplitProof as its oracle, and [the page](https://splitproof.cc) says what each token is worth to a pool, and what a loan of 70% on it comes to.
+**Whoever opens a new Blend pool for those 47 tokens.** A pool can never change its oracle, so it has to be right about splits and dividends from the first day. `make pool` opens one on testnet with SplitProof as its oracle, takes a loan there and pays it back, and gives the command that looks after it. [The page](https://splitproof.cc) says what each token is worth to a pool, and what a loan of 70% on it comes to.
 
 **It decides how much a pool can lend.** In [a test](contracts/oracle/tests/mainnet_stock.rs) with the real SanDisk token, on a local copy of the main network, 10 of them back a loan of $4,602. A pool that takes a token for one share, when it stands for eight, lends $575.
 

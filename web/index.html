@@ -478,20 +478,34 @@
           can keep a margin below these loans, like the one above, which lends 5% less.
         </p>
         <h3>Open yours, with one command</h3>
-        <p class="lead">
-          It puts SplitProof in front of those prices, lists the test SanDisk token, opens a Blend pool that
-          reads it, and asks that pool for a loan it gives and for one it refuses.
-        </p>
         <div class="command">
           <pre tabindex="0"><code id="command">git clone https://github.com/JulioMCruz/SplitProof
 cd SplitProof
 make pool</code></pre>
           <button class="line" id="copy" type="button">Copy</button>
         </div>
+        <dl class="sums">
+          <div>
+            <dt>1. It opens</dt>
+            <dd>SplitProof goes in front of the prices above, with the test SanDisk token in its list. Then <a href="https://stellar.expert/explorer/testnet/tx/86982cc09561c19de4e78f199c2840209f3ae5ee8a95972c748a85203825770d" target="_blank" rel="noreferrer">a Blend pool opens</a> that reads it.</dd>
+          </div>
+          <div>
+            <dt>2. It lends</dt>
+            <dd>One token goes in, and the pool <a href="https://stellar.expert/explorer/testnet/tx/e8fff9019ec8519a1bfbc011a75a90e6e7d5aea6e54fcd45953a1e3e1331f12c" target="_blank" rel="noreferrer">lends $100</a>. It <a href="https://stellar.expert/explorer/testnet/tx/77f3664b2ead4e32e1a0ee92cde9ccc79c865c48770de5055ff3184fc691fdde" target="_blank" rel="noreferrer">refuses $365 more</a>, which is too much, and the loan <a href="https://stellar.expert/explorer/testnet/tx/4892cee74ccc5d03e0b4ef19828b6049288261192d0a2775f2518e87b2e57fe0" target="_blank" rel="noreferrer">is paid back</a>.</dd>
+          </div>
+          <div>
+            <dt>3. You look after it</dt>
+            <dd>Once an hour, <code>npm run keep</code> notes the price before a split, and starts it again once the sum fits. Any account can run it.</dd>
+          </div>
+        </dl>
         <p class="small">
           For testnet, with Node and the Stellar CLI. It makes its own test account, and takes about two
-          minutes. On December&nbsp;29 it <a href="https://stellar.expert/explorer/testnet/tx/f334a95d5da5766e16a17165120261506f2f5b52afb679b3ab4b32c19314468a" target="_blank" rel="noreferrer">opened</a> <a href="https://stellar.expert/explorer/testnet/contract/CCR5CQL247ZBNEWA6LKCA4HGFHCMD6YN4NBBSBZLK3UBQ7Q33EBPC2IM" target="_blank" rel="noreferrer">this pool</a>, which
-          <a href="https://stellar.expert/explorer/testnet/tx/46b718fb81d0f91d894e1ae0d402b072a64b0f85b8e1019067e08d6ab4c6313b" target="_blank" rel="noreferrer">lent $100</a> and <a href="https://stellar.expert/explorer/testnet/tx/e61d6fcc15a2310b63a79bc6af2b8a88e4382e61adeae0beafd0a1e320fdab0d" target="_blank" rel="noreferrer">refused too much</a>. The guide has the rules for
+          minutes. These links are from <a href="https://stellar.expert/explorer/testnet/contract/CAFRZMYWSI2WYJOMXOCMLE2Q26AUMQ5UJZYEMCHLIEQIYSBTIHFHGM4R" target="_blank" rel="noreferrer">a pool it opened</a> on December&nbsp;30.
+        </p>
+        <p>
+          <b>What a pool needs from people.</b> Somebody has to report each split before it happens, and a
+          contract can ask for several reporters who agree. After 9 of the 85 splits tested, the numbers
+          could mean two things, and a guardian decides. The guide has the rules for
           <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#use-it-in-a-blend-pool" target="_blank" rel="noreferrer">a stock</a> and for
           <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/INTEGRATION.md" target="_blank" rel="noreferrer">a fund</a>.
         </p>
