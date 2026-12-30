@@ -10,8 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
-import { asked, decided } from "./answers.ts";
-import answers from "./answers.json" with { type: "json" };
+import { asked, decided } from "./decisions.ts";
 import { crashDay, sharesIn } from "./crash-day.ts";
 import { DAY, FUND, LENT, SHARES, WAYS, dollarsOf, sharesOf, type Way } from "./fund.ts";
 import { recorded } from "./fund-record.ts";
@@ -132,7 +131,7 @@ const ASKED = {
 } as Record<string, Record<string, string>>;
 for (const { story, step, hash, outcome } of asked) {
   const { result_xdr } = await get(`transactions/${hash}`);
-  const { kept, outcome: said } = decided((answers as Record<string, string>)[hash]!, result_xdr);
+  const { kept, outcome: said } = decided(hash, result_xdr);
   const other = story === "crash" ? "with a 20% pause" : "price × shares";
   check(`${ASKED[story]![step]}`, kept && isDeepStrictEqual(said, outcome), `${other}: ${said.careful}, with SplitProof: ${said.guarded}`);
 }

@@ -26,6 +26,7 @@ import {
   fresh,
   freshDay,
   goOn,
+  isAnswer,
   isStock,
   land,
   lines,
@@ -521,7 +522,7 @@ function renderResult(one: Result, found: Found | null | "reading") {
   const note = document.querySelector<HTMLElement>(`[data-result=${one}] small`)!;
   if (found === "reading") setText(note, "Reading…");
   else if (!found) setText(note, "No answer");
-  else setText(note, `On Stellar now: ${found.found}\u00a0${found.right ? "✓" : "✗"}`);
+  else setText(note, `${isAnswer(one) ? "In its receipt" : "On Stellar now"}: ${found.found}\u00a0${found.right ? "✓" : "✗"}`);
   note.className = found && found !== "reading" ? (found.right ? "right" : "wrong") : "";
 }
 
@@ -533,7 +534,7 @@ async function checkResults() {
   if (checking.at(0)?.disabled) return;
   const say = (text: string) => document.querySelectorAll<HTMLElement>("[data-check-say]").forEach((line) => setText(line, text));
   for (const button of checking) button.disabled = true;
-  say("Reading the pools and the accounts from Stellar testnet…");
+  say("Reading the receipts, the pools and the accounts from Stellar testnet…");
   for (const one of names) renderResult(one, "reading");
   try {
     const { results } = await import("./results.ts");

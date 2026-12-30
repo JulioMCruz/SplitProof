@@ -471,6 +471,14 @@ export function nightWords({ paid, date, amount, payments }: Omit<Night, "rate" 
 
 /** The results that anyone can read again from Stellar testnet, as `index.html` gives them. */
 export const RESULTS = {
+  "asks-plain": "Lent $20,000",
+  "asks-vault": "Refused, no price",
+  "again-plain": "Refused, not enough stock",
+  "again-vault": "Lent $500",
+  "offer-plain": "Auction started",
+  "offer-vault": "Refused, no price",
+  "falls-plain": "Refused, no price",
+  "falls-vault": "Auction started",
   "split-plain": "$16,807, plus interest",
   "split-vault": "$0.00",
   "early-plain": "For sale",
@@ -492,6 +500,8 @@ export const RESULTS = {
   "code-vault": "7 of 7",
 } as const;
 export type Result = keyof typeof RESULTS;
+/** What a pool answered is in a receipt. The other results are what a pool or an account has right now. */
+export const isAnswer = (one: Result) => /^(asks|again|offer|falls)-/.test(one);
 export type Found = { right: boolean; found: string };
 
 /** What the page says once every result was read, or could not be. */

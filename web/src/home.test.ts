@@ -26,6 +26,7 @@ import {
   sentenceSplit,
   splitAsTold,
 } from "./home-split.ts";
+import { asked, decided, toldOf } from "./decisions.ts";
 import { asLeft, heldUp, sameLoan, type Left } from "./results.ts";
 import recorded from "./fund-recorded.json" with { type: "json" };
 import { CASES, DAY, LENT, LOAN, SALE, WAYS, type Case, type Receipt } from "./fund.ts";
@@ -360,6 +361,23 @@ test("a loan that is still open matches only with what the run left, and no more
   assert.deepEqual(asLeft("pause", "plain", fallen(stuck, stuck), fall), { right: true, found: "$1,900.03" });
   assert.deepEqual(asLeft("pause", "vault", fallen(stuck, { ...stuck, inLiquidation: true }), fall), { right: true, found: "$0.00" });
   assert.equal(asLeft("pause", "vault", fallen(stuck, { ...stuck, price: 226.37 }), fall).right, false);
+});
+
+test("what each pool answered comes from Stellar's history, and another answer does not match", () => {
+  // What Stellar's history has for two transactions: a request for $20,000 more, and one for $500.
+  const receipts = {
+    asks: "AAAAAAAAURQAAAAAAAAAAQAAAAAAAAAYAAAAAGZyeNo2ksQ9qlkGnRiWxmsbtus46j70ybyxhz/NCeGOAAAAAA==",
+    again: "AAAAAAAAUs8AAAAAAAAAAQAAAAAAAAAYAAAAAJJXRxGnBAhy7wsYKwovdb2auoNqn+RIJ6jaSifEVOqhAAAAAA==",
+  };
+  const hashOf = (step: string) => asked.find((one) => one.story === "count-first" && one.step === step)!.hash;
+  const [struck, lent] = [hashOf("struck"), hashOf("lent")];
+  const right = (found: string) => ({ right: true, found });
+  assert.deepEqual(toldOf("asks", decided(struck, receipts.asks)), { plain: right("Lent $20,000"), vault: right("Refused, no price") });
+  assert.deepEqual(toldOf("again", decided(lent, receipts.again)), { plain: right("Refused, not enough stock"), vault: right("Lent $500") });
+  // The receipt of another transaction, and a pool that answered something else.
+  assert.equal(toldOf("asks", decided(struck, receipts.again)).vault.right, false);
+  assert.equal(toldOf("asks", { kept: true, outcome: { careful: "went-through", guarded: "went-through" } }).vault.right, false);
+  assert.throws(() => decided("0".repeat(64), receipts.asks));
 });
 
 test("what the main network says is on the page as it was, and then as it is", () => {

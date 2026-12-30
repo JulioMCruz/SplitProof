@@ -1,9 +1,10 @@
-// Reads the results of the recorded runs from Stellar testnet again, to compare them with what the page
-// says about them. The page and `npm run verify` use it. After a run of the visitor's own, the page does the
-// same with that one. It signs nothing.
+// Reads the results of the recorded runs from Stellar testnet again, what each pool answered and what it has
+// left, to compare them with what the page says about them. The page and `npm run verify` use it. After a run
+// of the visitor's own, the page does the same with that one. It signs nothing.
 
 import { Address, nativeToScVal } from "@stellar/stellar-sdk";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
+import { answersNow } from "./decisions.ts";
 import { FUND, dollarsOf, endsWith, sharesOf, type Contracts, type Side, type Way } from "./fund.ts";
 import type { Recorded } from "./fund-record.ts";
 import { RESULTS, count, isStock, type Fall, type FallStory, type Found, type Result, type StockStory, type Story } from "./home-words.ts";
@@ -147,6 +148,7 @@ export function results(runs: Runs): Record<Result, Promise<Found>> {
   };
   const [ends, nights, lenders] = (["dividend", "night", "crash"] as const).map((story) => finalBalances(story, runs));
   return {
+    ...answersNow(),
     "split-plain": of("split", "plain"),
     "split-vault": of("split", "vault"),
     "early-plain": of("early", "plain"),

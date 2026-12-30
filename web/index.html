@@ -188,8 +188,8 @@
       </dl>
 
       <div class="check-run">
-        <button class="line" data-check type="button">Check all 19 results</button>
-        <p data-check-say role="status" aria-live="polite">The results of the recorded runs, read again from Stellar testnet.</p>
+        <button class="line" data-check type="button">Check all 27 results</button>
+        <p data-check-say role="status" aria-live="polite">What each pool answered, and what it has left, read again from Stellar testnet.</p>
         <a href="#check">See each one</a>
       </div>
 
@@ -562,18 +562,38 @@ make pool</code></pre>
       <section class="part" id="check">
         <h2>Check it yourself</h2>
         <p class="lead">
-          The pools and accounts of the recorded runs are still on Stellar testnet. This reads them again
-          and compares. It needs no wallet and signs nothing.
+          The receipts, pools and accounts of the recorded runs are on Stellar testnet. This reads again what
+          each pool answered and what it has left, and compares. It needs no wallet and signs nothing.
         </p>
         <div class="check-run">
-          <button class="solid" data-check type="button">Check all 19 results</button>
-          <p data-check-say role="status" aria-live="polite">19 results to compare.</p>
+          <button class="solid" data-check type="button">Check all 27 results</button>
+          <p data-check-say role="status" aria-live="polite">27 results to compare.</p>
         </div>
         <table class="results">
           <thead>
             <tr><th scope="col">What happened</th><th scope="col">Without SplitProof</th><th scope="col">With SplitProof</th></tr>
           </thead>
           <tbody>
+            <tr>
+              <th scope="row">A stock splits, and one transaction asks both pools for $20,000 more. <a href="https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322" target="_blank" rel="noreferrer">See it</a></th>
+              <td class="other" data-side="Latest price × shares" data-result="asks-plain">Lent $20,000 <small></small></td>
+              <td data-side="With SplitProof" data-result="asks-vault">Refused, no price <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">Once the price is right, another one asks both for an ordinary $500. <a href="https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c" target="_blank" rel="noreferrer">See it</a></th>
+              <td class="other" data-side="Latest price × shares" data-result="again-plain">Refused, not enough stock <small></small></td>
+              <td data-side="With SplitProof" data-result="again-vault">Lent $500 <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">The price changes first, and one transaction tries to sell both healthy loans. <a href="https://stellar.expert/explorer/testnet/tx/1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc" target="_blank" rel="noreferrer">See it</a></th>
+              <td class="other" data-side="Latest price × shares" data-result="offer-plain">Auction started <small></small></td>
+              <td data-side="With SplitProof" data-result="offer-vault">Refused, no price <small></small></td>
+            </tr>
+            <tr>
+              <th scope="row">A stock really falls 22%, and one transaction tries to sell both loans. <a href="https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a" target="_blank" rel="noreferrer">See it</a></th>
+              <td class="other" data-side="With a 20% pause" data-result="falls-plain">Refused, no price <small></small></td>
+              <td data-side="With SplitProof" data-result="falls-vault">Auction started <small></small></td>
+            </tr>
             <tr>
               <th scope="row">A stock splits 8 for 1. Dollars missing in the pool</th>
               <td class="other" data-side="Latest price × shares" data-result="split-plain">$16,807, plus interest <small></small></td>
