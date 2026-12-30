@@ -514,7 +514,7 @@ make pool</code></pre>
           </div>
           <div>
             <dt>3. You look after it</dt>
-            <dd>Once an hour, <code>npm run keep</code> notes the price before a split, and starts it again once the sum fits. Any account can run it.</dd>
+            <dd>Once an hour, <code>npm run --prefix web keep -- ORACLE</code> notes the price before a split, and starts it again once the sum fits. <code>make pool</code> prints that line with the address of your oracle, and any account can run it.</dd>
           </div>
         </dl>
         <p class="small">
@@ -524,7 +524,9 @@ make pool</code></pre>
         <p>
           <b>What a pool needs from people.</b> Somebody has to report each split before it happens, and a
           contract can ask for several reporters who agree. After 9 of the 85 splits tested, the numbers
-          could mean two things, and a guardian decides. The guide has the rules for
+          could mean two things, and a guardian decides. On testnet one job does the rest once an hour: it
+          copies the share counts from Robinhood Chain, buys the prices of 40 stocks for $0.01 of test USDC,
+          and looks after the splits. The guide has the rules for
           <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SPLITS.md#use-it-in-a-blend-pool" target="_blank" rel="noreferrer">a stock</a> and for
           <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/INTEGRATION.md" target="_blank" rel="noreferrer">a fund</a>.
         </p>
