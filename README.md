@@ -1,6 +1,6 @@
 # SplitProof
 
-**When a stock splits, a lending pool can see eight times the money. SplitProof is a price oracle, with a vault, for whoever opens a Blend pool with the stocks and funds on Stellar.**
+**When a stock splits, a lending pool can see eight times the money. SplitProof is a price oracle for Blend pools on Stellar that understands stock splits and dividends.**
 
 [![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml) · [Try it in your browser](https://splitproof.cc), on Stellar testnet and with no wallet
 
@@ -8,7 +8,7 @@
 
 **The problem.** On November 20, 2026, SanDisk split 8 for 1: a share went from $755.16 to $89.91, and a token went from 1 share to 8. The two numbers come from different places, so one of them changes first. If it is the share count, a pool that multiplies the two sees about eight times the stock, and lends on it. If it is the price, it sees an eighth, and a healthy loan goes up for sale.
 
-**What SplitProof does.** Its contract does the sum. 8 shares at $755.16 are $6,041, far from the $755 of the day before, so there is no price, and nobody borrows on stock that is not there. 8 shares at $89.91 are $719, so the price is right again, and **anyone can start it, with no approval**. A real crash, with no split or dividend announced, goes straight through to the pool. The same sum works for a fund's dividend, and a **vault** keeps the new shares it pays with the borrower.
+**What SplitProof does.** Its contract does the sum for one token. 8 shares at $755.16 are $6,041, far from the $755 of the day before, so there is no price, and nobody borrows on stock that is not there. 8 shares at $89.91 are $719, so the price is right again, and **anyone can start it, with no approval**. A real crash, with no split or dividend announced, goes straight through to the pool. Comparing two price feeds is not enough: when they agree, the price of a share is right, and nobody has said how many shares a token stands for. The same sum works for a fund's dividend, and a **vault** keeps the new shares it pays with the borrower.
 
 A split has to be reported before it happens. SanDisk's was on Robinhood Chain 11 hours and 44 minutes ahead. [Around a split](#around-a-split) says what happens when nobody does.
 
