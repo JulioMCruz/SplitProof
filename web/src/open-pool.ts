@@ -1,7 +1,7 @@
 // The part of the home page for whoever opens a pool: how large its loans can be, and what SplitProof says
 // about each of the 47 stock and fund tokens on Stellar right now.
 
-import { loanFor, sizeWords, stateOf, stateWords, statesWords, todayFrom, tokenWords, type Size, type State } from "./home-words.ts";
+import { HOLD_NOW, holdWords, loanFor, sizeWords, stateOf, stateWords, statesWords, todayFrom, tokenWords, type Size, type State } from "./home-words.ts";
 import sizes from "./loan-sizes.json";
 import type { Stock } from "./stocks.ts";
 
@@ -15,6 +15,13 @@ const rows = $<HTMLTableElement>("tokens").tBodies[0]!;
 /** The ones on the page from the start. The others show up once somebody asks for them. */
 const FIRST = [...rows.rows].map((row) => row.dataset.stock!);
 let expanded = false;
+/** The columns after the name, as each cell calls itself. */
+const SIDES = ["A pool can hold it", "One share", "Shares", "SplitProof", "Loan", "Right now"] as const;
+const cellOf = (row: HTMLTableRowElement, side: (typeof SIDES)[number]) =>
+  row.querySelector<HTMLTableCellElement>(`[data-side="${side}"]`)!;
+const rowOf = (symbol: string) => rows.querySelector<HTMLTableRowElement>(`[data-stock=${symbol}]`)!;
+/** The tokens that need somebody's approval on the main network. None did on December 29, 2026. */
+let closed: ReadonlySet<string> = new Set();
 
 /** The debt that would be left without cover, and what this size lends on each token. */
 function renderSizes() {
@@ -27,7 +34,7 @@ function renderSizes() {
   $("size-head").textContent = `A loan of ${loan}%`;
   for (const row of rows.rows) {
     const value = values.get(row.dataset.stock!);
-    if (value !== undefined) row.cells[4]!.textContent = loanFor(value, loan);
+    if (value !== undefined) cellOf(row, "Loan").textContent = loanFor(value, loan);
   }
 }
 
@@ -38,12 +45,19 @@ function newRow({ symbol, name }: Stock): HTMLTableRowElement {
   head.scope = "row";
   head.append(symbol, " ", Object.assign(document.createElement("span"), { textContent: name }));
   row.append(head);
-  for (const side of ["One share", "Shares", "SplitProof", "Loan", "Right now"]) {
+  for (const side of SIDES) {
     const cell = row.insertCell();
     cell.dataset.side = side;
-    cell.textContent = "…";
+    cell.textContent = side === SIDES[0] ? holdWords(!closed.has(symbol)) : "…";
   }
   return row;
+}
+
+/** Who can hold each real token, as Stellar's main network says right now. */
+export function showHolds(symbols: readonly string[]) {
+  closed = new Set(symbols);
+  for (const row of rows.rows) cellOf(row, SIDES[0]).textContent = holdWords(!closed.has(row.dataset.stock!));
+  $("hold-from").textContent = HOLD_NOW;
 }
 
 /** Reads some tokens from testnet, and writes down what it finds. */
@@ -60,10 +74,12 @@ async function read(symbols: readonly string[]) {
     const state = stateOf(time, reasons[silent.indexOf(at[index]!)] ?? "open");
     values.set(symbol, value);
     states.set(symbol, state);
-    const { cells } = rows.querySelector<HTMLTableRowElement>(`[data-stock=${symbol}]`)!;
-    for (const [cell, text] of tokenWords(shares(counts[at[index]!]!.now), value).entries()) cells[cell + 1]!.textContent = text;
-    cells[5]!.textContent = stateWords(state, time, now);
-    cells[5]!.dataset.state = state;
+    const row = rowOf(symbol);
+    const words = tokenWords(shares(counts[at[index]!]!.now), value);
+    for (const [cell, text] of words.entries()) cellOf(row, SIDES[cell + 1]!).textContent = text;
+    const right = cellOf(row, "Right now");
+    right.textContent = stateWords(state, time, now);
+    right.dataset.state = state;
   }
   renderSizes();
   const times = found.flatMap((value) => value?.time ?? []);
@@ -109,6 +125,9 @@ export async function openPool() {
     if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
     near.disconnect();
     void readAll();
+    void import("./stocks.ts")
+      .then(({ inContracts }) => inContracts())
+      .then(({ closed }) => showHolds(closed), (error) => console.warn(error));
   });
   near.observe($("tokens"));
 }

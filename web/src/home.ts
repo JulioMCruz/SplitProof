@@ -54,7 +54,7 @@ import {
   type Story,
 } from "./home-words.ts";
 import { lastNight, type Night } from "./night.ts";
-import { openPool } from "./open-pool.ts";
+import { openPool, showHolds } from "./open-pool.ts";
 import splits from "./recorded.json";
 import type { Told } from "./results.ts";
 import type { Frame } from "./run.ts";
@@ -668,7 +668,9 @@ async function askMainnet() {
   setText($("mainnet-say"), "Reading Stellar's main network…");
   try {
     const [{ mainnet }, { STOCKS }] = await Promise.all([import("./mainnet.ts"), import("./stocks.ts")]);
-    const { say, ...words } = mainnetWords(await mainnet(), STOCKS.length);
+    const found = await mainnet();
+    const { say, ...words } = mainnetWords(found, STOCKS.length);
+    showHolds(found.closed);
     for (const [name, text] of Object.entries(words)) setText(document.querySelector<HTMLElement>(`[data-main=${name}]`)!, text);
     setText($("mainnet-say"), say);
     setText(button, "Read it again");

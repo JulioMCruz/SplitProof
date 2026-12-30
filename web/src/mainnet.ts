@@ -37,7 +37,7 @@ async function ask(url: string): Promise<Omit<Mainnet, "open" | "held" | "balanc
   return { stock: stock.may, fund: fund.may, sameCode: code === deployment.wasm.blend_pool_v2, ledger: stock.ledger };
 }
 
-export async function mainnet(): Promise<Mainnet> {
+export async function mainnet(): Promise<Mainnet & { closed: string[] }> {
   const [tokens, rest] = await Promise.all([
     patiently(inContracts),
     ask(SERVERS[0]!).catch(() => patiently(() => ask(SERVERS[1]!))),

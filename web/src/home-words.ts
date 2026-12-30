@@ -550,6 +550,10 @@ export function mainnetWords({ open, held, balances, stock, fund, sameCode, ledg
   };
 }
 
+/** In the table: whether any contract, a pool among them, can hold the real token without asking. */
+export const holdWords = (open: boolean) => (open ? "Yes" : "With approval");
+export const HOLD_NOW = "Who can hold a token was read from Stellar's main network just now.";
+
 /** Whether a token has a price right now, or what it waits for. */
 export type State = "ready" | "split" | "price" | "guardian" | "unlisted";
 export function stateOf(time: number | null, status: Status | "unlisted"): State {

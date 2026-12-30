@@ -53,8 +53,9 @@ export async function listedStocks(oracle = LIVE.oracle): Promise<string[]> {
 const ASSETS = `https://horizon.stellar.org/assets?asset_issuer=${STOCK_ISSUER}&limit=200`;
 
 /** How many of them a contract can hold with nobody's approval, how many are in some contract today, and
-    in how many balances. One question to a public server answers it for all. */
-export async function inContracts(): Promise<{ open: number; held: number; balances: number }> {
+    in how many balances, and the names of the ones that do need approval. One question to a public
+    server answers it for all. */
+export async function inContracts(): Promise<{ open: number; held: number; balances: number; closed: string[] }> {
   const response = await fetch(ASSETS, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Stellar's main network answered ${response.status}.`);
   type Asset = { contract_id: string; num_contracts: number; flags: { auth_required: boolean } };
@@ -66,6 +67,9 @@ export async function inContracts(): Promise<{ open: number; held: number; balan
     open: assets.filter(({ flags }) => !flags.auth_required).length,
     held: assets.filter(({ num_contracts }) => num_contracts > 0).length,
     balances: assets.reduce((sum, { num_contracts }) => sum + num_contracts, 0),
+    closed: assets.flatMap(({ contract_id, flags }) =>
+      flags.auth_required ? [STOCKS.find(({ stellar }) => stellar === contract_id)!.symbol] : [],
+    ),
   };
 }
 
