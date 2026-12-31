@@ -43,7 +43,7 @@ export function quantity(usd:number,bid:string){
 export function routeQuery(symbol:string,amount:string){
  if(!catalog.some(s=>s.symbol===symbol)||units(amount)<=0n)throw Error("Unknown token");
  return "https://horizon.stellar.org/paths/strict-send?"+new URLSearchParams({
- source_asset_type:"credit_alphanum4",source_asset_code:symbol,source_asset_issuer:STOCK_ISSUER,
+ source_asset_type:symbol.length>4?"credit_alphanum12":"credit_alphanum4",source_asset_code:symbol,source_asset_issuer:STOCK_ISSUER,
  source_amount:amount,destination_assets:"USDC:"+cashIssuer
  });
 }

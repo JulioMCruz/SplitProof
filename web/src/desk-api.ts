@@ -1,3 +1,4 @@
+import {depthScreen} from "./depth-scan.ts";
 import {createPrivateKey,sign} from "node:crypto";
 import {tick} from "./credit-tick.ts";
 import {get,put} from "@vercel/blob";
@@ -25,6 +26,9 @@ export async function markets(request:Request){
  const params=new URL(request.url).searchParams;
  const symbol=params.get("asset"),day=params.get("day");
  try{
+   if(params.size===1&&params.get("depth")==="47"){
+     return signed(await depthScreen(),200,30);
+   }
    if(!params.size){
      const body=await scan();
      if(!validCoverage(body))throw Error();

@@ -20,10 +20,10 @@ Two equal $50 lots, no outstanding debt. Each must fit its individual limit. Com
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.3.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.4.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.3.0/splitproof-sdk-0.3.0.tgz
+npm install https://splitproof.cc/sdk/v0.4.0/splitproof-sdk-0.4.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -60,7 +60,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.3.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.4.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -124,4 +124,15 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.3.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.4.0/SHA256SUMS).
+
+### Signed depth screen for 47 Stellar assets
+
+```js
+const screen = await SplitProof.depth("3.50")
+const { base, stress, removed } = screen.rows.find(row => row.symbol === "SPY")
+console.log(base, stress, removed)
+const replay = await SplitProof.replayDepth(screen.report, "35.00")
+```
+
+Each asset uses a separate $50 lot. SDF and LOBSTR expose the same Stellar network through separate Horizon operators. Only match identical paths within 1% of the larger output. Take the lower quote. Never add the two prices. The stress removes every path sharing the best confirmed first market. A missing provider or unresolved disagreement yields HOLD. Two empty results yield REJECT. PASS covers the requested amount at 70% maximum LTV, after 5% slippage and a 10% buffer. It says nothing about actual listing, permissions or settlement. Live reports expire 60 seconds after collection begins and can be cached for 30 seconds. Recheck before acting. The SDK verifies the SplitProof signature and throws on a corrupt report, invalid input or failed live request. Use replay for historical inspection only.

@@ -45,7 +45,7 @@
 
     <main class="wrap kit" id="workspace">
       <div class="kit-head">
-        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.3.0</p>
+        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.4.0</p>
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
@@ -192,13 +192,13 @@
       <section class="chapter" id="install">
         <div><p class="caption">01 &nbsp; / &nbsp; Quickstart</p><h2>Install the SDK</h2>
           <p>Node 22.18+ with ES modules or a modern browser with Web Crypto and Ed25519. Zero runtime dependencies.</p>
-          <div class="jump"><a href="./sdk/v0.3.0/splitproof-sdk-0.3.0.tgz" download>Package ↓</a><a href="./sdk/v0.3.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.3.0/examples/curator.mjs" download>Example ↓</a></div>
+          <div class="jump"><a href="./sdk/v0.4.0/splitproof-sdk-0.4.0.tgz" download>Package ↓</a><a href="./sdk/v0.4.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.4.0/examples/curator.mjs" download>Example ↓</a></div>
         </div>
         <div>
           <p>Install the versioned archive directly from SplitProof. No API key or npm login is required.</p>
-          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.3.0/splitproof-sdk-0.3.0.tgz</pre></div>
+          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.4.0/splitproof-sdk-0.4.0.tgz</pre></div>
           <p>Save the JavaScript above in <code>check.mjs</code> and run <code>node check.mjs</code>. The default replay works offline after installation. For a browser module, use the versioned URL below.</p>
-          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.3.0/index.js";
+          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.4.0/index.js";
 
 const result = await SplitProof.evaluate({
   asset: "SPY", collateralUSD: 50, requestedLoan: 35
