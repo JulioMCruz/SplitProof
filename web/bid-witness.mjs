@@ -21,7 +21,9 @@ assert(/^C[A-Z2-7]{55}$/.test(STAGE));
 assert(["north", "south"].includes(STATION));
 const digest = createHash("sha256").update(readFileSync("public/wasm/committed.wasm")).digest("hex");
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
-assert.equal(await codeOf(STAGE), digest);
+const renewed = createHash("sha256").update(readFileSync("public/wasm/renewal.wasm")).digest("hex");
+const deployed = await codeOf(STAGE);
+assert(deployed === digest || deployed === renewed);
 await replayJoint(run);
 const { extra } = await jointTick(run.rounds[1].report);
 const tx = new TransactionBuilder(new Account(READER, "0"), {
@@ -38,7 +40,7 @@ const r = await patiently(async () => {
 });
 const raw = r.result.retval;
 const a = scValToNative(raw);
-assert(a.stage === STAGE && a.protected === true && a.expires > r.latestLedger + 450);
+assert(a.stage === STAGE && a.protected === true && a.expires > r.latestLedger + (deployed === renewed ? 10 : 450));
 assert.equal(new Set(Object.values(a.people)).size, 4);
 assert(a.quantity === extra[2] && a.budget === extra[3] && a.backstop === deployment.backstop);
 const [pool, stock, usd, balance] = await Promise.all([

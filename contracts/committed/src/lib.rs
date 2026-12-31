@@ -94,6 +94,23 @@ fn slot(a: &Terms, user: &Address) -> u32 {
         20
     }
 }
+fn runway(e: &Env) -> u32 {
+    if e.storage().instance().has(&5u32) {
+        10
+    } else {
+        450
+    }
+}
+fn open(e: &Env) -> u32 {
+    let store = e.storage().instance();
+    let mut n = 0;
+    for k in [10u32, 20u32] {
+        if store.has(&k) && !store.has(&(k + 2)) {
+            n += 1;
+        }
+    }
+    n
+}
 fn cash(e: &Env, a: &Terms) -> i128 {
     DollarClient::new(e, &a.usd).balance(&a.stage)
 }
@@ -172,6 +189,9 @@ impl Market {
         let d = DollarClient::new(&e, &a.usd);
         d.mint(&a.people.lender, &(200 * UNIT));
         d.mint(&a.people.maker, &(20 * UNIT));
+        // Separate test balances to pay accrued interest on voluntary exits.
+        d.mint(&a.people.first, &UNIT);
+        d.mint(&a.people.second, &UNIT);
         c.submit(
             &a.people.lender,
             &a.people.lender,
@@ -188,7 +208,12 @@ impl Market {
         a.people.maker.require_auth();
         let store = e.storage().instance();
         assert!(store.has(&1u32) && a.budget == 0 && (UNIT..=20 * UNIT).contains(&budget));
-        assert!((600..=1200).contains(&duration));
+        // Short testnet clock for the expiry drill. It changes only admission timing.
+        if duration == 36 && a.protected {
+            store.set(&5u32, &true);
+        } else {
+            assert!((600..=1200).contains(&duration));
+        }
         token::Client::new(&e, &a.usd).transfer(&a.people.maker, &a.stage, &budget);
         a.budget = budget;
         a.expires = e.ledger().sequence() + duration;
@@ -196,14 +221,37 @@ impl Market {
         store.set(&0u32, &a);
         a
     }
+    /// The same maker extends the existing escrow. Changing the expiry invalidates
+    /// certification immediately. A fresh quorum must sign before another draw.
+    pub fn renew(e: Env, until: u32) -> Terms {
+        let mut a = get(&e);
+        a.people.maker.require_auth();
+        let store = e.storage().instance();
+        let now = e.ledger().sequence();
+        assert!(a.protected && a.budget > 0 && now < a.expires);
+        let minimum = if store.has(&5u32) { 36 } else { 600 };
+        assert!(until > a.expires && (minimum..=1200).contains(&(until - now)));
+        assert!(!store.has(&4u32) && !store.has(&11u32) && !store.has(&21u32));
+        assert!(!store.has(&12u32) && !store.has(&22u32) && cash(&e, &a) >= a.budget);
+        a.expires = until;
+        store.remove(&2u32);
+        store.set(&0u32, &a);
+        a
+    }
+    /// Deadline for new risk only. Settlement remains available afterwards.
     pub fn terms(e: Env) -> Terms {
         let a = get(&e);
         assert!(
-            a.budget > 0 && e.ledger().sequence() + 450 < a.expires && cash(&e, &a) >= a.budget
+            !e.storage().instance().has(&4u32)
+                && !e.storage().instance().has(&11u32)
+                && !e.storage().instance().has(&21u32)
+                && a.budget > 0
+                && e.ledger().sequence() + runway(&e) < a.expires
+                && cash(&e, &a) >= a.budget
         );
         a
     }
-    /// A one-off enrollment ceremony. The lender trusts the origin of the two public keys.
+    /// One enrollment per term. The lender trusts the origin of the two public keys.
     /// Both signatures must bind the same funded stage, assets, borrowers, quantity and expiry.
     pub fn certify(e: Env, left: Vote, right: Vote) -> i128 {
         let a = Self::terms(e.clone());
@@ -261,12 +309,39 @@ impl Market {
             rate: after.d_rate,
         }
     }
+    /// Close a slot before its auction even if the order has expired. Blend refunds
+    /// the unused portion of the user's authorized maximum to that same account.
+    pub fn repay(e: Env, user: Address, maximum: i128) -> i128 {
+        user.require_auth();
+        let a = get(&e);
+        let k = slot(&a, &user);
+        let store = e.storage().instance();
+        assert!(maximum > 0 && store.has(&k) && !store.has(&(k + 1)) && !store.has(&(k + 2)));
+        let c = blend::Client::new(&e, &a.pool);
+        let d = DollarClient::new(&e, &a.usd);
+        let before = d.balance(&a.pool);
+        let mut r = request(&e, 5, &a.usd, maximum);
+        r.append(&request(&e, 3, &a.stock, UNIT));
+        c.set_status(&0);
+        let end = c.submit(&user, &user, &user, &r);
+        c.set_status(&4);
+        assert!(end.liabilities.is_empty() && end.collateral.is_empty());
+        let paid = d.balance(&a.pool) - before;
+        assert!(paid > 0 && paid <= maximum);
+        store.set(&(k + 2), &true);
+        paid
+    }
     pub fn start(e: Env, user: Address) -> u32 {
-        let a = Self::terms(e.clone());
+        let a = get(&e);
         a.people.lender.require_auth();
         let store = e.storage().instance();
         let k = slot(&a, &user) + 1;
-        assert!(store.has(&10u32) && store.has(&20u32) && !store.has(&k));
+        assert!(store.has(&(k - 1)) && !store.has(&k) && !store.has(&(k + 1)));
+        // A single outstanding loan can unwind once the admission window closes.
+        assert!(
+            (store.has(&10u32) && store.has(&20u32))
+                || e.ledger().sequence() + runway(&e) >= a.expires
+        );
         prices(&e, &a, 19_000_000);
         let c = blend::Client::new(&e, &a.pool);
         c.set_status(&0);
@@ -283,7 +358,7 @@ impl Market {
         let k = slot(&a, &user);
         let block = store.get::<_, u32>(&(k + 1)).unwrap();
         let now = e.ledger().sequence();
-        assert!(!store.has(&(k + 2)) && now > block && now < block + 400 && now < a.expires);
+        assert!(!store.has(&(k + 2)) && now > block && now < block + 400);
         for addr in [
             &a.people.first,
             &a.people.second,
@@ -346,6 +421,17 @@ impl Market {
             remaining,
         }
     }
+    /// Expiry, expired, outstanding slots, escrow balance and certificate present.
+    pub fn audit(e: Env) -> (u32, bool, u32, i128, bool) {
+        let a = get(&e);
+        (
+            a.expires,
+            e.ledger().sequence() >= a.expires,
+            open(&e),
+            cash(&e, &a),
+            e.storage().instance().has(&2u32),
+        )
+    }
     pub fn release(e: Env) -> i128 {
         let a = get(&e);
         a.people.maker.require_auth();
@@ -355,6 +441,8 @@ impl Market {
                 && !store.has(&4u32)
                 && (e.ledger().sequence() >= a.expires || (store.has(&12u32) && store.has(&22u32)))
         );
+        // Expiry alone can never unlock a live borrower's backing.
+        assert_eq!(open(&e), 0);
         let refund = a.budget - store.get::<_, i128>(&3u32).unwrap_or(0);
         if refund > 0 {
             token::Client::new(&e, &a.usd).transfer(&a.stage, &a.people.maker, &refund);
