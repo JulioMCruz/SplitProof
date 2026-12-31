@@ -1,5 +1,24 @@
 # SplitProof
 
+**What happens when two borrowers count on the same $4.81 exit?** A Blend curator can check what one token represents after a split and how much USDC a sale might recover. In a dedicated Stellar testnet pool, SplitProof sets one debt ceiling for both borrowers. A $50 slice of tokenized SPY had a native Stellar quote of 4.8147232 USDC. With a 10% haircut, the pool could lend **$4.33 in total**.
+
+[Verify 19 transactions without a wallet](https://splitproof.cc/liquidity.html#policy) · [Policy, limits and costs](docs/POOL-POLICY.md) · [Contract](contracts/pool-policy/src/lib.rs) · [Raw evidence](web/public/pool-policy.json)
+
+| Pool check | Stellar testnet result |
+|---|---|
+| Direct, allowance and flash borrowing | [All three refused by Blend](https://stellar.expert/explorer/testnet/tx/1f73b53f628e51dc55c6bfbbc37eb4a46a0e93bcef1bf759fed0fe0262158782) |
+| One signer twice | [No quorum](https://stellar.expert/explorer/testnet/tx/03a49183d532a29a6933bf6cf271b5f52ed831c12975c7d3072254fd65da33bb) |
+| Two signers, wallet requests $35 then $4 | [$35 blocked](https://stellar.expert/explorer/testnet/tx/5bc7fd58e0509d2a5fe833ac1fdc881d1e9184f22b13a8c9d08f59d34f6c8ff6) · [$4 transferred](https://stellar.expert/explorer/testnet/tx/e5461026de21af49935abd11d83718450121c62335f06e9dc2b37c6d2c06a1d0) |
+| Treasury requests another $1 | [Blocked on combined debt](https://stellar.expert/explorer/testnet/tx/5ed4568c334042b9af12239a29fded0135195b353cade9430ff7989953e7d258) |
+| Quote expires, wallet repays | [Credit held](https://stellar.expert/explorer/testnet/tx/8d2b0b8ad95169d0455a81c8431946addd10c99ec6db057b76872427160d8be3) · [Repayment succeeds](https://stellar.expert/explorer/testnet/tx/ad41fe538a9f5d3cd237948284f4b492d3b3cc04eb375bb196a4ceac75abb023) |
+| Two fresh votes, treasury requests $1 | [$1 transferred](https://stellar.expert/explorer/testnet/tx/e029fe988734dcd0ad55a07c96e2c6dbc4b0c3d10caf67ddc01396df51d59e62) · [Pool remains closed](https://stellar.expert/explorer/testnet/tx/e315f3040557854fd2bd0c698cdacee91eea47df9f3284335aea6edfb29e2ec5) |
+
+Run `cd web && npm ci && npm run verify:policy` with Node 24. This checks ledger results, transfers, deployed code, the administrator and signatures. One publisher and two local processes used three distinct keys. Both witnesses ran on one machine and relied on the same sources. Test tokens only. This setup also freezes new deposits. No mainnet sale, independent operator or live customer is claimed.
+
+**First pilot.** A curator screening a new stock reserve can test exit depth before choosing a debt ceiling. A single-symbol testnet purchase and fee simulation put the first 30 days at **14.77 USDC before unpriced items**. Mainnet data terms and operating costs remain open. [Reproduce the estimate](docs/POOL-POLICY.md#pilot-economics)
+
+## Earlier comparison in the video
+
 [Verify the $35 decision](https://splitproof.cc/liquidity.html#credit) · [Watch 89 seconds with captions, no audio](https://splitproof.cc/credit-replay.mp4) · [Screen 47 assets](https://splitproof.cc/liquidity.html#coverage) · [Try a stock split](https://splitproof.cc/?pitch=1) · [CI](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)
 
 **Would you lend $35 against $50 of tokenized SPY?** On Dec 31, 2026 at 02:58:28 UTC the best native Stellar route we found quoted **4.81 USDC**. That would cover 13.75% of the requested loan before liquidation costs. We carried the signed quote into a real Blend v2.1 pool on **Stellar testnet** and deposited identical test collateral for two borrowers.
@@ -24,7 +43,7 @@ npm test
 
 The [verifier](web/src/exit-receipts.ts) checks both signatures, the three contract hashes, equal deposits, amounts, ledger results and transfers. Use `npm run verify:exit -- --offline` to inspect the signed recording without checking ledger inclusion. From the repository root, `make check && make test` checks the contracts with Rust and the Stellar CLI.
 
-**Scope.** The testnet contract caps its own debt at 90% of quoted proceeds for 60 seconds. After expiry, both borrowers returned principal. Interest dust remained. Direct Blend users keep their original limits. Mainnet supplies observations only. No sale, production borrower or customer adoption is claimed. [Read the policy and budget](docs/CREDIT.md) · [Inspect the signed run](web/public/exit-loan.json) · [Reproduce a fresh test](web/exit-loan.mjs).
+**Earlier pool only.** The testnet contract caps its own debt at 90% of quoted proceeds for 60 seconds. After expiry, both borrowers returned principal. Interest dust remained. Direct Blend users keep their original limits. Mainnet supplies observations only. No sale, production borrower or customer adoption is claimed. [Read the policy and budget](docs/CREDIT.md) · [Inspect the signed run](web/public/exit-loan.json) · [Reproduce a fresh test](web/exit-loan.mjs).
 
 ## When a split inflates collateral
 

@@ -1,3 +1,8 @@
+import {spending} from "./src/spending.ts";
+import {server as testnet} from "./src/stage.ts";
+import {LIVE} from "./src/stocks.ts";
+import {Address,scValToNative} from "@stellar/stellar-sdk";
+import assert from "node:assert/strict";
 import {costWindow} from "./src/cost.ts";
 import {readFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -44,5 +49,34 @@ const generatedAt=new Date().toISOString();
 const sensitivity=costWindow(jobs,generatedAt.slice(0,10),cost,xlm,samples.map(s=>s.feeStroops),Number(offer.amount)/1e7);
 const budget={generatedAt,sensitivity,testnetPostSamples:samples,network:"public",mode:"simulation",uploads:results,networks,
  uploadXlm:xlm,estimatedUploadUSDC:cost,limitUSDC:50,unpriced:["creation","setup","initial storage and renewal","signed data and 30 days of reports","inclusion fees"],ready:false};
+if(process.argv.includes("--single")){
+ const receipt=JSON.parse(await readFile("public/spy-payment.json"));
+ assert.equal(receipt.network,"stellar:testnet");
+ assert.equal(receipt.symbol,"SPY");
+ assert.equal(receipt.receipts.length,2);
+ for(const [index,r] of receipt.receipts.entries()){
+   const tx=await testnet.getTransaction(r.hash);
+   assert.equal(tx.status,"SUCCESS");
+   assert.equal(tx.ledger,r.ledger);assert.equal(Number(tx.resultXdr.feeCharged.toString()),r.feeStroops);
+   const events=tx.events.contractEventsXdr.flat().filter(e=>e.contractId).map(e=>({
+     contract:Address.contract(e.contractId.value).toString(),
+     name:e.body.v0.topics.map(t=>scValToNative(t)).join("/"),data:scValToNative(e.body.v0.data)
+   }));
+   if(!index)assert(events.some(e=>e.contract===offer.asset&&e.name.startsWith("transfer/")&&BigInt(e.data.amount??e.data)===10000n));
+   else assert(events.some(e=>e.contract===LIVE.feed&&e.name==="posted/SPY"&&BigInt(e.data.price)===BigInt(receipt.price)&&Number(e.data.timestamp)===receipt.time));
+ }
+ const singleOffers=await Promise.all(["SPY","QQQ"].map(async symbol=>{
+   const res=await fetch("https://pricefeed.perkos.xyz/v1/prices/"+symbol,{redirect:"error",signal:AbortSignal.timeout(12000)});
+   const header=res.headers.get("payment-required");
+   const terms=header?JSON.parse(Buffer.from(header,"base64")).accepts.map(({asset,network,scheme,amount})=>({asset,network,scheme,amount})):[];
+   return {symbol,status:res.status,terms};
+ }));
+ const single=singleOffers[0].terms.find(t=>t.asset===offer.asset&&t.network===offer.network&&t.scheme==="exact");
+ assert(single&&Number(single.amount)===10000,"New SPY quote required");
+ const stats=await server.getFeeStats();
+ const p95=Number(stats.sorobanInclusionFee.p95);
+ const one=sensitivity.scenarios.map(({policy,batches})=>({policy,...spending(batches,Number(single.amount),receipt.receipts.map(r=>r.feeStroops),cost/xlm,cost,p95)}));
+ budget.single={receipt,singleOffers,ledger:stats.latestLedger,inclusion:stats.sorobanInclusionFee,one};
+}
 console.log(JSON.stringify(budget,null,2));
-if(process.argv.includes("--save"))await writeFile("../docs/mainnet-budget.json",JSON.stringify(budget,null,2)+"\n");
+if(process.argv.includes("--save"))await writeFile(budget.single?"../docs/single-budget.json":"../docs/mainnet-budget.json",JSON.stringify(budget,null,2)+"\n");

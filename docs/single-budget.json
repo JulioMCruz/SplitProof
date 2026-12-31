@@ -1,0 +1,189 @@
+{
+  "generatedAt": "2026-12-31T03:26:54.419Z",
+  "sensitivity": {
+    "start": "2026-12-31",
+    "through": "2027-01-29",
+    "weekdays": 22,
+    "priceAssumption": 0.01,
+    "feeProxyUSDC": 0.00115977630198,
+    "scenarios": [
+      {
+        "policy": "current",
+        "batches": 4064,
+        "data": 40.64,
+        "postProxy": 4.71333089124672,
+        "subtotal": 55.33579802083181,
+        "remaining": -5.33579802083181,
+        "maxDataPriceBeforeOtherCosts": 0.00868705757361422
+      },
+      {
+        "policy": "sessionOnly",
+        "batches": 2860,
+        "data": 28.6,
+        "postProxy": 3.3169602236627997,
+        "subtotal": 41.89942735324789,
+        "remaining": 8.100572646752113,
+        "maxDataPriceBeforeOtherCosts": 0.012832368058304936
+      }
+    ]
+  },
+  "testnetPostSamples": [
+    {
+      "hash": "542c5de6d730d1e8d3303ae0d06c974cf365b0c1f089e02614852a4d28658ea7",
+      "ledger": 6530947,
+      "feeStroops": 104406
+    },
+    {
+      "hash": "4efca3f054dc4a4dbd5fdde40ec2dc9cc191da9e3260dea9b6e936be2aa1ba8f",
+      "ledger": 6531005,
+      "feeStroops": 104406
+    },
+    {
+      "hash": "46ede853646ff98621dab6c942bb368310c9a969cf080296b448552d2e0f9f0c",
+      "ledger": 6531784,
+      "feeStroops": 104406
+    }
+  ],
+  "network": "public",
+  "mode": "simulation",
+  "uploads": [
+    {
+      "name": "splitproof_oracle",
+      "digest": "aea6afa8e52bdd3f583cd912664bfd810e8ca6b092e7b4c65a29487d5f71d7ec",
+      "bytes": 29301,
+      "ledger": 66279218,
+      "resourceFeeXlm": 40.1600048
+    },
+    {
+      "name": "share_registry",
+      "digest": "93c587996fe4d069dec0048d04456db65a52bed0ab4311622bbf37a571274e5a",
+      "bytes": 11311,
+      "ledger": 66279218,
+      "resourceFeeXlm": 17.1284027
+    },
+    {
+      "name": "signed_feed",
+      "digest": "f3aa5bc08a7c1782e2caa5f0608b1d1907085996327f7675943094c7c509b759",
+      "bytes": 6014,
+      "ledger": 66279218,
+      "resourceFeeXlm": 10.5501149
+    },
+    {
+      "name": "feed_router",
+      "digest": "02e072c373c9cc3128bc5168fc168a05a9c493102284b06745f9d19be70ea2f2",
+      "bytes": 9098,
+      "ledger": 66279218,
+      "resourceFeeXlm": 16.9807139
+    },
+    {
+      "name": "quote_consumer",
+      "digest": "74a5070259f8c93369332aa40f7130fb3b2770108b9b7a244c0b1213e0c0e3ca",
+      "bytes": 2263,
+      "ledger": 66279218,
+      "resourceFeeXlm": 5.045461
+    }
+  ],
+  "networks": [
+    "stellar:testnet"
+  ],
+  "uploadXlm": 89.8646973,
+  "estimatedUploadUSDC": 9.98246712958509,
+  "limitUSDC": 50,
+  "unpriced": [
+    "creation",
+    "setup",
+    "initial storage and renewal",
+    "signed data and 30 days of reports",
+    "inclusion fees"
+  ],
+  "ready": false,
+  "single": {
+    "receipt": {
+      "network": "stellar:testnet",
+      "symbol": "SPY",
+      "price": "7299338291",
+      "time": 1798687517,
+      "receipts": [
+        {
+          "hash": "eff5307fb7be7e1ded3a65d72c0813ae117f38bcb0293972de2012b23e8cfb74",
+          "ledger": 6532780,
+          "feeStroops": 11721
+        },
+        {
+          "hash": "4a49bd0b09dc9b6d467a751be55452f2f1d305296703c5615842caa1a09a7c63",
+          "ledger": 6532781,
+          "feeStroops": 4332
+        }
+      ]
+    },
+    "singleOffers": [
+      {
+        "symbol": "SPY",
+        "status": 402,
+        "terms": [
+          {
+            "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            "network": "stellar:testnet",
+            "scheme": "exact",
+            "amount": "10000"
+          }
+        ]
+      },
+      {
+        "symbol": "QQQ",
+        "status": 402,
+        "terms": [
+          {
+            "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            "network": "stellar:testnet",
+            "scheme": "exact",
+            "amount": "10000"
+          }
+        ]
+      }
+    ],
+    "ledger": 66279218,
+    "inclusion": {
+      "max": "202",
+      "min": "100",
+      "mode": "200",
+      "p10": "200",
+      "p20": "200",
+      "p30": "200",
+      "p40": "200",
+      "p50": "200",
+      "p60": "200",
+      "p70": "200",
+      "p80": "200",
+      "p90": "200",
+      "p95": "200",
+      "p99": "200",
+      "transactionCount": "2398",
+      "ledgerCount": 50
+    },
+    "one": [
+      {
+        "policy": "current",
+        "ticks": 4064,
+        "data": 4.064,
+        "payment": 0.52913579081952,
+        "publication": 0.19556490451584002,
+        "subtotal": 14.77116782492045,
+        "room": 35.228832175079546,
+        "mainnetInclusionOnly": 0.018057701248,
+        "ready": false
+      },
+      {
+        "policy": "sessionOnly",
+        "ticks": 2860,
+        "data": 2.86,
+        "payment": 0.37237410475980004,
+        "publication": 0.1376268767016,
+        "subtotal": 13.35246811104649,
+        "room": 36.64753188895351,
+        "mainnetInclusionOnly": 0.012707929520000001,
+        "ready": false
+      }
+    ]
+  }
+}

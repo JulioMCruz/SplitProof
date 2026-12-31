@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run judge -- --offline
+      - run: npm run verify:policy -- --offline
       - run: npm run verify:exit -- --offline
       - run: npm run verify:desk -- --offline
       - run: npm run build

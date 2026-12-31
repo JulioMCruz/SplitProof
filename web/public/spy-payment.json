@@ -1,0 +1,18 @@
+{
+  "network": "stellar:testnet",
+  "symbol": "SPY",
+  "price": "7299338291",
+  "time": 1798687517,
+  "receipts": [
+    {
+      "hash": "eff5307fb7be7e1ded3a65d72c0813ae117f38bcb0293972de2012b23e8cfb74",
+      "ledger": 6532780,
+      "feeStroops": 11721
+    },
+    {
+      "hash": "4a49bd0b09dc9b6d467a751be55452f2f1d305296703c5615842caa1a09a7c63",
+      "ledger": 6532781,
+      "feeStroops": 4332
+    }
+  ]
+}

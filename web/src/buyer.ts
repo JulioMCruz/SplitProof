@@ -20,15 +20,17 @@ export type Price = {
   signed: { asset: string; price: string; timestamp: number; signature: string };
 };
 
-async function buy(key: Keypair): Promise<{ prices: Price[]; receipt: string }> {
+async function buy(key: Keypair, single: boolean): Promise<{ prices: Price[]; receipt: string }> {
   const client = new ExactStellarScheme(createEd25519Signer(key.secret(), NETWORK));
   const pay = wrapFetchWithPaymentFromConfig(fetch, {
     schemes: [{ network: NETWORK, client }],
-    spendControls: { maxAmountPerPayment: MOST },
+    spendControls: { maxAmountPerPayment: single ? "$0.001" : MOST },
   });
-  const answer = await pay(`${PRICE_FEED}/v1/prices`, { signal: AbortSignal.timeout(60_000) });
+  const answer = await pay(`${PRICE_FEED}/v1/prices${single ? "/SPY" : ""}`, { signal: AbortSignal.timeout(60_000) });
   if (!answer.ok) throw new Error(`PriceFeed answered ${answer.status}: ${await answer.text()}`);
-  const { prices } = (await answer.json()) as { prices: Price[] };
+  const data = await answer.json();
+  const prices: Price[] = single ? [data] : data.prices;
+  if(single && (data.symbol !== "SPY" || data.signed?.asset !== "SPY"))throw Error("Unexpected instrument");
   const { transaction } = decodePaymentResponseHeader(answer.headers.get("payment-response")!);
   return { prices, receipt: transaction };
 }
@@ -54,7 +56,7 @@ function post(visitor: Visitor, prices: Price[]) {
 }
 
 /** Buy the prices of now from a new account, and post them. */
-export async function bringPrices(say: (line: string) => void): Promise<Price[]> {
+export async function bringPrices(say: (line: string) => void, single = false): Promise<Price[]> {
   const key = Keypair.random();
   const visitor: Visitor = {
     address: key.publicKey(),
@@ -66,8 +68,8 @@ export async function bringPrices(say: (line: string) => void): Promise<Price[]>
   await patiently(() => ensureFunded(visitor));
   // Trade a little test XLM for the test dollars the price is paid in.
   await buyOnStellar(visitor, [{ asset: USDC, amount: "0.1", most: "10" }]);
-  const { prices, receipt } = await buy(key);
-  say(`Bought ${prices.length} prices from ${PRICE_FEED} for $0.01: ${EXPLORER}/tx/${receipt}`);
+  const { prices, receipt } = await buy(key,single);
+  say(`Bought ${prices.length} prices from ${PRICE_FEED} for $${single?"0.001":"0.01"}: ${EXPLORER}/tx/${receipt}`);
   const posted = await patiently(() => post(visitor, prices));
   say(`Posted ${posted.value} of them to Stellar: ${EXPLORER}/tx/${posted.hash}`);
   return prices;

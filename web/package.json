@@ -40,6 +40,7 @@
     "demo:early": "cd .. && stellar contract build --locked --package splitproof-oracle && CARGO_TARGET_DIR=target/missing stellar contract build --locked --package demo-stage --features missing-demo && cd web && node late-demo.mjs --early",
     "capture:positions": "node capture-positions.mjs",
     "scan": "node scan.mjs",
+    "verify:policy": "node verify-policy.mjs",
     "verify:exit": "node verify-exit.mjs",
     "verify:desk": "node verify-desk.mjs",
     "verify:consumer": "node verify-consumer.mjs",

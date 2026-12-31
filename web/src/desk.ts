@@ -3,6 +3,7 @@ import "./home.css";
 import "./workspace.css";
 import "./desk.css";
 import "./credit-view.ts";
+import "./policy-view.ts";
 import {authentic} from "./verify-report.ts";
 import {catalog,clock,hold,recovery,routeQuery,sizes,validCoverage,validStudy,type Coverage,type Study} from "./exit-model.ts";
 import {factor} from "./watch.ts";
