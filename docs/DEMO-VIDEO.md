@@ -1,27 +1,38 @@
-# SplitProof · 90-second demo
+# SplitProof · Full Orbit walkthrough
 
-Run `cd web && npm run dev` and open `/?pitch=1`. Use a 1366 × 816 viewport or larger. The persistent label identifies the evidence on each screen. No transaction is required. Use the eight-stop operator walkthrough at `/?guide=1` for questions.
+[Open the demo](https://splitproof.cc/?pitch=1) · [Check the QQQ run](https://splitproof.cc/operators.html?pitch=4#qqq)
 
-## 00–25 · One loan in two test pools
+The 84.8-second English presentation uses the following shots. The wallet sequence is a recording of an earlier interface. To reproduce the decisions today, choose Stock split on the home page. The default replay requires no signing. Testnet wallet use is optional.
 
-Point to the two decisions. Scroll to “What two matching prices miss”. Switch from Count first to Both updated, then IBM down 22%. Keep the testnet receipt visible.
+| Time | On screen | What to notice |
+|---|---|---|
+| 00:00–00:15 | SanDisk split and two pools | Ten tokens now represent eighty shares. An old quote makes $7,193 look like $60,413. $4,000 was already outstanding. |
+| 00:15–00:24 | Per-share price and count | Even two agreeing feeds can miss the count. An announced mismatch returns no quote. |
+| 00:24–00:41 | Wallet recording on Stellar testnet | One $20,000 draw goes through. The protected pool refuses it and later lends $500. |
+| 00:41–00:46 | Historical replay | Of 85 announced events, nine required review. These are software tests. |
+| 00:46–00:58 | Stellar listing decision | The pool can hold QQQ, but does not list it. The loan size comes from a separate Morpho market on Robinhood Chain. |
+| 00:58–01:13 | Test QQQ in Blend | The first draw is returned. While the quote is stale, another draw fails and repayment succeeds. The controlled refresh restores the quote. |
+| 01:13–01:18 | Verify pool receipts | Select Manual refresh and click Verify pool receipts. Fourteen transactions match the two prices and the pool run. |
+| 01:18–01:25 | Closing | Before you list a token, check what it represents. |
 
-> Two feeds agree on a share price. But after SanDisk split, one token held eight shares. Two Blend pools saw the same request on Stellar testnet. One lent twenty thousand dollars against inflated collateral. SplitProof withheld its SEP-40 price, then let five hundred through when both inputs matched. When IBM really fell, liquidation still worked.
+## Narration
 
-## 25–45 · The historical event
+A stock split made $7,000 of collateral look like $60,000. On Stellar testnet, one Blend pool approved $20,000 more. SplitProof blocked it. Each SanDisk token now held eight shares. The price was still yesterday’s.
 
-Press Next. Select 14:30:00, then 14:30:14. Keep the mainnet transaction link visible.
+Two feeds can agree on the price of a share. But how many shares are in one token? Our Stellar oracle waits until the price and share count line up.
 
-> SanDisk really split eight for one. This trade on Robinhood Chain happened fourteen seconds later. We replayed it locally using Blend’s code and Stellar ledger data. The trade is real. These balances and the shortfall are simulated.
+I recorded this run on Stellar testnet. I sign with my wallet. Both pools run the same Blend code. One pays out. The other refuses.
 
-## 45–66 · Recovery
+After the update, $20,000 is still too much. But now the same borrower can take out $500.
 
-Press Next. Point to the four testnet batches and the guard hash. Open the reproduction commands. The verify button checks public data without a wallet.
+We replayed 85 announced events. Nine needed human review.
 
-> What if a confirmation goes missing? For an unchanged count, our reporter checks two fresh blocks. A Soroban contract checks the record again before writing. In this separate testnet drill, forty-eight records recovered in thirty-seven seconds. Running it again wrote nothing.
+On Stellar, this Blend pool can hold QQQ. It hasn’t listed it. For a new pool, the curator picks the oracle at launch. To size our test, we used real loans from Morpho on Robinhood Chain.
 
-## 66–90 · An operator’s decision
+We copied one position into Blend using test tokens. Blend lent 35,000 test dollars. We paid it back. When the price expired, the same request failed. We could still repay $100. A fresh price restored borrowing.
 
-Press Next. Point to the debt column in the QQQ pool. Show First draw, Price expired, Repay on hold and New price. Click Verify pool receipts. Use the separate read-only comparison below for questions.
+Click once to check all 14 transactions against Stellar. No wallet required.
 
-> These amounts come from a real QQQ position on another network. Here on Stellar testnet, Blend lent thirty-five thousand test dollars. When the price expired, the same request failed. Repayment still worked. We refreshed the price, and Blend lent again. A curator can check each transfer and debt change before listing.
+Before you list a token, check what it represents. Try splitproof.cc.
+
+For questions, show the separate [market reconstruction and feed recovery](QQQ-DEBT.md) and the [signed observation protocol](PILOT.md).

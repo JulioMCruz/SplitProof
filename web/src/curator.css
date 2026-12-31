@@ -63,3 +63,12 @@
     #pool-rows td::before {content:attr(data-label); display:block; color:var(--soft);font-weight:500;font-size:.72rem}
   }
 }
+.sp-operators #qqq-pool {
+  #runs {margin-bottom:1rem;gap:.3rem}
+  #runs button {padding:.4rem .7rem}
+  #listing-evidence, #debt-evidence {margin:1.4rem 0;padding-top:1.25rem;border-top:1px solid var(--line)}
+  .exposure {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));margin-top:1rem;background:var(--line);gap:1px}
+  .exposure div {padding:1rem;background:var(--paper);font-size:.78rem;color:var(--soft)}
+  .exposure strong {padding:.4rem 0;font-size:clamp(1.04rem,1.55vw,1.35rem);color:var(--ink);letter-spacing:-.04em}
+  #pool-message {overflow-wrap:anywhere}
+}

@@ -3,7 +3,7 @@ import {readFile,writeFile} from "node:fs/promises";
 import {randomBytes,createHash} from "node:crypto";
 import {setTimeout as sleep} from "node:timers/promises";
 import assert from "node:assert/strict";
-import {Address,Asset,Operation,Networks,nativeToScVal,xdr} from "@stellar/stellar-sdk";
+import {Address,Asset,Operation,Networks,scValToNative,nativeToScVal,xdr} from "@stellar/stellar-sdk";
 import deployment from "../deployments/testnet.json" with {type:"json"};
 import {newVisitor,send,create,transact,server,patiently,read,UNIT} from "./src/stage.ts";
 import {LIVE,REGISTRY,STOCKS} from "./src/stocks.ts";
@@ -85,7 +85,34 @@ const blocked=await call("blocked","draw",35000);
 assert(!blocked.accepted && blocked.status===7 && blocked.debt_shares===reset.debt_shares);
 const paid=await call("repaid","repay",100);
 assert(paid.status===7 && paid.debt_shares<blocked.debt_shares);
-await post();
+// Passive mode: observe an independent feed post after the payment. The
+// borrower never initiates a second price update or instructs the scheduler.
+if(process.argv.includes("--wait-for-feed")){
+  const startLedger=run.steps.at(-1).ledger+1;
+  const deadline=Date.now()+15*60*1000;
+  const topics=[["posted","QQQ"].map(v=>xdr.ScVal.scvSymbol(v).toXDR("base64"))];
+  console.log("Waiting for an independent QQQ update",startLedger);
+  while(Date.now()<deadline){
+    await sleep(6000);
+    const value=await patiently(()=>read(LIVE.feed,"lastprice",[qqq]));
+    if(!value || value.timestamp<=paid.posted)continue;
+    const response=await fetch("https://soroban-testnet.stellar.org",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(12000),
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getEvents",params:{startLedger,
+        filters:[{type:"contract",contractIds:[LIVE.feed],topics}],pagination:{limit:50}}})
+    });
+    const result=(await response.json()).result;
+    const event=result?.events?.find(e=>{
+      const p=scValToNative(xdr.ScVal.fromXDR(e.value,"base64"));
+      return e.contractId===LIVE.feed && p.price===value.price && p.timestamp===value.timestamp;
+    });
+    if(!event)continue;
+    run.posts.push({hash:event.txHash,price:String(value.price),timestamp:Number(value.timestamp)});
+    console.log("Observed",event.txHash,event.ledgerClosedAt);
+    break;
+  }
+  assert.equal(run.posts.length,2,"No independent price in 15 minutes. Borrowing stays blocked.");
+}else await post();
 const recovered=await call("recovered","draw",35000);
 assert(recovered.accepted && recovered.status===0 && recovered.debt_shares>paid.debt_shares);
 console.log("Complete",file);

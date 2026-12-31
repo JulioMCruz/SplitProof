@@ -1,3 +1,5 @@
+import {listing} from "./listing.ts";
+import {replayDebt} from "./debt-window.ts";
 import {replayPool,verifyPool,type PoolRun} from "./qqq-receipts.ts";
 
 const get=(id:string)=>document.getElementById(id)!;
@@ -8,7 +10,8 @@ const usd=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFraction
 const fixed=(time:number)=>new Date(time*1000).toISOString().slice(11,19);
 const labels=["Opening balance","Above capacity","First draw","Return first draw","Price expired","Repay on hold","New price"];
 
-function render(run:PoolRun){
+let selected=0;
+function render(run:PoolRun,passive:boolean,version:number){
   const {rows,pool,oracle,recovery,expiry}=replayPool(run);
   get("pool-contract").setAttribute("href",base+"contract/"+pool);
   get("pool-oracle").setAttribute("href",base+"contract/"+oracle);
@@ -37,24 +40,88 @@ function render(run:PoolRun){
     const link=row.insertCell(); link.dataset.label=columns[5];link.append(a);
   });
   get("pool-rows").replaceChildren(table);
-  get("pool-reason").textContent="The price expired at "+fixed(expiry)+" UTC. Blend refused the same 35,000 draw without adding debt shares. Repayment still worked. A manual price update restored borrowing "+recovery+"s after refusal. Debt includes accrued interest.";
+  get("pool-reason").textContent="The price expired at "+fixed(expiry)+" UTC. Blend refused the same 35,000 draw without adding debt shares. Repayment still worked. "+(passive?
+    "The borrower waited for a separate feed post. The next draw succeeded "+recovery+"s after refusal.":
+    "A manual price update restored borrowing "+recovery+"s after refusal.")+" Debt includes accrued interest.";
+  for(const id of ["pool-contract","pool-oracle"])get(id).hidden=false;
   message.textContent="Replayed recorded results · Verify all 14 transactions against Stellar.";
   button.disabled=false;
   button.onclick=async()=>{
     button.disabled=true;
     message.textContent="Reading Stellar testnet…";
     try{
-      const done=await verifyPool(run,n=>message.textContent="Checking Stellar · "+n+" / 14");
+      const done=await verifyPool(run,n=>{if(version===selected)message.textContent="Checking Stellar · "+n+" / 14"});
+      if(version!==selected)return;
       message.textContent=done+" transactions verified · Blend events, transfers, share count source and two QQQ price posts.";
     }catch{
+      if(version!==selected)return;
       message.textContent="Live verification incomplete. Check network access and testnet history, or verify the archive locally.";
-    }finally{button.disabled=false}
+    }finally{if(version===selected)button.disabled=false}
   };
 }
 
-button.disabled=true;
-message.textContent="Checking recorded pool decisions…";
-fetch("/qqq-pool.json",{signal:AbortSignal.timeout(15000)})
-  .then(r=>{if(!r.ok)throw Error();return r.json()})
-  .then(render)
-  .catch(()=>{message.textContent="Cannot validate the QQQ pool receipts. No decisions shown.";});
+
+async function selectRun(passive:boolean){
+  const version=++selected;
+  const path=passive?"/qqq-passive.json":"/qqq-pool.json";
+  button.disabled=true;
+  button.onclick=null;
+  for(const option of document.querySelectorAll<HTMLButtonElement>("#runs button")){
+    option.setAttribute("aria-pressed",String((option.dataset.run==="passive")===passive));
+  }
+  get("pool-rows").replaceChildren();
+  get("pool-reason").textContent="";
+  for(const id of ["pool-contract","pool-oracle"])get(id).hidden=true;
+  get("pool-download").setAttribute("href",path);
+  message.textContent="Checking recorded pool decisions…";
+  try{
+    const response=await fetch(path,{signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error();
+    const run=await response.json();
+    if(version!==selected)return;
+    if(run.account!==(passive?"GCZY2AQKBJOXGAPX6LPOXINIJ7TVNM6HKDCEA4WD3D6QQBY3ZS63OFAZ":"GAIGGVH77XOFHEBKGBUFPUQYO4SRUOQX2H3DGBAAIGWXMXQSNAKWA6UL"))throw Error();
+    render(run,passive,version);
+  }catch{
+    if(version===selected)message.textContent="Cannot validate the QQQ pool receipts. No decisions shown.";
+  }
+}
+document.querySelectorAll<HTMLButtonElement>("#runs button").forEach(option=>{
+  option.onclick=()=>selectRun(option.dataset.run==="passive");
+});
+void selectRun(false);
+
+const replay=get("debt-replay") as HTMLButtonElement;
+replay.onclick=async()=>{
+  replay.disabled=true;
+  const status=get("debt-result");
+  status.textContent="Checking the archived market events…";
+  try{
+    const result=await fetch("/qqq-debt.json",{signal:AbortSignal.timeout(15000)});
+    if(!result.ok)throw Error();
+    const {assets,totals:t,count}=await replayDebt(new Uint8Array(await result.arrayBuffer()));
+    status.textContent=count+" archived events matched · "+t.Borrow+" draws, "+t.Repay+" repayments, "+
+      t.Liquidate+" liquidation and "+t.AccrueInterest+" interest updates. Stored debt was "+
+      usd.format(Number(assets)/1e6)+" USDG. The CLI also checks the public chain.";
+  }catch{status.textContent="Archive check failed. Recompute from mainnet before using this figure."}
+  finally{replay.disabled=false}
+};
+
+const checkListing=get("listing-check") as HTMLButtonElement;
+checkListing.onclick=async()=>{
+  const result=get("listing-result");
+  result.textContent="Checking the pool and its oracle on Stellar…";
+  checkListing.disabled=true;
+  try{
+    const live=await listing().catch(()=>listing("https://soroban-rpc.mainnet.stellar.gateway.fm"));
+    const token=live.prices.find(p=>p.id===live.qqq)!;
+    const reserves=live.prices.filter(p=>p.listed);
+    const symbols=reserves.map(p=>p.symbol).join(", ");
+    const quote=token.price?"quote returned":token.error?"error #"+token.error:"no quote";
+    result.textContent="Live · Reserve ledger "+live.ledger+" · "+symbols+" · "+
+      reserves.filter(p=>p.price).length+"/"+reserves.length+" quotes returned. QQQ holding "+
+      (live.allowed.value?"allowed":"restricted")+" · "+(token.listed?"listed":"unlisted")+" · "+quote+
+      " at ledger "+token.ledger+". Quote presence alone does not establish freshness.";
+  }catch{
+    result.textContent="Live check incomplete. The dated snapshot above remains available.";
+  }finally{checkListing.disabled=false}
+};

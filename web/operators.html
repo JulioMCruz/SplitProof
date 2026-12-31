@@ -130,7 +130,7 @@
       </section>
       <section id="qqq">
         <p class="eyebrow">For pool curators · 47 assets</p>
-        <h2>Would the same loan go through?</h2>
+        <h2>Would you list this collateral?</h2>
         <div id="real-case">
           <div class="case-tools"><div id="case-tabs" role="group" aria-label="Replay a position"></div>
             <a id="case-source" target="_blank" rel="noreferrer"></a>
@@ -138,18 +138,58 @@
           <section id="qqq-pool" aria-labelledby="pool-title" hidden>
             <div class="pool-title-row">
               <div><small>Stellar testnet · Blend v2.1 · Recorded transactions</small>
-                <h3 id="pool-title">Can the borrower still repay?</h3></div>
+                <h3 id="pool-title">One position, two recovery tests</h3></div>
               <button class="line" id="pool-check" type="button">Verify pool receipts</button>
             </div>
-            <p class="case-note">One new pool holds 361.1451056 test QQQ. The same borrower starts with 130,924.18 test dollars of debt. The amounts mirror an external position. No real shares or dollars move.</p>
+            <p class="case-note">A curator chooses the oracle when creating a Blend pool. We tested the same position in two new pools, each with 361.1451056 test QQQ and 130,924.18 test dollars of debt.</p>
+            <div class="case-tools" id="runs" role="group" aria-label="Choose a testnet run">
+              <button class="line" data-run="manual" aria-pressed="true">Manual refresh</button>
+              <button class="line" data-run="passive" aria-pressed="false">Wait for the feed</button>
+            </div>
             <div id="pool-rows"></div>
             <p id="pool-reason" class="case-note"></p>
             <p id="pool-message" role="status"></p>
             <div class="case-tools"><a id="pool-contract" target="_blank" rel="noreferrer">Blend pool ↗</a>
               <a id="pool-oracle" target="_blank" rel="noreferrer">SEP-40 oracle ↗</a>
-              <a href="/qqq-pool.json" download>Download receipts ↓</a>
+              <a href="/qqq-pool.json" id="pool-download" download>Download receipts ↓</a>
               <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/QQQ-POOL.md" target="_blank" rel="noreferrer">Verify locally ↗</a>
             </div>
+            <section id="listing-evidence" aria-labelledby="listing-title">
+              <div class="pool-title-row">
+                <div><small>Stellar mainnet · Blend · Dec 31, 2026</small>
+                  <h3 id="listing-title">Could this pool lend against QQQ?</h3></div>
+                <button type="button" class="line" id="listing-check">Check Stellar mainnet</button>
+              </div>
+              <div class="exposure">
+                <div><small>QQQ token</small><strong>Holding allowed</strong>For this pool address</div>
+                <div><small>Listed reserves</small><strong>XLM · USDC · EURC</strong>QQQ is absent</div>
+                <div><small>Pool oracle · SEP-40</small><strong>No QQQ quote</strong>3 reserves priced · QQQ error #104</div>
+              </div>
+              <p class="case-note">Ledger 66,277,747 · At this ledger the pool could not lend against QQQ. Blend fixes the oracle at creation. A curator considering a new pool must check every reserve, including the loan asset.</p>
+              <p class="case-note" id="listing-result" role="status">Recheck the token, reserves and oracle without connecting a wallet.</p>
+              <div class="case-tools">
+                <a href="https://stellar.expert/explorer/public/contract/CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO" target="_blank" rel="noreferrer">Pool ↗</a>
+                <a href="https://stellar.expert/explorer/public/contract/CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB" target="_blank" rel="noreferrer">QQQ ↗</a>
+                <a href="https://stellar.expert/explorer/public/contract/CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS" target="_blank" rel="noreferrer">Oracle ↗</a>
+                <a href="/stellar-reserves.json" download>Download snapshot ↓</a>
+              </div>
+            </section>
+            <section id="debt-evidence" aria-labelledby="debt-title">
+              <div class="pool-title-row">
+                <div><small>External benchmark · Morpho on Robinhood Chain</small>
+                  <h3 id="debt-title">How large should the test loan be?</h3></div>
+                <button type="button" class="line" id="debt-replay">Replay 607 events</button>
+              </div>
+              <div class="exposure">
+                <div><small>Dec 22 · Debt at adjustment</small><strong>292,289.19 USDG</strong>Block 143,745,261</div>
+                <div><small>Shares per QQQ token</small><strong>1.000701 → 1.001904</strong>+0.1203% · rounded</div>
+                <div><small>Dec 30 · 10 debt positions</small><strong>252,456.93 USDG</strong>Block 150,087,022</div>
+              </div>
+              <p class="case-note" id="debt-result" role="status">The issuer announced this adjustment 594 seconds in advance. These figures measure external debt. We found no evidence of losses from this change or adoption of SplitProof.</p>
+              <div class="case-tools"><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/QQQ-DEBT.md" target="_blank" rel="noreferrer">Verify on mainnet ↗</a>
+                <a href="/qqq-debt.json" download>Download events ↓</a>
+                <a href="/qqq-observations.json" download>Off-hours observations ↓</a></div>
+            </section>
             <div id="qqq-availability">
               <b>QQQ availability · Dec 31 session</b>
               <p class="case-note" id="qqq-session">Checking the signed log…</p>

@@ -39,6 +39,8 @@
     "demo:missing": "cd .. && CARGO_TARGET_DIR=target/missing stellar contract build --locked --package demo-stage --features missing-demo && cd web && node late-demo.mjs --missing",
     "demo:early": "cd .. && stellar contract build --locked --package splitproof-oracle && CARGO_TARGET_DIR=target/missing stellar contract build --locked --package demo-stage --features missing-demo && cd web && node late-demo.mjs --early",
     "capture:positions": "node capture-positions.mjs",
+    "judge": "node judge.mjs",
+    "verify:debt": "node verify-debt.mjs",
     "demo:qqq-pool": "cd .. && stellar contract build --locked --package qqq-stage && cd web && node qqq-pool.mjs",
     "verify:qqq-pool": "node verify-qqq-pool.mjs",
     "verify:cycle": "node verify-cycle.mjs",

@@ -1,55 +1,41 @@
 # SplitProof
 
-**A stock feed prices one share. A Blend pool lends against one token.** When SanDisk split 8 for 1 on November 20, combining the new share count with the old price made $7,192.80 look like $60,412.80. In [one Stellar testnet transaction](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322), one pool lent $20,000 more. The pool using SplitProof refused.
+[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)   [90-second demo](https://splitproof.cc/?pitch=1) · [Check the loan](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?pitch=4#qqq)
 
-[90-second tour](https://splitproof.cc/?pitch=1) · [Compare both orders and a real crash](https://splitproof.cc/#compare) · [Receipts](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?asset=QQQ#qqq)
+**A stock split made $7,193 of collateral look like $60,413.** A curator opening a Blend pool on Stellar chooses its oracle at creation. SplitProof is a Soroban SEP-40 oracle that checks how many shares a token represents before Blend lends against it.
 
-## Would you list QQQ in a new Blend pool?
+[One transaction, two unmodified Blend v2.1 pools](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322). Each borrower owed $4,000 against ten SanDisk test tokens. At the 8-for-1 split, one pool combined 80 shares with yesterday's $755.16 price and lent $20,000 more. That left $16,807 uncovered at the new $89.91 open. SplitProof withheld the price. Once the inputs aligned, the protected pool [still refused $20,000 and lent $500](https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c). These are Stellar testnet decisions with test assets.
 
-[Watch Blend lend, refuse, accept repayment and lend again](https://splitproof.cc/operators.html?pitch=4#qqq). A curator choosing an oracle for a new pool can reproduce the same request before and after a quote expires. We mirrored a Morpho position with 361.1451056 test QQQ and 130,924.18 test dollars of debt. Blend runs its unmodified v2.1 contract on Stellar testnet. No customer funds moved.
+[![Two recorded loan decisions on Stellar testnet](docs/loan-decisions.png)](https://splitproof.cc/?pitch=1)
 
-The [first draw](https://stellar.expert/explorer/testnet/tx/2152ff816fd02bb62d6b0469ffcde459b49a43b7f4ffb6c3e19fe0832842ad4e) of 35,000 tUSD succeeded. At 313 seconds of price age, [the same draw was refused](https://stellar.expert/explorer/testnet/tx/06a92c4b4b0d3bf6bb0386ecf6867a4e8d2c8b97867cd31eaca698206bef529a). The borrower [repaid 100 during the hold](https://stellar.expert/explorer/testnet/tx/662939b1271a16b3acd772ec37d1ca280cee37efa955c403f47f387736b111c4). After a new price, [Blend lent 35,000 again](https://stellar.expert/explorer/testnet/tx/fb13b99ae414023670a869ea6a8e6e48415d20f86c22cb2fdf4d3f2b99172325). [All receipts and the method](docs/QQQ-POOL.md).
+### Why a second feed can agree and still be wrong
 
-[All ten QQQ debt positions](web/src/qqq-book.json) in the sampled Morpho market held $252,456.93 of debt at Robinhood Chain block 150087022. At 70% LTV, none could add $50,000. A simulated 8:1 split with a stale share price would make five appear eligible. This measures changed decisions on external balances. [Method and limits](docs/QQQ-CYCLE.md).
+Two sources can agree on the price of one **share**. The collateral is a **token** whose share count can change. SplitProof checks an announced change against the previous token value and the new per-share timestamp. A late price can inflate borrowing capacity. A late count can put a [healthy loan up for auction](https://stellar.expert/explorer/testnet/tx/1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc). A blanket pause also blocks a [legitimate liquidation after a 22% drop](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a).
 
-## How to run
+[85 announced corporate actions replayed](contracts/oracle/tests/real_splits.rs) · **76** could reopen without approval · **9** required review · **0** issued prices more than 5% off in this sample. An unannounced action can still be missed. The reporter and the guardian remain trust assumptions.
 
-Use Node 24 from a clean checkout. No wallet, secrets or .env needed for the replay.
+### Can a Stellar pool lend against QQQ?
+
+[Check Stellar mainnet](https://splitproof.cc/operators.html#listing-evidence). At ledger 66,277,747 a Blend pool could hold QQQ, but its only reserves were XLM, USDC and EURC. Its SEP-40 oracle priced all three and returned error #104 for QQQ. [Blend fixes the oracle at creation](https://docs.blend.capital/pool-creators/selecting-an-oracle). A curator considering a new pool can check coverage and stress-test the proposed collateral before launch. This check covers one pool. No production integration or customer is claimed.
+
+### How large should a test loan be?
+
+On Robinhood Chain, **292,289.19 USDG** was outstanding in a QQQ market on Morpho when [the share count changed](docs/QQQ-DEBT.md) on December 22. We reconstructed the balance from 607 on-chain events. This was a small adjustment (+0.1203%). It establishes real exposure to changing units, without implying losses. The [December 30 snapshot](web/src/qqq-book.json) contains ten loans with 252,456.93 USDG of debt. We used those external balances to size the test.
+
+[Try the listing decision](https://splitproof.cc/operators.html?pitch=4#qqq). We mirrored one position in two new Stellar testnet pools. A 35,000 tUSD draw worked with a fresh price. With an expired price Blend [refused the draw](docs/QQQ-POOL.md), accepted repayment and lent again after a fresh post. Compare the manual refresh with the [independent feed run](docs/QQQ-DEBT.md#recovery). The next draw succeeded 30 seconds and 205 seconds after refusal, respectively. Both use test tokens. The [signed availability pilot](https://splitproof.cc/operators.html#pilot-panel) counts missed minutes against availability.
+
+### Verify without a wallet
+
+Use Node 24 in a clean clone. The first command replays both pools, signed reports and the historical debt archive offline after installation. The second also checks Stellar, the mainnet event history and the signed pilot.
 
 ```sh
-cd web && npm ci && npm run dev
+cd web && npm ci && npm run judge -- --offline
+npm run judge
 ```
 
-In web, run `npm run verify:qqq-pool` to check the deployed code, the pool's oracle and 14 transactions. Add `-- --offline` to replay the balances and events locally. [Verifier](web/src/qqq-receipts.ts) · [Integration test](web/src/qqq-receipts.test.ts) · [Borrower contract](contracts/qqq-stage/src/lib.rs) · [CI](https://github.com/JulioMCruz/SplitProof/actions)
+[Oracle](contracts/oracle/src/lib.rs) · [Receipt verifier](web/src/qqq-receipts.ts) · [Market replay](web/verify-debt.mjs) · [Integration](docs/SPLITS.md#use-it-in-a-blend-pool) · [Read-only widget](docs/POOL-WIDGET.md) · [Reused Blend code](vendor/README.md) · [Limits](#limits)
 
-Open the printed URL with `?pitch=1`. See the same loan in two pools, trace a historical trade, check a missed report and test a real position. The replay uses recorded data. Public RPC checks need internet. For signed results use [production](https://splitproof.cc/operators.html#pilot-panel). Vite alone does not host the Vercel functions.
-
-## Why two matching prices can still be wrong
-
-In the [Stellar Full Orbit collateral and price guard ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas), the hard part for adjustable tokens is the unit. Two sources can agree on $755.16 per share without knowing whether a token represents one share or eight. The demo duplicates a quote to illustrate this. The pool decisions below are recorded transactions.
-
-| Event for ten tokens | Ordinary feed or 20% guard | SplitProof on Blend v2.1 |
-|---|---|---|
-| Count first, 80 × $755.16 | Allows $20,000 more | Withholds the quote |
-| [Price first](https://stellar.expert/explorer/testnet/tx/1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc), 10 × $89.91 | Liquidates a healthy loan | Stops the auction from starting |
-| [Aligned](https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c), 80 × $89.91 | Count-first pool already overextended | Lends $500 |
-| [IBM drops 22%](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a), no split | A 20% halt traps $1,900 of debt | Permits liquidation |
-
-A [Soroban SEP-40 oracle](contracts/oracle/src/lib.rs) checks the issuer’s count and per-share quote together during announced changes. Blend's lending code stays unchanged. An unannounced change can still slip through before a reporting deadline. [11 receipts](docs/EARLY.md) show a missing report stopping a loan before expiry while repayment succeeds.
-
-## Who would use it
-
-A curator selecting collateral for a **new Blend pool** must choose the oracle at creation. [Monitor 47 tokens](https://splitproof.cc/operators.html), compare the pool's capacity with a [signed report](https://splitproof.cc/api/risk?asset=QQQ&case=morpho), then [test the integration](docs/INTEGRATION.md). Existing pools can use the [read-only widget](docs/POOL-WIDGET.md).
-
-At Robinhood Chain block 150066672 a Morpho position held 361.1451 QQQ with 130,924.18 USDG debt. At 70% LTV and USDG at par, $38,905.86 remained. A hypothetical $50,000 request fails. An eightfold stale valuation flips that decision for QQQ and SPY. NVDA already fits. [Replay all three](docs/PILOT.md).
-
-In an earlier [25-market external snapshot](https://splitproof.cc/operators.html#demand), QQQ, NVDA and SPY backed $617,900 of $877,261 borrowed. SplitProof has no confirmed pool adoption. The [self-run pilot](https://splitproof.cc/operators.html#pilot-panel) compares availability, valuation error, in-band holds and recovery across five sessions. [Dec 31 log](https://splitproof.cc/api/pilot?day=2026-12-31) covers 14:30–21:00 UTC. Missing minutes count against availability. In-band holds are a proxy for false positives.
-
-## Verify the implementation
-
-From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 70 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
-
-SplitProof is a hackathon prototype. The pool uses [existing Blend code](vendor/README.md). Market histories and third-party tools are credited below. No external audit or production lending.
+Run `npm test && npm run build` in web and `make check && make test` at the root. `npm run dev` in web serves the replay. Vercel hosts the signed APIs. This is an unaudited prototype. No production loans.
 
 ## Further evidence and reporting limits
 
@@ -114,7 +100,7 @@ The vault alone is not enough for the dividend. With the usual price, which does
 
 **It decides how much a pool can lend.** In [a test](contracts/oracle/tests/mainnet_stock.rs) with the real SanDisk token, on a local copy of the main network, 10 of them back a loan of $4,602. A pool that takes a token for one share, when it stands for eight, lends $575.
 
-**People already borrow against these stocks.** On Robinhood Chain, loans of $876,911 were open on Morpho against 13 of the 47 on December 29, in 27 markets (`npm run market` reads it again).
+**External loan sizes.** [The December 30 snapshot](web/src/market-snapshot.json) covers $877,261 in borrowing against 12 of the 47 assets across 25 Morpho markets on Robinhood Chain.
 
 **Funds come next, when their issuer agrees.** A fund like BENJI, which approves each holder, has to approve the vault as well. I wrote [the proposal for its issuer](docs/ISSUER.md) and simulated that approval on the main network, where it goes through.
 

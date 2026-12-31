@@ -1,0 +1,60 @@
+{
+  "network": "public",
+  "pool": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+  "ledger": 66277747,
+  "reserves": [
+    "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+    "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+    "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+  ],
+  "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+  "oracleLedger": 66277747,
+  "qqq": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+  "allowed": {
+    "ledger": 66277747,
+    "value": true
+  },
+  "prices": [
+    {
+      "id": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "symbol": "XLM",
+      "listed": true,
+      "price": {
+        "price": "1114922",
+        "timestamp": 1798680000
+      },
+      "error": null,
+      "ledger": 66277747
+    },
+    {
+      "id": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "symbol": "USDC",
+      "listed": true,
+      "price": {
+        "price": "9998014",
+        "timestamp": 1798680000
+      },
+      "error": null,
+      "ledger": 66277747
+    },
+    {
+      "id": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "symbol": "EURC",
+      "listed": true,
+      "price": {
+        "price": "10599664",
+        "timestamp": 1798680000
+      },
+      "error": null,
+      "ledger": 66277747
+    },
+    {
+      "id": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "symbol": "QQQ",
+      "listed": false,
+      "price": null,
+      "error": 104,
+      "ledger": 66277747
+    }
+  ]
+}

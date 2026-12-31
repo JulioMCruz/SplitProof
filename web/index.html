@@ -69,7 +69,7 @@
 
     <main id="workspace" tabindex="-1" class="wrap">
       <div class="desk-heading">
-        <div><h1>Loan simulator</h1><p>SplitProof withholds the price when a new share count meets an old quote, so Blend can pause lending.</p></div>
+        <div><h1>One split, two loan decisions</h1><p>Both pools run Blend. SplitProof checks how many shares each token represents before quoting a price.</p></div>
         <div class="guide-options"><a class="tour-start" href="./?pitch=1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 16 10 6 16Z"/></svg>90-second demo</a><a href="./?guide=1">Full walkthrough</a></div>
       </div>
       <section class="demo" id="demo" data-story="split" aria-label="The same loan, with SplitProof and without it">
@@ -233,8 +233,8 @@
       <div class="desk-links"><a href="./mainnet.html">Trace the SanDisk split</a><a href="./operators.html#alert-replay">Replay the alert</a><a href="./mainnet.html#recovery">Verify 48 recoveries</a><a href="./operators.html#qqq">Estimate a QQQ loan</a><a href="#use">Check a token</a></div>
 
       <aside class="market-link">
-        <b>Market exposure</b> On Dec 30, seven assets with adjusted share counts backed 96.1% of the $877,261 borrowed in the matched Morpho markets on Robinhood Chain.
-        <a href="./operators.html#demand">Inspect the 25 markets ↗</a> · <a href="./history.html">Replay QQQ history ↗</a> · <a href="./history.html#early">See the early refusal ↗</a>
+        <b>Would Blend accept QQQ?</b> One Stellar pool can hold the token, yet its oracle returned no quote. A new pool needs an oracle for every reserve.
+        <a href="./operators.html#listing-evidence">Check Stellar mainnet ↗</a> · <a href="./history.html">Replay QQQ history ↗</a> · <a href="./history.html#early">See the early refusal ↗</a>
       </aside>
 
       <dl class="history">
@@ -601,7 +601,7 @@ make pool</code></pre>
         <div class="who">
           <dl>
             <div><dt>47</dt><dd>stock and fund tokens on Stellar need nobody's permission, among them SPY, QQQ and SanDisk. 17 of them already stand for more than one share</dd></div>
-            <div><dt>$876,911</dt><dd>of loans were open against 13 of these stocks on another network, <a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/src/market.ts" target="_blank" rel="noreferrer">on Morpho and Robinhood Chain</a>, on December&nbsp;29</dd></div>
+            <div><dt>$877,261</dt><dd>borrowed against 12 assets on Morpho, Robinhood Chain, on Dec 30. Seven with share adjustments accounted for 96.1% of this external debt. <a href="./operators.html#demand">Inspect the 25 markets ↗</a></dd></div>
             <div><dt>~0.1%</dt><dd>of the real-world assets on Stellar backed a loan in October: <a href="https://www.redstone.finance/research/next-phase-rwa-stellar-2026/" target="_blank" rel="noreferrer">$4.2 million of $3.56 billion</a></dd></div>
             <div><dt>982 million</dt><dd>BENJI are on Stellar, in 1,418 approved accounts. No smart contract holds any</dd></div>
             <div><dt>$36,785</dt><dd>is what $1,000,000 of BENJI paid in the year to December 27, in 359 payments, and 12 other funds paid $36,207 in 2025, on average. In Blend alone, the borrower gets none of it. <button class="text" type="button" data-show="night"><span>See one night</span></button></dd></div>
