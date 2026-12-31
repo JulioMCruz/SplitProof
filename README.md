@@ -1,23 +1,52 @@
 # SplitProof
 
-**What happens when two borrowers count on the same $4.81 exit?** A Blend curator can check what one token represents after a split and how much USDC a sale might recover. In a dedicated Stellar testnet pool, SplitProof sets one debt ceiling for both borrowers. A $50 slice of tokenized SPY had a native Stellar quote of 4.8147232 USDC. With a 10% haircut, the pool could lend **$4.33 in total**.
+**Would you lend $35 against $50 of tokenized SPY?** On Stellar mainnet, the best native path we found for that sale quoted **4.81 USDC**. A lender relying on the displayed price would be counting on over $30 the route couldn't deliver.
 
-[Verify 19 transactions without a wallet](https://splitproof.cc/liquidity.html#policy) · [Policy, limits and costs](docs/POOL-POLICY.md) · [Contract](contracts/pool-policy/src/lib.rs) · [Raw evidence](web/public/pool-policy.json)
+SplitProof helps a Blend curator decide **whether to list a stock token and how much credit to test against it**. The curator can check Stellar markets today with a browser. On testnet, two Soroban contracts enforce the decision inside Blend. One checks what a token represents. The other limits what all borrowers together can draw against one exit.
 
-| Pool check | Stellar testnet result |
-|---|---|
-| Direct, allowance and flash borrowing | [All three refused by Blend](https://stellar.expert/explorer/testnet/tx/1f73b53f628e51dc55c6bfbbc37eb4a46a0e93bcef1bf759fed0fe0262158782) |
-| One signer twice | [No quorum](https://stellar.expert/explorer/testnet/tx/03a49183d532a29a6933bf6cf271b5f52ed831c12975c7d3072254fd65da33bb) |
-| Two signers, wallet requests $35 then $4 | [$35 blocked](https://stellar.expert/explorer/testnet/tx/5bc7fd58e0509d2a5fe833ac1fdc881d1e9184f22b13a8c9d08f59d34f6c8ff6) · [$4 transferred](https://stellar.expert/explorer/testnet/tx/e5461026de21af49935abd11d83718450121c62335f06e9dc2b37c6d2c06a1d0) |
-| Treasury requests another $1 | [Blocked on combined debt](https://stellar.expert/explorer/testnet/tx/5ed4568c334042b9af12239a29fded0135195b353cade9430ff7989953e7d258) |
-| Quote expires, wallet repays | [Credit held](https://stellar.expert/explorer/testnet/tx/8d2b0b8ad95169d0455a81c8431946addd10c99ec6db057b76872427160d8be3) · [Repayment succeeds](https://stellar.expert/explorer/testnet/tx/ad41fe538a9f5d3cd237948284f4b492d3b3cc04eb375bb196a4ceac75abb023) |
-| Two fresh votes, treasury requests $1 | [$1 transferred](https://stellar.expert/explorer/testnet/tx/e029fe988734dcd0ad55a07c96e2c6dbc4b0c3d10caf67ddc01396df51d59e62) · [Pool remains closed](https://stellar.expert/explorer/testnet/tx/e315f3040557854fd2bd0c698cdacee91eea47df9f3284335aea6edfb29e2ec5) |
+[Check a live market](https://splitproof.cc/liquidity.html) · [Verify the pool limit](https://splitproof.cc/liquidity.html#policy) · [Try a stock split](https://splitproof.cc/?pitch=1) · [Watch 88 seconds with captions, no audio](https://splitproof.cc/pool-replay.mp4)
 
-Run `cd web && npm ci && npm run verify:policy` with Node 24. This checks ledger results, transfers, deployed code, the administrator and signatures. One publisher and two local processes used three distinct keys. Both witnesses ran on one machine and relied on the same sources. Test tokens only. This setup also freezes new deposits. No mainnet sale, independent operator or live customer is claimed.
+## Before listing a reserve
+
+A Blend pool chooses its oracle at creation. Checking the wrong asset or assuming that a token can be sold at its displayed price is a costly mistake to discover after launch.
+
+1. **Check coverage.** We queried two Blend pools on Stellar mainnet. Their shared oracle priced XLM, USDC and EURC. Neither pool listed any of the 47 stock and fund tokens screened. The oracle returned no quote for any of them. That is a gap in these two pools. It does not establish borrower demand.
+2. **Size the exit.** Pick a ticker and compare four sale sizes against native paths to Circle USDC. Download a signed report with the amount, route and observation time. A second developer can verify it from the terminal. This works without deploying a pool or connecting a wallet.
+3. **Make the call.** In the SPY example, decline the $35 proposal. Even before liquidation costs, a $50 sale would cover just 14% of the loan at the observed quote. If the curator wants to test a smaller line, reproduce the $4 draw on testnet. No real SPY was sold.
+
+[Reproduce the screen and verify a signed export](docs/EXIT-DEPTH.md) · [Check the on-chain reserves](https://splitproof.cc/operators.html#listing-evidence)
+
+## Two ways a lender can lose money at the right share price
+
+| Risk | What happened in unmodified Blend v2.1 on Stellar testnet | What SplitProof changed |
+|---|---|---|
+| The same liquidity backs multiple loans | In an earlier experiment a standard pool lent $35 against collateral with a $4.81 quoted exit. | A dedicated pool lent $4 to one wallet and refused another borrower's $1. **One $4.33 limit for the entire pool.** |
+| A stock split changes the unit | Combining yesterday's price with eight times as many SanDisk shares made $7,193 look like $60,413. One pool lent another $20,000 and ended up $16,807 short. | A SEP-40 oracle withheld the price until the share count and price agreed. The second pool refused the $20,000. A smaller loan worked after recovery. |
+
+**Why a second price feed can miss both.** Two feeds can agree perfectly on the price per share. Neither answer tells a lender how many shares a token now represents or how much a liquidator can recover in USDC. We replayed [85 announced corporate actions](contracts/oracle/tests/real_splits.rs). The oracle reopened 76 automatically, held nine for review and issued zero prices more than 5% off in that sample. It can miss an unannounced change.
+
+## Verify the shared credit limit
+
+Select **Verify 19 transactions** in the [recorded pool](https://splitproof.cc/liquidity.html#policy). In the earlier comparison below, a direct borrower could skip the extra check. The new testnet pool uses a contract as administrator. Direct, allowance and flash borrowing all failed before and after the draw. Both borrowers returned principal while credit was closed.
+
+The administrator counts two of three distinct signing keys, rejects repeated votes and caps total debt at 90% of a signed $50 exit for 60 seconds, up to $35. The [verifier](web/src/policy-receipts.ts) checks the actual transfers, signatures, ledger results and deployed code. To repeat the checks with Node 24 and Rust, start at the repository root.
+
+```sh
+make check && make test
+cd web
+npm ci
+npm test
+npm run verify:policy
+npm run verify:desk
+```
+
+[Policy and pilot budget](docs/POOL-POLICY.md) · [Administrator contract](contracts/pool-policy/src/lib.rs) · [Signed recording](web/public/pool-policy.json) · [CI](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)
+
+**Limits.** Only the screening workflow works against current mainnet observations. Enforcement uses a new testnet pool with synthetic assets and a demo backstop. Its frozen status blocks new deposits. The two witnesses ran on one computer using the same sources. There are no independent operators or production customers yet.
 
 **First pilot.** A curator screening a new stock reserve can test exit depth before choosing a debt ceiling. A single-symbol testnet purchase and fee simulation put the first 30 days at **14.77 USDC before unpriced items**. Mainnet data terms and operating costs remain open. [Reproduce the estimate](docs/POOL-POLICY.md#pilot-economics)
 
-## Earlier comparison in the video
+## Earlier comparison with a direct borrower
 
 [Verify the $35 decision](https://splitproof.cc/liquidity.html#credit) · [Watch 89 seconds with captions, no audio](https://splitproof.cc/credit-replay.mp4) · [Screen 47 assets](https://splitproof.cc/liquidity.html#coverage) · [Try a stock split](https://splitproof.cc/?pitch=1) · [CI](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)
 
