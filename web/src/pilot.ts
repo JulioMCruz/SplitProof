@@ -1,19 +1,30 @@
-import {get,put} from "@vercel/blob";
+import {legacy as name,loadDay,record,type Storage} from "./pilot-store.ts";
+import {get,put,list} from "@vercel/blob";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {symbols,replayPosition} from "./replay-position.ts";
-import {opening,sessions,metrics,append,slot,type Sample,type Point,type Log} from "./pilot-metrics.ts";
+import {opening,sessions,metrics,slot,type Sample,type Point,type Log} from "./pilot-metrics.ts";
 import {now,observe,quote} from "./pool-quote.ts";
 import {ROBINHOOD_RPC} from "./stocks.ts";
 import {archiveWindow,firstDay,closeTime,summarizeDay} from "./session.ts";
 import {seal,signed} from "./sign-report.ts";
 
-const name=(day:string)=>"splitproof/pilot-v1/"+day+".json";
-async function readDay(day:string){
-  const result=await get(name(day),{access:"private",useCache:false});
-  if(!result)return {log:{} as Log,etag:undefined};
-  if(result.statusCode!==200)throw Error("Store unavailable");
-  return {log:await new Response(result.stream).json() as Log,etag:result.blob.etag};
-}
+const store:Storage={
+  async read(path){
+    const file=await get(path,{access:"private",useCache:false});
+    if(!file)return null;
+    if(file.statusCode!==200)throw Error("Store unavailable");
+    return await new Response(file.stream).json() as Log;
+  },
+  async keys(prefix){
+    const page=await list({prefix,limit:1000});
+    if(page.hasMore)throw Error("Pilot key limit exceeded");
+    return page.blobs.map(b=>b.pathname);
+  },
+  async create(path,body){
+    await put(path,body,{access:"private",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});
+  }
+};
+async function readDay(day:string){return {log:await loadDay(store,day)}}
 async function rpc(method:string,params:unknown[]){
   const response=await fetch(ROBINHOOD_RPC,{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({jsonrpc:"2.0",id:1,method,params}),signal:AbortSignal.timeout(9500)});
@@ -76,17 +87,17 @@ export async function tick(request:Request){
   const current=slot(now());
   if(!current)return new Response(null,{status:204});
   const {day,minute}=current;
+  let phase="sample";
   try{
-    const {log,etag}=await readDay(day);
-    if(log[minute])return new Response(null,{status:204});
     const start=now();
-    if(slot(start)?.minute!==minute)return new Response(null,{status:503});
+    if(slot(start)?.minute!==minute)throw Error();
     const point=await sample(start,minute);
-    append(log,point);
-    await put(name(day),JSON.stringify(log),{access:"private",addRandomSuffix:false,
-      ...(etag?{allowOverwrite:true,ifMatch:etag}:{}),contentType:"application/json"});
+    phase="checkpoint";
+    if(!await record(store,day,point))return new Response(null,{status:204});
     return Response.json({day,minute,recorded:point.rows.length});
-  }catch{return new Response("Sampling failed",{status:503})}
+  }catch(e){
+    console.error("pilot-tick",day,minute,phase,e instanceof Error?e.constructor.name:"unknown");
+    return new Response("Sampling failed",{status:503})}
 }
 export async function summary(request:Request){
   const query=new URL(request.url).searchParams;

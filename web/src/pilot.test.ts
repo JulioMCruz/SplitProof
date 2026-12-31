@@ -117,3 +117,33 @@ test("curator distinguishes pending sessions, missed minutes and verifiable clos
   assert.match(sessionSummary(closed,closeTime+120,closeTime+86400),/Signed close · Ended with gaps/);
   assert.match(sessionSummary(summarizeDay([],closeTime,false),closeTime,closeTime+3),/Awaiting signed close/);
 });
+
+import {legacy,loadDay,record,type Storage} from "./pilot-store.ts";
+test("immutable checkpoints retain legacy, retry the same minute, merge stale listings and preserve gaps",async()=>{
+  const day=sessions[0],old=legacy(day);
+  const files=new Map([[old,JSON.stringify({0:point(0,"hold")})]]);
+  let fail=true,drop=false;
+  const store:Storage={
+    async read(k){return JSON.parse(files.get(k)??"null")},
+    async keys(prefix){return [...files.keys()].filter(k=>k.startsWith(prefix)&&!drop)},
+    async create(k,v){
+      if(fail){fail=false;throw Error("transient")}
+      if(files.has(k))throw Error("duplicate");
+      files.set(k,v);
+    }
+  };
+  assert.equal(await record(store,day,point(0,"estimate")),false);
+  assert(await record(store,day,point(1,"hold")));
+  assert.equal(await record(store,day,point(1,"estimate")),false);
+  drop=true;
+  assert(await record(store,day,point(3,"error")));
+  drop=false;
+  for(let m=4;m<65;m++)assert(await record(store,day,point(m,"estimate")));
+  const log=await loadDay(store,day);
+  assert.equal(log[1].rows[0].state,"hold");
+  assert.equal(log[2],undefined);
+  const result=summarizeDay(Object.values(log),start+65*60,false);
+  assert.deepEqual([result.captured,result.recent,result.consecutive,result.reads],[60,60,62,64]);
+  files.set([...files.keys()].at(-1)!,"{}");
+  await assert.rejects(loadDay(store,day));
+});

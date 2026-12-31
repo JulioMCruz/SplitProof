@@ -26,7 +26,7 @@ The collector reads a new block each time. For risk reports, exit 0 confirms a s
 
 ## Observation plan
 
-Vercel Cron calls the protected read-only sampler once a minute during the [US core trading session](https://www.nyse.com/markets/hours-calendars). The calendar gate admits only Dec 31, 2026 and Jan 4–7, 2027 from 14:30 to 20:59 UTC inclusive. The Dec 30 preflight is separate. No slot is backfilled. No customer balances or wallet signatures are requested. Storage uses private Vercel Blob, one file per date, duplicate suppression and conditional updates. Remove the two pilot cron entries after the run to avoid future empty invocations. Other schedules serve the product.
+Vercel Cron calls the protected read-only sampler once a minute during the [US core trading session](https://www.nyse.com/markets/hours-calendars). The calendar gate admits only Dec 31, 2026 and Jan 4–7, 2027 from 14:30 to 20:59 UTC inclusive. The Dec 30 preflight is separate. No slot is backfilled. No customer balances or wallet signatures are requested. Storage uses private Vercel Blob, create-only minute checkpoints and duplicate suppression. Remove the two pilot cron entries after the run to avoid future empty invocations. Other schedules serve the product.
 
 For each of 1,950 minutes, the sampler reads three current quotes and three Morpho oracle values from a common latest block. Values use different oracles and markets. USDG parity and oracle latency can explain discrepancies. A recent block does not guarantee a recent underlying price. Metrics cover completed minutes only. Missing intervals and read errors remain in the availability denominator. Price error in basis points and the share of holds within 50 basis points use only pairs with both prices. In-band holds are a proxy for potential false positives. Pending splits or expired prices can justify them. A request above reference is counted only if the model accommodates the increase and the reference model would not. Recovery timing measures consecutive hold-to-estimate transitions in one-minute increments. Gaps interrupt timing. Unresolved events and interrupted runs are listed separately.
 
@@ -44,3 +44,7 @@ npm run verify:session -- /tmp/dec31.json --require-close
 ```
 
 The flag rejects interim snapshots. A signed close can still contain gaps. Check reads, errors, paired observations and availability for each asset. A signature establishes origin and integrity. It cannot establish feed accuracy or independent adoption.
+
+## Sampling continuity
+
+On Dec 31 the first minute persisted, then repeated HTTP 503s left a gap. We retired the shared conditional overwrite during the session. Each tick now samples first and creates an immutable, minute-specific checkpoint with bounded retries of that same measurement. Readers merge concurrent checkpoints with the original log. No missing slots are reconstructed. The latest 60 completed minutes (or fewer at open) and the consecutive capture count measure recording continuity. A hold or read error counts as a recorded minute but never as eligible credit. The full-session denominator still includes missed minutes.

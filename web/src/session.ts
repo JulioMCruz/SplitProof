@@ -27,7 +27,11 @@ export function summarizeDay(rows: Point[], issuedAt: number, archived: boolean)
   const {planned, reads} = results[0];
   const status = issuedAt < start ? "Scheduled" : issuedAt < closeTime ? "In progress" :
     reads === 390 ? "Complete" : "Ended with gaps";
-  return {date:firstDay, archived, status, planned, reads, results};
+  const recent=Math.min(60,planned);
+  let consecutive=0;
+  while(consecutive<planned&&log[planned-1-consecutive])consecutive++;
+  const captured=Array.from({length:recent},(_,i)=>log[planned-1-i]).filter(Boolean).length;
+  return {date:firstDay, archived, status, planned, reads, results, recent, captured, consecutive};
 }
 
 export async function verifyDay(report: Record<string, unknown>) {
@@ -50,5 +54,5 @@ export function sessionSummary(day:ReturnType<typeof summarizeDay>,issuedAt:numb
   const recovery=q.recoveries?q.p95Seconds+"s p95 recovery over "+q.recoveries+(q.recoveries===1?" recovery":" recoveries"):"No completed recoveries";
   return [day.archived?"Signed close · "+day.status:day.planned===390?"Awaiting signed close":"In progress",
     q.estimated+"/"+q.planned+" eligible ("+pct+")",q.holds+(q.holds===1?" hold":" holds"),q.errors+(q.errors===1?" error":" errors"),
-    q.missing+" missing",error,q.inBand?q.inBandHolds+"/"+q.inBand+" in-band holds":"No in-band pairs",recovery].join(" · ");
+    q.missing+" missing",day.captured+"/"+day.recent+" recent minutes recorded",day.consecutive+" consecutive",error,q.inBand?q.inBandHolds+"/"+q.inBand+" in-band holds":"No in-band pairs",recovery].join(" · ");
 }
