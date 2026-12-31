@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-31T02:06:40.258Z",
+  "network": "public",
+  "mode": "simulation",
+  "uploads": [
+    {
+      "name": "splitproof_oracle",
+      "digest": "aea6afa8e52bdd3f583cd912664bfd810e8ca6b092e7b4c65a29487d5f71d7ec",
+      "bytes": 29301,
+      "ledger": 66278255,
+      "resourceFeeXlm": 40.1600048
+    },
+    {
+      "name": "share_registry",
+      "digest": "93c587996fe4d069dec0048d04456db65a52bed0ab4311622bbf37a571274e5a",
+      "bytes": 11311,
+      "ledger": 66278255,
+      "resourceFeeXlm": 17.1284027
+    },
+    {
+      "name": "signed_feed",
+      "digest": "f3aa5bc08a7c1782e2caa5f0608b1d1907085996327f7675943094c7c509b759",
+      "bytes": 6014,
+      "ledger": 66278255,
+      "resourceFeeXlm": 10.5501149
+    },
+    {
+      "name": "feed_router",
+      "digest": "02e072c373c9cc3128bc5168fc168a05a9c493102284b06745f9d19be70ea2f2",
+      "bytes": 9098,
+      "ledger": 66278255,
+      "resourceFeeXlm": 16.9807139
+    },
+    {
+      "name": "quote_consumer",
+      "digest": "74a5070259f8c93369332aa40f7130fb3b2770108b9b7a244c0b1213e0c0e3ca",
+      "bytes": 2263,
+      "ledger": 66278255,
+      "resourceFeeXlm": 5.045461
+    }
+  ],
+  "networks": [
+    "stellar:testnet"
+  ],
+  "uploadXlm": 89.8646973,
+  "estimatedUploadUSDC": 9.87939386354512,
+  "limitUSDC": 50,
+  "unpriced": [
+    "creation",
+    "setup",
+    "initial storage and renewal",
+    "signed data and 30 days of reports",
+    "inclusion fees"
+  ],
+  "ready": false
+}

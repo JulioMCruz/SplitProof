@@ -1,0 +1,1568 @@
+{
+  "coverage": {
+    "kind": "listing-v1",
+    "network": "public",
+    "advisoryOnly": true,
+    "started": 1798682595,
+    "completed": 1798682597,
+    "pools": [
+      {
+        "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+        "ledger": 66278214,
+        "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "reserves": [
+          "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+        ]
+      },
+      {
+        "id": "CACSQWCMKG45TUHCQ3LXHOB7YEEJH4W376ZHQPXH2IZ3TE4NJHFZMCY7",
+        "ledger": 66278214,
+        "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "reserves": [
+          "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "ledger": 66278214,
+        "state": "returned",
+        "time": 1798682400,
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+      },
+      {
+        "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "ledger": 66278214,
+        "state": "returned",
+        "time": 1798682400,
+        "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      },
+      {
+        "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "ledger": 66278214,
+        "state": "returned",
+        "time": 1798682400,
+        "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+      }
+    ],
+    "rows": [
+      {
+        "symbol": "AAPL",
+        "id": "CAZSFDNSSR2RKJ2LIIB2Y4G4WOSYYKC4646EUJ63PQLDDHOVQYZ4HDTK",
+        "ref": {
+          "share": "339.21",
+          "bid": "339.579948180829487359",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1001090616965388660",
+          "next": "1001090616965388660",
+          "effective": 1794449600
+        },
+        "registry": "1.00109061696538866",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0012693",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "AMC",
+        "id": "CAEBWGQGYLLN3KHAGEW6VNDS7FQL3MAIDPMAU6P3AHHI5YW5VGOE72LL",
+        "ref": {
+          "share": "3.73",
+          "bid": "3.730000000000000000",
+          "at": 1798682591,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "AMD",
+        "id": "CCIE4OXPJUPLNRLGAENNSDEZTQUXTXKAPU322Z3HMATZSR2S2DAAGYQD",
+        "ref": {
+          "share": "471.42",
+          "bid": "471.420000000000000000",
+          "at": 1798682584,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0016106",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "AMZN",
+        "id": "CBN6JFMCVKXOIRRERGPH7CGY7RIIHGRLVSFJCD3KBMYSUEZAQR3MJ7TF",
+        "ref": {
+          "share": "271.29",
+          "bid": "271.290000000000000000",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0012710",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "ANT",
+        "id": "CCGK5VR4BROZDQPYXEPQPQ6B67PBI2XUKO4V34R7QILXXO3Z2YMOT5AC",
+        "ref": {
+          "share": "155.16",
+          "bid": "155.160000000000000000",
+          "at": 1798682588,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "BABA",
+        "id": "CDARDTMGSEXTYJDSKDEAA52DCYX3OZEP7SOLSF5CT3QSSAGBETWH7LO3",
+        "ref": {
+          "share": "81.7",
+          "bid": "81.700000000000000000",
+          "at": 1798682584,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "BULL",
+        "id": "CBEHZ6M6YMFFZRSYOKBOXOP3Y4WKTOLTFIQ4HLJ7SCTXL6GCOT7XSCJP",
+        "ref": {
+          "share": "3.73",
+          "bid": "3.730000000000000000",
+          "at": 1798682586,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 2,
+        "balance": "0.1372625",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "COIN",
+        "id": "CAKCNNQFIYAQBU7RXWPW3ZH4IWDXGMXUB6WTGCEZSI2EZ6WSTCCCEFHO",
+        "ref": {
+          "share": "96.45",
+          "bid": "96.450000000000000000",
+          "at": 1798682586,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0024951",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "COST",
+        "id": "CBACMBV6OO6MB6S4NB4V7IPFKPOZCVL22GZG3QIRVUXDPT3B33PIQGUK",
+        "ref": {
+          "share": "1050.88",
+          "bid": "1072.887576279112225594",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1020942045028083345",
+          "next": "1020942045028083345",
+          "effective": 1795482950
+        },
+        "registry": "1.020942045028083345",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "CRCL",
+        "id": "CDMRGHCY23UVTFYYW6U2NBYGME2VVPDO6OJXLZMM7FNGVFX3V42SAA4C",
+        "ref": {
+          "share": "44.74",
+          "bid": "44.740000000000000000",
+          "at": 1798682594,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "DJT",
+        "id": "CBTD75GNN5MQ5O4HGGNDNPYVCJYSGGPU66J25WAM3CQ7GNOK6ZDC2YJX",
+        "ref": {
+          "share": "1.64",
+          "bid": "1.640000000000000000",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "GLD",
+        "id": "CB7ZOXYL3NZMO4J3WRG6DVQDS5VYABSKLH4SF6FEYHVEXTNYAPXZI4DC",
+        "ref": {
+          "share": "323.53",
+          "bid": "323.530000000000000000",
+          "at": 1798682583,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "GME",
+        "id": "CAPSLSLCTFOZM22SUIPQENMM54T24GTDRHZ5STYAO6EYMK5GGGYVKWBX",
+        "ref": {
+          "share": "20.9",
+          "bid": "20.900000000000000000",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0112165",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "GOOGL",
+        "id": "CCZLQHO22HLQARS26KNSJ4DU3FCFG45VG6RZQOQDQ4MHTSUVGRX57VWD",
+        "ref": {
+          "share": "281.64",
+          "bid": "281.845072678987465212",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1000728137618901666",
+          "next": "1000728137618901666",
+          "effective": 1796606151
+        },
+        "registry": "1.000728137618901666",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0010632",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "HIMS",
+        "id": "CCCDVTRZNHCG52ZXSNTBLMZC2GQXMR3YZY7MZWQFQ3DAUF52LZD6N6SV",
+        "ref": {
+          "share": "12.26",
+          "bid": "12.260000000000000000",
+          "at": 1798682587,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "IBM",
+        "id": "CAD7GTZSDJOMR7N66CQT7TX6253WW6UC25MBV7GTZWD2A4EEQD2F64DM",
+        "ref": {
+          "share": "285.22",
+          "bid": "286.571551510038208839",
+          "at": 1798682587,
+          "halted": false
+        },
+        "count": {
+          "now": "1004738628111767088",
+          "next": "1004738628111767088",
+          "effective": 1794277386
+        },
+        "registry": "1.004738628111767088",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0010232",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "INTC",
+        "id": "CBD7GPTTHNFWBX7CYOM7O3N2TCZIAYT6FT4LCAXKX4JCZ3ZJL2IF7E4B",
+        "ref": {
+          "share": "56.47",
+          "bid": "56.470000000000000000",
+          "at": 1798682585,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "JNJ",
+        "id": "CBQNN6DIY2VSS75U5563LUWQLTVFKKPW3RQFRMIGTLMCN4QAOHAENMGY",
+        "ref": {
+          "share": "258.3",
+          "bid": "259.187021058505619589",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1003434073010087571",
+          "next": "1003434073010087571",
+          "effective": 1795482950
+        },
+        "registry": "1.003434073010087571",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0010195",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "LLY",
+        "id": "CAR37LJDK2PHTO2NJKKYGHQGP2SY5QIM4WADLDYWGH3THY2O3XU53KI5",
+        "ref": {
+          "share": "1340.3",
+          "bid": "1341.425813178187080938",
+          "at": 1798682583,
+          "halted": false
+        },
+        "count": {
+          "now": "1000839971034982527",
+          "next": "1000839971034982527",
+          "effective": 1794533133
+        },
+        "registry": "1.000839971034982527",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "LULU",
+        "id": "CAOURCGE6GBFMP2NCP7IU2NFS4TTQTUD47OV65I25QUNE5K4D3U7HQ6G",
+        "ref": {
+          "share": "97.4",
+          "bid": "97.400000000000000000",
+          "at": 1798682587,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "META",
+        "id": "CA4AXIRO72PC566XUIYVN2365347I7TVGYULXW7QDVCIXBOEFFRXGP67",
+        "ref": {
+          "share": "703.68",
+          "bid": "704.432332881735724179",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1001069140634572141",
+          "next": "1001069140634572141",
+          "effective": 1797210949
+        },
+        "registry": "1.001069140634572141",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "MRNA",
+        "id": "CB5DSRUATRWXLUTWBIYHBZ4NPUODQWBSM3K3LKSASXCVTPTINX5TGYR6",
+        "ref": {
+          "share": "259.82",
+          "bid": "259.820000000000000000",
+          "at": 1798682586,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 2,
+        "balance": "0.0046071",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "MSFT",
+        "id": "CA53FXC2RF3BNIGLCPE3PNS3SZ2AONVRKH46AIHPEJOA54LGI2DYSOAD",
+        "ref": {
+          "share": "461.1",
+          "bid": "461.901001883947898125",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1001737154378546732",
+          "next": "1001737154378546732",
+          "effective": 1795050947
+        },
+        "registry": "1.001737154378546732",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "MSTR",
+        "id": "CAFQQXZSECLJNU76OS2OKLJQJBQHYJCVAYZJ4KGEN7VHXH5BTGNLVQND",
+        "ref": {
+          "share": "65.96",
+          "bid": "65.960000000000000000",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "MU",
+        "id": "CBPTKA32BTUEX4VFAER6AUFWQZCWJKQAMLV2PMFFN7EHLGLJN4JWIZ3F",
+        "ref": {
+          "share": "696.21",
+          "bid": "696.433309183573527934",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1000320749750181020",
+          "next": "1000320749750181020",
+          "effective": 1798420549
+        },
+        "registry": "1.00032074975018102",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "NET",
+        "id": "CANVGKHGU2E4ZHWUQMDG54DHO6GAOGUZB6QFF5WCQN46ZISQV7AAL3PN",
+        "ref": {
+          "share": "422.67",
+          "bid": "422.670000000000000000",
+          "at": 1798682594,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "NFLX",
+        "id": "CB5REEJVITH4X6OKVK3DK7JOTTF66MNUGYTIVVWHVZ27LXF7YOWWGFMB",
+        "ref": {
+          "share": "62.08",
+          "bid": "62.080000000000000000",
+          "at": 1798682589,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "NVDA",
+        "id": "CCQFCT4FHJURUQ4RQA4NHYW5GQRHCBDXF33ADXZRTDTDVGKOJO3ZPEMY",
+        "ref": {
+          "share": "136.51",
+          "bid": "136.766902417090282252",
+          "at": 1798682592,
+          "halted": false
+        },
+        "count": {
+          "now": "1001881931119260730",
+          "next": "1001881931119260730",
+          "effective": 1796174154
+        },
+        "registry": "1.00188193111926073",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0008909",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "PLTR",
+        "id": "CC3EVVVQAB2BZFAJHPZWVRANTVVS37OJXNJKR2DVPAMG5FOYRPIIGCEV",
+        "ref": {
+          "share": "213.89",
+          "bid": "213.890000000000000000",
+          "at": 1798682593,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "QQQ",
+        "id": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+        "ref": {
+          "share": "669.62",
+          "bid": "670.895186835203754492",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1001904344008846442",
+          "next": "1001904344008846442",
+          "effective": 1797902153
+        },
+        "registry": "1.001904344008846442",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "QUBT",
+        "id": "CAU6WBKWYDOEJMZLEJPKBSR7YG5FY7XIXNQH7FB6G4PJYBJHDZKERVOQ",
+        "ref": {
+          "share": "5.28",
+          "bid": "5.280000000000000000",
+          "at": 1798682581,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0316918",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "RBLX",
+        "id": "CA7QG7YKEIZRO7CWBJOTZ3SSDSLPOZOGIJFFXHNYWFU5Q32ZHYISMUAS",
+        "ref": {
+          "share": "78.65",
+          "bid": "78.650000000000000000",
+          "at": 1798682589,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0136754",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "RDDT",
+        "id": "CCL6EU763SIZW4LWKZHRMM5HF75GHLWNFLL7TVMFN42ZL35UYEEPGZJ6",
+        "ref": {
+          "share": "107.18",
+          "bid": "107.180000000000000000",
+          "at": 1798682586,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278214,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "RIVN",
+        "id": "CDVW2KKRGBHWAMYXD5KFRC65XCNQ6QMPF27TCJGK56EB4DVO4BANRC3H",
+        "ref": {
+          "share": "12.71",
+          "bid": "12.710000000000000000",
+          "at": 1798682591,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SGOV",
+        "id": "CBQMRO2JTUJ6NXVBQ3XGJV34PDTXR34DD74TLLRCW5SV2CV2NN2VDMLH",
+        "ref": {
+          "share": "100.44",
+          "bid": "101.851716250809081953",
+          "at": 1798682584,
+          "halted": false
+        },
+        "count": {
+          "now": "1014055319104033074",
+          "next": "1014055319104033074",
+          "effective": 1797556544
+        },
+        "registry": "1.014055319104033074",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SKHY",
+        "id": "CBLDWO73ZGWFNWNHGN7JFNMOKIBUCPGSDNEJY2QS4LTDBJDUP52YA7IU",
+        "ref": {
+          "share": "116.43",
+          "bid": "116.437026963743325202",
+          "at": 1798682593,
+          "halted": false
+        },
+        "count": {
+          "now": "1000060353549285624",
+          "next": "1000060353549285624",
+          "effective": 1791331831
+        },
+        "registry": "1.000060353549285624",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SLV",
+        "id": "CBY3U32O5T2B555HNJLX6C6HW3O2FLRSJGH472UOOHT6H6ZMGMSSZTLW",
+        "ref": {
+          "share": "36.55",
+          "bid": "36.550000000000000000",
+          "at": 1798682593,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SNAP",
+        "id": "CBZJXY6XMLMEAT6CGIWX7XWOYUZULCCZ37CPHLHR3XBV2FNI3WFIEHAT",
+        "ref": {
+          "share": "5.87",
+          "bid": "5.870000000000000000",
+          "at": 1798682591,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SNDK",
+        "id": "CDXNTHFMGQM33UGQBSLZI3BV5UWW62QGZLCEKOXJKMFN2W3KQZKE3LTQ",
+        "ref": {
+          "share": "85.64",
+          "bid": "685.120000000000000000",
+          "at": 1798682584,
+          "halted": false
+        },
+        "count": {
+          "now": "8000000000000000000",
+          "next": "8000000000000000000",
+          "effective": 1795185000
+        },
+        "registry": "8",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SPCX",
+        "id": "CAI4HHAYO57QICZOZ4JF7R66RLGJRD7BGTX7H6MILCITVEYYEFRYFISK",
+        "ref": {
+          "share": "151.81",
+          "bid": "151.810000000000000000",
+          "at": 1798682593,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0089563",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "SPY",
+        "id": "CD3ZMWOS4PZS2RQITEHBOTS27DTDP4QKOK7IEO5IB64GQKHRJYTVL3SW",
+        "ref": {
+          "share": "729.56",
+          "bid": "732.467191954536045005",
+          "at": 1798682592,
+          "halted": false
+        },
+        "count": {
+          "now": "1003984856563594557",
+          "next": "1003984856563594557",
+          "effective": 1797556544
+        },
+        "registry": "1.003984856563594557",
+        "level": "match",
+        "contracts": 4,
+        "amms": 5,
+        "balance": "0.0097331",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "TSLA",
+        "id": "CARLFQDI2S2FSYFB47AZLKGUFZVGBEUVNW77SCJHHHGL2KPGT3TN5PAB",
+        "ref": {
+          "share": "386.55",
+          "bid": "386.550000000000000000",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "TSM",
+        "id": "CBZFBO44J4RSRZZ7PT7BHLLID6L7C4HL77YLVFCNIIXZQKVLNL6VEAD6",
+        "ref": {
+          "share": "343.51",
+          "bid": "345.029059572491584139",
+          "at": 1798682595,
+          "halted": false
+        },
+        "count": {
+          "now": "1004422169871303846",
+          "next": "1004422169871303846",
+          "effective": 1796865353
+        },
+        "registry": "1.004422169871303846",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "TTWO",
+        "id": "CCUIUDZ7ZDBVSOBJG2HO2TNUDLOUBMKZB46NMFKIKITOOUDUKSSOOUI2",
+        "ref": {
+          "share": "205.4",
+          "bid": "205.400000000000000000",
+          "at": 1798682592,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0013767",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "UPS",
+        "id": "CCTOGJ6YDHLVGKEFFRIHH7CCLETLEEZV4YMQ3PL7SI23GEMGK5JK3SRB",
+        "ref": {
+          "share": "114",
+          "bid": "115.411583675146724814",
+          "at": 1798682588,
+          "halted": false
+        },
+        "count": {
+          "now": "1012382312939883551",
+          "next": "1012382312939883551",
+          "effective": 1794791752
+        },
+        "registry": "1.012382312939883551",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0025698",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "USO",
+        "id": "CCFRCTIW5EK2OK626V6C4YRTJCKACIRDI2GHOKWM57ZXACK2ZTWWWLC7",
+        "ref": {
+          "share": "132.58",
+          "bid": "132.580000000000000000",
+          "at": 1798682590,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 0,
+        "balance": "0.0000000",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      },
+      {
+        "symbol": "WYFI",
+        "id": "CAGFLIVHJ3P7Z5LUC74SJY4FFILFO2C3NBHQUQYYDMMANAOV2BHLW6VQ",
+        "ref": {
+          "share": "6.5",
+          "bid": "6.500000000000000000",
+          "at": 1798682594,
+          "halted": false
+        },
+        "count": {
+          "now": "1000000000000000000",
+          "next": "1000000000000000000",
+          "effective": 0
+        },
+        "registry": "1",
+        "level": "match",
+        "contracts": 1,
+        "amms": 1,
+        "balance": "0.0252998",
+        "feeds": [
+          {
+            "id": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+            "ledger": 66278215,
+            "state": "104",
+            "time": null
+          }
+        ]
+      }
+    ]
+  },
+  "exits": [
+    {
+      "kind": "exit-v1",
+      "network": "public",
+      "advisoryOnly": true,
+      "symbol": "SPY",
+      "id": "CD3ZMWOS4PZS2RQITEHBOTS27DTDP4QKOK7IEO5IB64GQKHRJYTVL3SW",
+      "started": 1798682597,
+      "completed": 1798682598,
+      "ref": {
+        "share": "729.56",
+        "bid": "732.467191954536045005",
+        "at": 1798682592,
+        "halted": false
+      },
+      "count": {
+        "now": "1003984856563594557",
+        "next": "1003984856563594557",
+        "effective": 1797556544
+      },
+      "reason": null,
+      "sales": [
+        {
+          "usd": 10,
+          "units": "0.0136524",
+          "state": "route",
+          "out": "3.3961391",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+            "XLM"
+          ],
+          "at": 1798682597
+        },
+        {
+          "usd": 50,
+          "units": "0.0682624",
+          "state": "route",
+          "out": "4.7697805",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+            "XLM"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 100,
+          "units": "0.1365248",
+          "state": "route",
+          "out": "5.0237894",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+            "XLM"
+          ],
+          "at": 1798682597
+        },
+        {
+          "usd": 1000,
+          "units": "1.3652488",
+          "state": "route",
+          "out": "5.2766959",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+            "XLM"
+          ],
+          "at": 1798682597
+        }
+      ]
+    },
+    {
+      "kind": "exit-v1",
+      "network": "public",
+      "advisoryOnly": true,
+      "symbol": "QQQ",
+      "id": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "started": 1798682598,
+      "completed": 1798682598,
+      "ref": {
+        "share": "669.62",
+        "bid": "670.895186835203754492",
+        "at": 1798682595,
+        "halted": false
+      },
+      "count": {
+        "now": "1001904344008846442",
+        "next": "1001904344008846442",
+        "effective": 1797902153
+      },
+      "reason": null,
+      "sales": [
+        {
+          "usd": 10,
+          "units": "0.0149054",
+          "state": "no-route",
+          "out": null,
+          "via": [],
+          "at": 1798682598
+        },
+        {
+          "usd": 50,
+          "units": "0.0745272",
+          "state": "route",
+          "out": "0.0000001",
+          "via": [
+            "XLM",
+            "FIDELITY:GAEIRTSP5VVLLAZXWOY2WLTOMLICGBSHJ7I7EBIT74BL2GNMIUUXLZRY"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 100,
+          "units": "0.1490545",
+          "state": "route",
+          "out": "0.0000001",
+          "via": [
+            "XLM",
+            "KTHOUSE:GB5BK7HJK7SJGJXN4X6BV2QBEWGXVMEZJRGKWBFU6PK6BV4DW7WOQ27W"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 1000,
+          "units": "1.4905457",
+          "state": "route",
+          "out": "0.0000008",
+          "via": [
+            "XLM",
+            "LOVE:GCLEW3MLTF35AM3GK6LOCAFS4ETKNGHN5IWU23I3IGOSK7IYWYWAB3GS"
+          ],
+          "at": 1798682598
+        }
+      ]
+    },
+    {
+      "kind": "exit-v1",
+      "network": "public",
+      "advisoryOnly": true,
+      "symbol": "NVDA",
+      "id": "CCQFCT4FHJURUQ4RQA4NHYW5GQRHCBDXF33ADXZRTDTDVGKOJO3ZPEMY",
+      "started": 1798682598,
+      "completed": 1798682598,
+      "ref": {
+        "share": "136.51",
+        "bid": "136.766902417090282252",
+        "at": 1798682592,
+        "halted": false
+      },
+      "count": {
+        "now": "1001881931119260730",
+        "next": "1001881931119260730",
+        "effective": 1796174154
+      },
+      "reason": null,
+      "sales": [
+        {
+          "usd": 10,
+          "units": "0.0731171",
+          "state": "route",
+          "out": "0.1012778",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 50,
+          "units": "0.3655855",
+          "state": "route",
+          "out": "0.1022652",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 100,
+          "units": "0.7311710",
+          "state": "route",
+          "out": "0.1023900",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+          ],
+          "at": 1798682598
+        },
+        {
+          "usd": 1000,
+          "units": "7.3117105",
+          "state": "route",
+          "out": "0.1025025",
+          "via": [
+            "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+          ],
+          "at": 1798682598
+        }
+      ]
+    }
+  ]
+}

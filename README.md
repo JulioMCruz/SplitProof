@@ -1,10 +1,12 @@
 # SplitProof
 
-[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)   [90-second demo](https://splitproof.cc/?pitch=1) · [Check the loan](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?pitch=4#qqq)
+[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)   [Check Stellar exit depth](https://splitproof.cc/liquidity.html) · [90-second demo](https://splitproof.cc/?pitch=1) · [Check the loan](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?pitch=4#qqq)
 
 **A stock split made $7,193 of collateral look like $60,413.** A curator opening a Blend pool on Stellar chooses its oracle at creation. SplitProof is a Soroban SEP-40 oracle that checks how many shares a token represents before Blend lends against it.
 
 [One transaction, two unmodified Blend v2.1 pools](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322). Each borrower owed $4,000 against ten SanDisk test tokens. At the 8-for-1 split, one pool combined 80 shares with yesterday's $755.16 price and lent $20,000 more. That left $16,807 uncovered at the new $89.91 open. SplitProof withheld the price. Once the inputs aligned, the protected pool [still refused $20,000 and lent $500](https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c). These are Stellar testnet decisions with test assets.
+
+**Could a lender recover $35 against $50 of SPY?** At 02:03 UTC on Dec 31 the [Stellar liquidity screen](https://splitproof.cc/liquidity.html) found a native route quoting only **4.77 USDC** for 0.0682624 SPY. The size uses a Robinhood token bid. This is a hypothetical loan with a real path quote. Compare four sizes, inspect the route and download the signed report. Five native pools recorded [573 swap legs](web/public/spy-trades.json) but only 0.0250969 SPY gross over Dec 1–30.
 
 [![Two recorded loan decisions on Stellar testnet](docs/loan-decisions.png)](https://splitproof.cc/?pitch=1)
 
@@ -13,6 +15,10 @@
 Two sources can agree on the price of one **share**. The collateral is a **token** whose share count can change. SplitProof checks an announced change against the previous token value and the new per-share timestamp. A late price can inflate borrowing capacity. A late count can put a [healthy loan up for auction](https://stellar.expert/explorer/testnet/tx/1975d04fbf046535aa2141194415f3515c31d350648efefaeed56cdb9fbdbecc). A blanket pause also blocks a [legitimate liquidation after a 22% drop](https://stellar.expert/explorer/testnet/tx/a3c61a1e3aa64216f5a7a0bfa3c028378e28a12ab609b6ca3b9f488409316d3a).
 
 [85 announced corporate actions replayed](contracts/oracle/tests/real_splits.rs) · **76** could reopen without approval · **9** required review · **0** issued prices more than 5% off in this sample. An unannounced action can still be missed. The reporter and the guardian remain trust assumptions.
+
+### Before listing a new reserve
+
+[Screen 47 Stellar assets](https://splitproof.cc/liquidity.html#coverage). Two pools shared one oracle. At the recorded scan it returned quotes for XLM, USDC and EURC. Neither pool listed any of the 47 stock and fund tokens. Their shared oracle returned #104 for each one. The [independent SPY consumer](https://splitproof.cc/liquidity.html#proof) on **testnet** rejected an expired observation and accepted an updated quote 25 seconds later. [Reproduce the checks](docs/EXIT-DEPTH.md).
 
 ### Can a Stellar pool lend against QQQ?
 

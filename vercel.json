@@ -5,6 +5,8 @@
   "buildCommand": "cd web && npm run build",
   "outputDirectory": "web/dist",
   "functions": {
+    "api/markets.mjs": { "maxDuration": 90 },
+    "api/markets-tick.mjs": { "maxDuration": 130 },
     "api/pilot.mjs": { "maxDuration": 30 },
     "api/pilot-tick.mjs": { "maxDuration": 55 },
     "api/risk.mjs": { "maxDuration": 30 },
@@ -13,6 +15,7 @@
     "api/recovery.mjs": { "maxDuration": 240 }
   },
   "crons": [
+    { "path": "/api/markets-tick", "schedule": "12,42 16 * * *" },
     { "path": "/api/pilot-tick", "schedule": "* 14-21 30,31 12 *" },
     { "path": "/api/pilot-tick", "schedule": "* 14-20 4-7 1 *" },
     { "path": "/api/refresh", "schedule": "23 * * * *" },

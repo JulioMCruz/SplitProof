@@ -1,0 +1,77 @@
+.depth{padding:2rem 0 6rem;--pad:clamp(1rem,2vw,1.65rem)}
+.depth :is(h1,h2,p,fieldset){margin:0}
+.depth h1,.depth h2{font-weight:780;letter-spacing:-.048em;line-height:1.15;text-wrap:balance}
+.depth h1{font-size:clamp(1.9rem,3.2vw,2.75rem)}
+.depth h2{font-size:clamp(1.5rem,2.4vw,2.05rem)}
+.depth p,.depth .field{color:var(--soft);font-size:.94rem}
+.depth p.kicker{font-weight:780;text-transform:uppercase;font-size:.71rem;letter-spacing:.1em;margin-bottom:.48rem}
+.depth a,.depth .textlink,.exit-bridge{color:var(--accent);font-weight:720;text-underline-offset:4px}
+.depth .desk-top,.depth .actions,.depth .filters,.depth .controls{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+.depth .desk-top{justify-content:space-between;margin:0 0 1.25rem}
+.depth .desk-top p:not(.kicker){margin-top:.45rem}
+.depth .sale,.depth #coverage,.depth #proof{border:1px solid var(--line);background:var(--paper);padding:var(--pad);border-radius:6px}
+.depth #proof,.depth #method{margin-top:1.5rem}
+.depth #method{max-width:53rem}
+.depth #method p,.depth #proof p:not(.kicker),.depth #summary{margin:.85rem 0}
+.depth .controls,.depth .filters{align-items:flex-end}
+.depth .controls label:first-child{flex:auto}
+.depth label,.depth legend{display:block;font-size:.8rem;font-weight:740;color:var(--soft);padding:0}
+.depth fieldset{padding:0;border:none;min-width:0}
+.depth :is(button,select,input){cursor:pointer;min-height:42px;padding:.55rem .85rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:.9rem;border-radius:4px;font-weight:700}
+.depth :is(select,input){display:block;width:100%;max-width:100%;margin-top:.35rem}
+.depth .controls label:first-child select{max-width:20rem}
+.depth button:hover{border-color:var(--ink)}
+.depth .primary{background:var(--paid);color:var(--on-paid);border-color:var(--paid);padding-inline:1.2rem}
+.depth #sizes{display:flex;margin-top:.35rem}
+.depth #sizes button{border-radius:0;flex:1}
+.depth #sizes button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.depth button:disabled{opacity:.6;cursor:default}
+.depth #status,.depth #scan-state,.depth #basis,.depth #archive-state,.depth #matches{color:var(--soft);font-size:.83rem}
+.depth #status{margin:1rem 0}
+.depth .metrics,.depth .field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.depth .metrics{border-block:1px solid var(--line);padding:1rem 0}
+.depth .metrics>div{display:grid;align-content:start;gap:.24rem}
+.depth .metrics small,.depth .metrics span{font-size:.84rem;color:var(--soft)}
+.depth .metrics b{font-size:clamp(1.62rem,3vw,2.7rem);font-weight:780;letter-spacing:-.045em;overflow-wrap:anywhere;line-height:1.3}
+.depth [data-risk="yes"],.depth #gap{color:var(--risk)}
+.depth .bars{display:grid;gap:.45rem;margin-top:1.2rem}
+.depth .bars>div{display:grid;grid-template-columns:7rem 1fr 7rem;align-items:center;gap:1rem;font-size:.86rem}
+.depth .bars strong{text-align:right}
+.depth .bars svg{stroke:none;width:100%;height:14px}
+.depth #route{margin:.9rem 0;font-size:.9rem;overflow-wrap:anywhere}
+.depth table{width:100%;border-spacing:0;border-collapse:separate;font-size:.88rem;white-space:nowrap;text-align:right}
+.depth :is(td,th){padding:.56rem .8rem;border-bottom:1px solid var(--line)}
+.depth th{font-size:.75rem;background:var(--wash);color:var(--soft);font-weight:720;position:sticky;top:0;z-index:1}
+.depth :is(th,td):first-child{text-align:left}
+.depth tr[data-active=true]{background:color-mix(in srgb,var(--paid) 17%,var(--paper));font-weight:770}
+.depth tr[data-active=true] td:first-child{box-shadow:inset 4px 0 var(--paid)}
+.depth .scroll{overflow:auto;margin:.9rem 0}
+.depth .ledger{max-height:26rem}
+.depth .actions,.depth .filters{margin-top:1rem;font-size:.85rem}
+.depth .textlink{background:none;padding:0;min-height:24px;border:0;text-decoration:underline}
+.depth .field{gap:2rem;grid-template-columns:1fr 1fr;align-items:center;padding:1.7rem var(--pad)}
+.depth .field h2{color:var(--ink)}
+.depth .field a{white-space:nowrap}
+.depth #assets button{text-decoration:none}
+.depth #assets button:hover{text-decoration:underline}
+.depth #assets small{color:var(--soft);margin-left:.65rem;font-size:.77rem}
+@media(max-width:54rem){
+.depth .metrics{gap:.8rem}
+.depth .metrics>div:first-child{grid-column:1/-1}
+.depth .metrics{grid-template-columns:1fr 1fr}
+.depth .controls label:first-child,.depth fieldset{width:100%}
+.depth .controls label:first-child select{max-width:none}
+.depth #sizes button{padding:.45rem .18rem}
+.depth .field{grid-template-columns:1fr;gap:.6rem}
+.depth .bars>div{grid-template-columns:4.8rem 1fr 5rem;gap:.42rem;font-size:.77rem}
+.depth .filters label{width:100%}
+.depth .filters{gap:.7rem}
+.depth .controls{gap:.6rem}
+.depth .primary{padding:.5rem .58rem}
+.depth .metrics span,.depth .metrics small{font-size:.75rem}
+.depth .metrics b{font-size:1.35rem}
+.depth .sale td,.depth .sale th{padding:.5rem .25rem;font-size:.75rem}
+.depth .sale table{white-space:normal;overflow-wrap:anywhere}
+.depth .sale :is(th,td):nth-child(2){display:none}
+}
+@media(max-width:24rem){.depth .primary{font-size:.8rem}.depth .controls{gap:.5rem}.depth .metrics b{font-size:1.16rem}}

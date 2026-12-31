@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exit depth | SplitProof</title>
+    <meta
+      name="description"
+      content="Compare token value with Stellar USDC exit quotes for 47 stock and fund tokens."
+    />
+    <meta property="og:title" content="Exit depth" />
+    <meta
+      property="og:description"
+      content="Compare token value with Stellar USDC exit quotes for 47 stock and fund tokens."
+    />
+    <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/desk.ts"></script>
+  </head>
+  <body class="sp sp-depth">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./liquidity.html" aria-current="page">Exit depth</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap depth" id="workspace">
+      <div class="desk-top">
+        <div><p class="kicker">Stellar mainnet &nbsp; / &nbsp; Pre-listing review</p>
+          <h1>Could the collateral cover the loan?</h1>
+          <p>Compare a token’s reference value with what a sale on Stellar could return in USDC.</p></div>
+        <a href="#coverage">Screen 47 assets ↓</a>
+      </div>
+      <section class="sale" aria-label="Liquidation simulator">
+        <div class="controls">
+          <label>Collateral<select id="asset"></select></label>
+          <fieldset><legend>Reference value</legend><div id="sizes"></div></fieldset>
+          <label>Loan to value<select id="ltv"><option>30%</option><option>50%</option><option selected>70%</option><option>80%</option><option>90%</option></select></label>
+          <button class="primary" id="update">Refresh quotes</button>
+        </div>
+        <p id="status" role="status">Loading observations…</p>
+        <div id="analysis" hidden>
+          <div class="metrics">
+            <div><small>Debt at selected LTV</small><b id="loan"></b><span id="qty"></span></div>
+            <div><small>Quoted sale proceeds</small><b id="proceeds"></b><span id="pct"></span></div>
+            <div><small>Uncovered debt</small><b id="gap"></b><span>Before liquidation costs</span></div>
+          </div>
+          <div class="bars">
+            <div><span>Reference</span><svg viewBox="0 0 500 14" preserveAspectRatio="none" aria-hidden="true"><rect id="ref-bar" height="14" fill="var(--line)"/></svg><strong id="ref-total"></strong></div>
+            <div><span>Loan</span><svg viewBox="0 0 500 14" preserveAspectRatio="none" aria-hidden="true"><rect id="loan-bar" height="14" fill="var(--ink)"/></svg><strong id="loan-total"></strong></div>
+            <div><span>Sale</span><svg viewBox="0 0 500 14" preserveAspectRatio="none" aria-hidden="true"><rect id="sale-bar" height="14" fill="var(--paid)"/></svg><strong id="sale-total"></strong></div>
+          </div>
+          <p id="route"></p>
+          <div class="scroll"><table aria-label="Exit quotes by size"><thead><tr><th>Value</th><th>Tokens to sell</th><th>USDC out</th><th>Debt covered</th></tr></thead><tbody id="exit-rows"></tbody></table></div>
+          <p id="basis"></p>
+        </div>
+        <div class="actions"><button class="textlink" id="save" disabled>Save signed quote ↓</button><a id="repeat" target="_blank" rel="noreferrer" hidden>Repeat in Horizon ↗</a><a href="#method">Method &amp; limits</a></div>
+      </section>
+      <aside class="field"><div><p class="kicker">SPY · Dec 1–30, 2026 UTC</p><h2>573 swaps moved just 0.0251 SPY</h2></div><div>Five Stellar liquidity pools recorded trades on 29 days. One payment can cross several pools. Swap counts do not measure borrowers or distinct users. <a href="/spy-trades.json" download>Inspect the data ↓</a></div></aside>
+      <section id="coverage">
+        <div class="desk-top"><div><p class="kicker">Blend · Fixed V2.1 and BLNT Fixed</p><h2>Collateral coverage</h2></div>
+          <button id="recheck">Refresh 47 assets</button></div>
+        <p id="summary"></p><p id="scan-state" role="status">Loading the latest screen…</p>
+        <div class="filters"><label>Find an asset<input id="search" placeholder="Ticker or name" type="search"></label>
+        <label>Filter<select id="filter"><option value="all">All assets</option><option value="review">Check share count</option><option value="amm">Native AMM balance</option><option value="absent">No oracle quote</option><option value="adjusted">Adjusted unit</option></select></label>
+        <span id="matches"></span></div>
+        <div class="scroll ledger" tabindex="0" aria-label="Scroll through assets">
+          <table aria-label="Market monitor"><thead><tr><th>Asset</th><th>Token bid</th><th>Shares / token</th><th>Count check</th><th>Native AMMs</th><th>Pool oracle</th><th>Listed in</th></tr></thead><tbody id="assets"></tbody></table>
+        </div>
+        <p>Select a ticker to simulate its sale. Prices are external Robinhood token bids. Share counts compare Robinhood Chain with the Stellar testnet registry. AMMs are Stellar’s native exchange pools. An unlisted asset can legitimately return error #104.</p>
+        <div class="actions"><button class="textlink" id="download-scan" disabled>Save signed screen ↓</button><a href="./operators.html#listing-evidence">Verify pool on Stellar ↗</a></div>
+        <div class="filters"><label>Daily archive · UTC<input type="date" id="day" min="2026-12-31"></label><button id="archive">Verify &amp; download day</button><span id="archive-state" role="status">First capture scheduled for 16:12 UTC.</span></div>
+      </section>
+      <section id="proof">
+        <p class="kicker">Stellar testnet · Independent oracle</p><h2>One consumer, two price checks</h2>
+        <p>The SPY consumer reads SplitProof through SEP-40. It rejected a quote at least five minutes old and accepted an updated quote 25 seconds later. No loan or transfer was made by the consumer.</p>
+        <div class="actions"><a href="https://stellar.expert/explorer/testnet/tx/6bb404e8e33ef6867f3d920e0486717d0b12d40274ee64dabc065c2e5c0080c2" target="_blank" rel="noreferrer">Expired ↗</a><a href="https://stellar.expert/explorer/testnet/tx/b6d40a071e699a20e2fb95de68a1acce08705b0e6ce9e733ecff7db8d84f726f" target="_blank" rel="noreferrer">Observed $732.4096439 ↗</a><a href="/consumer.json" download>Receipts ↓</a><a href="./?pitch=1">Replay the Blend loan ↗</a></div>
+      </section>
+      <section id="method"><h2>How to read this estimate</h2>
+      <p>Each size is an independent Horizon strict-send query to Circle USDC. We divide the selected dollar value by the external token bid and round down to seven decimals. We compare the best returned amount with the hypothetical loan, assuming USDC at par. Paths can change or fail. A missing path is different from a failed read. Neither is valued at zero.</p>
+      <p>These queries cover Stellar’s native order books and pools. They exclude other venues and do not simulate auction discounts or fees outside the path. Quotes expire here after 60 seconds. No result can change a price, authorize a loan or trigger liquidation. Signatures attest to SplitProof’s report, not to execution.</p>
+      <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/EXIT-DEPTH.md" target="_blank" rel="noreferrer">Verify locally and inspect the methodology ↗</a></section>
+    </main>
+  </body>
+</html>
