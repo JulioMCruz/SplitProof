@@ -85,3 +85,10 @@
 #cases a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .9rem;padding:.8rem 0;border-top:1px solid var(--line)}
 #cases span{color:var(--ink);font-variant-numeric:tabular-nums}
 #cases strong{font-family:var(--mono);font-size:.85rem}
+.kit .delays{grid-template-columns:repeat(3,1fr)}
+#window-result{font-size:1.35rem;font-weight:750;letter-spacing:-.025em}
+#timeline{display:grid;grid-template-columns:repeat(40,1fr);gap:clamp(1px,.22vw,4px);height:46px;align-items:end;margin:1rem 0 .5rem}
+#timeline span{height:50%;background:var(--line)}
+#timeline [data-state=lost]{height:100%;background:var(--risk)}
+#timeline [data-state=gained]{height:100%;background:var(--good)}
+#example{font-variant-numeric:tabular-nums}

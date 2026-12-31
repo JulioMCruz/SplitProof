@@ -5,6 +5,7 @@ import "./sdk-page.css";
 import { SplitProof, type Assessment, type Liquidation, type LiquidationInput, type Request } from "../../sdk/src/index.ts";
 import sample from "../../sdk/examples/spy.json" with {type:"json"};
 
+import {exitWindow} from "./exit-window.ts";
 import {requiredExit} from "./required-exit.ts";
 import later from "../../sdk/examples/spy-later.json" with {type:"json"};
 let second = false;
@@ -235,3 +236,26 @@ async function compare(){
   };
 }
 void compare().catch(()=>set("audit-label","Unable to verify this recording. Check the receipts before using the example."));
+
+async function study(){
+  const res=await fetch("./observations/spy.ndjson");
+  if(!res.ok)throw Error();
+  const text=await res.text();
+  const buttons=document.querySelectorAll<HTMLButtonElement>("[data-wait]");
+  function render(seconds:15|30|60){
+    const {pairs,lost,gained}=exitWindow(text,seconds);
+    for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.wait===String(seconds)));
+    set("window-result",(lost.length+gained.length)+" of 40 decisions changed after "+seconds+"s");
+    set("directions",lost.length+" passed then failed · "+gained.length+" failed then passed · "+(40-lost.length-gained.length)+" unchanged");
+    el("timeline").replaceChildren(...pairs.map(p=>{
+      const bar=document.createElement("span");
+      bar.dataset.state=p.before===p.after?"unchanged":p.after?"gained":"lost";
+      return bar;
+    }));
+    const ex=lost[0];
+    set("example",ex?new Date(ex.start).toISOString().slice(11,19)+" UTC · The quote fell from "+ex.from+" to "+ex.to+" USDC. The limit fell from "+ex.first+" to "+ex.second+" USD.":"");
+  }
+  render(30);
+  for(const b of buttons)b.onclick=()=>render(Number(b.dataset.wait) as 15|30|60);
+}
+void study().catch(()=>set("window-result","Could not reproduce the window. Check the recorded observations."));

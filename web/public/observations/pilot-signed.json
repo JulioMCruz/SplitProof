@@ -1,0 +1,2878 @@
+{
+  "kind": "pilot-log",
+  "date": "2026-12-31",
+  "rows": [
+    {
+      "time": 1798727439,
+      "minute": 0,
+      "block": "150537095",
+      "blockTime": 1798727438,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6689975224",
+          "priceAt": 1798727303,
+          "observed": 1798727439,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798726987,
+          "reference": "668417681650000000000000000",
+          "availableCents": "3819944"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1355205708",
+          "priceAt": 1798727303,
+          "observed": 1798727439,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798726987,
+          "reference": "135848424903392532871137209",
+          "availableCents": "16894401"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7309175318",
+          "priceAt": 1798727303,
+          "observed": 1798727439,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798726987,
+          "reference": "730338744050000000000000000",
+          "availableCents": "1040910"
+        }
+      ]
+    },
+    {
+      "time": 1798732479,
+      "minute": 84,
+      "block": "150585579",
+      "blockTime": 1798732479,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633579307",
+          "priceAt": 1798732192,
+          "observed": 1798732479,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3677374"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353833307",
+          "priceAt": 1798732192,
+          "observed": 1798732479,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16863540"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260775208",
+          "priceAt": 1798732192,
+          "observed": 1798732479,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987457"
+        }
+      ]
+    },
+    {
+      "time": 1798732539,
+      "minute": 85,
+      "block": "150586133",
+      "blockTime": 1798732538,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "hold",
+          "reason": "Price exceeds the selected age limit.",
+          "price": "6633579307",
+          "priceAt": 1798732192,
+          "observed": 1798732539,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": null
+        },
+        {
+          "symbol": "NVDA",
+          "state": "hold",
+          "reason": "Price exceeds the selected age limit.",
+          "price": "1353833307",
+          "priceAt": 1798732192,
+          "observed": 1798732539,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": null
+        },
+        {
+          "symbol": "SPY",
+          "state": "hold",
+          "reason": "Price exceeds the selected age limit.",
+          "price": "7260775208",
+          "priceAt": 1798732192,
+          "observed": 1798732539,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": null
+        }
+      ]
+    },
+    {
+      "time": 1798732599,
+      "minute": 86,
+      "block": "150586703",
+      "blockTime": 1798732599,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633422333",
+          "priceAt": 1798732559,
+          "observed": 1798732599,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676978"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353831371",
+          "priceAt": 1798732559,
+          "observed": 1798732599,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16863497"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260353181",
+          "priceAt": 1798732559,
+          "observed": 1798732599,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "986991"
+        }
+      ]
+    },
+    {
+      "time": 1798732659,
+      "minute": 87,
+      "block": "150587253",
+      "blockTime": 1798732658,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633422333",
+          "priceAt": 1798732559,
+          "observed": 1798732659,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676978"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353831371",
+          "priceAt": 1798732559,
+          "observed": 1798732659,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16863497"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260353181",
+          "priceAt": 1798732559,
+          "observed": 1798732659,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "986991"
+        }
+      ]
+    },
+    {
+      "time": 1798732719,
+      "minute": 88,
+      "block": "150587800",
+      "blockTime": 1798732718,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633422333",
+          "priceAt": 1798732559,
+          "observed": 1798732719,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676978"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353831371",
+          "priceAt": 1798732559,
+          "observed": 1798732719,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16863497"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260353181",
+          "priceAt": 1798732559,
+          "observed": 1798732719,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "986991"
+        }
+      ]
+    },
+    {
+      "time": 1798732779,
+      "minute": 89,
+      "block": "150588345",
+      "blockTime": 1798732778,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732742,
+          "observed": 1798732779,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732742,
+          "observed": 1798732779,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798732742,
+          "observed": 1798732779,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798732839,
+      "minute": 90,
+      "block": "150588931",
+      "blockTime": 1798732838,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732742,
+          "observed": 1798732839,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732742,
+          "observed": 1798732839,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798732742,
+          "observed": 1798732839,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798732899,
+      "minute": 91,
+      "block": "150589508",
+      "blockTime": 1798732898,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732742,
+          "observed": 1798732899,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732742,
+          "observed": 1798732899,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798732742,
+          "observed": 1798732899,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798732959,
+      "minute": 92,
+      "block": "150590084",
+      "blockTime": 1798732958,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732925,
+          "observed": 1798732959,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732925,
+          "observed": 1798732959,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260971479",
+          "priceAt": 1798732925,
+          "observed": 1798732959,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987674"
+        }
+      ]
+    },
+    {
+      "time": 1798733019,
+      "minute": 93,
+      "block": "150590657",
+      "blockTime": 1798733018,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732925,
+          "observed": 1798733019,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732925,
+          "observed": 1798733019,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260971479",
+          "priceAt": 1798732925,
+          "observed": 1798733019,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987674"
+        }
+      ]
+    },
+    {
+      "time": 1798733079,
+      "minute": 94,
+      "block": "150591229",
+      "blockTime": 1798733078,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798732925,
+          "observed": 1798733079,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353527160",
+          "priceAt": 1798732925,
+          "observed": 1798733079,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16856657"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260971479",
+          "priceAt": 1798732925,
+          "observed": 1798733079,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987674"
+        }
+      ]
+    },
+    {
+      "time": 1798733139,
+      "minute": 95,
+      "block": "150591808",
+      "blockTime": 1798733138,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798733109,
+          "observed": 1798733139,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353410360",
+          "priceAt": 1798733109,
+          "observed": 1798733139,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16854030"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798733109,
+          "observed": 1798733139,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798733199,
+      "minute": 96,
+      "block": "150592400",
+      "blockTime": 1798733198,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798733109,
+          "observed": 1798733199,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353410360",
+          "priceAt": 1798733109,
+          "observed": 1798733199,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16854030"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798733109,
+          "observed": 1798733199,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798733259,
+      "minute": 97,
+      "block": "150592985",
+      "blockTime": 1798733258,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6633329722",
+          "priceAt": 1798733109,
+          "observed": 1798733259,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3676743"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353410360",
+          "priceAt": 1798733109,
+          "observed": 1798733259,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16854030"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7260693603",
+          "priceAt": 1798733109,
+          "observed": 1798733259,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "987367"
+        }
+      ]
+    },
+    {
+      "time": 1798733319,
+      "minute": 98,
+      "block": "150593577",
+      "blockTime": 1798733318,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6628227525",
+          "priceAt": 1798733292,
+          "observed": 1798733319,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3663845"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353023354",
+          "priceAt": 1798733292,
+          "observed": 1798733319,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135833367996356156899995486",
+          "availableCents": "16845328"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7257909724",
+          "priceAt": 1798733292,
+          "observed": 1798733319,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "984292"
+        }
+      ]
+    },
+    {
+      "time": 1798733379,
+      "minute": 99,
+      "block": "150594146",
+      "blockTime": 1798733378,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6628227525",
+          "priceAt": 1798733292,
+          "observed": 1798733379,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3663845"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353023354",
+          "priceAt": 1798733292,
+          "observed": 1798733379,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16845328"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7257909724",
+          "priceAt": 1798733292,
+          "observed": 1798733379,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "984292"
+        }
+      ]
+    },
+    {
+      "time": 1798733439,
+      "minute": 100,
+      "block": "150594708",
+      "blockTime": 1798733438,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6628227525",
+          "priceAt": 1798733292,
+          "observed": 1798733439,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3663845"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1353023354",
+          "priceAt": 1798733292,
+          "observed": 1798733439,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16845328"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7257909724",
+          "priceAt": 1798733292,
+          "observed": 1798733439,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "984292"
+        }
+      ]
+    },
+    {
+      "time": 1798733499,
+      "minute": 101,
+      "block": "150595276",
+      "blockTime": 1798733498,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733475,
+          "observed": 1798733499,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352761349",
+          "priceAt": 1798733475,
+          "observed": 1798733499,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16839437"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7256331315",
+          "priceAt": 1798733475,
+          "observed": 1798733499,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "982549"
+        }
+      ]
+    },
+    {
+      "time": 1798733559,
+      "minute": 102,
+      "block": "150595850",
+      "blockTime": 1798733558,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733475,
+          "observed": 1798733559,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "664912815990000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352761349",
+          "priceAt": 1798733475,
+          "observed": 1798733559,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16839437"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7256331315",
+          "priceAt": 1798733475,
+          "observed": 1798733559,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "982549"
+        }
+      ]
+    },
+    {
+      "time": 1798733619,
+      "minute": 103,
+      "block": "150596408",
+      "blockTime": 1798733618,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733475,
+          "observed": 1798733619,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352761349",
+          "priceAt": 1798733475,
+          "observed": 1798733619,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16839437"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7256331315",
+          "priceAt": 1798733475,
+          "observed": 1798733619,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "982549"
+        }
+      ]
+    },
+    {
+      "time": 1798733679,
+      "minute": 104,
+      "block": "150596988",
+      "blockTime": 1798733678,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733659,
+          "observed": 1798733679,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733659,
+          "observed": 1798733679,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7254816712",
+          "priceAt": 1798733659,
+          "observed": 1798733679,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "980876"
+        }
+      ]
+    },
+    {
+      "time": 1798733739,
+      "minute": 105,
+      "block": "150597556",
+      "blockTime": 1798733738,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733659,
+          "observed": 1798733739,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733659,
+          "observed": 1798733739,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7254816712",
+          "priceAt": 1798733659,
+          "observed": 1798733739,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "980876"
+        }
+      ]
+    },
+    {
+      "time": 1798733799,
+      "minute": 106,
+      "block": "150598118",
+      "blockTime": 1798733798,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6623310067",
+          "priceAt": 1798733659,
+          "observed": 1798733799,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3651414"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733659,
+          "observed": 1798733799,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7254816712",
+          "priceAt": 1798733659,
+          "observed": 1798733799,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "980876"
+        }
+      ]
+    },
+    {
+      "time": 1798733859,
+      "minute": 107,
+      "block": "150598706",
+      "blockTime": 1798733858,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6622309551",
+          "priceAt": 1798733781,
+          "observed": 1798733859,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3648884"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733781,
+          "observed": 1798733859,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7251844054",
+          "priceAt": 1798733781,
+          "observed": 1798733859,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "977593"
+        }
+      ]
+    },
+    {
+      "time": 1798733919,
+      "minute": 108,
+      "block": "150599297",
+      "blockTime": 1798733918,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6622309551",
+          "priceAt": 1798733781,
+          "observed": 1798733919,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3648884"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733781,
+          "observed": 1798733919,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7251844054",
+          "priceAt": 1798733781,
+          "observed": 1798733919,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "977593"
+        }
+      ]
+    },
+    {
+      "time": 1798733979,
+      "minute": 109,
+      "block": "150599845",
+      "blockTime": 1798733978,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6622309551",
+          "priceAt": 1798733781,
+          "observed": 1798733979,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3648884"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352490793",
+          "priceAt": 1798733781,
+          "observed": 1798733979,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16833353"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7251844054",
+          "priceAt": 1798733781,
+          "observed": 1798733979,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "977593"
+        }
+      ]
+    },
+    {
+      "time": 1798734039,
+      "minute": 110,
+      "block": "150600413",
+      "blockTime": 1798734038,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6619304197",
+          "priceAt": 1798733965,
+          "observed": 1798734039,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3641287"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798733965,
+          "observed": 1798734039,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249285571",
+          "priceAt": 1798733965,
+          "observed": 1798734039,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974767"
+        }
+      ]
+    },
+    {
+      "time": 1798734099,
+      "minute": 111,
+      "block": "150600972",
+      "blockTime": 1798734098,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6619304197",
+          "priceAt": 1798733965,
+          "observed": 1798734099,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3641287"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798733965,
+          "observed": 1798734099,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249285571",
+          "priceAt": 1798733965,
+          "observed": 1798734099,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974767"
+        }
+      ]
+    },
+    {
+      "time": 1798734159,
+      "minute": 112,
+      "block": "150601569",
+      "blockTime": 1798734158,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6619304197",
+          "priceAt": 1798733965,
+          "observed": 1798734159,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798730587,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3641287"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798733965,
+          "observed": 1798734159,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798730587,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249285571",
+          "priceAt": 1798733965,
+          "observed": 1798734159,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798730587,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974767"
+        }
+      ]
+    },
+    {
+      "time": 1798734219,
+      "minute": 113,
+      "block": "150602175",
+      "blockTime": 1798734218,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6618802887",
+          "priceAt": 1798734148,
+          "observed": 1798734219,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3640019"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798734148,
+          "observed": 1798734219,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249123327",
+          "priceAt": 1798734148,
+          "observed": 1798734219,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974589"
+        }
+      ]
+    },
+    {
+      "time": 1798734279,
+      "minute": 114,
+      "block": "150602753",
+      "blockTime": 1798734278,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6618802887",
+          "priceAt": 1798734148,
+          "observed": 1798734279,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3640019"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798734148,
+          "observed": 1798734279,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249123327",
+          "priceAt": 1798734148,
+          "observed": 1798734279,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974589"
+        }
+      ]
+    },
+    {
+      "time": 1798734339,
+      "minute": 115,
+      "block": "150603306",
+      "blockTime": 1798734338,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6618802887",
+          "priceAt": 1798734148,
+          "observed": 1798734339,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3640019"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352336472",
+          "priceAt": 1798734148,
+          "observed": 1798734339,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16829883"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7249123327",
+          "priceAt": 1798734148,
+          "observed": 1798734339,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "974589"
+        }
+      ]
+    },
+    {
+      "time": 1798734399,
+      "minute": 116,
+      "block": "150603860",
+      "blockTime": 1798734398,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617666846",
+          "priceAt": 1798734332,
+          "observed": 1798734399,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3637147"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352799212",
+          "priceAt": 1798734332,
+          "observed": 1798734399,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16840288"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7248565511",
+          "priceAt": 1798734332,
+          "observed": 1798734399,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "973972"
+        }
+      ]
+    },
+    {
+      "time": 1798734459,
+      "minute": 117,
+      "block": "150604457",
+      "blockTime": 1798734458,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617666846",
+          "priceAt": 1798734332,
+          "observed": 1798734459,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3637147"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352799212",
+          "priceAt": 1798734332,
+          "observed": 1798734459,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16840288"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7248565511",
+          "priceAt": 1798734332,
+          "observed": 1798734459,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "973972"
+        }
+      ]
+    },
+    {
+      "time": 1798734519,
+      "minute": 118,
+      "block": "150605054",
+      "blockTime": 1798734518,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617666846",
+          "priceAt": 1798734332,
+          "observed": 1798734519,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3637147"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352799212",
+          "priceAt": 1798734332,
+          "observed": 1798734519,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16840288"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7248565511",
+          "priceAt": 1798734332,
+          "observed": 1798734519,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "973972"
+        }
+      ]
+    },
+    {
+      "time": 1798734579,
+      "minute": 119,
+      "block": "150605655",
+      "blockTime": 1798734578,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617298956",
+          "priceAt": 1798734515,
+          "observed": 1798734579,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3636217"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352956640",
+          "priceAt": 1798734515,
+          "observed": 1798734579,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16843828"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7246949304",
+          "priceAt": 1798734515,
+          "observed": 1798734579,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "972187"
+        }
+      ]
+    },
+    {
+      "time": 1798734639,
+      "minute": 120,
+      "block": "150606230",
+      "blockTime": 1798734638,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617298956",
+          "priceAt": 1798734515,
+          "observed": 1798734639,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3636217"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352956640",
+          "priceAt": 1798734515,
+          "observed": 1798734639,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16843828"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7246949304",
+          "priceAt": 1798734515,
+          "observed": 1798734639,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "972187"
+        }
+      ]
+    },
+    {
+      "time": 1798734699,
+      "minute": 121,
+      "block": "150606811",
+      "blockTime": 1798734698,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6617298956",
+          "priceAt": 1798734515,
+          "observed": 1798734699,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3636217"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352956640",
+          "priceAt": 1798734515,
+          "observed": 1798734699,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16843828"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7246949304",
+          "priceAt": 1798734515,
+          "observed": 1798734699,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "972187"
+        }
+      ]
+    },
+    {
+      "time": 1798734759,
+      "minute": 122,
+      "block": "150607385",
+      "blockTime": 1798734758,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6616446727",
+          "priceAt": 1798734698,
+          "observed": 1798734759,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3634063"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352455991",
+          "priceAt": 1798734698,
+          "observed": 1798734759,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16832570"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7244651359",
+          "priceAt": 1798734698,
+          "observed": 1798734759,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "969650"
+        }
+      ]
+    },
+    {
+      "time": 1798734819,
+      "minute": 123,
+      "block": "150607956",
+      "blockTime": 1798734818,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6616446727",
+          "priceAt": 1798734698,
+          "observed": 1798734819,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3634063"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352455991",
+          "priceAt": 1798734698,
+          "observed": 1798734819,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16832570"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7244651359",
+          "priceAt": 1798734698,
+          "observed": 1798734819,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "969650"
+        }
+      ]
+    },
+    {
+      "time": 1798734879,
+      "minute": 124,
+      "block": "150608518",
+      "blockTime": 1798734878,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6616446727",
+          "priceAt": 1798734698,
+          "observed": 1798734879,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3634063"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352455991",
+          "priceAt": 1798734698,
+          "observed": 1798734879,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16832570"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7244651359",
+          "priceAt": 1798734698,
+          "observed": 1798734879,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "969650"
+        }
+      ]
+    },
+    {
+      "time": 1798734939,
+      "minute": 125,
+      "block": "150609058",
+      "blockTime": 1798734938,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6612348502",
+          "priceAt": 1798734881,
+          "observed": 1798734939,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3623702"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798734881,
+          "observed": 1798734939,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243329420",
+          "priceAt": 1798734881,
+          "observed": 1798734939,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "968189"
+        }
+      ]
+    },
+    {
+      "time": 1798734999,
+      "minute": 126,
+      "block": "150609634",
+      "blockTime": 1798734998,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6612348502",
+          "priceAt": 1798734881,
+          "observed": 1798734999,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3623702"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798734881,
+          "observed": 1798734999,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243329420",
+          "priceAt": 1798734881,
+          "observed": 1798734999,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "968189"
+        }
+      ]
+    },
+    {
+      "time": 1798735059,
+      "minute": 127,
+      "block": "150610193",
+      "blockTime": 1798735058,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6612348502",
+          "priceAt": 1798734881,
+          "observed": 1798735059,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3623702"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798734881,
+          "observed": 1798735059,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243329420",
+          "priceAt": 1798734881,
+          "observed": 1798735059,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "968189"
+        }
+      ]
+    },
+    {
+      "time": 1798735119,
+      "minute": 128,
+      "block": "150610745",
+      "blockTime": 1798735118,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6610230923",
+          "priceAt": 1798735065,
+          "observed": 1798735119,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3618349"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351385501",
+          "priceAt": 1798735065,
+          "observed": 1798735119,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16808499"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242180434",
+          "priceAt": 1798735065,
+          "observed": 1798735119,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "966921"
+        }
+      ]
+    },
+    {
+      "time": 1798735179,
+      "minute": 129,
+      "block": "150611300",
+      "blockTime": 1798735178,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6610230923",
+          "priceAt": 1798735065,
+          "observed": 1798735179,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3618349"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351385501",
+          "priceAt": 1798735065,
+          "observed": 1798735179,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16808499"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242180434",
+          "priceAt": 1798735065,
+          "observed": 1798735179,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "966921"
+        }
+      ]
+    },
+    {
+      "time": 1798735239,
+      "minute": 130,
+      "block": "150611849",
+      "blockTime": 1798735238,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6610230923",
+          "priceAt": 1798735065,
+          "observed": 1798735239,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3618349"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351385501",
+          "priceAt": 1798735065,
+          "observed": 1798735239,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16808499"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242180434",
+          "priceAt": 1798735065,
+          "observed": 1798735239,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "966921"
+        }
+      ]
+    },
+    {
+      "time": 1798735299,
+      "minute": 131,
+      "block": "150612401",
+      "blockTime": 1798735298,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6608530848",
+          "priceAt": 1798735248,
+          "observed": 1798735299,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3614051"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798735248,
+          "observed": 1798735299,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243082017",
+          "priceAt": 1798735248,
+          "observed": 1798735299,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967916"
+        }
+      ]
+    },
+    {
+      "time": 1798735359,
+      "minute": 132,
+      "block": "150612982",
+      "blockTime": 1798735358,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6608530848",
+          "priceAt": 1798735248,
+          "observed": 1798735359,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3614051"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798735248,
+          "observed": 1798735359,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243082017",
+          "priceAt": 1798735248,
+          "observed": 1798735359,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967916"
+        }
+      ]
+    },
+    {
+      "time": 1798735419,
+      "minute": 133,
+      "block": "150613557",
+      "blockTime": 1798735418,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6608530848",
+          "priceAt": 1798735248,
+          "observed": 1798735419,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3614051"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352055081",
+          "priceAt": 1798735248,
+          "observed": 1798735419,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16823556"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243082017",
+          "priceAt": 1798735248,
+          "observed": 1798735419,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967916"
+        }
+      ]
+    },
+    {
+      "time": 1798735479,
+      "minute": 134,
+      "block": "150614106",
+      "blockTime": 1798735478,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735431,
+          "observed": 1798735479,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351921953",
+          "priceAt": 1798735431,
+          "observed": 1798735479,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16820562"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242478255",
+          "priceAt": 1798735431,
+          "observed": 1798735479,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967249"
+        }
+      ]
+    },
+    {
+      "time": 1798735539,
+      "minute": 135,
+      "block": "150614670",
+      "blockTime": 1798735538,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735431,
+          "observed": 1798735539,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351921953",
+          "priceAt": 1798735431,
+          "observed": 1798735539,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16820562"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242478255",
+          "priceAt": 1798735431,
+          "observed": 1798735539,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967249"
+        }
+      ]
+    },
+    {
+      "time": 1798735599,
+      "minute": 136,
+      "block": "150615232",
+      "blockTime": 1798735598,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735431,
+          "observed": 1798735599,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1351921953",
+          "priceAt": 1798735431,
+          "observed": 1798735599,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16820562"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242478255",
+          "priceAt": 1798735431,
+          "observed": 1798735599,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967249"
+        }
+      ]
+    },
+    {
+      "time": 1798735659,
+      "minute": 137,
+      "block": "150615792",
+      "blockTime": 1798735658,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735615,
+          "observed": 1798735659,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352349716",
+          "priceAt": 1798735615,
+          "observed": 1798735659,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16830181"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242311560",
+          "priceAt": 1798735615,
+          "observed": 1798735659,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967065"
+        }
+      ]
+    },
+    {
+      "time": 1798735719,
+      "minute": 138,
+      "block": "150616331",
+      "blockTime": 1798735718,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735615,
+          "observed": 1798735719,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352349716",
+          "priceAt": 1798735615,
+          "observed": 1798735719,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16830181"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242311560",
+          "priceAt": 1798735615,
+          "observed": 1798735719,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967065"
+        }
+      ]
+    },
+    {
+      "time": 1798735779,
+      "minute": 139,
+      "block": "150616877",
+      "blockTime": 1798735778,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6607774058",
+          "priceAt": 1798735615,
+          "observed": 1798735779,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3612138"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352349716",
+          "priceAt": 1798735615,
+          "observed": 1798735779,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16830181"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242311560",
+          "priceAt": 1798735615,
+          "observed": 1798735779,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967065"
+        }
+      ]
+    },
+    {
+      "time": 1798735839,
+      "minute": 140,
+      "block": "150617426",
+      "blockTime": 1798735838,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6609779597",
+          "priceAt": 1798735798,
+          "observed": 1798735839,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3617208"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352894531",
+          "priceAt": 1798735798,
+          "observed": 1798735839,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16842431"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243057965",
+          "priceAt": 1798735798,
+          "observed": 1798735839,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967890"
+        }
+      ]
+    },
+    {
+      "time": 1798735899,
+      "minute": 141,
+      "block": "150617981",
+      "blockTime": 1798735898,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6609779597",
+          "priceAt": 1798735798,
+          "observed": 1798735899,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3617208"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352894531",
+          "priceAt": 1798735798,
+          "observed": 1798735899,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16842431"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243057965",
+          "priceAt": 1798735798,
+          "observed": 1798735899,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967890"
+        }
+      ]
+    },
+    {
+      "time": 1798735959,
+      "minute": 142,
+      "block": "150618544",
+      "blockTime": 1798735958,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6609779597",
+          "priceAt": 1798735798,
+          "observed": 1798735959,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3617208"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352894531",
+          "priceAt": 1798735798,
+          "observed": 1798735959,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16842431"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7243057965",
+          "priceAt": 1798735798,
+          "observed": 1798735959,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967890"
+        }
+      ]
+    },
+    {
+      "time": 1798736019,
+      "minute": 143,
+      "block": "150619109",
+      "blockTime": 1798736018,
+      "rows": [
+        {
+          "symbol": "QQQ",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "6609779597",
+          "priceAt": 1798735982,
+          "observed": 1798736019,
+          "source": "1.001904344008846442",
+          "registry": "1.001904344008846442",
+          "checkedAt": 1798734187,
+          "reference": "661433302400000000000000000",
+          "availableCents": "3617208"
+        },
+        {
+          "symbol": "NVDA",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "1352894531",
+          "priceAt": 1798735982,
+          "observed": 1798736019,
+          "source": "1.00188193111926073",
+          "registry": "1.00188193111926073",
+          "checkedAt": 1798734187,
+          "reference": "135828717099089648769913352",
+          "availableCents": "16842431"
+        },
+        {
+          "symbol": "SPY",
+          "state": "estimate",
+          "reason": "Counts match. Confirm pool rules and liquidity before lending.",
+          "price": "7242659498",
+          "priceAt": 1798735982,
+          "observed": 1798736019,
+          "source": "1.003984856563594557",
+          "registry": "1.003984856563594557",
+          "checkedAt": 1798734187,
+          "reference": "726518581670000000000000000",
+          "availableCents": "967450"
+        }
+      ]
+    }
+  ],
+  "issuer": "splitproof.cc",
+  "issuedAt": 1798736067,
+  "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+  "signatureVersion": 1,
+  "signature": "aX9xRZVzzUOIH2J1+qUruY0kTmLclu5OHNylhrO6nNSj1z1IYuZTQqAiLRXzSJqrs+2afecxhdwajYYAr0eiCg=="
+}

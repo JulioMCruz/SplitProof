@@ -49,7 +49,7 @@
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
-        <div class="jump"><a href="#stress">Stress test</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
+        <div class="jump"><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
       <section class="bench" aria-label="SDK playground">
         <form id="request" novalidate>
@@ -115,6 +115,25 @@
           <div id="cases"></div>
           <p class="help">Each row links to a testnet transaction. Amounts are test dollars. Slippage is an assumption enforced on credit. No SPY sale occurred. The $4 presets above use an earlier quote.</p>
           <div class="jump"><a href="./pool-adverse.json" download>All receipts ↓</a><a href="./wasm/pool-policy-adverse.wasm" download>WASM ↓</a><a href="./wasm/SHA256SUMS">SHA-256</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVERSE.md">Reproduce this test ↗</a></div>
+        </div>
+      </section>
+      <section class="chapter" id="window">
+        <div>
+          <p class="caption">Stellar mainnet &nbsp; / &nbsp; Dec 31 · 16:08–16:48 UTC</p>
+          <h2>Would the same loan still pass?</h2>
+          <p>We priced the same 0.0688503 SPY every 15 seconds. The route was available in all 161 reads. At a 5% haircut, the 3.9670780 request fit 123 times. At 6%, it never fit.</p>
+          <div class="jump"><a href="./observations/spy.ndjson" download>Observations ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVERSE.md">Method ↗</a></div>
+        </div>
+        <div>
+          <h3>Time until a fresh quote</h3>
+          <div class="kit-mode delays" role="group" aria-label="Requote after">
+            <button data-wait="15" aria-pressed="false">15s</button><button data-wait="30" aria-pressed="true">30s</button><button data-wait="60" aria-pressed="false">60s</button>
+          </div>
+          <div id="window-result" role="status">Checking 161 observations…</div>
+          <div id="timeline" aria-hidden="true"></div>
+          <p class="help" id="directions"></p>
+          <p id="example"></p>
+          <p class="help">Each mark represents one minute. Highlighted pairs changed decisions. These are unsigned Horizon quotes and simulated limits. At 60s the first quote has expired. No sale occurred.</p>
         </div>
       </section>
       <section class="chapter" id="install">

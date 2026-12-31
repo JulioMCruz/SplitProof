@@ -6,6 +6,10 @@ SplitProof helps a **Blend pool curator** decide whether to list a stock token, 
 
 [Verify the loan on Stellar testnet](https://splitproof.cc/sdk.html#blend) · [Check a live market](https://splitproof.cc/liquidity.html) · [Try the SDK](https://splitproof.cc/sdk.html#stress)
 
+## The route stayed open. The decision changed.
+
+[Reprice the same loan after 15, 30 or 60 seconds](https://splitproof.cc/sdk.html#window). We requested a Stellar Horizon sale quote for the same quantity of SPY every 15 seconds for 40 minutes. All 161 reads returned a route. At a 5% haircut, **5 of 40 decisions flipped in 30 seconds**. Two went from pass to reject, three the other way. The curator needs to recheck depth before lending even when a route still exists. These are indicative quotes for one deliberately borderline request, with no sale or claim of market-wide failure rates.
+
 ## One wallet, one quote, two decisions
 
 Open the [testnet recording](https://splitproof.cc/sdk.html#blend) and select **Verify 19 transactions**. No wallet or setup. We took one signed mainnet quote on December 31 and chose a loan between two limits to test the boundary. The pool uses unmodified Blend v2.1 code and test assets.
@@ -47,7 +51,7 @@ efada24a592e72d7bc8bd44c28f604c9f141325dfd9aa7bb2ffa8d2bc9690659
 The exit is a quote. No stock was sold. The test pool uses a demo backstop, two witness processes on one host and a publisher. Its default lock also restricts deposits. The SDK models delay, fees and USDC discounts locally. A missing route or expired observation returns HOLD. No production lending or customer adoption is claimed.
 
 - [Stock splits](https://splitproof.cc/?pitch=1). If a share count changes before the price, the SEP-40 oracle withholds a valuation. Across [85 historical events](EVIDENCE.md#tested-on-what-really-happened), 76 reopened automatically and nine required review.
-- [QQQ monitoring](https://splitproof.cc/operators.html#pilot-panel). The Dec 31 pilot lost 83 minutes before recording resumed at 15:54 UTC. [Check the signed log](docs/PILOT.md) for capture and eligibility separately.
+- [QQQ monitoring](https://splitproof.cc/operators.html#pilot-panel). After 83 missed minutes, the [signed checkpoint](https://splitproof.cc/observations/pilot-signed.json) shows 60 consecutive captures from 15:54 UTC, with 59 eligible and one hold. [Check the signed log](docs/PILOT.md) for capture and eligibility separately.
 - [Dividend test](docs/RECEIPTS.md). The borrower retained $685.40 more in the test scenario, $264.89 from the vault and $420.51 from the price adjustment.
 - [Earlier demonstrations and engineering notes](EVIDENCE.md) include the [88-second captioned walkthrough](https://splitproof.cc/pool-replay.mp4) of a different quote. Use the table above for the current stress test.
 

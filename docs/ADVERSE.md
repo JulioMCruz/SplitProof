@@ -56,3 +56,19 @@ For a new testnet run, use `node pool-test.mjs --adverse` from web after this bu
 ## Scope
 
 This tests a credit decision against a hypothetical sale. No SPY was liquidated, no mainnet loan was issued and no realized recovery is implied. Execution price, market impact, gas and liquidation incentives can differ. The extra fee and USDC discount inputs are SDK scenarios only. Delay advances the freshness check. The contract uses ledger time. The test uses synthetic assets, a demo backstop, two local witnesses on one host and a publisher. The locked state also prevents normal deposits. This is an experiment for reserve listing decisions, with no evidence of production adoption.
+
+## How often does a fresh quote change this decision?
+
+[Interactive comparison](https://splitproof.cc/sdk.html#window) · [161 Horizon reads](../web/public/observations/spy.ndjson) · [Recompute offline](../web/src/exit-window.test.ts)
+
+We fixed the adverse pool's lot at 0.0688503 SPY and its request at 3.9670780 USD. We asked Horizon for strict-send paths to Circle USDC every 15 seconds from 16:08:16 through 16:48:16 UTC on Dec 31. Of 161 reads, 161 returned a route, with 127 distinct best outputs ranging from 4.6258687 to 4.6722495 USDC. We held all other factors constant, including zero prior debt and the original collateral limit. At 5% slippage, 123 observations covered the request. At 6%, none did.
+
+| Requote after | Starts | Pass to reject | Reject to pass | Largest observed decline |
+|---|---:|---:|---:|---:|
+| 15s | 40 | 1 | 2 | 17.03 bps |
+| 30s | 40 | 2 | 3 | 27.64 bps |
+| 60s | 40 | 3 | 3 | 25.74 bps |
+
+Every fourth observation starts a minute. Compare it with the observations one, two and four samples later. The same starting observations are used across delays. At 60 seconds the first quote cannot authorize new credit. Each decision uses the newer quote at its own timestamp. The output is conditional on all other checks passing. The data do not establish actual slippage, fill probability or credit demand. The loan was selected near the threshold. No sampled price fell 5% in a comparison, and this short window cannot justify 5% as a safe margin.
+
+These are unsigned observations collected by the developer. Each row records local timing, server date, route, output and response digest. The digest alone cannot authenticate historical Horizon responses. From web run `node --test src/exit-window.test.ts` to check the lot, sampling intervals, endpoint, arithmetic and decision counts. To collect a new 40-minute sample run `node observe-exit.mjs` from web.
