@@ -10,6 +10,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/auction-page.ts"></script>
     <script type="module" src="/src/bidders-page.ts"></script>
+    <script type="module" src="/src/curator-page.ts"></script>
   </head>
   <body class="sp sp-auctions">
     <a class="skip-link" href="#workspace">Skip to content</a>
@@ -50,6 +51,7 @@
       <h1>Two borrowers share one funded bid.</h1>
       <p class="lead">The same test buyer funds a separate bid in each pool. The pools face the same synthetic price drop. SplitProof limits total credit before the auctions start.</p>
 
+      <nav class="case-nav" aria-label="Study"><a href="#commitments">Four auctions</a><a href="#cost">Cost of the cap</a><a href="#renewal">Bid renewal</a><a href="#book">Mainnet control</a><a href="#pitch">Watch the pitch</a></nav>
       <section id="commitments" aria-labelledby="bid-title">
         <div class="bid-head">
           <h2 id="bid-title">Debt transferred to the backstop</h2>
@@ -101,6 +103,42 @@
         <p class="bid-limit">The borrowers and buyer are test accounts. The backstop takes on remaining debt. These figures do not measure depositor losses or demonstrate live market demand.</p>
       </section>
 
+      <section class="decision-study" id="cost">
+        <div class="overline">Curator worksheet &nbsp; / &nbsp; SDK 0.5</div>
+        <h2>Is giving up 40% of credit worth it?</h2>
+        <p>Compare interest on the credit withheld with the share of backstop debt that might go unrecovered. Use your own assumptions for the next 30 days.</p>
+        <div class="worksheet">
+          <div id="knobs">
+            <label>Annual lending rate <output id="rate-out" for="rate"></output><input id="rate" type="range" min="0" max="30" value="10" step="0.5"></label>
+            <label>Chance of this shock in 30 days <output id="odds-out" for="odds"></output><input id="odds" type="range" min="0" max="20" step="0.1" value="3"></label>
+            <label>Backstop recovery <output id="recovery-out" for="recovery"></output><input id="recovery" type="range" min="0" max="100" value="50"></label>
+            <label>Extra cost per pool <output id="costs-out" for="costs"></output><input id="costs" type="range" min="0" max="0.1" value="0" step="0.001"></label>
+            <button id="reset-model" type="button">Reset assumptions</button>
+          </div>
+          <div aria-live="polite" class="sheet-result">
+            <p>30-day difference · test dollars per pool</p>
+            <strong id="model-net">—</strong>
+            <h3 id="model-choice">Reading testnet receipts…</h3>
+            <dl><dt>Interest forgone</dt><dd id="model-interest">—</dd><dt>Expected reduction in unrecovered debt</dt><dd id="model-benefit">—</dd><dt>Break-even shock probability</dt><dd id="model-threshold">—</dd></dl>
+          </div>
+        </div>
+        <p class="case-note">Illustration only. The four auction receipts supply the principal and backstop balances. The rates, timing and probabilities are assumptions. We assume one possible shock at period end and simple interest. A curator must also consider who bears each cost.</p>
+        <p class="case-note"><a href="#book">Compare three XLM positions on mainnet ↓</a> Their combined quote changed by less than one cent and covered all three debts.</p>
+      </section>
+      <section class="decision-study" id="renewal">
+        <div class="overline">Stellar testnet &nbsp; / &nbsp; Separate renewal trial</div>
+        <h2>What happens when the bid expires?</h2>
+        <p>Extending a funded bid clears the original approval. Two fresh signatures are required for a new loan. Expiry stops new borrowing while existing loans keep the funds locked.</p>
+        <div id="lease-flow"></div>
+        <div class="lease-controls"><button type="button" id="lease-check" disabled>Verify renewal</button><span id="lease-status" role="status">Checking the saved trial…</span></div>
+        <div class="case-nav"><a href="./renewal.json" download>Receipts ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/RENEWAL.md">Reproduce this trial ↗</a></div>
+        <p class="case-note">A short test term lets us observe expiry. Both borrowers repay voluntarily using test balances. These receipts come from the revised contract, separately from the four auctions above.</p>
+      </section>
+      <section class="decision-study" id="pitch">
+        <div class="overline">Walkthrough &nbsp; / &nbsp; English audio</div>
+        <h2>Follow the buyer’s money</h2>
+        <video controls playsinline preload="none" poster="./pitch-cover.jpg" src="./splitproof.mp4" aria-label="SplitProof walkthrough"><track kind="subtitles" label="English" srclang="en" src="./pitch.en.vtt"><track kind="subtitles" label="Español" srclang="es" src="./pitch.es.vtt"></video>
+      </section>
       <div class="overline" id="single">Earlier experiment &nbsp; / &nbsp; One position per pool</div>
       <h2>Who covers a single loan’s shortfall?</h2>
       <p class="lead">Two pools start with the same collateral and a 7 tUSD request. A test buyer has 4.8969057 tUSD for the entire lot. SplitProof caps credit before the price falls.</p>

@@ -1,23 +1,31 @@
 # SplitProof
 
-**Two borrowers can pass a credit check using the same buyer twice.** SplitProof lets a Blend curator cap new loans against a single funded bid. A Soroban contract checks existing debt, locks the buyer’s money and pays for collateral as each auction settles.
+**Two borrowers can count the same buyer twice.** SplitProof lets a Blend curator cap total credit against one funded bid. A Soroban contract checks existing debt before each loan. A buyer cannot withdraw the backing of an open loan when the bid expires.
 
-Why check exit liquidity? Before a 1M USDC loan at YieldBlox, just 182 USDC traded in the direct collateral pair on Stellar the previous day. Volume alone cannot guarantee a buyer.
+[Watch the 58-second demo](https://splitproof.cc/auctions.html#pitch) · [Test the cost](https://splitproof.cc/auctions.html#cost) · [SDK](sdk/README.md)
 
-[Compare four liquidations](https://splitproof.cc/auctions.html#commitments) · [Replay YieldBlox](https://splitproof.cc/incident.html) · [SDK](sdk/README.md)
+**Two experiments on Stellar testnet.** A buyer locked 4.8969057 tUSD per pool. Four Blend auctions settled. Standard lending moved 2.2050004 tUSD to the backstop. SplitProof moved zero by issuing 40.19% less credit. Try the cost model before choosing that tradeoff.
 
-## What changed on Stellar testnet?
+In a separate renewal, two fresh signatures reopened borrowing. After expiry the full deposit stayed locked until both borrowers repaid. [Verify all 38 transactions](docs/RENEWAL.md) with `cd web && npm ci && npm run verify:bids && npm run verify:renewal`. The accounts and price shock are controlled test fixtures.
 
-Two borrowers asked for 7 tUSD in total. The same buyer locked 4.8969057 tUSD per Blend v2.1 pool. Under the same price shock, standard credit moved **2.2050004 tUSD** of debt to the backstop. SplitProof lent **4.1868540 tUSD** and moved **0.0000000**. Both borrowers received credit. Two GitHub runners signed the funded order. Verify all 22 transactions with `cd web && npm ci && npm run verify:bids`.
+## Follow the money
 
-The buyer, borrowers and tokens are test fixtures under our control. The backstop balance measures debt transferred. Depositor loss was not measured.
+[Four auction fills](https://splitproof.cc/auctions.html#commitments) · [Renewal and refund](https://splitproof.cc/auctions.html#renewal) · [YieldBlox on mainnet](https://splitproof.cc/incident.html)
+
+The first test used two matched Blend v2.1 pools and one buyer with a separate deposit per pool. Both borrowers got credit. We report backstop liabilities, not realized losses.
 
 | Pool | Bid deposit | Lent | Cash repaid | Buyer paid | Buyer refund |
 |---|---:|---:|---:|---:|---:|
 | Standard | [4.8969057](https://stellar.expert/explorer/testnet/tx/d9deebf43bc51e58a82ea00d8742b377fc33052906638187dc1c17b68e1f1508) | 7.0000000 | 4.7950008 | 4.8969056 | [0.0000001](https://stellar.expert/explorer/testnet/tx/2fb1a4fd11e23b59313b6ef27d65d00aadfaa8974f9f042bd67f3f73aee9abd2) |
 | SplitProof | [4.8969057](https://stellar.expert/explorer/testnet/tx/b10b2c13ed2992aadf99e3f3d90f65207c279ad4bc5f03fbfbcb5ccaf810f0f2) | 4.1868540 | 4.1868544 | 4.2603024 | [0.6366033](https://stellar.expert/explorer/testnet/tx/9d584edfe5ccdf3926bfb8e672fbabdd07ce5d7d593c03321b7b74dd8114661b) |
 
-[Receipts, assumptions and rerun instructions](docs/COMMITMENTS.md) · [Market contract](contracts/committed/src/lib.rs) · [Two signing jobs](https://github.com/JulioMCruz/SplitProof/actions/runs/53048576068) · [Audit the receipts](web/src/committed-proof.ts)
+[Receipts, assumptions and rerun instructions](docs/COMMITMENTS.md) · [Auction contract at deployment](https://github.com/JulioMCruz/SplitProof/blob/e6f8746ceb99fbdb963df605e0b1f1b334b1e8e9/contracts/committed/src/lib.rs) · [Two signing jobs](https://github.com/JulioMCruz/SplitProof/actions/runs/53048576068) · [Audit the receipts](web/src/committed-proof.ts)
+
+## When is less credit worth it?
+
+At 10% APR, the 2.8131460 tUSD withheld costs 0.0231217 in gross interest over 30 days. With 50% backstop recovery and zero incremental cost, a 2.10% chance of this shock over the same period covers that cost in our model. Change the assumptions in the [curator worksheet](https://splitproof.cc/auctions.html#cost). The event rate is hypothetical.
+
+The [current contract](contracts/committed/src/lib.rs) binds the expiry to signed terms and blocks early withdrawal even after expiry while a loan remains open. The [renewal receipts](web/public/renewal.json) track the deposit from one signature round to the next through voluntary repayment. [Scoped authorization tests](contracts/committed/tests/market.rs) cover the lender, buyer, borrowers and liquidator. A missed auction window can leave funds locked. Both witnesses share a repository administrator. This is a testnet benchmark.
 
 ## Why a curator would check before listing
 
@@ -88,6 +96,8 @@ Use Node 24 from the repository root. The first replay works offline after insta
 ```sh
 cd web
 npm ci
+npm run verify:renewal -- --offline
+npm run verify:renewal
 npm run verify:bids -- --offline
 npm run verify:bids
 npm run verify:incident

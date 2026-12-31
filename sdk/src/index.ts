@@ -1,3 +1,5 @@
+import {creditTradeoff} from "./tradeoff.ts";
+export type {Tradeoff} from "./tradeoff.js";
 import {depth,replayDepth} from "./depth.ts";
 export type {DepthReport,AssetDepth,Book,Candidate} from "./depth.js";
 import { authentic } from "./verify-report.ts";
@@ -239,6 +241,7 @@ async function pair(input: ExitPair, mode: Assessment["mode"], supplied: unknown
 
 /** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
 export const SplitProof = Object.freeze({
+  creditTradeoff,
   assets, verify, coverage, depth, replayDepth,
   compareExits: (input:ExitPair,report?:unknown)=>pair(input,"live",report),
   replayExits: (input:ExitPair,report:unknown)=>pair(input,"replay",report),

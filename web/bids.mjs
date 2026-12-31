@@ -7,7 +7,10 @@ import assert from "node:assert/strict";
 import { Address, Operation, Networks, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../deployments/testnet.json" with { type: "json" };
 import { newVisitor, send, create, transact, server, patiently, codeOf } from "./src/stage.ts";
-const wasm = await readFile("../target/wasm32v1-none/release/committed.wasm");
+const renewal = process.argv.includes("--renew");
+const wasm = await readFile(
+  renewal ? "../target/wasm32v1-none/release/committed.wasm" : "public/wasm/committed.wasm",
+);
 const digest = createHash("sha256").update(wasm).digest("hex");
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
 const who = (a) => new Address(a.address).toScVal();
@@ -42,7 +45,7 @@ const cli = (...a) =>
     timeout: 35000,
     maxBuffer: 4 * 1024 * 1024,
   });
-const hash = await readFile("public/wasm/committed.wasm");
+const hash = await readFile(renewal ? "public/wasm/renewal.wasm" : "public/wasm/committed.wasm");
 assert.deepEqual(wasm, hash);
 const original = server.prepareTransaction.bind(server);
 server.prepareTransaction = async (tx) => {
@@ -73,7 +76,7 @@ const map = (values) =>
 const people = map(Object.fromEntries(Object.entries(user).map(([k, v]) => [k, who(v)])));
 const i = (n) => nativeToScVal(BigInt(n), { type: "i128" });
 const post = 48_969_057n;
-const sides = ["control", "guarded"];
+const sides = renewal ? ["guarded"] : ["control", "guarded"];
 const borrowers = ["first", "second"];
 const stage = {};
 const call = (side, label, signer, method, args = []) =>
@@ -100,7 +103,10 @@ for (const side of sides) {
   console.log("Stage", side, stage[side]);
   const arm = await call(side, "seed", lender, "seed");
   assert.equal(await codeOf(arm.pool), deployment.wasm.blend_pool_v2);
-  const terms = await call(side, "post", user.maker, "post", [i(post), nativeToScVal(1100, { type: "u32" })]);
+  const terms = await call(side, "post", user.maker, "post", [
+    i(post),
+    nativeToScVal(renewal ? 36 : 1100, { type: "u32" }),
+  ]);
   assert.equal(terms.budget, post);
 }
 const id = stage.guarded;
@@ -118,7 +124,7 @@ async function witnesses() {
         "--json",
         "databaseId,displayTitle,status,conclusion,headSha",
       ),
-    ).find((j) => j.displayTitle === "Witness " + id);
+    ).find((j) => j.displayTitle === "Witness " + id && String(j.databaseId) !== run.votes?.[0].runId);
     if (!job) continue;
     console.log("witness", job.databaseId, job.status, job.conclusion);
     if (job.status !== "completed") continue;
@@ -151,51 +157,74 @@ for (let j = 0; ; j++) {
     await sleep(13000);
   }
 }
-const cert = await call(
-  "guarded",
-  "certify",
-  lender,
-  "certify",
-  run.votes.map((v) =>
+const voteArgs = (votes) =>
+  votes.map((v) =>
     map({ key: nativeToScVal(Buffer.from(v.key, "hex")), sig: nativeToScVal(Buffer.from(v.sig, "base64")) }),
-  ),
-);
+  );
+const cert = await call("guarded", "certify", lender, "certify", voteArgs(run.votes));
 console.log("certified", cert);
-const tasks = [];
-for (const side of sides)
-  for (const k of borrowers) {
-    const a = await call(side, "draw-" + k, user[k], "draw", [who(user[k]), i(35_000_000)]);
-    console.log(side, k, a.paid, a.debt, a.shares);
-  }
-const liquidator = await visitor();
-for (const side of sides)
-  for (const k of borrowers) {
-    const block = await call(side, "start-" + k, lender, "start", [who(user[k])]);
-    const principal = done(side + "-draw-" + k).value.shares;
-    let tick = 1;
-    for (; tick < 400; tick++) {
-      const sold = (688494n * BigInt(Math.min(tick, 200))) / 200n;
-      const cash = (post * sold) / 1376988n;
-      const cost = (principal * BigInt(Math.min(400 - tick, 200)) + 199n) / 200n;
-      if (cash * 100n >= cost * 101n) break;
-    }
-    assert(tick < 400);
-    tasks.push({ side, k, block, tick, goal: block + tick });
-  }
-console.log(tasks);
-for (const { side, k, goal } of tasks.sort((a, b) => a.goal - b.goal)) {
+if (renewal) {
+  const next = done("guarded-post").ledger + 60;
+  const guard = (label, signer, method, args) => call("guarded", label, signer, method, args);
+  const audit = (label) => record(label, () => send(lender, id, "audit", [], false));
+  const draw = (k) => guard("draw-" + k, user[k], "draw", [who(user[k]), i(35000000)]);
+  const repay = (k) => guard("repay-" + k, user[k], "repay", [who(user[k]), i(22000000)]);
+  await draw("first");
+  const fresh = await guard("renew", user.maker, "renew", [nativeToScVal(next, { type: "u32" })]);
+  assert.equal(fresh.expires, next);
+  assert.deepEqual(await audit("paused"), [next, false, 1, post, false]);
+  run.newVotes = await witnesses();
+  await guard("recertify", lender, "certify", voteArgs(run.newVotes));
+  await draw("second");
   for (;;) {
-    const { sequence } = await patiently(() => server.getLatestLedger());
-    if (sequence >= goal) break;
-    console.log(side, k, goal - sequence, "ledgers remaining");
-    await sleep(Math.min(30000, (goal - sequence) * 3200));
+    const n = next - (await patiently(() => server.getLatestLedger())).sequence;
+    if (n <= 0) break;
+    console.log("until expiry", n);
+    await sleep(Math.min(30000, n * 4700));
   }
-  const r = await call(side, "fill-" + k, liquidator, "fill", [who(user[k]), who(liquidator)]);
-  console.log(r);
-}
-for (const side of sides) {
-  const refund = await call(side, "release", user.maker, "release");
-  console.log(side, "returned", refund);
+  assert.deepEqual(await audit("expired"), [next, true, 2, post, true]);
+  await repay("first");
+  assert.deepEqual(await audit("partial"), [next, true, 1, post, true]);
+  await repay("second");
+  assert.equal(await guard("release", user.maker, "release"), post);
+  assert.deepEqual(await audit("closed"), [next, true, 0, 0n, true]);
+} else {
+  const tasks = [];
+  for (const side of sides)
+    for (const k of borrowers) {
+      const a = await call(side, "draw-" + k, user[k], "draw", [who(user[k]), i(35_000_000)]);
+      console.log(side, k, a.paid, a.debt, a.shares);
+    }
+  const liquidator = await visitor();
+  for (const side of sides)
+    for (const k of borrowers) {
+      const block = await call(side, "start-" + k, lender, "start", [who(user[k])]);
+      const principal = done(side + "-draw-" + k).value.shares;
+      let tick = 1;
+      for (; tick < 400; tick++) {
+        const sold = (688494n * BigInt(Math.min(tick, 200))) / 200n;
+        const cash = (post * sold) / 1376988n;
+        const cost = (principal * BigInt(Math.min(400 - tick, 200)) + 199n) / 200n;
+        if (cash * 100n >= cost * 101n) break;
+      }
+      assert(tick < 400);
+      tasks.push({ side, k, block, tick, goal: block + tick });
+    }
+  console.log(tasks);
+  for (const { side, k, goal } of tasks.sort((a, b) => a.goal - b.goal)) {
+    for (;;) {
+      const { sequence } = await patiently(() => server.getLatestLedger());
+      if (sequence >= goal) break;
+      console.log(side, k, goal - sequence, "ledgers remaining");
+      await sleep(Math.min(30000, (goal - sequence) * 3200));
+    }
+    const r = await call(side, "fill-" + k, liquidator, "fill", [who(user[k]), who(liquidator)]);
+    console.log(r);
+  }
+  for (const side of sides) {
+    const refund = await call(side, "release", user.maker, "release");
+    console.log(side, "returned", refund);
+  }
 }
 const published = {
   ...run,
@@ -207,7 +236,9 @@ const published = {
     preimage,
   })),
 };
-const { verifyBids } = await import("./src/committed-proof.ts");
-await verifyBids(published);
+if (!renewal) {
+  const { verifyBids } = await import("./src/committed-proof.ts");
+  await verifyBids(published);
+}
 await writeFile(file.replace(".json", "-receipts.json"), JSON.stringify(published, null, 2) + "\n");
 console.log("Complete", file);

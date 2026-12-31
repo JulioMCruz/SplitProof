@@ -53,6 +53,7 @@ jobs:
       - run: npm run verify:joint -- --offline
       - run: npm run verify:settlement -- --offline
       - run: npm run verify:bids -- --offline
+      - run: npm run verify:renewal -- --offline
       - run: npm run verify:incident -- --offline
       - run: npm run verify:exit -- --offline
       - run: npm run verify:desk -- --offline

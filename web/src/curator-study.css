@@ -1,0 +1,159 @@
+.case-nav,
+.lease-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+.decision-study {
+  border-block-start: 1px solid var(--line);
+  padding: 2rem 0;
+  margin: 1rem 0 2rem;
+}
+.decision-study video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #10202a;
+  border-radius: 6px;
+  margin-top: 1rem;
+}
+.worksheet,
+#lease-flow {
+  margin: 1.25rem 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.worksheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.worksheet > div {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+#knobs label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+#knobs output,
+.sheet-result dd,
+.lease-row b {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+#knobs input[type="range"] {
+  grid-column: 1/-1;
+  accent-color: var(--good);
+  width: 100%;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  cursor: pointer;
+}
+.sheet-result {
+  background: var(--wash);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sheet-result strong {
+  font-size: clamp(1.6rem, 4.5vw, 3.2rem);
+  letter-spacing: -0.04em;
+  color: var(--good);
+}
+.sheet-result strong[data-cut="true"] {
+  color: var(--risk);
+}
+.sheet-result h3 {
+  font-size: 1.15rem;
+  margin: 0 0 1.4rem;
+}
+.sheet-result dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+.sheet-result dd {
+  margin: 0;
+  text-align: right;
+}
+.sp .verdict .case-note {
+  font-size: 0.93rem;
+  max-width: 86ch;
+  margin: 0.7rem 0;
+}
+.decision-study button {
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 700;
+}
+#lease-check {
+  background: var(--paid);
+  color: var(--on-paid);
+  border: 0;
+}
+#lease-status {
+  color: var(--soft);
+  font-weight: 500;
+}
+.lease-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1.1fr 1fr 0.85fr;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 1rem 1.2rem;
+  font-size: 0.92rem;
+}
+.lease-row + .lease-row {
+  border-top: 1px solid var(--line);
+}
+.lease-row:last-child {
+  background: var(--wash);
+}
+.lease-row a {
+  text-align: right;
+  color: var(--accent);
+}
+@media (max-width: 780px) {
+  .worksheet {
+    grid-template-columns: 1fr;
+  }
+  .lease-row {
+    grid-template-columns: 1fr auto;
+  }
+  .lease-row span {
+    text-align: right;
+  }
+  .lease-row b {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 450px) {
+  .lease-row {
+    grid-template-columns: 1fr;
+  }
+  .lease-row :is(span, a) {
+    text-align: left;
+  }
+  .sheet-result dl {
+    font-size: 0.82rem;
+  }
+}

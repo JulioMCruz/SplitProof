@@ -18,12 +18,28 @@ console.log(await SplitProof.compareExits(input)); // live, may HOLD
 
 Two equal $50 lots, no outstanding debt. Each must fit its individual limit. Combined debt must also fit the smaller of $70 and 90% of the combined quote after slippage. The SDK requires an exact double quantity within three seconds of the first quote. Missing, stale (live), or inconsistent data put the check on hold. The quoted gap is debt above raw proceeds, before stress or buffers. Signatures establish the source, not executable depth. This read-only simulation does not reserve liquidity.
 
+## What does the cap cost?
+
+[Try the 30-day worksheet](https://splitproof.cc/auctions.html#cost). This pure function takes principal and backstop debt from two matched outcomes in the same unit. The user supplies the rate, shock probability over the entire horizon, fraction recovered from backstop debt and incremental operating cost. This is a sensitivity analysis. It does not forecast a loss or sign a transaction.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+const result = SplitProof.creditTradeoff({
+  standard: "7", capped: "4.1868540",
+  standardDebt: "2.2050004", cappedDebt: "0",
+  annualBps: 1000, days: 30, eventBps: 300, recoveryBps: 5000, cost: "0"
+});
+console.log(result.breakEvenBps, result.net); // 210, "0.0099532"
+```
+
+Assume a single possible shock at period end and simple interest. Subtract interest forgone and cost from the difference in conditional debt multiplied by the shock probability and unrecovered fraction. Monetary strings have up to seven decimal places, basis points are integers from 0 through 10000 and the horizon is 1–365 days. We compare exact integers before displaying amounts truncated to seven places. The break-even probability rounds up to a basis point. A null threshold indicates no positive loss reduction or a threshold above 100%. Consider who earns interest and who bears losses before using this combined view.
+
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.4.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.5.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.4.0/splitproof-sdk-0.4.0.tgz
+npm install https://splitproof.cc/sdk/v0.5.0/splitproof-sdk-0.5.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -60,7 +76,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.4.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.5.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -124,7 +140,7 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.4.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.5.0/SHA256SUMS).
 
 ### Signed depth screen for 47 Stellar assets
 

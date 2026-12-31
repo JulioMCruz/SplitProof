@@ -1,0 +1,72 @@
+{
+  "kind": "exit-v1",
+  "network": "public",
+  "advisoryOnly": true,
+  "symbol": "SPY",
+  "id": "CD3ZMWOS4PZS2RQITEHBOTS27DTDP4QKOK7IEO5IB64GQKHRJYTVL3SW",
+  "started": 1798687578,
+  "completed": 1798687578,
+  "ref": {
+    "share": "729.65",
+    "bid": "732.557550591626768515",
+    "at": 1798687573,
+    "halted": false
+  },
+  "count": {
+    "now": "1003984856563594557",
+    "next": "1003984856563594557",
+    "effective": 1797556544
+  },
+  "reason": null,
+  "sales": [
+    {
+      "usd": 10,
+      "units": "0.0136508",
+      "state": "route",
+      "out": "3.4278766",
+      "via": [
+        "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+        "XLM"
+      ],
+      "at": 1798687578
+    },
+    {
+      "usd": 50,
+      "units": "0.0682540",
+      "state": "route",
+      "out": "4.8147232",
+      "via": [
+        "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+        "XLM"
+      ],
+      "at": 1798687578
+    },
+    {
+      "usd": 100,
+      "units": "0.1365080",
+      "state": "route",
+      "out": "5.0711850",
+      "via": [
+        "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+        "XLM"
+      ],
+      "at": 1798687578
+    },
+    {
+      "usd": 1000,
+      "units": "1.3650804",
+      "state": "route",
+      "out": "5.3265367",
+      "via": [
+        "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+        "XLM"
+      ],
+      "at": 1798687578
+    }
+  ],
+  "issuer": "splitproof.cc",
+  "issuedAt": 1798687578,
+  "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+  "signatureVersion": 1,
+  "signature": "g4PRmhFPYEN26UHByJQ30rCxfoFx5YO6Fpdfqrywrid9tOpa4nUeqoUfwVpU4Eo+ERj0cswvvxRUuadpYvynDw=="
+}

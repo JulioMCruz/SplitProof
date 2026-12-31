@@ -1,6 +1,8 @@
 # Two borrowers, one funded bid
 
-[Inspect the comparison](https://splitproof.cc/auctions.html#commitments) · [Download 22 transaction receipts](../web/public/commitments.json) · [Review the contract](../contracts/committed/src/lib.rs)
+This is the original, immutable auction recording. [Source at the time of the four fills](https://github.com/JulioMCruz/SplitProof/blob/e6f8746ceb99fbdb963df605e0b1f1b334b1e8e9/contracts/committed/src/lib.rs). The [subsequent renewal trial](RENEWAL.md) fixes withdrawal at expiry for open loans in a separate deployment.
+
+[Inspect the comparison](https://splitproof.cc/auctions.html#commitments) · [Download 22 transaction receipts](../web/public/commitments.json) · [Download the auction program](../web/public/wasm/committed.wasm)
 
 ## Follow the cash
 
@@ -27,7 +29,7 @@ The standard pool transferred 2.2050004 tUSD in outstanding debt to the demo bac
 
 [North](https://github.com/JulioMCruz/SplitProof/actions/runs/53048576068/job/164265137686) and [South](https://github.com/JulioMCruz/SplitProof/actions/runs/53048576068/job/164265138083) ran on separate hosted GitHub Actions machines with different boot identifiers and ephemeral signing keys. One repository administrator controls the workflow. Both jobs share Stellar RPC infrastructure and a historical market observation. Job metadata is checked separately from the signatures. The lender chooses keys. The contract cannot attest to machine identity or independent organizations. The workflow logs may expire.
 
-This is a testnet-only, two-slot benchmark with the vendored Blend pool, synthetic assets, a demo backstop and a controlled shock. All five account roles are automated by this project. Funds are committed for a finite time. The buyer can reclaim unspent escrow at expiry even if loans remain outstanding. A production pool would need term matching or renewal and an explicit wind-down policy. Nothing here demonstrates a live buyer, production readiness or adoption.
+This is a testnet-only, two-slot benchmark with the vendored Blend pool, synthetic assets, a demo backstop and a controlled shock. All five account roles are automated by this project. Funds are committed for a finite time. In the original contract the buyer can reclaim unspent escrow at expiry even if loans remain outstanding. A production pool would need term matching or renewal and an explicit wind-down policy. Nothing here demonstrates a live buyer, production readiness or adoption.
 
 ## Reproduce
 
@@ -43,7 +45,7 @@ npm run verify:bids -- --offline --jobs
 npm run verify:incident
 ```
 
-To generate new transactions, use Stellar CLI 30.1.0, an authenticated GitHub CLI with permission to dispatch the [witness workflow](../.github/workflows/witness.yml) and the deployed testnet dependencies in [testnet.json](../deployments/testnet.json). Run `npm run demo:bids` in web. A fork must change the repository name in the runner and job verifier. The runner uses Friendbot and fresh disposable keys. Keep it running through both auctions, roughly 25 minutes. The raw and compact files go to the local target directory. Run `npm run verify:bids -- ../target/bids-TIMESTAMP-receipts.json` before publishing any new recording. Local contract tests run with `make build && cargo test --locked -p committed` from the repository root.
+To generate new transactions, use Stellar CLI 30.1.0, an authenticated GitHub CLI with permission to dispatch the [witness workflow](../.github/workflows/witness.yml) and the deployed testnet dependencies in [testnet.json](../deployments/testnet.json). Run `npm run demo:bids` in web. A fork must change the repository name in the runner and job verifier. The runner uses Friendbot and fresh disposable keys. Keep it running through both auctions, roughly 25 minutes. The raw and compact files go to the local target directory. Run `npm run verify:bids -- ../target/bids-TIMESTAMP-receipts.json` before publishing any new recording. The runner pins the original auction WASM. To rebuild it use the linked Git revision. Current source builds the renewal contract. Local contract tests run with `make build && cargo test --locked -p committed` from the repository root.
 
 ## Historical comparison
 

@@ -1,0 +1,89 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.450
+Two borrowers. Seven dollars in loans.
+
+2
+00:00:02.450 --> 00:00:06.360
+But the same buyer has just $4.90 for both.
+
+3
+00:00:06.360 --> 00:00:07.620
+Who takes the hit?
+
+4
+00:00:07.620 --> 00:00:11.520
+I built SplitProof so a Blend curator can check that before lending.
+
+5
+00:00:11.520 --> 00:00:15.680
+On Stellar testnet, we ran two pools with the same price crash.
+
+6
+00:00:15.680 --> 00:00:19.380
+In each pool, our test buyer locked the money up front.
+
+7
+00:00:19.380 --> 00:00:21.520
+Two witnesses signed the protected bid.
+
+8
+00:00:21.520 --> 00:00:24.840
+Our contract checked existing debt before each loan.
+
+9
+00:00:24.840 --> 00:00:26.580
+Both borrowers got credit.
+
+10
+00:00:26.580 --> 00:00:27.620
+Four auctions settled.
+
+11
+00:00:27.620 --> 00:00:29.940
+The buyer received the collateral.
+
+12
+00:00:29.940 --> 00:00:33.760
+Standard lending passed $2.20 of debt to the backstop.
+
+13
+00:00:33.760 --> 00:00:37.820
+SplitProof lent $4.19 and recovered it all.
+
+14
+00:00:37.820 --> 00:00:38.740
+The tradeoff?
+
+15
+00:00:38.740 --> 00:00:40.480
+Forty percent less credit.
+
+16
+00:00:40.480 --> 00:00:43.040
+Try changing the rate and the odds of a crash.
+
+17
+00:00:43.040 --> 00:00:44.720
+See when that cost makes sense.
+
+18
+00:00:44.720 --> 00:00:46.100
+What if the bid expires?
+
+19
+00:00:46.100 --> 00:00:49.700
+Our new contract keeps the funds locked while loans are open.
+
+20
+00:00:49.700 --> 00:00:53.220
+You can verify all 22 transactions from the auction test.
+
+21
+00:00:53.220 --> 00:00:54.560
+No wallet needed.
+
+22
+00:00:54.560 --> 00:00:58.000
+Try SplitProof.cc.

@@ -17,7 +17,7 @@ type Vote = {
 };
 export type BidRun = { steps: Step[]; votes: Vote[]; network: string; workflow: string; digest: string };
 type People = Record<"first" | "second" | "maker" | "lender", string>;
-type Terms = {
+export type Terms = {
   stage: string;
   pool: string;
   stock: string;
@@ -66,11 +66,11 @@ function event(s: Step, contract: string, name: string, from: string | number, t
   check(matches.length === 1, s.label + " " + name);
   return matches[0].data;
 }
-function payment(s: Step, asset: string, from: string, to: string, amt: bigint) {
+export function payment(s: Step, asset: string, from: string, to: string, amt: bigint) {
   check(event(s, asset, "transfer", from, to).amount === amt, s.label + " transfer");
 }
 
-function checkVotes(run: BidRun, post: Step, stage: string) {
+export function checkVotes(run: BidRun, post: Step, stage: string, certification = run.steps[7]) {
   const [a, b] = run.votes;
   check(
     run.votes.length === 2 &&
@@ -88,7 +88,7 @@ function checkVotes(run: BidRun, post: Step, stage: string) {
         hash.test(v.host) &&
         v.stage === stage &&
         v.ledger >= post.ledger &&
-        v.ledger <= run.steps[7].ledger &&
+        v.ledger <= certification.ledger &&
         v.terms === terms.toXDR("base64"),
       "witness context",
     );

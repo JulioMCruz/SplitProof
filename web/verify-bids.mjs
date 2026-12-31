@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { checkJobs } from "./check-jobs.mjs";
 import assert from "node:assert/strict";
 import { replayBids, verifyBids, marketWasm } from "./src/committed-proof.ts";
 import { bid, quantity } from "./src/settlement.ts";
@@ -39,25 +39,4 @@ if (!process.argv.includes("--offline")) {
   assert.equal(count, run.steps.length);
   console.log(count, "transactions confirmed by Horizon with on-chain deployment checks");
 }
-if (process.argv.includes("--jobs")) {
-  const view = (...args) =>
-    execFileSync("gh", ["run", "view", runId, "-R", "JulioMCruz/SplitProof", ...args], {
-      encoding: "utf8",
-      timeout: 35000,
-      maxBuffer: 4 * 1024 * 1024,
-    });
-  const workflow = JSON.parse(view("--json", "headSha,jobs,conclusion,displayTitle"));
-  assert.equal(workflow.headSha, run.workflow);
-  assert.equal(workflow.conclusion, "success");
-  assert.equal(workflow.displayTitle, "Witness " + guarded.stage);
-  for (const vote of run.votes) {
-    const job = workflow.jobs.find((j) => j.name === "Observe " + vote.station);
-    assert.equal(job.conclusion, "success");
-    const matches = [
-      ...view("--job", String(job.databaseId), "--log").matchAll(/BID_VOTE=([A-Za-z0-9+/=]{120,})/g),
-    ];
-    assert.equal(matches.length, 1);
-    assert.deepEqual(JSON.parse(Buffer.from(matches[0][1], "base64")), vote);
-    console.log("Matched public job", job.url);
-  }
-}
+if (process.argv.includes("--jobs")) checkJobs(runId, run.workflow, guarded.stage, run.votes);
