@@ -120,3 +120,16 @@ test("the page states today's value as the contract keeps it", () => {
   assert.match(commands("", 8, 671.9), /"multiplier":"8000000000000000000"/);
   assert.match(commands("", 8, 671.9), /"price":"6719000000"/);
 });
+
+test("The deployed policy admits the local auction replay and both subtitle tracks", () => {
+  const { headers } = JSON.parse(file("../../vercel.json"));
+  const global = headers.find((entry: { source: string }) => entry.source === "/(.*)");
+  const policy = global.headers.find((h: { key: string }) => h.key === "Content-Security-Policy");
+  assert.match(policy.value, /(?:^|;)\s*media-src 'self'\s*(?:;|$)/);
+  const page = file("../auctions.html");
+  assert.ok(page.includes('src="./splitproof.mp4"'));
+  for (const lang of ["en", "es"]) {
+    assert.ok(page.includes(`src="./pitch.${lang}.vtt"`));
+    assert.match(file(`../public/pitch.${lang}.vtt`), /^WEBVTT\s+[\s\S]*-->/);
+  }
+});
