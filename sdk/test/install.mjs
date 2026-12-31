@@ -1,0 +1,28 @@
+// Exercise only the published surface, from a new project outside this repository.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import pkg from "../package.json" with {type:"json"};
+const path = fileURLToPath(new URL("../../web/dist/sdk/v" + pkg.version + "/", import.meta.url));
+const file = "splitproof-sdk-" + pkg.version + ".tgz";
+const digest = createHash("sha256").update(readFileSync(path+file)).digest("hex");
+assert.equal(readFileSync(path+"SHA256SUMS","utf8").trim(),digest+"  "+file);
+const cwd = mkdtempSync(join(tmpdir(),"splitproof-consumer-"));
+writeFileSync(join(cwd,"package.json"), JSON.stringify({private:true,type:"module"}));
+execFileSync("npm",["install","--offline","--no-audit","--no-fund","--ignore-scripts",path+file],{cwd});
+copyFileSync(path+"examples/curator.mjs",join(cwd,"curator.mjs"));
+const log = execFileSync(process.execPath,["curator.mjs"],{cwd,encoding:"utf8"});
+assert.ok(/REJECT[^]*PASS[^]*REJECT/.test(log));
+writeFileSync(join(cwd,"check.ts"), `
+  import { SplitProof, type Assessment, type Request } from "@splitproof/sdk";
+  const q: Request = { asset: "SPY", collateralUSD: 50, requestedLoan: "4.0000000" };
+  const decision: Assessment = await SplitProof.evaluate(q);
+  console.log(decision.report?.sales, decision.reason);
+`);
+const tsc = resolve(process.argv[2] || "node_modules/typescript/bin/tsc");
+execFileSync(process.execPath,[tsc,"--strict","--noEmit","--module","nodenext","--target","es2023","check.ts"],{cwd,stdio:"inherit"});
+console.log("Verified SHA-256, offline npm install, standalone replay and TypeScript imports.");

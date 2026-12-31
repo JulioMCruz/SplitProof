@@ -18,6 +18,20 @@ jobs:
       - run: make check
       - run: make test
 
+  sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run demo
+
   page:
     runs-on: ubuntu-latest
     defaults:
@@ -35,3 +49,4 @@ jobs:
       - run: npm run verify:exit -- --offline
       - run: npm run verify:desk -- --offline
       - run: npm run build
+      - run: node ../sdk/test/install.mjs

@@ -78,7 +78,7 @@ body.sp { font:500 1rem/1.5 "Manrope Variable",system-ui,sans-serif; letter-spac
   .sp .appbar nav { gap:1.05rem; }
   .sp-splits .utilities .repo { display:none; }
 }
-@media(max-width:68rem) {
+@media(max-width:73rem) {
   .sp #navigation-toggle { display:grid; }
   .sp .app-row { min-height:3.8rem; gap:0; }
   .sp .appbar #navigation { position:absolute; top:100%; display:none; background:#14212b; padding:.5rem var(--gutter) 1rem; inset-inline:0; }

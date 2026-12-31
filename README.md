@@ -6,6 +6,23 @@ SplitProof helps a Blend curator decide **whether to list a stock token and how 
 
 [Check a live market](https://splitproof.cc/liquidity.html) · [Verify the pool limit](https://splitproof.cc/liquidity.html#policy) · [Try a stock split](https://splitproof.cc/?pitch=1) · [Watch 88 seconds with captions, no audio](https://splitproof.cc/pool-replay.mp4)
 
+## Integrate the SDK
+
+[Try the SDK in your browser](https://splitproof.cc/sdk.html) · [Install and run an offline example](sdk/README.md) · [Standalone consumer](sdk/examples/curator.mjs)
+
+A curator can check a hypothetical loan without a wallet. Run `npm install https://splitproof.cc/sdk/v0.1.0/splitproof-sdk-0.1.0.tgz` in an ES module project. Use Node 22.18+.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+
+const check = await SplitProof.evaluate({
+  asset: "SPY", collateralUSD: 50, requestedLoan: 1, existingDebt: 4
+});
+console.log(check.decision, check.reason, check.availableCredit);
+```
+
+The [SDK](sdk/) verifies the signed market observation and calculates a local advisory decision. [The application](web/) uses the same source. The [Soroban contracts](contracts/) enforce the separate testnet experiment. The SDK never submits a transaction.
+
 ## Before listing a reserve
 
 A Blend pool chooses its oracle at creation. Checking the wrong asset or assuming that a token can be sold at its displayed price is a costly mistake to discover after launch.

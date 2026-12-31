@@ -1,0 +1,40 @@
+{
+  "name": "@splitproof/sdk",
+  "version": "0.1.0",
+  "description": "Read-only Stellar collateral and exit-depth checks for Blend curators",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JulioMCruz/SplitProof.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://splitproof.cc/sdk.html",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./sample": "./examples/spy.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "examples",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "demo": "node examples/curator.mjs",
+    "live": "node examples/curator.mjs --live"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

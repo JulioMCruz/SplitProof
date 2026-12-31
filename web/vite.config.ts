@@ -14,6 +14,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
     // All pages use the same build and response headers.
-    rolldownOptions: { input: ["index.html", "shares.html", "splits.html", "evidence.html", "operators.html", "history.html", "mainnet.html", "liquidity.html"] },
+    rolldownOptions: { input: ["index.html", "shares.html", "splits.html", "evidence.html", "operators.html", "history.html", "mainnet.html", "liquidity.html", "sdk.html"] },
   },
 });

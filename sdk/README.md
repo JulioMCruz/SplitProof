@@ -1,0 +1,93 @@
+# @splitproof/sdk
+
+Read-only JavaScript and TypeScript client for Stellar pre-listing checks. The SDK verifies signed exit quotes and compares one hypothetical new loan plus existing debt with a shared limit. [Try it in the browser](https://splitproof.cc/sdk.html) · [See the separate on-chain test](https://splitproof.cc/liquidity.html#policy).
+
+## Install and reproduce a decision
+
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.1.0 is distributed as a self-hosted npm archive. Install the full URL.
+
+```sh
+npm install https://splitproof.cc/sdk/v0.1.0/splitproof-sdk-0.1.0.tgz
+```
+
+Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+import sample from "@splitproof/sdk/sample" with { type: "json" };
+
+for (const [requestedLoan, existingDebt] of [[35, 0], [4, 0], [1, 4]]) {
+  const input = { asset: "SPY", collateralUSD: 50, requestedLoan, existingDebt };
+  const result = await SplitProof.replay(input, sample);
+  console.log(result.mode, result.decision, result.availableCredit);
+}
+```
+
+| Request | Existing debt | Available before request | Advisory decision |
+|---:|---:|---:|---|
+| 35 | 0 | 4.3332508 | REJECT |
+| 4 | 0 | 4.3332508 | PASS |
+| 1 | 4 | 0.3332508 | REJECT |
+
+## Live mode
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+const request = { asset: "SPY", collateralUSD: 50, requestedLoan: "35" };
+const result = await SplitProof.evaluate(request);
+console.log(result.mode, result.decision, result.reason);
+if (result.report) {
+  const verified = await SplitProof.verify(result.report, "SPY");
+  console.log("Signed observation", verified, result.observedAt);
+  const second = await SplitProof.evaluate({ ...request, requestedLoan: 1, existingDebt: 4 }, result.report);
+  console.log(second.decision, second.expiresAt);
+}
+```
+
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.1.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+
+## API
+
+- `SplitProof.assets` lists 47 supported ticker symbols. The client binds each ticker to its expected Stellar contract.
+- `evaluate(input, report?)` fetches a signed study from [the public market endpoint](https://splitproof.cc/api/markets?asset=SPY), or checks a supplied JSON observation against the current time. Only the ticker enters the URL. Network timeout is 15 seconds. The application supplies debt for the same exit capacity. The SDK holds no positions and does not reserve capacity between calls.
+- `replay(input, report)` uses the signed issuance time. Its output always has mode `replay`. A historical PASS must never be used for a current loan.
+- `verify(report, asset)` returns a promise of a boolean. Checks the report schema, key, network, token and Ed25519 signature. It does not check current freshness.
+- `coverage()` returns a verified signed mainnet screen for two Blend pools and 47 assets. It throws if data are unavailable, incomplete at pool level or at least 300 seconds old. Check each token feed separately. An oracle response of 104 means the oracle returned that error. A returned quote still requires an age check. The timeout is 45 seconds.
+
+```js
+const screen = await SplitProof.coverage();
+const spy = screen.rows.find(row => row.symbol === "SPY");
+for (const pool of screen.pools) {
+  const answer = spy.feeds.find(feed => feed.id === pool.oracle);
+  console.log(pool.id, pool.ledger, pool.reserves.includes(spy.id), answer?.state);
+}
+```
+
+## Policy and results
+
+Choose `collateralUSD` of 10, 50, 100 or 1000. Each has its own Horizon strict-send query. No interpolation. Provide a positive `requestedLoan` and optional nonnegative `existingDebt` (default 0) as numbers or decimal strings with up to seven fractional digits. Invalid inputs reject the promise. Timestamps are Unix seconds.
+
+The ceiling is the smaller of 70% of collateral and 90% of USDC quoted, rounded down to seven places. Available credit subtracts outstanding debt with a floor of zero. This generalizes the $50 SPY test policy to the four supported sizes for local simulation. It assumes USDC at par. It does not model auction costs or guarantee a sale. The signed source is the embedded `report`. User inputs and the decision are local. A valid report has one publisher signature. No distributed quorum is claimed by this package.
+
+| Decision | Reasons | Handling |
+|---|---|---|
+| PASS | WITHIN_LIMIT | Within the simulated limit only |
+| REJECT | LTV_LIMIT, INSUFFICIENT_EXIT_LIQUIDITY | Reduce the request or reconsider the reserve |
+| HOLD | NO_ROUTE, ROUTE_UNAVAILABLE | Distinguish no path from a failed query |
+| HOLD | EXPIRED, FUTURE_REPORT, REFERENCE_HOLD | Recheck time, trading state and share count |
+| HOLD | INVALID_REPORT, SOURCE_UNAVAILABLE | Do not fall back to cached approval |
+
+Only use a current live assessment. Re-evaluate once `expiresAt` is reached. The window closes at the earlier of 60 seconds from observation and 300 seconds from reference time. Holdings changes, trading halts or a difference above 25 basis points between token bid and adjusted share bid can prevent an estimate. A held decision returns null for the credit fields. Decimal outputs use strings with seven places. A verified report may still be expired. No SDK method sends transactions or uses a secret key.
+
+## Work on this package independently
+
+```sh
+cd sdk
+npm ci
+npm test
+npm run demo
+npm run live
+npm pack
+```
+
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.1.0/SHA256SUMS).
