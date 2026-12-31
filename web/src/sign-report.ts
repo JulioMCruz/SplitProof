@@ -2,7 +2,7 @@ import {createPrivateKey,createPublicKey,sign} from "node:crypto";
 import pin from "./report-key.json" with {type:"json"};
 import {message} from "./report-codec.ts";
 
-export function seal(body:object, secret=process.env.SPLITPROOF_REPORT_KEY, expected=pin) {
+export function seal<T extends object>(body:T, secret=process.env.SPLITPROOF_REPORT_KEY, expected=pin) {
   if(!secret)throw Error("Signing unavailable");
   const key=createPrivateKey({key:Buffer.from(secret,"base64"),type:"pkcs8",format:"der"});
   if(key.asymmetricKeyType!=="ed25519"||createPublicKey(key).export({type:"spki",format:"der"}).toString("base64")!==expected.spki)

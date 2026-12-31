@@ -1,3 +1,5 @@
+import {createPrivateKey,sign} from "node:crypto";
+import {tick} from "./credit-tick.ts";
 import {get,put} from "@vercel/blob";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {scan,study} from "./scan.ts";
@@ -31,6 +33,15 @@ export async function markets(request:Request){
    if(params.size===1&&day&&historical(day)){
      const doc=await stored(day);
      return doc?Response.json(doc,{headers:{"Cache-Control":"public,max-age=120"}}):problem("No archive for this day.",404);
+   }
+   // Only server-fetched data. No caller-supplied price, route or message is signed.
+   if(params.size===1&&params.get("credit")==="SPY"){
+     const report=seal(await study(catalog.find(s=>s.symbol==="SPY")!));
+     const {bytes}=await tick(report);
+     if(clock()-report.started>=45)throw Error("Late quote");
+     const key=createPrivateKey({format:"der",type:"pkcs8",key:Buffer.from(process.env.SPLITPROOF_REPORT_KEY!,"base64")});
+     const proof=sign(null,bytes,key).toString("base64");
+     return Response.json({report,proof},{headers:{"Cache-Control":"no-store"}});
    }
    const stock=catalog.find(s=>s.symbol===symbol);
    if(params.size!==1||!stock)return problem("Use one supported ticker or archive date.",400);
