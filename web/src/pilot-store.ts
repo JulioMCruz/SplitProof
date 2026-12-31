@@ -39,20 +39,23 @@ export async function loadDay(store:Storage,day:string){
   return log;
 }
 
-export async function record(store:Storage,day:string,point:Point){
+export async function record(store:Storage,day:string,point:Point,diagnose?:(stage:string,attempt:number,kind:string)=>void){
   const {minute}=point;
   validate({[minute]:point},day);
   const key=path(day,minute);
   for(let attempt=0;;attempt++){
+    let stage="read";
     try{
       const log=await loadDay(store,day);
-      if(log[minute])return false;
+      if(log[minute]){diagnose?.("duplicate",attempt,"existing");return false}
       // A slow previous tick may finish after its successor.
       for(const k of Object.keys(log))if(Number(k)>minute)delete log[k];
       append(log,point);
+      stage="write";
       await store.create(key,JSON.stringify(log));
       return true;
     }catch(e){
+      diagnose?.(stage,attempt,e instanceof Error?e.constructor.name:"unknown");
       if(attempt===2)throw e;
       await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));
     }

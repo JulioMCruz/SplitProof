@@ -68,6 +68,13 @@ async function checked(candidate: unknown, expected: string): Promise<Report | n
   } catch { return null; }
 }
 
+// Only freshly fetched and verified observations may wait for a small clock
+// offset. Never widen expiry or accept an observation before it is issued.
+async function waitForIssue(issuedAt: number) {
+  const remaining = issuedAt * 1000 - Date.now();
+  if (remaining > 0 && remaining <= 5000) await new Promise<void>(resolve => setTimeout(resolve,remaining+20));
+}
+
 /** Verify a saved exit report. Signature and schema only. Evaluate separately for freshness. */
 async function verify(report: unknown, asset: string) {
   return assets.includes(asset) && (await checked(report, asset)) !== null;
@@ -76,6 +83,7 @@ async function verify(report: unknown, asset: string) {
 /** Read the signed, five-minute mainnet listing screen for the two monitored pools. */
 async function coverage(): Promise<Signed<Coverage>> {
   const doc = await checked(await load(""), "listing-v1");
+  if (doc) await waitForIssue(doc.issuedAt);
   const now = clock();
   if (doc?.kind !== "listing-v1" || doc.issuedAt > now || now - doc.started >= 300
     || doc.pools.some(p => !p.ledger || !p.oracle || !p.reserves.length)) {
@@ -98,6 +106,7 @@ async function assess(input: Request, mode: Assessment["mode"], supplied: unknow
   }
   const report = await checked(candidate, asset);
   if (report?.kind !== "exit-v1") return { ...base, reason: "INVALID_REPORT" };
+  if (mode === "live" && supplied === undefined) await waitForIssue(report.issuedAt);
   const now = mode === "live" ? clock() : report.issuedAt;
   const expiresAt = Math.min(report.started + 60, (report.ref?.at ?? report.started) + 300);
   const signed = { ...base, verified: true, observedAt: report.started, expiresAt, report };
@@ -121,9 +130,66 @@ async function assess(input: Request, mode: Assessment["mode"], supplied: unknow
   };
 }
 
+export type LiquidationInput = Request & {
+  slippageBps: number;
+  delaySeconds: number;
+  /** Discount of USDC versus USD, separate from execution slippage. */
+  depegBps?: number;
+  feeUSD?: string | number;
+};
+export type Liquidation = Assessment & {
+  scenario: { signed: false; slippageBps: number; depegBps: number; delaySeconds: number; feeUSD: string };
+  baseDecision: Assessment["decision"];
+  baseLimit: string | null;
+  executionAt: number | null;
+  totalDebt: string;
+  proceedsUSDC: string | null;
+  netUSD: string | null;
+  shortfallUSD: string | null;
+};
+function integer(x:number, max:number) {
+  if (!Number.isSafeInteger(x) || x < 0 || x > max) throw new RangeError("Invalid stress assumption");
+  return x;
+}
+async function liquidate(input: LiquidationInput, mode: Assessment["mode"], supplied: unknown): Promise<Liquidation> {
+  const slippageBps = integer(input.slippageBps, 10000);
+  const depegBps = integer(input.depegBps === undefined ? 0 : input.depegBps, 10000);
+  const delaySeconds = integer(input.delaySeconds, 86400);
+  const fee = amount(input.feeUSD === undefined ? 0 : input.feeUSD, true);
+  const base = await assess(input, mode, supplied);
+  const debt = units(base.existingDebt);
+  const total = debt + units(base.requestedLoan);
+  const asOf = mode === "live" ? clock() : base.report?.issuedAt;
+  const executionAt = asOf === undefined ? null : asOf + delaySeconds;
+  const result: Liquidation = {
+    ...base, scenario: { signed:false, slippageBps, depegBps, delaySeconds, feeUSD:decimal(fee) },
+    executionAt, baseDecision:base.decision, baseLimit:base.maximumCredit, totalDebt:decimal(total),
+    proceedsUSDC:null, netUSD:null, shortfallUSD:null, maximumCredit:null, availableCredit:null,
+  };
+  if (base.decision === "HOLD" || base.quotedUSDC === null) return result;
+  if (!executionAt || !base.expiresAt || executionAt >= base.expiresAt)
+    return { ...result, decision:"HOLD", reason:"EXPIRED" };
+  const proceeds = units(base.quotedUSDC) * BigInt(10000 - slippageBps) / 10000n;
+  const usd = proceeds * BigInt(10000 - depegBps) / 10000n;
+  const net = usd > fee ? usd - fee : 0n;
+  const exit = net * 9n / 10n;
+  const ltv = BigInt(base.collateralUSD) * scale * 7n / 10n;
+  const cap = exit < ltv ? exit : ltv;
+  const fits = total <= cap;
+  return {
+    ...result, decision:fits ? "PASS" : "REJECT",
+    reason:fits ? "WITHIN_LIMIT" : exit < ltv ? "INSUFFICIENT_EXIT_LIQUIDITY" : "LTV_LIMIT",
+    proceedsUSDC:decimal(proceeds), netUSD:decimal(net), shortfallUSD:decimal(total > net ? total - net : 0n),
+    maximumCredit:decimal(cap), availableCredit:decimal(cap > debt ? cap - debt : 0n),
+  };
+}
+
 /** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
 export const SplitProof = Object.freeze({
   assets, verify, coverage,
+  /** Signed source, local assumptions. A delayed execution must still be fresh. */
+  liquidate: (input: LiquidationInput, report?: unknown) => liquidate(input, "live", report),
+  replayLiquidation: (input: LiquidationInput, report: unknown) => liquidate(input, "replay", report),
   evaluate: (input: Request, report?: unknown) => assess(input, "live", report),
   /** Inspect a saved observation at issuance time. Never use a replay for new credit. */
   replay: (input: Request, report: unknown) => assess(input, "replay", report),

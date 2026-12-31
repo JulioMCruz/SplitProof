@@ -6,11 +6,17 @@ SplitProof helps a Blend curator decide **whether to list a stock token and how 
 
 [Check a live market](https://splitproof.cc/liquidity.html) · [Verify the pool limit](https://splitproof.cc/liquidity.html#policy) · [Try a stock split](https://splitproof.cc/?pitch=1) · [Watch 88 seconds with captions, no audio](https://splitproof.cc/pool-replay.mp4)
 
+## What if the sale clears 6% lower?
+
+A correct oracle price can still leave the pool short. A curator can [stress the same $4 loan](https://splitproof.cc/sdk.html#stress) on two signed SPY observations. At 6% slippage the first supports $4.0732558 and the second only $3.9900007. With the second quote, a 20% drop would leave $0.2269496 of the debt uncovered.
+
+[Verify a third observation on Blend testnet](https://splitproof.cc/sdk.html#blend). We placed one request between the 5% and 6% limits. **Same wallet, same quote, same 3.9670780 tUSD request.** At 6% the pool refused it. At 5% it lent. A second borrower could not draw another dollar. The [SDK and contract](docs/ADVERSE.md) independently calculate both ceilings. This tests credit policy with synthetic assets. No sale occurred. The mainnet paths are indicative and can disappear.
+
 ## Integrate the SDK
 
 [Try the SDK in your browser](https://splitproof.cc/sdk.html) · [Install and run an offline example](sdk/README.md) · [Standalone consumer](sdk/examples/curator.mjs)
 
-A curator can check a hypothetical loan without a wallet. Run `npm install https://splitproof.cc/sdk/v0.1.0/splitproof-sdk-0.1.0.tgz` in an ES module project. Use Node 22.18+.
+A curator can check a hypothetical loan without a wallet. Run `npm install https://splitproof.cc/sdk/v0.2.0/splitproof-sdk-0.2.0.tgz` in an ES module project. Use Node 22.18+.
 
 ```js
 import { SplitProof } from "@splitproof/sdk";

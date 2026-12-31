@@ -1,6 +1,6 @@
 {
   "name": "@splitproof/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read-only Stellar collateral and exit-depth checks for Blend curators",
   "license": "Apache-2.0",
   "type": "module",
@@ -18,7 +18,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./sample": "./examples/spy.json"
+    "./sample": "./examples/spy.json",
+    "./later": "./examples/spy-later.json"
   },
   "types": "./dist/index.d.ts",
   "files": [

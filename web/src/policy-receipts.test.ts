@@ -26,3 +26,21 @@ test("reject changed keys, signatures, votes, quotes, expiry and transfer record
    await assert.rejects(replayPolicy(copy));
  }
 });
+
+test("adverse binary, equal request, both limits, actual outstanding debt and expiry",async()=>{
+ const record=JSON.parse(readFileSync(new URL("../public/pool-adverse.json",import.meta.url),"utf8")) as PolicyRun;
+ const {rows,adverse}=await replayPolicy(record);
+ assert(adverse);
+ assert.deepEqual(rows.slice(5,8).map(r=>[r.bps,r.limit,r.amount,r.result]),[
+   [600,3.9460882,3.967078,"ExitLimit"],
+   [500,3.9880679,3.967078,"Lent"],
+   [500,3.9880679,1,"ExitLimit"]
+ ]);
+ assert.equal(rows[7].before,3.9670781);
+ assert.equal(rows[10].result,"Expired");
+ assert(rows[10].age>=60);
+ await assert.rejects(replayPolicy({...record,digest:run.digest}));
+ const swapped=structuredClone(record);
+ swapped.steps[8].preimage=swapped.steps[9].preimage;
+ await assert.rejects(replayPolicy(swapped));
+});

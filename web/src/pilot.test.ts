@@ -147,3 +147,29 @@ test("immutable checkpoints retain legacy, retry the same minute, merge stale li
   files.set([...files.keys()].at(-1)!,"{}");
   await assert.rejects(loadDay(store,day));
 });
+
+test("simultaneous writers have one winner, two missed minutes alert and the UTC clock covers 390 slots",async()=>{
+  const day=sessions[0];
+  const files=new Map<string,string>();
+  const store:Storage={
+    async read(k){return JSON.parse(files.get(k)??"null")},
+    async keys(){return [...files.keys()]},
+    async create(k,v){
+      if(files.has(k))throw Error("conflict");
+      files.set(k,v);
+    }
+  };
+  const writes=await Promise.all([record(store,day,point(0,"hold")),record(store,day,point(0,"estimate"))]);
+  assert.equal(writes.filter(Boolean).length,1);
+  assert.equal(files.size,1);
+  const log=await loadDay(store,day);
+  const now=start+3*60;
+  assert.match(sessionSummary(summarizeDay(Object.values(log),now,false),now,now),/Capture alert · 2/);
+  const full:Point[]=[];
+  for(let i=0;i<1440;i++){
+    const current=slot(Date.parse(day+"T00:00:00Z")/1000+i*60);
+    if(current)full.push(point(current.minute,"hold"));
+  }
+  const stats=summarizeDay(full,closeTime+120,true);
+  assert.deepEqual([stats.reads,stats.consecutive,stats.capturePct,stats.results[0].estimated],[390,390,100,0]);
+});

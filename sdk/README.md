@@ -4,10 +4,10 @@ Read-only JavaScript and TypeScript client for Stellar pre-listing checks. The S
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.1.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.2.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.1.0/splitproof-sdk-0.1.0.tgz
+npm install https://splitproof.cc/sdk/v0.2.0/splitproof-sdk-0.2.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -44,7 +44,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.1.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.2.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -79,6 +79,24 @@ The ceiling is the smaller of 70% of collateral and 90% of USDC quoted, rounded 
 
 Only use a current live assessment. Re-evaluate once `expiresAt` is reached. The window closes at the earlier of 60 seconds from observation and 300 seconds from reference time. Holdings changes, trading halts or a difference above 25 basis points between token bid and adjusted share bid can prevent an estimate. A held decision returns null for the credit fields. Decimal outputs use strings with seven places. A verified report may still be expired. No SDK method sends transactions or uses a secret key.
 
+## Simulate a worse liquidation
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+import later from "@splitproof/sdk/later" with { type: "json" };
+const loan = { asset:"SPY", collateralUSD:50, requestedLoan:"4", existingDebt:"0" };
+for (const slippageBps of [500, 600, 2000]) {
+  const r = await SplitProof.replayLiquidation({ ...loan, slippageBps, delaySeconds:0 }, later);
+  console.log(r.decision, r.maximumCredit, r.shortfallUSD);
+}
+```
+
+The later signed observation at 15:10:45 UTC quotes 4.7163130 USDC. At 5% slippage the ceiling is $4.0324475. At 6% it falls to $3.9900007. At 20% the sale itself would leave $0.2269496 unpaid on a $4 debt. The earlier bundled `sample` still covers $4 at 6%. Both examples are historical. [Compare the third quote on Blend testnet](https://splitproof.cc/sdk.html#blend).
+
+Use `await SplitProof.liquidate({ ...loan, slippageBps:500, delaySeconds:5 })` for a new read. Supply a signed report as the second argument to evaluate it against the live clock. Use integer basis points from 0 to 10,000 and integer seconds from 0 to 86,400. Optional `depegBps` and `feeUSD` default to zero. Immediately recheck before any real lending decision. Delays advance the execution clock from evaluation or from historical issuance. No automatic price drift is assumed. At either freshness boundary the SDK returns HOLD with null projected proceeds and credit.
+
+The SDK floors each conversion to seven decimals. It discounts the signed output for slippage, then applies the USDC discount, subtracts the flat fee and floors the result at zero. The lower of 70% of marked collateral and 90% of net proceeds sets the total limit. Available credit subtracts previous debt. Uncovered debt compares the entire resulting balance with net proceeds before the policy buffer. The source signature covers only `report`. The local `scenario`, base decision, hypothetical sale and policy outputs are unsigned. No trade is executed, no liquidation incentive or price path is inferred, and successful repayment is never guaranteed.
+
 ## Work on this package independently
 
 ```sh
@@ -90,4 +108,4 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.1.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.2.0/SHA256SUMS).

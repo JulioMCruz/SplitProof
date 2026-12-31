@@ -13,6 +13,7 @@ export type PolicyRun=Recording & {
   rounds:{report:Study&Record<string,unknown>;proof:string;votes:{slot:number;sig:string}[]}[];
 };
 const wasm="e2dfbcfdac431243b365b385815db6573de54f83af01c15157356f433b714336";
+export const adverseWasm="efada24a592e72d7bc8bd44c28f604c9f141325dfd9aa7bb2ffa8d2bc9690659";
 const order="upload stage open direct one duplicate no_quorum approve large wallet aggregate after_draw replay expired return_wallet refresh recovered return_vault final".split(" ");
 const amounts=[0,0,0,0,0,0,1,0,35,4,1,0,0,1,4,0,1,1,0];
 const expected=["","","","Closed","NoQuorum","NoQuorum","NoQuorum","Accepted","ExitLimit","Lent","ExitLimit","Closed","Replay","Expired","Repaid","Accepted","Lent","Repaid","Closed"];
@@ -31,7 +32,8 @@ const readEvents=(preimage:string)=>xdr.InvokeHostFunctionSuccessPreImage.fromXD
 
 export async function replayPolicy(run:PolicyRun) {
  const {steps,keys,rounds}=run;
- check(run.network==="testnet"&&run.digest===wasm&&steps.length===order.length&&new Set(steps.map(s=>s.hash)).size===order.length,"session");
+ const adverse=run.digest===adverseWasm;
+ check(run.network==="testnet"&&(adverse||run.digest===wasm)&&steps.length===order.length&&new Set(steps.map(s=>s.hash)).size===order.length,"session");
  check(rounds.length===3&&keys.length===2&&keys[0]!==keys[1]&&keys.every(k=>/^[a-f0-9]{64}$/.test(k)),"committee");
  const v=steps.map((s,i)=>{
    check(s.label===order[i]&&/^[0-9a-f]{64}$/.test(s.hash)&&
@@ -58,25 +60,34 @@ export async function replayPolicy(run:PolicyRun) {
    return t;
  }));
  const matched=(q:typeof quote,i:number)=>["at","time","share","bid","count","qty","out"].every((k,j)=>q[k]===ticks[i].fields[j])&&hex(q.digest)===hex(ticks[i].hash);
- check(hex(v[0])===wasm&&matched(quote,0),"opening");
+ check(hex(v[0])===run.digest&&matched(quote,0),"opening");
  const deposits=readEvents(steps[2].preimage);
  for(const holder of [run.account,borrower])check(deposits.some(e=>e.contract===pool&&e.topics.join("/")==="supply_collateral/"+stock+"/"+holder&&e.data[0]===800000n),"matched collateral");
  check(deposits.some(e=>e.contract===oracle&&e.topics.join("/")==="listed/"+stock&&e.data.multiplier===quote.count&&e.data.price===BigInt(quote.share)*BigInt(quote.count)/10n**18n),"unit price");
 
  const rows=[];
+ const requests=amounts.map(n=>BigInt(n)*unit);
+ if(adverse){
+   const raw=ticks[1].fields[6];
+   const low=raw*9400n/10000n*9n/10n,high=raw*9500n/10000n*9n/10n;
+   const same=low<4n*unit&&high>=4n*unit?4n*unit:(low+high)/2n;
+   requests[8]=requests[9]=requests[14]=same;
+ }
  for(let i=3;i<steps.length;i++){
    const s=steps[i],r=v[i],user=vault(i)?borrower:run.account;
-   const events=readEvents(s.preimage),result=expected[i],amount=BigInt(amounts[i])*unit;
+   const events=readEvents(s.preimage),result=expected[i],amount=requests[i];
    const age=s.time-rounds[round(i)].report.started;
-   const [at,,,,,,out]=ticks[round(i)].fields,cap=out*9n/10n;
-   check(cap>=4n*unit&&cap<5n*unit,"observed range");
+   const [at,,,,,,out]=ticks[round(i)].fields;
+   const bps=adverse?(i===8?600:500):0;
+   const cap=out*BigInt(10000-bps)/10000n*9n/10n;
+   check(out*9n/10n>=4n*unit&&out*9n/10n<5n*unit,"observed range");
    if(methods[i]==="probe") check(r.join(",")==="1206,1206,1206,1204",s.label);
    if(methods[i]==="attest") check(r===result,s.label);
    if(methods[i]==="draw"){
      check(r.result===result&&r.at===at&&r.user===user&&r.status===4&&r.amount===amount&&r.limit===cap,s.label);
      check((age>=60)===(i===13)&&age>=0,s.label+" freshness");
      if(i!==6&&i!==13)check((r.before+amount>cap)===(result==="ExitLimit"),s.label+" ceiling");
-     if(i===10)check(amount<=cap&&r.before>=4n*unit,"combined exposure");
+     if(i===10)check(amount<=cap&&r.before>=requests[9],"combined exposure");
      check(result==="Lent"?r.after>=r.before+amount&&r.after<=cap:r.after===r.before,s.label+" debt");
    }
    if(result==="Lent"||result==="Repaid"){
@@ -87,9 +98,9 @@ export async function replayPolicy(run:PolicyRun) {
      if(draw)check([0,3].every(j=>events[j].contract===pool&&events[j].topics.join("/")==="set_status/"+borrower&&events[j].data===(j?4:0)),s.label+" gate");
      else check(r>=0n&&r<10n,"residual debt");
    }else check(events.length===0,s.label+" unexpected events");
-   rows.push({label:s.label,hash:s.hash,result,age,amount:amounts[i],limit:Number(cap)/1e7});
+   rows.push({label:s.label,hash:s.hash,result,age,bps,before:methods[i]==="draw"?Number(r.before)/1e7:0,amount:Number(amount)/1e7,limit:Number(cap)/1e7});
  }
- return {pool:String(pool),oracle:String(oracle),borrower,rows,matched};
+ return {pool:String(pool),oracle:String(oracle),borrower,rows,matched,requests,adverse};
 }
 async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<typeof replayPolicy>>){
   const s=run.steps[i];
@@ -115,7 +126,7 @@ async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<type
     const {constructorArgs,executable}=f.createContractV2;
     const parts=scValToNative(constructorArgs[0]);
     const h=deployment.wasm;
-    check(executable.type==="contractExecutableWasm" && hex(executable.wasmHash.value)===wasm &&
+    check(executable.type==="contractExecutableWasm" && hex(executable.wasmHash.value)===run.digest &&
       hex(parts.east)===run.keys[0]&&hex(parts.west)===run.keys[1]&&parts.owner===run.account&&parts.backstop===deployment.backstop &&
       hex(parts.oracle)===h.splitproof_oracle && hex(parts.pool)===h.blend_pool_v2 &&
       hex(parts.registry)===h.share_registry && hex(parts.dollar)===h.share_token && hex(parts.feed)===h.demo_feed,"fixture configuration");
@@ -133,7 +144,8 @@ async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<type
       check(session.matched(args[0],j)&&args[1].length===votes.length&&votes.every(({slot,sig},k)=>
         args[1][k].slot===slot&&hex(args[1][k].sig)===hex(bytes(sig))),s.label+" on-chain votes");
     }
-    if(amounts[i])check(args[0]===run.account&&args[1]===vault(i)&&args[2]===BigInt(amounts[i])*unit,s.label+" request");
+    if(amounts[i])check(args[0]===run.account&&args[1]===vault(i)&&args[2]===session.requests[i],s.label+" request");
+    if(methods[i]==="draw"&&session.adverse)check(args[3]===(i===8?600:500),s.label+" stress");
   }
 }
 export async function verifyPolicy(run:PolicyRun,progress=(_done:number)=>{}){

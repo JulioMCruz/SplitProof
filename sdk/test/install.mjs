@@ -17,10 +17,19 @@ execFileSync("npm",["install","--offline","--no-audit","--no-fund","--ignore-scr
 copyFileSync(path+"examples/curator.mjs",join(cwd,"curator.mjs"));
 const log = execFileSync(process.execPath,["curator.mjs"],{cwd,encoding:"utf8"});
 assert.ok(/REJECT[^]*PASS[^]*REJECT/.test(log));
+writeFileSync(join(cwd,"stress.mjs"), `
+  import { SplitProof } from "@splitproof/sdk";
+  import later from "@splitproof/sdk/later" with { type:"json" };
+  const q = {asset:"SPY",collateralUSD:50,requestedLoan:4,slippageBps:600,delaySeconds:0};
+  const result = await SplitProof.replayLiquidation(q,later);
+  if(result.decision!=="REJECT"||result.maximumCredit!=="3.9900007")throw Error("Adverse replay");
+`);
+execFileSync(process.execPath,["stress.mjs"],{cwd});
 writeFileSync(join(cwd,"check.ts"), `
   import { SplitProof, type Assessment, type Request } from "@splitproof/sdk";
   const q: Request = { asset: "SPY", collateralUSD: 50, requestedLoan: "4.0000000" };
   const decision: Assessment = await SplitProof.evaluate(q);
+  await SplitProof.liquidate({...q,slippageBps:600,delaySeconds:0});
   console.log(decision.report?.sales, decision.reason);
 `);
 const tsc = resolve(process.argv[2] || "node_modules/typescript/bin/tsc");

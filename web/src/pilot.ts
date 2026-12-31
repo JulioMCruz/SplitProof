@@ -90,10 +90,10 @@ export async function tick(request:Request){
   let phase="sample";
   try{
     const start=now();
-    if(slot(start)?.minute!==minute)throw Error();
+    if(slot(start)?.minute!==minute){phase="slot-crossed";throw Error()}
     const point=await sample(start,minute);
     phase="checkpoint";
-    if(!await record(store,day,point))return new Response(null,{status:204});
+    if(!await record(store,day,point,(stage,attempt,kind)=>console.warn("pilot-storage",day,minute,stage,attempt,kind)))return new Response(null,{status:204});
     return Response.json({day,minute,recorded:point.rows.length});
   }catch(e){
     console.error("pilot-tick",day,minute,phase,e instanceof Error?e.constructor.name:"unknown");

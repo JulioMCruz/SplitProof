@@ -1,0 +1,47 @@
+import type { Coverage, Study } from "./exit-model.js";
+export type { Study, Coverage };
+export type Signed<T> = T & {
+    issuer: string;
+    issuedAt: number;
+    keyId: string;
+    signatureVersion: number;
+    signature: string;
+};
+export type Request = {
+    asset: string;
+    collateralUSD: 10 | 50 | 100 | 1000;
+    requestedLoan: number | string;
+    /** Outstanding debt against the same exit, in USD. Defaults to zero. */
+    existingDebt?: number | string;
+};
+export type Reason = "WITHIN_LIMIT" | "INSUFFICIENT_EXIT_LIQUIDITY" | "LTV_LIMIT" | "NO_ROUTE" | "ROUTE_UNAVAILABLE" | "REFERENCE_HOLD" | "EXPIRED" | "FUTURE_REPORT" | "INVALID_REPORT" | "SOURCE_UNAVAILABLE";
+export type Assessment = {
+    mode: "live" | "replay";
+    advisoryOnly: true;
+    asset: string;
+    collateralUSD: number;
+    requestedLoan: string;
+    existingDebt: string;
+    decision: "PASS" | "REJECT" | "HOLD";
+    reason: Reason;
+    verified: boolean;
+    quotedUSDC: string | null;
+    maximumCredit: string | null;
+    availableCredit: string | null;
+    observedAt: number | null;
+    expiresAt: number | null;
+    report: Signed<Study> | null;
+};
+/** Verify a saved exit report. Signature and schema only. Evaluate separately for freshness. */
+declare function verify(report: unknown, asset: string): Promise<boolean>;
+/** Read the signed, five-minute mainnet listing screen for the two monitored pools. */
+declare function coverage(): Promise<Signed<Coverage>>;
+/** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
+export declare const SplitProof: Readonly<{
+    assets: readonly string[];
+    verify: typeof verify;
+    coverage: typeof coverage;
+    evaluate: (input: Request, report?: unknown) => Promise<Assessment>;
+    /** Inspect a saved observation at issuance time. Never use a replay for new credit. */
+    replay: (input: Request, report: unknown) => Promise<Assessment>;
+}>;

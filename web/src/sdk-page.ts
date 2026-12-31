@@ -2,9 +2,11 @@ import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import "./workspace.css";
 import "./sdk-page.css";
-import { SplitProof, type Assessment, type Request } from "../../sdk/src/index.ts";
+import { SplitProof, type Assessment, type Liquidation, type LiquidationInput, type Request } from "../../sdk/src/index.ts";
 import sample from "../../sdk/examples/spy.json" with {type:"json"};
 
+import later from "../../sdk/examples/spy-later.json" with {type:"json"};
+let second = false;
 const el = (id: string) => document.getElementById(id)!;
 const button = (id: string) => el(id) as HTMLButtonElement;
 const field = (id: string) => el(id) as HTMLInputElement;
@@ -19,7 +21,7 @@ let result: Assessment | undefined;
 let ttl: number | undefined;
 const reason: Record<Assessment["reason"], string> = {
   WITHIN_LIMIT: "The request fits the remaining credit.",
-  INSUFFICIENT_EXIT_LIQUIDITY: "The request exceeds 90% of quoted proceeds after existing debt.",
+  INSUFFICIENT_EXIT_LIQUIDITY: "The request exceeds 90% of net proceeds after existing debt.",
   LTV_LIMIT: "The request exceeds the remaining 70% collateral allowance.",
   NO_ROUTE: "Horizon returned no path for this sale size.",
   ROUTE_UNAVAILABLE: "The route lookup failed. Retry before drawing conclusions.",
@@ -29,17 +31,24 @@ const reason: Record<Assessment["reason"], string> = {
   FUTURE_REPORT: "The report is ahead of your clock. Check the time first.",
   SOURCE_UNAVAILABLE: "The live service did not respond. Retry or choose signed replay.",
 };
-function input(): Request {
+function input(): LiquidationInput {
   return { asset: ticker.value, collateralUSD: Number(field("size").value) as Request["collateralUSD"],
+    slippageBps: parse("slip"), delaySeconds: parse("delay"), depegBps: parse("depeg"), feeUSD:field("fee").value.trim(),
     requestedLoan: field("loan").value.trim(), existingDebt: field("debt").value.trim() };
+}
+function parse(id:string) {
+  const value=field(id).value.trim();
+  return /^\d+$/.test(value)?Number(value):NaN;
 }
 function code() {
   const q = input();
   const lines = ['import { SplitProof } from "@splitproof/sdk";'];
-  if (!live) lines.push('import sample from "@splitproof/sdk/sample" with { type: "json" };');
-  lines.push("", "const result = await SplitProof." + (live ? "evaluate" : "replay") + "({",
+  if (!live) lines.push('import sample from "@splitproof/sdk/' + (second ? "later" : "sample") + '" with { type: "json" };');
+  lines.push("", "const result = await SplitProof." + (live ? "liquidate" : "replayLiquidation") + "({",
     "  asset: " + JSON.stringify(q.asset) + ", collateralUSD: " + q.collateralUSD + ",",
-    "  requestedLoan: " + JSON.stringify(q.requestedLoan) + ", existingDebt: " + JSON.stringify(q.existingDebt),
+    "  requestedLoan: " + JSON.stringify(q.requestedLoan) + ", existingDebt: " + JSON.stringify(q.existingDebt) + ",",
+    "  slippageBps: " + q.slippageBps + ", delaySeconds: " + q.delaySeconds + ",",
+    "  depegBps: " + q.depegBps + ", feeUSD: " + JSON.stringify(q.feeUSD),
     live ? "});" : "}, sample);", "console.log(result);");
   set("snippet", json && result ? JSON.stringify(result, null, 2) : lines.join("\n"));
   pressed("call", !json); pressed("json", json);
@@ -53,11 +62,11 @@ function invalidate() {
   button("run").disabled = false;
   set("source", live ? "Stellar mainnet · live" : "Historical · signed replay");
   set("verdict", "Ready"); el("verdict").dataset.decision = "";
-  for (const id of ["quote","limit","available"]) set(id, "—");
-  for (const id of ["verified","reason","timestamp"]) set(id, "");
+  for (const id of ["quote","limit","available","base-limit","net","gap"]) set(id, "—");
+  for (const id of ["verified","reason","timestamp","trace"]) set(id, "");
   code();
 }
-function display(r: Assessment) {
+function display(r: Liquidation) {
   result = r;
   button("json").disabled = false;
   button("download").disabled = !r.report;
@@ -67,10 +76,15 @@ function display(r: Assessment) {
   set("quote", r.quotedUSDC ?? "—");
   set("limit", r.maximumCredit ?? "—");
   set("available", r.availableCredit ?? "—");
+  set("base-limit",r.baseLimit ?? "—");
+  set("net",r.netUSD ?? "—");
+  set("gap",r.shortfallUSD ?? "—");
+  set("trace","Local scenario · " + r.totalDebt + " USD total debt · Base " + r.baseDecision + " → " + r.decision +
+    (r.shortfallUSD === "0.0000000" && r.decision==="REJECT" ? " · Proceeds cover debt but the policy requires a buffer." : ""));
   const clock = () => {
-    const remaining = (r.expiresAt ?? 0) - Math.floor(Date.now()/1000);
+    const remaining = (r.expiresAt ?? 0) - r.scenario.delaySeconds - Math.floor(Date.now()/1000);
     set("timestamp", r.observedAt ? r.asset + " · " + utc(r.observedAt) +
-      (!live ? " · Historical only" : remaining > 0 ? " · " + remaining + "s remaining" : " · Expired") : "");
+      (!live ? " · Historical only" : remaining > 0 ? " · " + remaining + "s to start" : " · Expired at execution") : "");
     if (live && r.expiresAt && remaining <= 0 && r.reason !== "EXPIRED") {
       window.clearTimeout(ttl);
       void run(r.report);
@@ -85,12 +99,12 @@ async function run(saved?: unknown) {
   button("run").disabled = true;
   set("verdict", "Checking…");
   try {
-    const r = live ? await SplitProof.evaluate(input(), saved) : await SplitProof.replay(input(), sample);
+    const r = live ? await SplitProof.liquidate(input(), saved) : await SplitProof.replayLiquidation(input(), second ? later : sample);
     if (id === revision) display(r);
   } catch {
     if (id !== revision) return;
     set("verdict", "Check amounts");
-    set("reason", "Enter a positive loan and nonnegative debt with up to seven decimal places.");
+    set("reason", "Use a positive loan, nonnegative debt and fees, whole bps up to 10,000 and a delay of 0–86,400 seconds.");
   } finally { if (id === revision) button("run").disabled = false; }
 }
 function resetScan() {
@@ -103,6 +117,8 @@ el("request").oninput = invalidate;
 ticker.onchange = resetScan;
 el("request").onsubmit = event => { event.preventDefault(); void run(); };
 for (const id of ["replay","live"]) button(id).onclick = () => {
+  second = false;
+  stress("0","0");
   live = id === "live";
   pressed("live", live); pressed("replay", !live);
   ticker.disabled = !live;
@@ -113,7 +129,21 @@ for (const id of ["replay","live"]) button(id).onclick = () => {
   resetScan(); invalidate();
   if (!live) void run();
 };
+function stress(bps:string,delay:string){
+  field("slip").value=bps; field("delay").value=delay;
+  field("depeg").value=field("fee").value="0";
+}
+for(const b of document.querySelectorAll<HTMLButtonElement>("[data-shock]")) b.onclick=()=>{
+  live=false; second=true; ticker.disabled=true; ticker.value="SPY";
+  pressed("live",false); pressed("replay",true);
+  set("run","Run replay");
+  set("mode-note","Second signed SPY quote · Dec 31, 15:10 UTC. Select Signed replay for the original.");
+  field("loan").value="4"; field("debt").value="0";field("size").value="50";
+  stress(b.dataset.shock!,b.dataset.shock==="0"?"60":"0");
+  resetScan(); void run();
+};
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-loan]")) b.onclick = () => {
+  stress("0","0");
   field("loan").value = b.dataset.loan!;
   field("debt").value = b.dataset.loan === "1" ? "4" : "0";
   field("size").value = "50";
@@ -160,3 +190,42 @@ button("scan").onclick = async () => {
   finally { if (id === scanId) button("scan").disabled = false; }
 };
 void run();
+
+async function compare(){
+  const {adverseWasm,replayPolicy,verifyPolicy}=await import("./policy-receipts.ts");
+  const run=await fetch("./pool-adverse.json").then(res=>res.json());
+  if(run.digest!==adverseWasm)throw Error();
+  const {rows}=await replayPolicy(run);
+  const report=run.rounds[1].report;
+  const fragment=document.createDocumentFragment();
+  for(const i of [8,9,10,13]){
+    const row=rows[i-3];
+    const result=await SplitProof.replayLiquidation({
+      asset:"SPY",collateralUSD:50,requestedLoan:row.amount.toFixed(7),
+      existingDebt:row.before.toFixed(7),slippageBps:row.bps,
+      delaySeconds:run.steps[i].time-report.issuedAt
+    },report);
+    const outcome=row.result==="Lent"?"PASS":row.result==="Expired"?"HOLD":"REJECT";
+    if(outcome!==result.decision || (i===13 ? result.reason!=="EXPIRED" : result.maximumCredit!==row.limit.toFixed(7))) throw Error();
+    const a=document.createElement("a");
+    a.href="https://stellar.expert/explorer/testnet/tx/"+row.hash;
+    a.target="_blank";a.rel="noreferrer";
+    const label=document.createElement("span"),value=document.createElement("strong");
+    label.textContent=i===13?"Expired at +"+row.age+"s":i===10?"Second borrower · +1 tUSD":row.bps/100+"% slip · cap "+result.maximumCredit;
+    value.textContent=outcome+" / "+row.result+" ↗";
+    a.append(label,value);fragment.append(a);
+  }
+  el("cases").replaceChildren(fragment);
+  set("audit-label","Request "+rows[6].amount.toFixed(7)+" tUSD · Quote "+report.sales[1].out+" USDC. SDK and recorded pool decisions agree in all four cases. Signatures checked locally.");
+  button("audit").disabled=false;
+  button("audit").onclick=async()=>{
+    button("audit").disabled=true;
+    set("audit-label","Reading Stellar testnet…");
+    try{
+      const count=await verifyPolicy(run,n=>set("audit-label","Checked "+n+" of 19 transactions…"));
+      set("audit-label",count+" transactions verified on Stellar testnet. SDK and pool agree in all four cases.");
+    }catch{set("audit-label","Could not confirm all 19 transactions. Retry or inspect each receipt.")}
+    finally{button("audit").disabled=false}
+  };
+}
+void compare().catch(()=>set("audit-label","Unable to verify this recording. Check the receipts before using the example."));

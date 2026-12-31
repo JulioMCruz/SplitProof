@@ -26,7 +26,7 @@ Quotes expire after 60 seconds. The reference must be under 300 seconds old. The
 
 From web with Node 24, run `npm ci` then `npm run verify:policy`. The [verifier](../web/src/policy-receipts.ts) checks signatures, exact on-chain votes and arguments, result preimages, transfers, code hashes, current administrator and frozen state. The offline option checks the signed archive and decoded outcomes without proving ledger inclusion or current state. Testnet history can expire.
 
-Build with `make build` from the root. From web use `npm run verify:policy -- --wasm` to compare the local binary. For a new testnet-only pool run `node pool-test.mjs`. This creates test accounts and writes a fresh recording under target. It stops if market conditions do not support the specific $4 to $5 demonstration range. A different deployment needs its own recorded identifiers.
+To reproduce this original binary use commit [824fba3](https://github.com/JulioMCruz/SplitProof/tree/824fba3c9300bdcd480bf849cd4e7c26950b5149). Build with `make build` there and run `npm run verify:policy -- --wasm` from web. The [adverse pool](ADVERSE.md) has a separate WASM and recording. Both recordings can be verified against the ledger from current main. For a new testnet-only pool run `node pool-test.mjs`. This creates test accounts and writes a fresh recording under target. It stops if market conditions do not support the specific $4 to $5 demonstration range. A different deployment needs its own recorded identifiers.
 
 ## Pilot economics
 

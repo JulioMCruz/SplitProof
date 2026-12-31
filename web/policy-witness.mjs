@@ -1,6 +1,7 @@
 // Run as a separate, short-lived process. No key crosses the IPC boundary.
 import {createPrivateKey,createPublicKey,generateKeyPairSync,sign} from "node:crypto";
 import {readFileSync} from "node:fs";
+import {setTimeout as sleep} from "node:timers/promises";
 import {createInterface} from "node:readline";
 import assert from "node:assert/strict";
 import {Address} from "@stellar/stellar-sdk";
@@ -22,6 +23,11 @@ async function witness({report,stage}){
  assert(/^C[A-Z2-7]{55}$/.test(stage));
  if(standalone)assert.equal(process.argv[3],stage,"Pin the stage address");
  const {bytes,fields}=await tick(report);
+ // A publisher clock slightly ahead of this host is still a future quote.
+ // Wait for actual local time, then re-read the market and check freshness.
+ const wait=report.started*1000-Date.now();
+ assert(wait<=5000);
+ if(wait>0)await sleep(wait+20);
  const sale=report.sales[1];
  // Re-read the same amount, both issuers, live price and chain multiplier. No coordinator URLs.
  const [res,ref,[count]]=await Promise.all([

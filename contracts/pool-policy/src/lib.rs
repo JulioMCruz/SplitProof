@@ -291,49 +291,6 @@ impl PoolPolicy {
         };
         Symbol::new(&e, reason)
     }
-    // Borrowers use their own auth. The fixture treasury can be operated only by the creator.
-    pub fn draw(e: Env, visitor: Address, treasury: bool, amount: i128) -> Receipt {
-        let user = if treasury {
-            authorize(&e, &visitor);
-            e.current_contract_address()
-        } else {
-            visitor.require_auth();
-            visitor
-        };
-        assert!(amount > 0);
-        let s: Scene = e.storage().instance().get(&1u32).unwrap();
-        let c = blend::Client::new(&e, &s.pool);
-        assert_eq!(c.get_config().status, LOCKED);
-        let before = total(&c, &s.usd);
-        let limit = ceiling(&s.quote);
-        let result = if !e.storage().instance().has(&2u32) {
-            "NoQuorum"
-        } else if !valid(&s.quote, e.ledger().timestamp() as i128) {
-            "Expired"
-        } else if !permits(limit, before, amount) {
-            "ExitLimit"
-        } else {
-            // No caller-supplied asset, destination, batch, callback or alternate pool.
-            // Errors roll the entire invocation back including any change of status.
-            c.set_status(&0);
-            c.submit(&user, &user, &user, &request(&e, 4, &s.usd, amount));
-            c.set_status(&LOCKED);
-            assert!(total(&c, &s.usd) <= limit);
-            "Lent"
-        };
-        let status = c.get_config().status;
-        assert_eq!(status, LOCKED);
-        Receipt {
-            result: Symbol::new(&e, result),
-            before,
-            after: total(&c, &s.usd),
-            limit,
-            amount,
-            user,
-            status,
-            at: s.quote.at,
-        }
-    }
     // Exercise real Blend entry points from a collateralized contract. A generic failure
     // cannot count as a refusal. Only the exact Blend status errors are accepted.
     pub fn probe(e: Env) -> Vec<u32> {
@@ -396,6 +353,75 @@ impl PoolPolicy {
         after
     }
 }
+#[cfg(not(feature = "adverse"))]
+#[contractimpl]
+impl PoolPolicy {
+    pub fn draw(e: Env, visitor: Address, treasury: bool, amount: i128) -> Receipt {
+        execute(e, visitor, treasury, amount, 0)
+    }
+}
+
+// Separate testnet binary. Even the least conservative caller must price
+// a 5% execution loss. A caller can only tighten the haircut.
+#[cfg(feature = "adverse")]
+#[contractimpl]
+impl PoolPolicy {
+    pub fn draw(e: Env, visitor: Address, treasury: bool, amount: i128, bps: u32) -> Receipt {
+        assert!((500..=10000).contains(&bps));
+        execute(e, visitor, treasury, amount, bps)
+    }
+}
+
+fn stressed(q: &Quote, bps: u32) -> i128 {
+    let mut sale = q.clone();
+    sale.out = q.out * i128::from(10000 - bps) / 10000;
+    ceiling(&sale)
+}
+
+// Borrowers use their own auth. The fixture treasury can be operated only by the creator.
+fn execute(e: Env, visitor: Address, treasury: bool, amount: i128, bps: u32) -> Receipt {
+    let user = if treasury {
+        authorize(&e, &visitor);
+        e.current_contract_address()
+    } else {
+        visitor.require_auth();
+        visitor
+    };
+    assert!(amount > 0);
+    let s: Scene = e.storage().instance().get(&1u32).unwrap();
+    let c = blend::Client::new(&e, &s.pool);
+    assert_eq!(c.get_config().status, LOCKED);
+    let before = total(&c, &s.usd);
+    let limit = stressed(&s.quote, bps);
+    let result = if !e.storage().instance().has(&2u32) {
+        "NoQuorum"
+    } else if !valid(&s.quote, e.ledger().timestamp() as i128) {
+        "Expired"
+    } else if !permits(limit, before, amount) {
+        "ExitLimit"
+    } else {
+        // No caller-supplied asset, destination, batch, callback or alternate pool.
+        // Errors roll the entire invocation back including any change of status.
+        c.set_status(&0);
+        c.submit(&user, &user, &user, &request(&e, 4, &s.usd, amount));
+        c.set_status(&LOCKED);
+        assert!(total(&c, &s.usd) <= limit);
+        "Lent"
+    };
+    let status = c.get_config().status;
+    assert_eq!(status, LOCKED);
+    Receipt {
+        result: Symbol::new(&e, result),
+        before,
+        after: total(&c, &s.usd),
+        limit,
+        amount,
+        user,
+        status,
+        at: s.quote.at,
+    }
+}
+
 fn authorize(e: &Env, owner: &Address) -> Parts {
     let p: Parts = e.storage().instance().get(&0u32).unwrap();
     assert_eq!(*owner, p.owner);
@@ -490,6 +516,22 @@ mod tests {
         q.qty -= 1;
         q.out = 0;
         assert!(!valid(&q, 1000));
+    }
+    #[test]
+    fn signed_exit_vectors() {
+        let mut q = sample();
+        for (out, mild, severe) in [
+            (48_147_232, 41_165_883, 40_732_558),
+            (47_163_130, 40_324_475, 39_900_007),
+        ] {
+            q.out = out;
+            assert_eq!(stressed(&q, 500), mild);
+            assert_eq!(stressed(&q, 600), severe);
+            assert!(permits(mild, 0, 4 * UNIT));
+            assert_eq!(permits(severe, 0, 4 * UNIT), out == 48_147_232);
+            assert!(!permits(mild, 4 * UNIT, UNIT));
+            assert_eq!(stressed(&q, 10000), 0);
+        }
     }
     #[test]
     fn aggregate() {

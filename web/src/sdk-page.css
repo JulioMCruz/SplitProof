@@ -74,3 +74,14 @@
  .kit .code pre{font-size:.76rem;padding:.85rem}
  .kit .response>.row:last-child{gap:0}
 }
+#stress{border-top:1px solid var(--line);padding-top:1rem}
+#stress h3{margin:0 0 .3rem;font-size:1.02rem}
+#stress .fields{margin:1rem 0 1.15rem}
+#stress .scenarios{margin-top:.42rem}
+.kit .numbers+.numbers{border-top:0}
+.kit .numbers dd{overflow-wrap:anywhere}
+#trace{margin:.7rem 0}
+#cases{margin-bottom:1rem}
+#cases a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .9rem;padding:.8rem 0;border-top:1px solid var(--line)}
+#cases span{color:var(--ink);font-variant-numeric:tabular-nums}
+#cases strong{font-family:var(--mono);font-size:.85rem}

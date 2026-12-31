@@ -9,7 +9,8 @@ import {Address,Operation,Networks,nativeToScVal,xdr} from "@stellar/stellar-sdk
 import deployment from "../deployments/testnet.json" with {type:"json"};
 import {newVisitor,send,create,transact,server,patiently,UNIT} from "./src/stage.ts";
 
-const wasm=await readFile("../target/wasm32v1-none/release/pool_policy.wasm");
+const adverse=process.argv.includes("--adverse");
+const wasm=await readFile(adverse?"../target/adverse/pool_policy.wasm":"../target/wasm32v1-none/release/pool_policy.wasm");
 const digest = createHash('sha256').update(wasm).digest('hex');
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
 import {fork} from "node:child_process";
@@ -35,7 +36,7 @@ const address = a => new Address(a).toScVal();
 const who = address(actor.address);
 
 const run={network:"testnet",account:actor.address,digest,steps:[],keys,rounds:[],};
-const file="../target/policy-"+actor.address+".json";
+const file=(adverse?"../target/adverse/run-":"../target/policy-")+actor.address+".json";
 console.log(file);
 async function step(label, submit) {
   const started = Date.now();
@@ -67,9 +68,20 @@ const parts=xdr.ScVal.scvMap(Object.entries({
 }).map(([k,v])=>new xdr.ScMapEntry({key:xdr.ScVal.scvSymbol(k),val:nativeToScVal(v)})));
 const stage=await step("stage",()=>create(actor,digest,[parts],randomBytes(32)));
 const i128=v=>nativeToScVal(v,{type:"i128"});
-const amount=n=>i128(BigInt(n)*BigInt(UNIT));
+const amount=n=>i128(BigInt(Math.round(n*UNIT)));
 const flag=v=>nativeToScVal(v);
 async function round(slots){
+ // Each retry starts over. Never mix votes from different observations.
+ for(let attempt=1;;attempt++){
+   try{return await observeRound(slots)}
+   catch(err){
+     if(attempt>=4)throw err;
+     console.warn("Fresh observation required. Discarding round",attempt);
+     await sleep(5000);
+   }
+ }
+}
+async function observeRound(slots){
  const answer=await fetch("https://splitproof.cc/api/markets?credit=SPY",{redirect:"error",signal:AbortSignal.timeout(20000)});
  assert(answer.ok);
  const {report,proof}=await answer.json();
@@ -77,14 +89,15 @@ async function round(slots){
  const {fields:[at,time,share,bid,count,qty,out],hash}=await tick(report);
  console.log("quote",at.toString(),qty.toString(),out.toString());
  assert(out*9n>=40n*BigInt(UNIT)&&out*9n<50n*BigInt(UNIT),"Demo requires a cap between 4 and 5 dollars.");
- const sigs=await Promise.all(slots.map(slot=>slot===0?proof:(slot===1?a:b).sign(stage,report)));
+ const checked=await Promise.allSettled(slots.map(slot=>slot===0?proof:(slot===1?a:b).sign(stage,report)));
+ const sigs=checked.map(v=>{if(v.status==="rejected")throw v.reason;return v.value});
  const votes=slots.map((slot,i)=>({slot,sig:sigs[i]}));
  run.rounds.push({report,proof,votes});
  const q=xdr.ScVal.scvMap(Object.entries({at,bid,count,digest:hash,out,qty,share,time}).map(([k,v])=>new xdr.ScMapEntry({
     key:xdr.ScVal.scvSymbol(k),val:k==="digest"?nativeToScVal(v):i128(v)})));
  const args=votes.map(({slot,sig})=>nativeToScVal({sig:Buffer.from(sig,"base64"),slot},{type:{sig:["symbol","bytes"],slot:["symbol","u32"]}}));
  await sleep(Math.max(0,Number(at)*1000+6200-Date.now()));
- return {q,args,at:Number(at),sig:nativeToScVal(Buffer.from(proof,"base64"))};
+ return {q,args,out,at:Number(at),sig:nativeToScVal(Buffer.from(proof,"base64"))};
 }
 const call=(label,method,args=[],auth=true)=>step(label,()=>send(actor,stage,method,args,auth));
 const certify=async(label,round,votes,result)=>{
@@ -92,7 +105,8 @@ const certify=async(label,round,votes,result)=>{
  assert.equal(reply,result);
 };
 const draw=async(label,vault,n,result)=>{
- const r=await call(label,"draw",[who,flag(vault),amount(n)]);
+ const extra=adverse?[nativeToScVal(label==="large"?600:500,{type:"u32"})]:[];
+ const r=await call(label,"draw",[who,flag(vault),amount(n),...extra]);
  assert.equal(r.result,result);
  assert.equal(r.status,4);
 };
@@ -105,14 +119,18 @@ await certify("duplicate",first,[...first.args,...first.args],"NoQuorum");
 await draw("no_quorum",false,1,"NoQuorum");
 const second=await round([0,1]);
 await certify("approve",second,second.args,"Accepted");
-await draw("large",false,35,"ExitLimit");
-await draw("wallet",false,4,"Lent");
+// Use one identical request between the two caps. Favor $4 when it straddles them.
+const low=second.out*9400n/10000n*9n/10n, high=second.out*9500n/10000n*9n/10n;
+const size=!adverse||low<40000000n&&high>=40000000n?4:Number((low+high)/2n)/UNIT;
+console.log("request",size);
+await draw("large",false,adverse?size:35,"ExitLimit");
+await draw("wallet",false,size,"Lent");
 await draw("aggregate",true,1,"ExitLimit");
 await probe("after_draw");
 await certify("replay",second,second.args,"Replay");
 await sleep(Math.max(0,second.at*1000+67000-Date.now()));
 await draw("expired",true,1,"Expired");
-await call("return_wallet","repay",[who,flag(false),amount(4)]);
+await call("return_wallet","repay",[who,flag(false),amount(size)]);
 const third=await round([1,2]);
 await certify("refresh",third,third.args,"Accepted");
 await draw("recovered",true,1,"Lent");

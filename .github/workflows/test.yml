@@ -17,6 +17,7 @@ jobs:
       - uses: stellar/stellar-cli@v30.1.0
       - run: make check
       - run: make test
+      - run: cargo test --locked -p pool-policy --features adverse
 
   sdk:
     runs-on: ubuntu-latest
@@ -46,6 +47,7 @@ jobs:
       - run: npm test
       - run: npm run judge -- --offline
       - run: npm run verify:policy -- --offline
+      - run: npm run verify:policy -- --adverse --offline
       - run: npm run verify:exit -- --offline
       - run: npm run verify:desk -- --offline
       - run: npm run build

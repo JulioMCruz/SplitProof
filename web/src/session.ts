@@ -31,7 +31,10 @@ export function summarizeDay(rows: Point[], issuedAt: number, archived: boolean)
   let consecutive=0;
   while(consecutive<planned&&log[planned-1-consecutive])consecutive++;
   const captured=Array.from({length:recent},(_,i)=>log[planned-1-i]).filter(Boolean).length;
-  return {date:firstDay, archived, status, planned, reads, results, recent, captured, consecutive};
+  let trailingMissing=0;
+  while(trailingMissing<planned&&!log[planned-1-trailingMissing])trailingMissing++;
+  const capturePct=recent?+(100*captured/recent).toFixed(2):null;
+  return {date:firstDay, archived, status, planned, reads, results, recent, captured, consecutive, trailingMissing, capturePct};
 }
 
 export async function verifyDay(report: Record<string, unknown>) {
@@ -53,6 +56,7 @@ export function sessionSummary(day:ReturnType<typeof summarizeDay>,issuedAt:numb
   const error=q.paired?q.meanAbsoluteBps+" bps mean absolute gap over "+q.paired+" pairs":"No price pairs yet";
   const recovery=q.recoveries?q.p95Seconds+"s p95 recovery over "+q.recoveries+(q.recoveries===1?" recovery":" recoveries"):"No completed recoveries";
   return [day.archived?"Signed close · "+day.status:day.planned===390?"Awaiting signed close":"In progress",
+    day.trailingMissing>=2?"Capture alert · "+day.trailingMissing+" consecutive missing minutes":"Recent capture "+day.capturePct+"%",
     q.estimated+"/"+q.planned+" eligible ("+pct+")",q.holds+(q.holds===1?" hold":" holds"),q.errors+(q.errors===1?" error":" errors"),
     q.missing+" missing",day.captured+"/"+day.recent+" recent minutes recorded",day.consecutive+" consecutive",error,q.inBand?q.inBandHolds+"/"+q.inBand+" in-band holds":"No in-band pairs",recovery].join(" · ");
 }
