@@ -17,6 +17,8 @@ jobs:
       - uses: stellar/stellar-cli@v30.1.0
       - run: make check
       - run: make test
+      - run: cargo test --locked -p committed --features rescue
+      - run: cargo clippy --locked -p committed --features rescue --all-targets -- -D warnings
       - run: cargo test --locked -p pool-policy --features adverse
       - run: cargo test --locked -p pool-policy --features joint
       - run: cargo clippy --locked -p pool-policy --features joint --all-targets -- -D warnings

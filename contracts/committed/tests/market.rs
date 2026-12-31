@@ -371,3 +371,41 @@ fn scoped_single_borrower_can_settle_after_expiry() {
     x.authorize_release(r.remaining);
     assert_eq!(c.release(), r.remaining);
 }
+#[cfg(feature = "rescue")]
+#[test]
+fn borrower_rescues_unfilled_auction_atomically_even_after_the_window() {
+    for elapsed in [1, 400, 401] {
+        let x = Trial::open_first();
+        let c = x.client();
+        let u = &x.p.first;
+        let until = c.terms().expires;
+        x.e.ledger().set_sequence_number(until);
+        x.sign(&x.p.lender, "start", (u,).into_val(&x.e), &[]);
+        let block = c.start(u);
+        x.e.ledger().set_sequence_number(block + elapsed);
+        x.e.ledger()
+            .set_timestamp(x.e.ledger().timestamp() + 5 * u64::from(elapsed));
+        let authorize = |who: &Address, n: i128| {
+            x.submit(
+                who,
+                "repay",
+                (u, n).into_val(&x.e),
+                &[(5, &x.a.usd, n), (9, u, 0), (3, &x.a.stock, 10000000)],
+                &x.a.usd,
+                n,
+            )
+        };
+        authorize(&x.p.maker, 22000000);
+        assert!(c.try_repay(u, &22000000).is_err());
+        authorize(u, 1000000);
+        assert!(c.try_repay(u, &1000000).is_err());
+        assert_eq!(c.audit(), (until, true, 1, 48969057, true));
+        authorize(u, 22000000);
+        assert!(c.repay(u, &22000000) >= 20934270);
+        assert_eq!(c.audit(), (until, true, 0, 48969057, true));
+        authorize(u, 22000000);
+        assert!(c.try_repay(u, &22000000).is_err());
+        x.authorize_release(48969057);
+        assert_eq!(c.release(), 48969057);
+    }
+}

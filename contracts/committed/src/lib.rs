@@ -316,11 +316,21 @@ impl Market {
         let a = get(&e);
         let k = slot(&a, &user);
         let store = e.storage().instance();
+        #[cfg(not(feature = "rescue"))]
         assert!(maximum > 0 && store.has(&k) && !store.has(&(k + 1)) && !store.has(&(k + 2)));
+        #[cfg(feature = "rescue")]
+        assert!(maximum > 0 && store.has(&k) && !store.has(&(k + 2)));
         let c = blend::Client::new(&e, &a.pool);
         let d = DollarClient::new(&e, &a.usd);
         let before = d.balance(&a.pool);
         let mut r = request(&e, 5, &a.usd, maximum);
+        // An unfilled auction need not strand a solvent borrower. Blend request 9
+        // cancels the caller's liquidation in the SAME submit as full repayment.
+        // The transaction rolls back if debt remains or any transfer fails.
+        #[cfg(feature = "rescue")]
+        if store.has(&(k + 1)) {
+            r.append(&request(&e, 9, &user, 0));
+        }
         r.append(&request(&e, 3, &a.stock, UNIT));
         c.set_status(&0);
         let end = c.submit(&user, &user, &user, &r);
