@@ -1,0 +1,46 @@
+#depth{scroll-margin-top:1rem}
+#depth-mode{font:600 .78rem/1.5 var(--mono);color:var(--soft)}
+#depth .depth-controls{margin:1rem 0 .5rem;justify-content:start;gap:1rem 2rem}
+#depth .kit-mode{margin:0}
+#depth .kit-mode button{padding:.6rem .85rem;border-radius:4px;line-height:1.3}
+#depth label,#depth :is(select,input){font-size:.9rem}
+#depth :is(select,input){min-height:2.55rem;padding:.4rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:5px;font-weight:650;width:auto;max-width:100%}
+#depth input{width:7rem}
+#depth label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;color:var(--soft);font-weight:650}
+.depth-summary{display:grid;grid-template-columns:repeat(3,1fr);margin:1.15rem 0;border-block:1px solid var(--line);padding-block:.8rem;gap:.5rem}
+.depth-summary div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-weight:650;color:var(--soft)}
+.depth-summary strong{font-size:1.8rem;letter-spacing:-.04em;order:-1;color:var(--ink)}
+#depth-pass,#depth [data-result="PASS"]{color:var(--good)}
+#depth-reject,#depth [data-result="REJECT"]{color:var(--risk)}
+.depth-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(1rem,3vw,3.2rem);margin-bottom:1rem}
+.depth-table{max-height:20rem;overflow:auto;scrollbar-gutter:stable;margin-top:.6rem}
+.depth-table table{width:100%;font:600 .86rem/1.45 var(--mono);border-spacing:0;text-align:right}
+.depth-table th{position:sticky;top:0;font:650 .8rem/1.4 "Manrope Variable",sans-serif;color:var(--soft);background:var(--paper)}
+.depth-table :is(td,th){padding:.5rem;border-bottom:1px solid var(--line)}
+.depth-table :is(td,th):first-child{text-align:left}
+.depth-table tr:has([aria-pressed=true]){background:var(--wash);box-shadow:inset 3px 0 var(--paid)}
+#depth .depth-table button{color:var(--accent);font:inherit;display:block;text-align:left;width:100%;min-height:1.55rem}
+.depth-detail{border-left:1px solid var(--line);padding-left:clamp(1rem,3vw,3.2rem)}
+.depth-detail h3{font-size:1.7rem}
+.depth-detail dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin-block:1rem;font-size:.9rem}
+.depth-detail dt{color:var(--soft)}
+.depth-detail dd{font:600 .9rem/1.5 var(--mono);text-align:right}
+.depth-detail :is(dt,dd):nth-child(5),.depth-detail dd:nth-child(6){border-bottom:1px solid var(--line);padding-bottom:.65rem;margin-bottom:.35rem}
+#depth-change{font-size:.95rem;color:var(--ink);font-weight:700}
+#depth summary{cursor:pointer;color:var(--accent);font-weight:700;margin-top:.8rem;font-size:.88rem}
+#depth-raw p{margin:.7rem 0;font-size:.9rem}
+#depth-raw span{display:block;font-family:var(--mono);font-size:.82rem}
+#depth .jump{margin-top:.9rem}
+@media(max-width:780px){
+.depth-grid{grid-template-columns:minmax(0,1fr)}
+.depth-detail{border-left:0;padding:0}
+.depth-table{max-height:12rem;scrollbar-gutter:auto}
+.depth-summary div{display:block;font-size:.8rem}
+.depth-summary strong{display:block}
+#depth .kit-mode button{padding:.5rem .35rem;font-size:.82rem}
+.depth-table :is(td,th){padding:.45rem .23rem;font-size:.78rem}
+.depth-detail dl{gap:.3rem .55rem}
+#depth .depth-filter{gap:.3rem}
+#depth input{width:5.4rem}
+#depth :is(select,input){padding:.38rem;font-size:.82rem}
+}

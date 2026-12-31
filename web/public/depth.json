@@ -1,0 +1,2530 @@
+{
+  "kind": "depth-v1",
+  "network": "public",
+  "advisoryOnly": true,
+  "started": 1798751092,
+  "completed": 1798751101,
+  "rows": [
+    {
+      "symbol": "AAPL",
+      "id": "CAZSFDNSSR2RKJ2LIIB2Y4G4WOSYYKC4646EUJ63PQLDDHOVQYZ4HDTK",
+      "ref": {
+        "share": "337.06",
+        "bid": "337.427603354353901740",
+        "at": 1798751089,
+        "halted": false
+      },
+      "count": {
+        "now": "1001090616965388660",
+        "next": "1001090616965388660",
+        "effective": 1794449600
+      },
+      "at": 1798751093,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.1481799",
+        "symbol": "AAPL",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.5706585"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.1481799",
+        "symbol": "AAPL",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.5706585"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "AMC",
+      "id": "CAEBWGQGYLLN3KHAGEW6VNDS7FQL3MAIDPMAU6P3AHHI5YW5VGOE72LL",
+      "ref": {
+        "share": "3.6",
+        "bid": "3.600000000000000000",
+        "at": 1798751086,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751093,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "13.8888888",
+        "symbol": "AMC",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "AK:GD4M7CJHMMOJRSQQMTKTUZTNHQZ5WEZ644WG52UA7Z2EHI44PJOB6USA"
+            ],
+            "out": "0.0000076"
+          },
+          {
+            "via": [
+              "XLM",
+              "SIX:GDMS6EECOH6MBMCP3FYRYEVRBIV3TQGLOFQIPVAITBRJUMTI6V7A2X6Z"
+            ],
+            "out": "0.0000074"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000073"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "13.8888888",
+        "symbol": "AMC",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000073"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "AMD",
+      "id": "CCIE4OXPJUPLNRLGAENNSDEZTQUXTXKAPU322Z3HMATZSR2S2DAAGYQD",
+      "ref": {
+        "share": "466.37",
+        "bid": "466.370000000000000000",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751093,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.1072110",
+        "symbol": "AMD",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.5778289"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.1072110",
+        "symbol": "AMD",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.5778289"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "AMZN",
+      "id": "CBN6JFMCVKXOIRRERGPH7CGY7RIIHGRLVSFJCD3KBMYSUEZAQR3MJ7TF",
+      "ref": {
+        "share": "269.9",
+        "bid": "269.900000000000000000",
+        "at": 1798751081,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.1852537",
+        "symbol": "AMZN",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2336132"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.1852537",
+        "symbol": "AMZN",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2336132"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "ANT",
+      "id": "CCGK5VR4BROZDQPYXEPQPQ6B67PBI2XUKO4V34R7QILXXO3Z2YMOT5AC",
+      "ref": {
+        "share": "145.05",
+        "bid": "145.050000000000000000",
+        "at": 1798751086,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751093,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.3447087",
+        "symbol": "ANT",
+        "routes": []
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.3447087",
+        "symbol": "ANT",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "BABA",
+      "id": "CDARDTMGSEXTYJDSKDEAA52DCYX3OZEP7SOLSF5CT3QSSAGBETWH7LO3",
+      "ref": {
+        "share": "82.15",
+        "bid": "82.150000000000000000",
+        "at": 1798751093,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751093,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.6086427",
+        "symbol": "BABA",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "LOVE:GCLEW3MLTF35AM3GK6LOCAFS4ETKNGHN5IWU23I3IGOSK7IYWYWAB3GS"
+            ],
+            "out": "0.0000003"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751093,
+        "at": 1798751093,
+        "amount": "0.6086427",
+        "symbol": "BABA",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "BULL",
+      "id": "CBEHZ6M6YMFFZRSYOKBOXOP3Y4WKTOLTFIQ4HLJ7SCTXL6GCOT7XSCJP",
+      "ref": {
+        "share": "3.65",
+        "bid": "3.650000000000000000",
+        "at": 1798751092,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "13.6986301",
+        "symbol": "BULL",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.7478169"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000088"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "13.6986301",
+        "symbol": "BULL",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.7478169"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000088"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "COIN",
+      "id": "CAKCNNQFIYAQBU7RXWPW3ZH4IWDXGMXUB6WTGCEZSI2EZ6WSTCCCEFHO",
+      "ref": {
+        "share": "94.36",
+        "bid": "94.360000000000000000",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.5298855",
+        "symbol": "COIN",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.1983639"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.5298855",
+        "symbol": "COIN",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.1983639"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "COST",
+      "id": "CBACMBV6OO6MB6S4NB4V7IPFKPOZCVL22GZG3QIRVUXDPT3B33PIQGUK",
+      "ref": {
+        "share": "1047.52",
+        "bid": "1069.457211007817865554",
+        "at": 1798751081,
+        "halted": false
+      },
+      "count": {
+        "now": "1020942045028083345",
+        "next": "1020942045028083345",
+        "effective": 1795482950
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.0467526",
+        "symbol": "COST",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "BSV:GD566JWG2X7I4C3BUINKE5OKDSYIHYTIP2PAVC4AYEBKNZTBXRXHGBSV"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.0467526",
+        "symbol": "COST",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "CRCL",
+      "id": "CDMRGHCY23UVTFYYW6U2NBYGME2VVPDO6OJXLZMM7FNGVFX3V42SAA4C",
+      "ref": {
+        "share": "43.89",
+        "bid": "43.890000000000000000",
+        "at": 1798751093,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "1.1392116",
+        "symbol": "CRCL",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "ZSOZSO:GDZKLEYJ54QUIEYE4DUUOCIJDUS7R5MDW5MCAB3XTUGPJ3C7SSZJRQUC"
+            ],
+            "out": "0.0000005"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "1.1392116",
+        "symbol": "CRCL",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "DJT",
+      "id": "CBTD75GNN5MQ5O4HGGNDNPYVCJYSGGPU66J25WAM3CQ7GNOK6ZDC2YJX",
+      "ref": {
+        "share": "1.71",
+        "bid": "1.710000000000000000",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751094,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "29.2397660",
+        "symbol": "DJT",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "AK:GD4M7CJHMMOJRSQQMTKTUZTNHQZ5WEZ644WG52UA7Z2EHI44PJOB6USA"
+            ],
+            "out": "0.0000092"
+          },
+          {
+            "via": [
+              "XLM",
+              "SIX:GDMS6EECOH6MBMCP3FYRYEVRBIV3TQGLOFQIPVAITBRJUMTI6V7A2X6Z"
+            ],
+            "out": "0.0000090"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000089"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "29.2397660",
+        "symbol": "DJT",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000089"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "GLD",
+      "id": "CB7ZOXYL3NZMO4J3WRG6DVQDS5VYABSKLH4SF6FEYHVEXTNYAPXZI4DC",
+      "ref": {
+        "share": "327.02",
+        "bid": "327.020000000000000000",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751095,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751094,
+        "at": 1798751094,
+        "amount": "0.1528958",
+        "symbol": "GLD",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "KTHOUSE:GB5BK7HJK7SJGJXN4X6BV2QBEWGXVMEZJRGKWBFU6PK6BV4DW7WOQ27W"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "0.1528958",
+        "symbol": "GLD",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "GME",
+      "id": "CAPSLSLCTFOZM22SUIPQENMM54T24GTDRHZ5STYAO6EYMK5GGGYVKWBX",
+      "ref": {
+        "share": "20.81",
+        "bid": "20.810000000000000000",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751095,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "2.4026910",
+        "symbol": "GME",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2228577"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000017"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "2.4026910",
+        "symbol": "GME",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2228577"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000017"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "GOOGL",
+      "id": "CCZLQHO22HLQARS26KNSJ4DU3FCFG45VG6RZQOQDQ4MHTSUVGRX57VWD",
+      "ref": {
+        "share": "281.07",
+        "bid": "281.274657640544691263",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1000728137618901666",
+        "next": "1000728137618901666",
+        "effective": 1796606151
+      },
+      "at": 1798751095,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "0.1777621",
+        "symbol": "GOOGL",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2444563"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "0.1777621",
+        "symbol": "GOOGL",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2444563"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "HIMS",
+      "id": "CCCDVTRZNHCG52ZXSNTBLMZC2GQXMR3YZY7MZWQFQ3DAUF52LZD6N6SV",
+      "ref": {
+        "share": "11.97",
+        "bid": "11.970000000000000000",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751095,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "4.1771094",
+        "symbol": "HIMS",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "FRED:GCA73U2PZFWAXJSNVMEVPNPPJCZGETWPWZC6E4DJAIWP3ZW3BAGYZLV6"
+            ],
+            "out": "0.0000021"
+          },
+          {
+            "via": [
+              "XLM",
+              "SIX:GDMS6EECOH6MBMCP3FYRYEVRBIV3TQGLOFQIPVAITBRJUMTI6V7A2X6Z"
+            ],
+            "out": "0.0000020"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000019"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "4.1771094",
+        "symbol": "HIMS",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000019"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "IBM",
+      "id": "CAD7GTZSDJOMR7N66CQT7TX6253WW6UC25MBV7GTZWD2A4EEQD2F64DM",
+      "ref": {
+        "share": "278.9",
+        "bid": "280.221603380371840843",
+        "at": 1798751094,
+        "halted": false
+      },
+      "count": {
+        "now": "1004738628111767088",
+        "next": "1004738628111767088",
+        "effective": 1794277386
+      },
+      "at": 1798751095,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "0.1784302",
+        "symbol": "IBM",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.1904988"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751095,
+        "at": 1798751095,
+        "amount": "0.1784302",
+        "symbol": "IBM",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.1904988"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "INTC",
+      "id": "CBD7GPTTHNFWBX7CYOM7O3N2TCZIAYT6FT4LCAXKX4JCZ3ZJL2IF7E4B",
+      "ref": {
+        "share": "55.52",
+        "bid": "55.520000000000000000",
+        "at": 1798751081,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.9005763",
+        "symbol": "INTC",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "SOROBAN:GDIP35LBWBRKQWFV56PVS3UN7UF3UWFAHQORTGPZTOBYBAEQN5ZZSORO"
+            ],
+            "out": "0.0000003"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.9005763",
+        "symbol": "INTC",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "JNJ",
+      "id": "CBQNN6DIY2VSS75U5563LUWQLTVFKKPW3RQFRMIGTLMCN4QAOHAENMGY",
+      "ref": {
+        "share": "256.41",
+        "bid": "257.290530660516554080",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1003434073010087571",
+        "next": "1003434073010087571",
+        "effective": 1795482950
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.1943328",
+        "symbol": "JNJ",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2149818"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.1943328",
+        "symbol": "JNJ",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2149818"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "LLY",
+      "id": "CAR37LJDK2PHTO2NJKKYGHQGP2SY5QIM4WADLDYWGH3THY2O3XU53KI5",
+      "ref": {
+        "share": "1324.22",
+        "bid": "1325.332306443944561904",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1000839971034982527",
+        "next": "1000839971034982527",
+        "effective": 1794533133
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.0377263",
+        "symbol": "LLY",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.3740321"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.0377263",
+        "symbol": "LLY",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.3740321"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "LULU",
+      "id": "CAOURCGE6GBFMP2NCP7IU2NFS4TTQTUD47OV65I25QUNE5K4D3U7HQ6G",
+      "ref": {
+        "share": "97.37",
+        "bid": "97.370000000000000000",
+        "at": 1798751096,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.5135051",
+        "symbol": "LULU",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "SOROBAN:GDIP35LBWBRKQWFV56PVS3UN7UF3UWFAHQORTGPZTOBYBAEQN5ZZSORO"
+            ],
+            "out": "0.0000003"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.5135051",
+        "symbol": "LULU",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "META",
+      "id": "CA4AXIRO72PC566XUIYVN2365347I7TVGYULXW7QDVCIXBOEFFRXGP67",
+      "ref": {
+        "share": "702.19",
+        "bid": "702.940739862190211689",
+        "at": 1798751092,
+        "halted": false
+      },
+      "count": {
+        "now": "1001069140634572141",
+        "next": "1001069140634572141",
+        "effective": 1797210949
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291911,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.0711297",
+        "symbol": "META",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "BSV:GD566JWG2X7I4C3BUINKE5OKDSYIHYTIP2PAVC4AYEBKNZTBXRXHGBSV"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.0711297",
+        "symbol": "META",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "MRNA",
+      "id": "CB5DSRUATRWXLUTWBIYHBZ4NPUODQWBSM3K3LKSASXCVTPTINX5TGYR6",
+      "ref": {
+        "share": "254.16",
+        "bid": "254.160000000000000000",
+        "at": 1798751091,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751096,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.1967264",
+        "symbol": "MRNA",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.4297021"
+          },
+          {
+            "via": [
+              "AALL:GCJFH6HI5UPQVTUUOAS7JPOEPCQZCNGM63GWMBL6ULGUL4XUXRIXXIEQ"
+            ],
+            "out": "0.1147356"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751096,
+        "at": 1798751096,
+        "amount": "0.1967264",
+        "symbol": "MRNA",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.4297021"
+          },
+          {
+            "via": [
+              "AALL:GCJFH6HI5UPQVTUUOAS7JPOEPCQZCNGM63GWMBL6ULGUL4XUXRIXXIEQ"
+            ],
+            "out": "0.1147356"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "id": "CA53FXC2RF3BNIGLCPE3PNS3SZ2AONVRKH46AIHPEJOA54LGI2DYSOAD",
+      "ref": {
+        "share": "457.31",
+        "bid": "458.104418068853206011",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1001737154378546732",
+        "next": "1001737154378546732",
+        "effective": 1795050947
+      },
+      "at": 1798751097,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.1091454",
+        "symbol": "MSFT",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "KTHOUSE:GB5BK7HJK7SJGJXN4X6BV2QBEWGXVMEZJRGKWBFU6PK6BV4DW7WOQ27W"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.1091454",
+        "symbol": "MSFT",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "MSTR",
+      "id": "CAFQQXZSECLJNU76OS2OKLJQJBQHYJCVAYZJ4KGEN7VHXH5BTGNLVQND",
+      "ref": {
+        "share": "64.06",
+        "bid": "64.060000000000000000",
+        "at": 1798751088,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751097,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.7805182",
+        "symbol": "MSTR",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "LOVE:GCLEW3MLTF35AM3GK6LOCAFS4ETKNGHN5IWU23I3IGOSK7IYWYWAB3GS"
+            ],
+            "out": "0.0000004"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000003"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.7805182",
+        "symbol": "MSTR",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000003"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "MU",
+      "id": "CBPTKA32BTUEX4VFAER6AUFWQZCWJKQAMLV2PMFFN7EHLGLJN4JWIZ3F",
+      "ref": {
+        "share": "680.3",
+        "bid": "680.518206055048147906",
+        "at": 1798751090,
+        "halted": false
+      },
+      "count": {
+        "now": "1000320749750181020",
+        "next": "1000320749750181020",
+        "effective": 1798420549
+      },
+      "at": 1798751097,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.0734734",
+        "symbol": "MU",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "BSV:GD566JWG2X7I4C3BUINKE5OKDSYIHYTIP2PAVC4AYEBKNZTBXRXHGBSV"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.0734734",
+        "symbol": "MU",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "NET",
+      "id": "CANVGKHGU2E4ZHWUQMDG54DHO6GAOGUZB6QFF5WCQN46ZISQV7AAL3PN",
+      "ref": {
+        "share": "409.51",
+        "bid": "409.510000000000000000",
+        "at": 1798751090,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.1220971",
+        "symbol": "NET",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "FIDELITY:GAEIRTSP5VVLLAZXWOY2WLTOMLICGBSHJ7I7EBIT74BL2GNMIUUXLZRY"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.1220971",
+        "symbol": "NET",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "NFLX",
+      "id": "CB5REEJVITH4X6OKVK3DK7JOTTF66MNUGYTIVVWHVZ27LXF7YOWWGFMB",
+      "ref": {
+        "share": "62.26",
+        "bid": "62.260000000000000000",
+        "at": 1798751092,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751097,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.8030838",
+        "symbol": "NFLX",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "SIX:GDMS6EECOH6MBMCP3FYRYEVRBIV3TQGLOFQIPVAITBRJUMTI6V7A2X6Z"
+            ],
+            "out": "0.0000003"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.8030838",
+        "symbol": "NFLX",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "id": "CCQFCT4FHJURUQ4RQA4NHYW5GQRHCBDXF33ADXZRTDTDVGKOJO3ZPEMY",
+      "ref": {
+        "share": "134.84",
+        "bid": "135.093759592121116833",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1001881931119260730",
+        "next": "1001881931119260730",
+        "effective": 1796174154
+      },
+      "at": 1798751097,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.3701133",
+        "symbol": "NVDA",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.0996416"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751097,
+        "at": 1798751097,
+        "amount": "0.3701133",
+        "symbol": "NVDA",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.0996416"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "PLTR",
+      "id": "CC3EVVVQAB2BZFAJHPZWVRANTVVS37OJXNJKR2DVPAMG5FOYRPIIGCEV",
+      "ref": {
+        "share": "210.3",
+        "bid": "210.300000000000000000",
+        "at": 1798751094,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.2377555",
+        "symbol": "PLTR",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.2377555",
+        "symbol": "PLTR",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "id": "CC7DQX43J2KBK5MJACQWTNHENIYB5GUVCFXGDKQWDLUWA4VKLOOU5PWB",
+      "ref": {
+        "share": "662.51",
+        "bid": "663.771646949300856289",
+        "at": 1798751087,
+        "halted": false
+      },
+      "count": {
+        "now": "1001904344008846442",
+        "next": "1001904344008846442",
+        "effective": 1797902153
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.0753271",
+        "symbol": "QQQ",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "FIDELITY:GAEIRTSP5VVLLAZXWOY2WLTOMLICGBSHJ7I7EBIT74BL2GNMIUUXLZRY"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.0753271",
+        "symbol": "QQQ",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "QUBT",
+      "id": "CAU6WBKWYDOEJMZLEJPKBSR7YG5FY7XIXNQH7FB6G4PJYBJHDZKERVOQ",
+      "ref": {
+        "share": "5.15",
+        "bid": "5.150000000000000000",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "9.7087378",
+        "symbol": "QUBT",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2913260"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0298933"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "9.7087378",
+        "symbol": "QUBT",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2913260"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0298933"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "RBLX",
+      "id": "CA7QG7YKEIZRO7CWBJOTZ3SSDSLPOZOGIJFFXHNYWFU5Q32ZHYISMUAS",
+      "ref": {
+        "share": "78.21",
+        "bid": "78.210000000000000000",
+        "at": 1798751091,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.6393044",
+        "symbol": "RBLX",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.4838747"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.6393044",
+        "symbol": "RBLX",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.4838747"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "RDDT",
+      "id": "CCL6EU763SIZW4LWKZHRMM5HF75GHLWNFLL7TVMFN42ZL35UYEEPGZJ6",
+      "ref": {
+        "share": "103.95",
+        "bid": "103.950000000000000000",
+        "at": 1798751084,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.4810004",
+        "symbol": "RDDT",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "QETH:GDUJAESMABWSZWRQQRFNA22QZAM2P3QLMBMJIGRFPPFXBM3NXCVSAETH"
+            ],
+            "out": "0.0000002"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "0.4810004",
+        "symbol": "RDDT",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "RIVN",
+      "id": "CDVW2KKRGBHWAMYXD5KFRC65XCNQ6QMPF27TCJGK56EB4DVO4BANRC3H",
+      "ref": {
+        "share": "12.7",
+        "bid": "12.700000000000000000",
+        "at": 1798751093,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751098,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "3.9370078",
+        "symbol": "RIVN",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "YBX:GBUYYBXWCLT2MOSSHRFCKMEDFOVSCAXNIEW424GLN666OEXHAAWBDYMX"
+            ],
+            "out": "0.0000016"
+          },
+          {
+            "via": [
+              "XLM",
+              "FRED:GCA73U2PZFWAXJSNVMEVPNPPJCZGETWPWZC6E4DJAIWP3ZW3BAGYZLV6"
+            ],
+            "out": "0.0000015"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000014"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751098,
+        "at": 1798751098,
+        "amount": "3.9370078",
+        "symbol": "RIVN",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000014"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SGOV",
+      "id": "CBQMRO2JTUJ6NXVBQ3XGJV34PDTXR34DD74TLLRCW5SV2CV2NN2VDMLH",
+      "ref": {
+        "share": "100.45",
+        "bid": "101.861856804000122283",
+        "at": 1798751085,
+        "halted": false
+      },
+      "count": {
+        "now": "1014055319104033074",
+        "next": "1014055319104033074",
+        "effective": 1797556544
+      },
+      "at": 1798751099,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.4908608",
+        "symbol": "SGOV",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "SOROBAN:GDIP35LBWBRKQWFV56PVS3UN7UF3UWFAHQORTGPZTOBYBAEQN5ZZSORO"
+            ],
+            "out": "0.0000003"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.4908608",
+        "symbol": "SGOV",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SKHY",
+      "id": "CBLDWO73ZGWFNWNHGN7JFNMOKIBUCPGSDNEJY2QS4LTDBJDUP52YA7IU",
+      "ref": {
+        "share": "115.17",
+        "bid": "115.176950918271225316",
+        "at": 1798751096,
+        "halted": false
+      },
+      "count": {
+        "now": "1000060353549285624",
+        "next": "1000060353549285624",
+        "effective": 1791331831
+      },
+      "at": 1798751099,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.4341146",
+        "symbol": "SKHY",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "LOVE:GCLEW3MLTF35AM3GK6LOCAFS4ETKNGHN5IWU23I3IGOSK7IYWYWAB3GS"
+            ],
+            "out": "0.0000002"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.4341146",
+        "symbol": "SKHY",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SLV",
+      "id": "CBY3U32O5T2B555HNJLX6C6HW3O2FLRSJGH472UOOHT6H6ZMGMSSZTLW",
+      "ref": {
+        "share": "38.04",
+        "bid": "38.040000000000000000",
+        "at": 1798751099,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751099,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "1.3144058",
+        "symbol": "SLV",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "SCOP:GC6OYQJIZF3HFXCYPFCBXYXNGIBQ4TNSFUBUXQJOZWIP6F3YZK4QH3VQ"
+            ],
+            "out": "0.0000005"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "1.3144058",
+        "symbol": "SLV",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000004"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SNAP",
+      "id": "CBZJXY6XMLMEAT6CGIWX7XWOYUZULCCZ37CPHLHR3XBV2FNI3WFIEHAT",
+      "ref": {
+        "share": "5.64",
+        "bid": "5.640000000000000000",
+        "at": 1798751086,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751099,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "8.8652482",
+        "symbol": "SNAP",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "FRED:GCA73U2PZFWAXJSNVMEVPNPPJCZGETWPWZC6E4DJAIWP3ZW3BAGYZLV6"
+            ],
+            "out": "0.0000041"
+          },
+          {
+            "via": [
+              "XLM",
+              "SIX:GDMS6EECOH6MBMCP3FYRYEVRBIV3TQGLOFQIPVAITBRJUMTI6V7A2X6Z"
+            ],
+            "out": "0.0000039"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000038"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "8.8652482",
+        "symbol": "SNAP",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000038"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SNDK",
+      "id": "CDXNTHFMGQM33UGQBSLZI3BV5UWW62QGZLCEKOXJKMFN2W3KQZKE3LTQ",
+      "ref": {
+        "share": "83.91",
+        "bid": "671.280000000000000000",
+        "at": 1798751094,
+        "halted": false
+      },
+      "count": {
+        "now": "8000000000000000000",
+        "next": "8000000000000000000",
+        "effective": 1795185000
+      },
+      "at": 1798751099,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.0744845",
+        "symbol": "SNDK",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "BSV:GD566JWG2X7I4C3BUINKE5OKDSYIHYTIP2PAVC4AYEBKNZTBXRXHGBSV"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751099,
+        "at": 1798751099,
+        "amount": "0.0744845",
+        "symbol": "SNDK",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "SPCX",
+      "id": "CAI4HHAYO57QICZOZ4JF7R66RLGJRD7BGTX7H6MILCITVEYYEFRYFISK",
+      "ref": {
+        "share": "152.12",
+        "bid": "152.120000000000000000",
+        "at": 1798751099,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.3286878",
+        "symbol": "SPCX",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.0576672"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000111"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.3286878",
+        "symbol": "SPCX",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.0576672"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000111"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "SPY",
+      "id": "CD3ZMWOS4PZS2RQITEHBOTS27DTDP4QKOK7IEO5IB64GQKHRJYTVL3SW",
+      "ref": {
+        "share": "722.91",
+        "bid": "725.790692658388141201",
+        "at": 1798751088,
+        "halted": false
+      },
+      "count": {
+        "now": "1003984856563594557",
+        "next": "1003984856563594557",
+        "effective": 1797556544
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.0688903",
+        "symbol": "SPY",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY",
+              "XLM"
+            ],
+            "out": "4.6467962"
+          },
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "4.6030117"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.4196788"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.0688903",
+        "symbol": "SPY",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "4.6030117"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.4196788"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "id": "CARLFQDI2S2FSYFB47AZLKGUFZVGBEUVNW77SCJHHHGL2KPGT3TN5PAB",
+      "ref": {
+        "share": "390.18",
+        "bid": "390.180000000000000000",
+        "at": 1798751099,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.1281459",
+        "symbol": "TSLA",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "KTHOUSE:GB5BK7HJK7SJGJXN4X6BV2QBEWGXVMEZJRGKWBFU6PK6BV4DW7WOQ27W"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291912,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.1281459",
+        "symbol": "TSLA",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "TSM",
+      "id": "CBZFBO44J4RSRZZ7PT7BHLLID6L7C4HL77YLVFCNIIXZQKVLNL6VEAD6",
+      "ref": {
+        "share": "339",
+        "bid": "340.499115586372003794",
+        "at": 1798751094,
+        "halted": false
+      },
+      "count": {
+        "now": "1004422169871303846",
+        "next": "1004422169871303846",
+        "effective": 1796865353
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.1468432",
+        "symbol": "TSM",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "KTHOUSE:GB5BK7HJK7SJGJXN4X6BV2QBEWGXVMEZJRGKWBFU6PK6BV4DW7WOQ27W"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.1468432",
+        "symbol": "TSM",
+        "routes": []
+      }
+    },
+    {
+      "symbol": "TTWO",
+      "id": "CCUIUDZ7ZDBVSOBJG2HO2TNUDLOUBMKZB46NMFKIKITOOUDUKSSOOUI2",
+      "ref": {
+        "share": "204.91",
+        "bid": "204.910000000000000000",
+        "at": 1798751095,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.2440095",
+        "symbol": "TTWO",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2301506"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.2440095",
+        "symbol": "TTWO",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2301506"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "UPS",
+      "id": "CCTOGJ6YDHLVGKEFFRIHH7CCLETLEEZV4YMQ3PL7SI23GEMGK5JK3SRB",
+      "ref": {
+        "share": "113.4",
+        "bid": "114.804154287382794683",
+        "at": 1798751095,
+        "halted": false
+      },
+      "count": {
+        "now": "1012382312939883551",
+        "next": "1012382312939883551",
+        "effective": 1794791752
+      },
+      "at": 1798751100,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.4355243",
+        "symbol": "UPS",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2189178"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291913,
+        "date": 1798751100,
+        "at": 1798751100,
+        "amount": "0.4355243",
+        "symbol": "UPS",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2189178"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000002"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "USO",
+      "id": "CCFRCTIW5EK2OK626V6C4YRTJCKACIRDI2GHOKWM57ZXACK2ZTWWWLC7",
+      "ref": {
+        "share": "136.27",
+        "bid": "136.270000000000000000",
+        "at": 1798751094,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751101,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291912,
+        "date": 1798751101,
+        "at": 1798751101,
+        "amount": "0.3669186",
+        "symbol": "USO",
+        "routes": [
+          {
+            "via": [
+              "XLM",
+              "FRED:GCA73U2PZFWAXJSNVMEVPNPPJCZGETWPWZC6E4DJAIWP3ZW3BAGYZLV6"
+            ],
+            "out": "0.0000002"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291913,
+        "date": 1798751101,
+        "at": 1798751101,
+        "amount": "0.3669186",
+        "symbol": "USO",
+        "routes": [
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000001"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "WYFI",
+      "id": "CAGFLIVHJ3P7Z5LUC74SJY4FFILFO2C3NBHQUQYYDMMANAOV2BHLW6VQ",
+      "ref": {
+        "share": "6",
+        "bid": "6.000000000000000000",
+        "at": 1798751101,
+        "halted": false
+      },
+      "count": {
+        "now": "1000000000000000000",
+        "next": "1000000000000000000",
+        "effective": 0
+      },
+      "at": 1798751101,
+      "sdf": {
+        "host": "horizon.stellar.org",
+        "ledger": 66291913,
+        "date": 1798751101,
+        "at": 1798751101,
+        "amount": "8.3333333",
+        "symbol": "WYFI",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2331857"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000028"
+          }
+        ]
+      },
+      "lobstr": {
+        "host": "horizon.stellar.lobstr.co",
+        "ledger": 66291913,
+        "date": 1798751101,
+        "at": 1798751101,
+        "amount": "8.3333333",
+        "symbol": "WYFI",
+        "routes": [
+          {
+            "via": [
+              "LIBRE:GAYCCWKECNGDRHYU3UTREBD2XLC3CUQN6FV22TKM4WCQER3IWR7TF5CY"
+            ],
+            "out": "0.2331857"
+          },
+          {
+            "via": [
+              "XLM"
+            ],
+            "out": "0.0000028"
+          }
+        ]
+      }
+    }
+  ],
+  "issuer": "splitproof.cc",
+  "issuedAt": 1798751101,
+  "keyId": "80e1200026c8d2beda43d7710895b41fa0df5a556969fbb43f070221f3bd62dc",
+  "signatureVersion": 1,
+  "signature": "rya6F4vEvIpdiURyqOzCr0G1EjtZghfxSvMu8SNAEbO73U2vWybHC16sxaaRO2jo4lQjuVjNVoBs3xceYGdABw=="
+}

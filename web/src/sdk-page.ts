@@ -1,3 +1,4 @@
+import "./depth-page.ts";
 import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import "./workspace.css";

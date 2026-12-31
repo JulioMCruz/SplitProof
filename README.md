@@ -1,6 +1,12 @@
 # SplitProof
 
-**A Blend pool lent 0.6868542 tUSD and refused 0.6868543.** [Verify the 18 transactions without a wallet](https://splitproof.cc/sdk.html#joint). Two accounts asked for 3.50 each. A price check and even two separate liquidation checks would approve both. The bids they would sell into overlap.
+**Two borrowers want $7. Selling their collateral together quotes just $4.90 on Stellar.** Each $3.50 request passes alone. SplitProof stops the second loan because the two borrowers would sell into the same bids.
+
+[Verify 18 Blend testnet transactions without a wallet](https://splitproof.cc/sdk.html#joint) · [Screen 47 tokens and remove the best exit](https://splitproof.cc/sdk.html#depth) · [SDK](sdk/README.md)
+
+**Would you list SPY?** In a separate mainnet screen at 21:05 UTC on Dec 31, only SPY covered a $3.50 loan per $50 lot. 36 assets failed and 10 lacked confirmation. After removing all routes through SPY’s best confirmed first market, its limit fell from $3.94 to $0.36. No asset passed. Inspect the [signed screen](web/public/depth.json) and [reproduce the policy](docs/DEPTH.md). SDF and LOBSTR are separate providers observing the same Stellar liquidity. The outage is simulated.
+
+## Two borrowers on Blend testnet
 
 A **Blend pool curator** can screen a stock reserve before listing it and enforce a debt limit across borrowers. Even a correct oracle price does not tell a curator how much USDC a forced sale could raise. SplitProof quotes the exact combined quantity on Stellar, then checks that quote and both accounts’ existing debt **inside the borrow transaction** on Blend v2.1 testnet.
 

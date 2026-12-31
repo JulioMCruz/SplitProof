@@ -49,12 +49,12 @@
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
-        <div class="jump"><a href="#joint">Two borrowers</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
+        <div class="jump"><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
       <section class="pair" id="joint">
-        <div class="row"><p class="caption">Blend v2.1 &nbsp; / &nbsp; Stellar testnet</p><a href="#calculator">Try different amounts ↓</a></div>
-        <h2>Two borrowers. One exit.</h2>
-        <p>Two wallets each asked for 3.50 tUSD against SPY. Each request fit alone. What could the pool lend to both?</p>
+        <div class="row"><p class="caption">Blend v2.1 &nbsp; / &nbsp; Stellar testnet</p><div class="jump"><a href="#depth">Screen 47 assets ↓</a><a href="#calculator">Try amounts ↓</a></div></div>
+        <h2>$7 requested. Only $4.90 in exit liquidity.</h2>
+        <p>Each $3.50 loan passed alone. Selling both SPY lots together quoted just 4.90 USDC. Blend stopped the second loan.</p>
         <div class="pair-grid">
           <div>
             <p class="caption">Combined debt limit · tUSD</p>
@@ -75,6 +75,44 @@
         <details><summary>Expiry, repayment and recovery</summary><div id="joint-later"></div></details>
         <div class="jump"><a href="./pool-joint.json" download>Receipts ↓</a><a href="./wasm/pool-policy-joint.wasm" download>WASM ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/JOINT.md">Reproduce ↗</a><a href="./operators.html#listing-evidence">Mainnet listing evidence ↗</a></div>
         <p class="help">Two test accounts, each with 0.08 tSPY. The administrator checks two signed sale sizes in the borrowing transaction. Both witnesses ran on one host. Indicative mainnet prices only. No stock was sold.</p>
+      </section>
+      <section class="pair" id="depth" aria-labelledby="depth-heading">
+        <div class="row"><p class="caption">Stellar mainnet &nbsp; / &nbsp; Pre-listing review</p><span id="depth-mode">Checking signature…</span></div>
+        <h2 id="depth-heading">Which of 47 tokens can cover this loan?</h2>
+        <p>Quote one $50 lot per asset. Compare the same sale on SDF and LOBSTR, then remove the strongest confirmed exit.</p>
+        <div class="row depth-controls">
+          <label>Loan per asset <select id="depth-loan"><option value="1.00">$1.00</option><option value="3.50" selected>$3.50</option><option value="7.00">$7.00</option><option value="35.00">$35.00</option></select></label>
+          <div class="kit-mode" aria-label="Market conditions" role="group">
+            <button id="depth-base" aria-pressed="true">Confirmed paths</button>
+            <button id="depth-shock" aria-pressed="false">Remove best exit</button>
+          </div>
+          <button id="depth-live" class="kit-run">Refresh 47 assets</button>
+        </div>
+        <p id="depth-status" class="help" role="status"></p>
+        <div class="depth-summary" aria-live="polite">
+          <div>Pass <strong id="depth-pass">—</strong></div>
+          <div>Reject <strong id="depth-reject">—</strong></div>
+          <div>Hold for evidence <strong id="depth-hold">—</strong></div>
+        </div>
+        <div class="depth-grid">
+          <div>
+            <div class="row depth-filter"><label>Find <input id="depth-search" type="search" placeholder="Ticker" maxlength="12"></label>
+              <select aria-label="Filter decision" id="depth-filter"><option value="">All decisions</option><option>PASS</option><option>REJECT</option><option>HOLD</option></select></div>
+            <div class="depth-table" tabindex="0" role="region" aria-label="Asset results">
+              <table><thead><tr><th>Token</th><th>Limit · USD</th><th>Decision</th></tr></thead><tbody id="depth-list"></tbody></table>
+              <p hidden id="depth-empty">No assets match this filter.</p>
+            </div>
+          </div>
+          <div class="depth-detail" id="depth-detail">
+            <div class="row"><h3 id="depth-symbol">SPY</h3><b id="depth-verdict"></b></div>
+            <p id="depth-lot" class="help"></p>
+            <dl id="depth-paths"></dl>
+            <p id="depth-change"></p>
+            <details><summary>Inspect provider responses</summary><div id="depth-raw"></div></details>
+          </div>
+        </div>
+        <p class="help">One Stellar market, two Horizon providers. Paths must match by issuer and agree within 1%. The lower quote sets the limit after 5% slippage and a 10% buffer, capped at 70% LTV. A pass covers exit depth only. No bid is reserved and no trade is executed.</p>
+        <div class="jump"><button class="link" id="depth-saved">Reset to signed replay</button><button class="link" id="depth-dl">Signed evidence ↓</button><button class="link" id="depth-csv">Export 47 decisions ↓</button><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/DEPTH.md">Method &amp; SDK ↗</a></div>
       </section>
       <section id="calculator" class="pair">
         <div class="row"><p class="caption">Separate SDK example &nbsp; / &nbsp; SPY → USDC</p><span id="pair-source"></span></div>
