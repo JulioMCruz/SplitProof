@@ -25,6 +25,10 @@ The [administrator](https://stellar.expert/explorer/testnet/contract/CAHUJI6EDEE
 - [Expired at +69s](https://stellar.expert/explorer/testnet/tx/16b99e636e4526fb9562a7e737f2b85e54815f573c1452f319cad2122dae6b4f), the quote blocked credit. [Repayment at +74s](https://stellar.expert/explorer/testnet/tx/745c3b9bbb15c1c0813fb2942938e6e2c243cfdf8c9e2b1ba97c177e83b03b96) still worked.
 - Two witness signatures [refreshed the quote](https://stellar.expert/explorer/testnet/tx/434666c5d027c48595fe3e0f16a164cec64ab674e64f5e53e10df23f6b5de00b). A [1 tUSD loan](https://stellar.expert/explorer/testnet/tx/fef0eefdfa35e2668f91346fea4022fe717d0016c34303bc4b7e300a17728af5) succeeded 25 seconds after expiration was enforced. Returning that principal left 0.0000003 tUSD of residual debt.
 
+## Published contract
+
+[Download the WASM](https://splitproof.cc/wasm/pool-policy-adverse.wasm) and compare its [SHA-256](https://splitproof.cc/wasm/SHA256SUMS) with the pinned deployment digest `efada24a592e72d7bc8bd44c28f604c9f141325dfd9aa7bb2ffa8d2bc9690659`. The offline verifier checks the bundled binary. The online verifier checks the deployed administrator as well.
+
 ## Reproduce
 
 From `web` with Node 24, run the following commands.

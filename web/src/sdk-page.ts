@@ -5,6 +5,7 @@ import "./sdk-page.css";
 import { SplitProof, type Assessment, type Liquidation, type LiquidationInput, type Request } from "../../sdk/src/index.ts";
 import sample from "../../sdk/examples/spy.json" with {type:"json"};
 
+import {requiredExit} from "./required-exit.ts";
 import later from "../../sdk/examples/spy-later.json" with {type:"json"};
 let second = false;
 const el = (id: string) => document.getElementById(id)!;
@@ -63,7 +64,7 @@ function invalidate() {
   set("source", live ? "Stellar mainnet · live" : "Historical · signed replay");
   set("verdict", "Ready"); el("verdict").dataset.decision = "";
   for (const id of ["quote","limit","available","base-limit","net","gap"]) set(id, "—");
-  for (const id of ["verified","reason","timestamp","trace"]) set(id, "");
+  for (const id of ["verified","reason","timestamp","trace","threshold"]) set(id, "");
   code();
 }
 function display(r: Liquidation) {
@@ -81,6 +82,11 @@ function display(r: Liquidation) {
   set("gap",r.shortfallUSD ?? "—");
   set("trace","Local scenario · " + r.totalDebt + " USD total debt · Base " + r.baseDecision + " → " + r.decision +
     (r.shortfallUSD === "0.0000000" && r.decision==="REJECT" ? " · Proceeds cover debt but the policy requires a buffer." : ""));
+  const target=requiredExit(r);
+  set("threshold",!target?"":target==="ltv"?"Reduce debt first. A better exit cannot overcome the 70% LTV limit.":
+    target==="zero"?"No sale can cover the loan with a 100% discount.":
+    "Minimum quote for this request · "+target.minimum+" USDC"+
+    (target.additional==="0.0000000"?"":" · Recheck when the route can return "+target.additional+" USDC more."));
   const clock = () => {
     const remaining = (r.expiresAt ?? 0) - r.scenario.delaySeconds - Math.floor(Date.now()/1000);
     set("timestamp", r.observedAt ? r.asset + " · " + utc(r.observedAt) +

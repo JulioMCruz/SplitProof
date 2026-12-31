@@ -10,6 +10,8 @@ const {rows,pool,oracle,borrower}=await replayPolicy(run);
 console.log("Pool",pool,"Oracle",oracle,"Administrator",borrower);
 console.table(rows.map(({label,amount,result,limit,age})=>({label,amount,result,limit,age})));
 if(adverse){
+  const published=await readFile(new URL("./public/wasm/pool-policy-adverse.wasm",import.meta.url));
+  assert.equal(createHash("sha256").update(published).digest("hex"),run.digest);
   const report=run.rounds[1].report;
   for(const i of [8,9,10,13]){
     const row=rows[i-3];
