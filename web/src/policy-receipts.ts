@@ -23,7 +23,7 @@ const vault=(i:number)=>[10,13,16,17].includes(i);
 const unit=10000000n;
 const bytes=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=(b:Uint8Array)=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("");
-const readEvents=(preimage:string)=>xdr.InvokeHostFunctionSuccessPreImage.fromXDR(preimage,"base64").events.map(e=>({
+export const readEvents=(preimage:string)=>xdr.InvokeHostFunctionSuccessPreImage.fromXDR(preimage,"base64").events.map(e=>({
   contract:e.contractId?Address.contract(e.contractId.value).toString():"",
   topics:e.body.v0.topics.map(t=>scValToNative(t)),data:scValToNative(e.body.v0.data)
 }));
@@ -102,7 +102,7 @@ export async function replayPolicy(run:PolicyRun) {
  }
  return {pool:String(pool),oracle:String(oracle),borrower,rows,matched,requests,adverse};
 }
-async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<typeof replayPolicy>>){
+export async function ledgerCall(run:PolicyRun,i:number,source=run.account){
   const s=run.steps[i];
   const response=await patiently(async()=>{
     const r=await fetch("https://horizon-testnet.stellar.org/transactions/"+s.hash,{signal:AbortSignal.timeout(12000)});
@@ -114,7 +114,7 @@ async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<type
   const digest=hex(hash(raw as Parameters<typeof hash>[0]));
   const result=xdr.TransactionResult.fromXDR(response.result_xdr,"base64");
   check(response.successful && response.hash===s.hash && hex(tx.hash())===s.hash &&
-    response.source_account===run.account && response.ledger===s.ledger && Date.parse(response.created_at)===s.time*1000 &&
+    response.source_account===source&&"source" in tx&&tx.source===source && response.ledger===s.ledger && Date.parse(response.created_at)===s.time*1000 &&
     JSON.stringify(result).includes('"success":"'+digest+'"'),s.label+" ledger result");
   const op=tx.operations[0];
   if(tx.operations.length!==1 || op.type!=="invokeHostFunction")throw Error(s.label);
@@ -134,6 +134,14 @@ async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<type
     if(f.type!=="hostFunctionTypeInvokeContract")throw Error(s.label);
     const call=f.invokeContract;
 
+    return call;
+  }
+  return null;
+}
+async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<typeof replayPolicy>>){
+  const s=run.steps[i];
+  const call=await ledgerCall(run,i);
+  if(call){
     const args=call.args.map(x=>scValToNative(x));
 
     check(Address.fromScAddress(call.contractAddress).toString()===session.borrower&&String(call.functionName)===methods[i],s.label+" invocation");
@@ -148,8 +156,7 @@ async function verifyStep(run:PolicyRun,i:number,session:Awaited<ReturnType<type
     if(methods[i]==="draw"&&session.adverse)check(args[3]===(i===8?600:500),s.label+" stress");
   }
 }
-export async function verifyPolicy(run:PolicyRun,progress=(_done:number)=>{}){
-  const session=await replayPolicy(run);
+export async function verifyDeployment(run:PolicyRun,session:{pool:string;oracle:string;borrower:string}){
   const [poolHash,oracleHash,stageHash,admin,config]=await Promise.all([
     codeOf(session.pool),codeOf(session.oracle),codeOf(session.borrower),
     patiently(()=>read(session.pool,"get_admin",[])),
@@ -157,6 +164,10 @@ export async function verifyPolicy(run:PolicyRun,progress=(_done:number)=>{}){
   ]);
   check(poolHash===deployment.wasm.blend_pool_v2 && oracleHash===deployment.wasm.splitproof_oracle &&
     stageHash===run.digest && admin===session.borrower&&config.status===4&&config.oracle===session.oracle,"deployed Blend, stage and oracle");
+}
+export async function verifyPolicy(run:PolicyRun,progress=(_done:number)=>{}){
+  const session=await replayPolicy(run);
+  await verifyDeployment(run,session);
   let done=0;
   for(let i=0;i<run.steps.length;i+=3){
     await Promise.all(run.steps.slice(i,i+3).map(async(_,offset)=>{

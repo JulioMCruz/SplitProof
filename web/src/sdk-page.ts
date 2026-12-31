@@ -338,3 +338,54 @@ button("pair-save").onclick=()=>{
   window.setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 void showPair(false);
+
+async function jointRecording(){
+  const {replayJoint,verifyJoint}=await import("./joint-receipts.ts");
+  const run=await fetch("./pool-joint.json").then(r=>r.json());
+  const {rows,comparison:c,residual}=await replayJoint(run);
+  const [duplicate,first,second,over,fit,expired,recovered]=rows;
+  const fixed=(n:bigint)=>(Number(n)/1e7).toFixed(7);
+  const elapsed=(i:number)=>run.steps[i].time-run.rounds[1].report.started;
+  set("joint-cap",fixed(fit.limit));
+  el("a-share").style.width=100*Number(fit.before)/Number(fit.limit)+"%";
+  set("joint-split","A owes "+fixed(fit.before)+" · B gets "+fixed(fit.amount));
+  set("joint-route",c.lot+" SPY → "+c.singleUSDC+" USDC. Double the tokens → "+c.combinedUSDC+" USDC. The limit retains 90% after 5% simulated slippage.");
+  set("joint-rounding","A’s debt rounded up by 0.0000001 tUSD. B’s last request explicitly allowed a smaller loan. The pool closed again in the same transaction.");
+  const receipt=(target:string,index:number,what:string,outcome:string,paid?:boolean)=>{
+    const a=document.createElement("a");
+    a.href="https://stellar.expert/explorer/testnet/tx/"+run.steps[index].hash;
+    a.className="joint-link";
+    a.target="_blank";a.rel="noreferrer";
+    if(paid!==undefined)a.dataset.paid=String(paid);
+    const b=document.createElement("strong");
+    b.textContent=outcome+" ↗";
+    a.append(what,b);
+    el(target).append(a);
+  };
+  const label=(row:typeof fit)=>row.result==="Lent"?"LENT":"REJECT";
+  for(const [i,row] of [first,second,over,fit].entries()){
+    receipt("joint-cases",7+i,["A requests","B requests","B tries one unit over","B accepts up to"][i]+" · "+fixed(row.requested),
+      label(row)+(i===3?" "+fixed(fit.amount):""),row.result==="Lent");
+  }
+  receipt("joint-later",6,"Repeated witness · +"+duplicate.age+"s","NO QUORUM");
+  receipt("joint-later",12,"Expired quote · +"+expired.age+"s","HOLD");
+  receipt("joint-later",13,"B returns principal · +"+elapsed(13)+"s","REPAID");
+  receipt("joint-later",14,"A returns principal · +"+elapsed(14)+"s","REPAID");
+  receipt("joint-later",15,"Fresh signatures · +"+elapsed(15)+"s","LENT "+fixed(recovered.amount));
+  receipt("joint-later",16,"B returns principal · "+fixed(residual)+" tUSD debt left","REPAID");
+  receipt("joint-later",17,"Direct borrowing and flash loan checks","CLOSED");
+  set("joint-status","Signatures and SDK replay checked locally. Verify ledger inclusion without a wallet.");
+  const verify=button("joint-check");
+  verify.disabled=false;
+  verify.onclick=async()=>{
+    verify.disabled=true;
+    set("joint-status","Reading the testnet pool and deployed code…");
+    try{
+      const n=await verifyJoint(run,i=>set("joint-status","Checked "+i+" of 18 transactions…"));
+      set("joint-status",n+" transactions verified on Stellar testnet. Both accounts and the shared limit match.");
+    }catch{
+      set("joint-status","Ledger check incomplete. Retry or open the individual receipts.");
+    }finally{verify.disabled=false}
+  };
+}
+void jointRecording().catch(()=>set("joint-status","Recording unavailable or inconsistent. Check the receipts."));

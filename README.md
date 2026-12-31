@@ -1,18 +1,30 @@
 # SplitProof
 
-**Two $4 loans pass separately. Would you approve both?** [Replay the signed SPY quotes](https://splitproof.cc/sdk.html#joint). Each borrower posts $50 in stock tokens. Doubling one Stellar bid suggests 9.6294464 USDC. Quoting the exact combined quantity returns just **5.0711850 USDC**, leaving $2.9288150 of debt uncovered even before slippage. Set loan B to the remaining $0.3358631 and check again.
+**A Blend pool lent 0.6868542 tUSD and refused 0.6868543.** [Verify the 18 transactions without a wallet](https://splitproof.cc/sdk.html#joint). Two accounts asked for 3.50 each. A price check and even two separate liquidation checks would approve both. The bids they would sell into overlap.
 
-The SDK compares two indicative mainnet quotes from the same second. The separate Blend testnet experiment below enforces a fixed pool limit using a different observation. No mainnet trade was executed.
+A **Blend pool curator** can screen a stock reserve before listing it and enforce a debt limit across borrowers. Even a correct oracle price does not tell a curator how much USDC a forced sale could raise. SplitProof quotes the exact combined quantity on Stellar, then checks that quote and both accounts’ existing debt **inside the borrow transaction** on Blend v2.1 testnet.
 
-SplitProof helps a **Blend pool curator** decide whether to list a stock token, how much debt the whole pool can carry and when to stop lending. It checks what a token represents and how much USDC a sale could return. Two borrowers cannot each claim the same exit.
+| One signed observation · Dec 31 UTC | Result |
+|---|---:|
+| Sell one 0.0688494 SPY lot on Stellar mainnet | 4.6509106 USDC quoted |
+| Count that depth twice | 9.3018212 USDC assumed |
+| Quote the exact 0.1376988 SPY together | **4.8969057 USDC quoted** |
+| Pool limit after 5% slippage and a 10% buffer | **4.1868543 tUSD** |
+| [A borrows 3.50](https://stellar.expert/explorer/testnet/tx/2b76568b6eea1363d731ce6257695ed5a83b345b84d38c01bbd6993e9b5180a1) · debt rounded up at B’s request | 3.5000001 tUSD owed |
+| [B asks for 3.50](https://stellar.expert/explorer/testnet/tx/5aed0f86e834bcbb90f21706259fad0d3313c9b43db42d9d96d5e49537f32aa7) · [B tries 0.6868543](https://stellar.expert/explorer/testnet/tx/53ff1d96fd690c39eeee0fe576c26782eb6e6677e469af68d0349943b56cc147) | Both refused, no transfers |
+| [B opts into a smaller loan](https://stellar.expert/explorer/testnet/tx/9b77f6d38b4c1e0c044a78a04123108c33ee41c2b638aede018ddd2ba1f82692) | **0.6868542 tUSD transferred** |
 
-[Verify the loan on Stellar testnet](https://splitproof.cc/sdk.html#blend) · [Check a live market](https://splitproof.cc/liquidity.html) · [Try the SDK](https://splitproof.cc/sdk.html#stress)
+The contract reads Blend debt shares, checks the publisher and two witness signatures, and opens and closes the pool around a single transfer. A duplicate witness failed. The old quote expired, both accounts could repay, and a fresh quote restored credit 20 seconds after the refusal. [Reproduce the test](docs/JOINT.md) · [Soroban code](contracts/pool-policy/src/joint.rs) · [Independent verifier](web/src/joint-receipts.ts).
+
+Mainnet supplied indicative quotes only. No sale occurred. The two test wallets deposited 0.08 tSPY each, enough to cover each quoted lot. Both witnesses ran on one machine. Neither of the two Blend pools screened on mainnet listed any of the 47 stock and fund tokens. This is a pre-listing tool and a controlled testnet pool, with no claim of adoption.
+
+[Try different amounts in the SDK](https://splitproof.cc/sdk.html#calculator) · [Check live liquidity](https://splitproof.cc/liquidity.html) · [Review the mainnet screen](https://splitproof.cc/operators.html#listing-evidence)
 
 ## The route stayed open. The decision changed.
 
 [Reprice the same loan after 15, 30 or 60 seconds](https://splitproof.cc/sdk.html#window). We requested a Stellar Horizon sale quote for the same quantity of SPY every 15 seconds for 40 minutes. All 161 reads returned a route. At a 5% haircut, **5 of 40 decisions flipped in 30 seconds**. Two went from pass to reject, three the other way. The curator needs to recheck depth before lending even when a route still exists. These are indicative quotes for one deliberately borderline request, with no sale or claim of market-wide failure rates.
 
-## One wallet, one quote, two decisions
+## Separate stress test · One wallet, one quote, two decisions
 
 Open the [testnet recording](https://splitproof.cc/sdk.html#blend) and select **Verify 19 transactions**. No wallet or setup. We took one signed mainnet quote on December 31 and chose a loan between two limits to test the boundary. The pool uses unmodified Blend v2.1 code and test assets.
 
@@ -38,11 +50,13 @@ Use Node 24 from the repository root. The first replay works offline after insta
 ```sh
 cd web
 npm ci
+npm run verify:joint -- --offline
+npm run verify:joint
 npm run verify:policy -- --adverse --offline
 npm run verify:policy -- --adverse
 ```
 
-[Download the deployed WASM](https://splitproof.cc/wasm/pool-policy-adverse.wasm) · [SHA-256](https://splitproof.cc/wasm/SHA256SUMS) · [Rebuild instructions](docs/ADVERSE.md) · [CI](https://github.com/JulioMCruz/SplitProof/actions)
+[Download the separate stress-test WASM](https://splitproof.cc/wasm/pool-policy-adverse.wasm) · [SHA-256](https://splitproof.cc/wasm/SHA256SUMS) · [Rebuild instructions](docs/ADVERSE.md) · [CI](https://github.com/JulioMCruz/SplitProof/actions)
 
 ```text
 efada24a592e72d7bc8bd44c28f604c9f141325dfd9aa7bb2ffa8d2bc9690659

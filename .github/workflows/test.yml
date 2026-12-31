@@ -18,6 +18,8 @@ jobs:
       - run: make check
       - run: make test
       - run: cargo test --locked -p pool-policy --features adverse
+      - run: cargo test --locked -p pool-policy --features joint
+      - run: cargo clippy --locked -p pool-policy --features joint --all-targets -- -D warnings
 
   sdk:
     runs-on: ubuntu-latest
@@ -48,6 +50,7 @@ jobs:
       - run: npm run judge -- --offline
       - run: npm run verify:policy -- --offline
       - run: npm run verify:policy -- --adverse --offline
+      - run: npm run verify:joint -- --offline
       - run: npm run verify:exit -- --offline
       - run: npm run verify:desk -- --offline
       - run: npm run build

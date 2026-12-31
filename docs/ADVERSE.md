@@ -41,7 +41,7 @@ npm run verify:policy -- --adverse
 
 The offline check replays signed input, vote identities, limits, elapsed times, return values and transfer events. It compares the SDK with all four decisions including expiration. The online check adds the deployed code, administrator, closed status, transaction envelopes and result hashes. The older [19 transactions](POOL-POLICY.md) have a separate WASM and pool.
 
-To reproduce the adverse binary from the repository root using the pinned Rust toolchain and Stellar CLI, run
+To reproduce this exact adverse binary, use [the recorded source revision](https://github.com/JulioMCruz/SplitProof/tree/95b774fa84bb3f665e152a7f4e40540a8db336f2) before the joint policy was added. Run from that checkout with the pinned Rust toolchain and Stellar CLI.
 
 ```sh
 stellar contract build --locked --package pool-policy --features adverse

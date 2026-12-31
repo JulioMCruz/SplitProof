@@ -110,3 +110,16 @@
 .pair-final{border-top:1px solid var(--line);padding-top:1.1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
 #pair-note{margin:.35rem 0 1rem}
 @media(max-width:790px){.pair-grid{grid-template-columns:minmax(0,1fr)}}
+#joint-cap{display:block;font-size:clamp(2rem,4vw,3.35rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.joint-scale{background:var(--paid);margin:.7rem 0;height:14px}
+#a-share{display:block;background:var(--ink);height:100%;width:0;border-right:3px solid var(--paper)}
+#joint-split,#joint-route,#joint-rounding{font-variant-numeric:tabular-nums;margin-top:.55rem}
+#joint-split{font-weight:700;color:var(--ink)}
+#joint details{margin:1rem 0}
+#joint summary{cursor:pointer;font-size:.9rem;font-weight:750}
+#joint .joint-link{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem;border-bottom:1px solid var(--line);padding:.7rem 0;font-variant-numeric:tabular-nums;color:var(--ink)}
+.joint-link strong{font:700 .85rem/1.45 var(--mono);color:var(--accent)}
+.joint-link[data-paid="true"] strong{color:var(--good)}
+.joint-link[data-paid="false"] strong{color:var(--risk)}
+#joint .jump + p{margin-top:.85rem}
+#joint,#calculator{scroll-margin-top:1rem}

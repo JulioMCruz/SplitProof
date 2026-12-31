@@ -51,8 +51,33 @@
         </div>
         <div class="jump"><a href="#joint">Two borrowers</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
-      <section id="joint" class="pair">
-        <div class="row"><p class="caption">Liquidation check &nbsp; / &nbsp; SPY → USDC</p><span id="pair-source"></span></div>
+      <section class="pair" id="joint">
+        <div class="row"><p class="caption">Blend v2.1 &nbsp; / &nbsp; Stellar testnet</p><a href="#calculator">Try different amounts ↓</a></div>
+        <h2>Two borrowers. One exit.</h2>
+        <p>Two wallets each asked for 3.50 tUSD against SPY. Each request fit alone. What could the pool lend to both?</p>
+        <div class="pair-grid">
+          <div>
+            <p class="caption">Combined debt limit · tUSD</p>
+            <strong id="joint-cap">—</strong>
+            <div class="joint-scale" aria-hidden="true"><span id="a-share"></span></div>
+            <p id="joint-split"></p>
+            <p class="help" id="joint-route"></p>
+          </div>
+          <div>
+            <div id="joint-cases"></div>
+            <p class="help" id="joint-rounding"></p>
+          </div>
+        </div>
+        <div class="pair-final">
+          <button class="kit-run" id="joint-check" disabled>Verify 18 transactions</button>
+          <p role="status" class="help" id="joint-status">Checking the signed recording…</p>
+        </div>
+        <details><summary>Expiry, repayment and recovery</summary><div id="joint-later"></div></details>
+        <div class="jump"><a href="./pool-joint.json" download>Receipts ↓</a><a href="./wasm/pool-policy-joint.wasm" download>WASM ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/JOINT.md">Reproduce ↗</a><a href="./operators.html#listing-evidence">Mainnet listing evidence ↗</a></div>
+        <p class="help">Two test accounts, each with 0.08 tSPY. The administrator checks two signed sale sizes in the borrowing transaction. Both witnesses ran on one host. Indicative mainnet prices only. No stock was sold.</p>
+      </section>
+      <section id="calculator" class="pair">
+        <div class="row"><p class="caption">Separate SDK example &nbsp; / &nbsp; SPY → USDC</p><span id="pair-source"></span></div>
         <h2>Two loans. Can both exit?</h2>
         <p>Each borrower posts $50 of SPY. Compare two separate checks with one quote for the exact combined quantity.</p>
         <div class="pair-grid">
@@ -77,7 +102,7 @@
           <button id="pair-fit" disabled class="link">Fit loan B to the limit</button>
         </div>
         <p class="help" id="pair-note"></p>
-        <div class="jump"><button class="link" id="pair-save" disabled>Save signed quotes ↓</button><a href="#pair-api">SDK example ↓</a><a href="#blend">Compare with testnet ↓</a></div>
+        <div class="jump"><button class="link" id="pair-save" disabled>Save signed quotes ↓</button><a href="#pair-api">SDK example ↓</a><a href="#joint">Compare with testnet ↑</a></div>
       </section>
       <section class="bench" aria-label="SDK playground">
         <form id="request" novalidate>

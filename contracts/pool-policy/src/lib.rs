@@ -12,6 +12,8 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, vec, Address, Bytes, BytesN, ContractExecutable, Env,
     IntoVal, String, Symbol, Val, Vec,
 };
+#[cfg(feature = "joint")]
+mod joint;
 const UNIT: i128 = 10_000_000;
 const ONE: i128 = 1_000_000_000_000_000_000;
 const TESTNET: [u8; 32] = [
@@ -113,6 +115,7 @@ fn message(e: &Env, q: &Quote) -> Bytes {
 
     msg
 }
+#[cfg(not(feature = "joint"))]
 fn signed_by(e: &Env, q: &Quote, votes: &Vec<Vote>) -> u32 {
     let p: Parts = e.storage().instance().get(&0u32).unwrap();
     let mut mask = 0;
@@ -134,6 +137,7 @@ fn signed_by(e: &Env, q: &Quote, votes: &Vec<Vote>) -> u32 {
     }
     mask
 }
+#[cfg(any(test, not(feature = "joint")))]
 fn quorum(mask: u32) -> bool {
     matches!(mask, 3 | 5 | 6 | 7)
 }
@@ -242,7 +246,11 @@ impl PoolPolicy {
             &visitor,
             &request(&e, 0, &usd, 200 * UNIT),
         );
-        for borrower in [&visitor, &me] {
+        #[cfg(not(feature = "joint"))]
+        let participants = [&visitor, &me];
+        #[cfg(feature = "joint")]
+        let participants = [&visitor];
+        for borrower in participants {
             DollarClient::new(&e, &stock).mint(borrower, &DEPOSIT);
             if borrower == &me {
                 sign(&e, &stock, "transfer", (&me, &pool, DEPOSIT).into_val(&e));
@@ -266,7 +274,11 @@ impl PoolPolicy {
         e.storage().instance().set(&1u32, &scene);
         scene
     }
+}
 
+#[cfg(not(feature = "joint"))]
+#[contractimpl]
+impl PoolPolicy {
     pub fn attest(e: Env, q: Quote, votes: Vec<Vote>) -> Symbol {
         let mut s: Scene = e.storage().instance().get(&1u32).unwrap();
         let mask = signed_by(&e, &q, &votes);
@@ -291,6 +303,10 @@ impl PoolPolicy {
         };
         Symbol::new(&e, reason)
     }
+}
+
+#[contractimpl]
+impl PoolPolicy {
     // Exercise real Blend entry points from a collateralized contract. A generic failure
     // cannot count as a refusal. Only the exact Blend status errors are accepted.
     pub fn probe(e: Env) -> Vec<u32> {
@@ -353,7 +369,7 @@ impl PoolPolicy {
         after
     }
 }
-#[cfg(not(feature = "adverse"))]
+#[cfg(not(any(feature = "adverse", feature = "joint")))]
 #[contractimpl]
 impl PoolPolicy {
     pub fn draw(e: Env, visitor: Address, treasury: bool, amount: i128) -> Receipt {
@@ -363,7 +379,7 @@ impl PoolPolicy {
 
 // Separate testnet binary. Even the least conservative caller must price
 // a 5% execution loss. A caller can only tighten the haircut.
-#[cfg(feature = "adverse")]
+#[cfg(all(feature = "adverse", not(feature = "joint")))]
 #[contractimpl]
 impl PoolPolicy {
     pub fn draw(e: Env, visitor: Address, treasury: bool, amount: i128, bps: u32) -> Receipt {
@@ -379,6 +395,7 @@ fn stressed(q: &Quote, bps: u32) -> i128 {
 }
 
 // Borrowers use their own auth. The fixture treasury can be operated only by the creator.
+#[cfg(not(feature = "joint"))]
 fn execute(e: Env, visitor: Address, treasury: bool, amount: i128, bps: u32) -> Receipt {
     let user = if treasury {
         authorize(&e, &visitor);
