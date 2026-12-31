@@ -40,3 +40,26 @@
     .cycle-row b {font-size:.82rem}
   }
 }
+.sp-operators #qqq-pool {
+  margin-block:1rem 1.5rem;
+  .pool-title-row {display:flex;justify-content:space-between;gap:.7rem;flex-wrap:wrap;align-items:center}
+  h3 {font-size:1.34rem;letter-spacing:-.025em;margin:.22rem 0}
+  small,#pool-message {font-size:.82rem;color:var(--soft)}
+  #pool-message {margin:.5rem 0}
+  #pool-rows table {border-collapse:collapse; width:100%; min-width:0; line-height:1.45; font-size:.86rem; color:var(--ink); font-variant-numeric:tabular-nums; margin:0; background:var(--paper)}
+  #pool-rows :is(th,td) {font-size:inherit; text-align:left; padding:.6rem .85rem; border:0; border-bottom:1px solid var(--line); white-space:normal}
+  #pool-rows :is(th,td):nth-child(n+5) {text-align:right}
+  #pool-rows th {background:var(--wash); font-size:.76rem; color:var(--soft); font-weight:650; text-transform:none; letter-spacing:normal}
+  #pool-rows td:nth-child(4) {font-weight:800}
+  tr[data-state=ok] td:nth-child(4) {color:var(--good)}
+  tr[data-state=denied] td:nth-child(4) {color:var(--risk)}
+  #qqq-availability {padding:.8rem 1rem; border-left:3px solid var(--accent); margin-top:1rem; background:var(--wash)}
+  #qqq-availability p {margin:.22rem 0}
+  @media(max-width:52rem){
+    #pool-rows :is(table,tbody) {display:block}
+    #pool-rows thead {display:none}
+    #pool-rows tr {display:grid; grid-template-columns:1fr 1fr; gap:.5rem; padding:.75rem; border-bottom:1px solid var(--line)}
+    #pool-rows tr td:nth-child(n){display:block; text-align:left; padding:0; border:none; width:auto; font-size:.83rem}
+    #pool-rows td::before {content:attr(data-label); display:block; color:var(--soft);font-weight:500;font-size:.72rem}
+  }
+}

@@ -36,3 +36,19 @@ export async function verifyDay(report: Record<string, unknown>) {
     throw Error("Expected a signed Dec 31 log from SplitProof");
   return summarizeDay(report.rows, report.issuedAt, report.archived === true);
 }
+
+// A signed observation can be intact but old. Never present an interim
+// snapshot as the session close, or an empty denominator as 0% availability.
+export function sessionSummary(day:ReturnType<typeof summarizeDay>,issuedAt:number,now:number){
+  if(!Number.isSafeInteger(now)||issuedAt>now+60) throw Error("Invalid clock");
+  if(!day.archived && now-issuedAt>180) throw Error("Snapshot too old");
+  if(day.status==="Scheduled")return "Starts Dec 31 at 14:30 UTC · No market minutes due yet.";
+  const q=day.results.find(r=>r.symbol==="QQQ")!;
+  if(!day.planned)return "Recording the first minute. No completed observations yet.";
+  const pct=q.availabilityPct===null?"—":q.availabilityPct+"%";
+  const error=q.paired?q.meanAbsoluteBps+" bps mean absolute gap over "+q.paired+" pairs":"No price pairs yet";
+  const recovery=q.recoveries?q.p95Seconds+"s p95 recovery over "+q.recoveries+(q.recoveries===1?" recovery":" recoveries"):"No completed recoveries";
+  return [day.archived?"Signed close · "+day.status:day.planned===390?"Awaiting signed close":"In progress",
+    q.estimated+"/"+q.planned+" eligible ("+pct+")",q.holds+(q.holds===1?" hold":" holds"),q.errors+(q.errors===1?" error":" errors"),
+    q.missing+" missing",error,q.inBand?q.inBandHolds+"/"+q.inBand+" in-band holds":"No in-band pairs",recovery].join(" · ");
+}

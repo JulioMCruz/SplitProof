@@ -135,10 +135,31 @@
           <div class="case-tools"><div id="case-tabs" role="group" aria-label="Replay a position"></div>
             <a id="case-source" target="_blank" rel="noreferrer"></a>
           </div>
+          <section id="qqq-pool" aria-labelledby="pool-title" hidden>
+            <div class="pool-title-row">
+              <div><small>Stellar testnet · Blend v2.1 · Recorded transactions</small>
+                <h3 id="pool-title">Can the borrower still repay?</h3></div>
+              <button class="line" id="pool-check" type="button">Verify pool receipts</button>
+            </div>
+            <p class="case-note">One new pool holds 361.1451056 test QQQ. The same borrower starts with 130,924.18 test dollars of debt. The amounts mirror an external position. No real shares or dollars move.</p>
+            <div id="pool-rows"></div>
+            <p id="pool-reason" class="case-note"></p>
+            <p id="pool-message" role="status"></p>
+            <div class="case-tools"><a id="pool-contract" target="_blank" rel="noreferrer">Blend pool ↗</a>
+              <a id="pool-oracle" target="_blank" rel="noreferrer">SEP-40 oracle ↗</a>
+              <a href="/qqq-pool.json" download>Download receipts ↓</a>
+              <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/QQQ-POOL.md" target="_blank" rel="noreferrer">Verify locally ↗</a>
+            </div>
+            <div id="qqq-availability">
+              <b>QQQ availability · Dec 31 session</b>
+              <p class="case-note" id="qqq-session">Checking the signed log…</p>
+              <a href="#pilot-panel">Compare QQQ, NVDA and SPY ↗</a>
+            </div>
+          </section>
           <section id="qqq-cycle" aria-labelledby="cycle-title" hidden>
             <div class="cycle-header">
-              <div><span>Recorded · 30 Dec 2026 · Stellar testnet</span>
-                <h3 id="cycle-title">When can this pool quote QQQ?</h3></div>
+              <div><span>Separate estimate · 30 Dec 2026 · Read-only</span>
+                <h3 id="cycle-title">How much could the position support?</h3></div>
               <div role="group" aria-label="Hypothetical additional debt" id="cycle-size">
                 <button type="button" class="line" aria-pressed="true" data-size="35000">$35,000</button>
                 <button type="button" class="line" aria-pressed="false" data-size="50000">$50,000</button>

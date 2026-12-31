@@ -6,7 +6,9 @@
 
 ## Would you list QQQ in a new Blend pool?
 
-[Try $35,000, then $50,000](https://splitproof.cc/operators.html?pitch=4#qqq). Three [signed reports](https://splitproof.cc/qqq-cycle.json) show the same position before price expiry, on hold and after a fresh post. At $38,823.32 of estimated capacity the smaller request fit. The larger one exceeded the limit by $11,176.68. At 301 seconds of price age, the service withheld capacity. A controlled price refresh restored the estimate at $38,767.73, 19 seconds after the signed hold. The current check is separate. No loan was issued.
+[Watch Blend lend, refuse, accept repayment and lend again](https://splitproof.cc/operators.html?pitch=4#qqq). A curator choosing an oracle for a new pool can reproduce the same request before and after a quote expires. We mirrored a Morpho position with 361.1451056 test QQQ and 130,924.18 test dollars of debt. Blend runs its unmodified v2.1 contract on Stellar testnet. No customer funds moved.
+
+The [first draw](https://stellar.expert/explorer/testnet/tx/2152ff816fd02bb62d6b0469ffcde459b49a43b7f4ffb6c3e19fe0832842ad4e) of 35,000 tUSD succeeded. At 313 seconds of price age, [the same draw was refused](https://stellar.expert/explorer/testnet/tx/06a92c4b4b0d3bf6bb0386ecf6867a4e8d2c8b97867cd31eaca698206bef529a). The borrower [repaid 100 during the hold](https://stellar.expert/explorer/testnet/tx/662939b1271a16b3acd772ec37d1ca280cee37efa955c403f47f387736b111c4). After a new price, [Blend lent 35,000 again](https://stellar.expert/explorer/testnet/tx/fb13b99ae414023670a869ea6a8e6e48415d20f86c22cb2fdf4d3f2b99172325). [All receipts and the method](docs/QQQ-POOL.md).
 
 [All ten QQQ debt positions](web/src/qqq-book.json) in the sampled Morpho market held $252,456.93 of debt at Robinhood Chain block 150087022. At 70% LTV, none could add $50,000. A simulated 8:1 split with a stale share price would make five appear eligible. This measures changed decisions on external balances. [Method and limits](docs/QQQ-CYCLE.md).
 
@@ -18,7 +20,7 @@ Use Node 24 from a clean checkout. No wallet, secrets or .env needed for the rep
 cd web && npm ci && npm run dev
 ```
 
-Run `npm run verify:cycle` in web to recheck the signatures, calculations and three Stellar testnet receipts. Use `-- --offline` for the signed replay without RPC.
+In web, run `npm run verify:qqq-pool` to check the deployed code, the pool's oracle and 14 transactions. Add `-- --offline` to replay the balances and events locally. [Verifier](web/src/qqq-receipts.ts) · [Integration test](web/src/qqq-receipts.test.ts) · [Borrower contract](contracts/qqq-stage/src/lib.rs) · [CI](https://github.com/JulioMCruz/SplitProof/actions)
 
 Open the printed URL with `?pitch=1`. See the same loan in two pools, trace a historical trade, check a missed report and test a real position. The replay uses recorded data. Public RPC checks need internet. For signed results use [production](https://splitproof.cc/operators.html#pilot-panel). Vite alone does not host the Vercel functions.
 
@@ -45,11 +47,13 @@ In an earlier [25-market external snapshot](https://splitproof.cc/operators.html
 
 ## Verify the implementation
 
-From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 56 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
+From `web` after installation, run `npm test && npm run build`, then `npm run verify:demo` for public mainnet records and 70 testnet transactions or `npm run verify:session` to verify and recompute the first session. Run `make check && make test` at the root for Rust. [CI](https://github.com/JulioMCruz/SplitProof/actions) · [Oracle tests](contracts/oracle/tests) · [Report guard](contracts/report-guard/src/lib.rs) · [Limits](#limits)
 
 SplitProof is a hackathon prototype. The pool uses [existing Blend code](vendor/README.md). Market histories and third-party tools are credited below. No external audit or production lending.
 
 ## Further evidence and reporting limits
+
+**Separate off-chain assessment.** Three [signed reports](https://splitproof.cc/qqq-cycle.json) use the same amounts with earlier prices. At 301 seconds the desk withheld capacity. A controlled refresh restored the estimate 19 seconds later. Run `npm run verify:cycle` for the original advisory evidence. The on-chain pool above is a separate run.
 
 **What the public ledgers say.** The [issuer scheduled the 8-for-1 split](https://robinhoodchain.blockscout.com/tx/0x7c1b0cee7947ebd40e1f6d3d08b166c5420b022b0091dd34b4ca288c9d8d0f8f) on Robinhood Chain. At 14:30:14 UTC a [swap](https://robinhoodchain.blockscout.com/tx/0x14410916127bebbe19f4c674a7dcd0ee08f7c7c99f7e5a6d762892bf57aa1215) exchanged 142.893294 USDG for 0.199805367125040175 SNDK. The issuer resumed its feed at 15:03:50. On Stellar mainnet we verified a [prior SNDK/USDC trade](https://stellar.expert/explorer/public/tx/a35689083f08ac58d047a3d9d5b7b6258021e4b643953027cb779d26727c664a), the stock and USDC contracts and the deployed Blend v2.1 code. Two public Stellar nodes matched the saved entries.
 

@@ -81,7 +81,7 @@ test("no public request starts a sampling job",async()=>{
   assert.equal((await tick(new Request("https://splitproof.cc/api/pilot-tick"))).status,401);
 });
 
-import {summarizeDay,archiveWindow,closeTime,verifyDay} from "./session.ts";
+import {sessionSummary,summarizeDay,archiveWindow,closeTime,verifyDay} from "./session.ts";
 test("close retries after sampler grace within the Dec 31 cron window only",()=>{
   assert.deepEqual([119,120,3599,3600,86400].map(n=>archiveWindow(closeTime+n)),[false,true,true,false,false]);
   assert.throws(()=>summarizeDay([],closeTime,true));
@@ -104,4 +104,16 @@ test("reject duplicates, mismatched dates, incomplete symbol sets, future rows a
     assert.throws(()=>summarizeDay(rows,closeTime+120,true));
   assert.throws(()=>summarizeDay([row],start-1,false));
   await assert.rejects(verifyDay({kind:"pilot-log",date:sessions[0],rows:[]}));
+});
+
+test("curator distinguishes pending sessions, missed minutes and verifiable closes",()=>{
+  const pending=summarizeDay([],start-1,false);
+  assert.match(sessionSummary(pending,start-1,start),/No market minutes due/);
+  assert.throws(()=>sessionSummary(pending,start-1,start+240));
+  const day=summarizeDay([point(0,"hold"),point(1,"estimate"),point(3,"error")],start+240,false);
+  const line=sessionSummary(day,start+240,start+250);
+  for(const expected of ["1/4 eligible (25%)","1 missing","1 error","60s p95","1/2 in-band"])assert(line.includes(expected));
+  const closed=summarizeDay([],closeTime+120,true);
+  assert.match(sessionSummary(closed,closeTime+120,closeTime+86400),/Signed close · Ended with gaps/);
+  assert.match(sessionSummary(summarizeDay([],closeTime,false),closeTime,closeTime+3),/Awaiting signed close/);
 });

@@ -22,6 +22,6 @@ Press Next. Point to the four testnet batches and the guard hash. Open the repro
 
 ## 66–90 · An operator’s decision
 
-Press Next. Show the three time-stamped rows, switch from $35,000 to $50,000, then scroll to the live report. Keep the historical label visible.
+Press Next. Point to the debt column in the QQQ pool. Show First draw, Price expired, Repay on hold and New price. Click Verify pool receipts. Use the separate read-only comparison below for questions.
 
-> A curator can test a listing before opening a Blend pool. Using real external QQQ balances, thirty-five thousand dollars fit. The price expired. The estimate disappeared until the next verified price. Fifty thousand exceeded capacity. Under a simulated eightfold mispricing, five of ten decisions flip. You can check every signature here.
+> These amounts come from a real QQQ position on another network. Here on Stellar testnet, Blend lent thirty-five thousand test dollars. When the price expired, the same request failed. Repayment still worked. We refreshed the price, and Blend lent again. A curator can check each transfer and debt change before listing.

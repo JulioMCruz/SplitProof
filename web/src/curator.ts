@@ -1,5 +1,6 @@
 import {renderCycle} from "./cycle-view.ts";
-import {firstDay,verifyDay} from "./session.ts";
+import "./pool-run-view.ts";
+import {firstDay,verifyDay,sessionSummary,closeTime} from "./session.ts";
 import {replayPosition,symbols} from "./replay-position.ts";
 import {authentic} from "./verify-report.ts";
 import {canonical} from "./report-codec.ts";
@@ -35,6 +36,7 @@ export function showCase(symbol:string){
   clearTimeout(expiryTimer);
   clearFile();verify.disabled=false;
   el("qqq-cycle").hidden=symbol!=="QQQ";
+  el("qqq-pool").hidden=symbol!=="QQQ";
   const stress=el<HTMLDetailsElement>("case-stress");
   stress.hidden=!replay; stress.open=symbol!=="QQQ";
   const source=el<HTMLAnchorElement>("case-source");
@@ -90,21 +92,28 @@ function renderMetrics(id:string, rows:ReturnType<typeof metrics>[]){
     el(id).replaceChildren(...rows.map((m:ReturnType<typeof metrics>)=>metric(m.symbol+" · availability",display(m.availabilityPct,"%"),
       m.estimated+" estimates / "+m.planned+" minutes · "+m.missing+" missed · "+m.errors+" errors · "+m.holds+" holds · "+m.paired+" paired · mean error "+display(m.meanAbsoluteBps," bps")+" · in-band holds "+display(m.inBandHoldPct,"%")+" · p95 recovery "+display(m.p95Seconds,"s"))));
 }
+let refreshing=false;
+let archived=false;
 async function refreshDay(){
+  if(refreshing || archived)return;
+  refreshing=true;
   const status=el("session-status");
   try{
     const response=await fetch("/api/pilot?day="+firstDay,{cache:"no-store",signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw Error();
     const report=await response.json();
     const d=await verifyDay(report);
+    el("qqq-session").textContent=sessionSummary(d,report.issuedAt,Math.floor(Date.now()/1000));
+    archived=d.archived;
     const label=d.archived?"Signed close":"Signed snapshot";
     status.textContent=d.status+" · "+d.reads+" / 390 minutes recorded · "+d.planned+" due · "+label+
       " verified · "+new Date(report.issuedAt*1000).toISOString().slice(0,19).replace("T"," ")+" UTC";
     renderMetrics("session-grid",d.planned?d.results:[]);
   }catch{
-    status.textContent="Dec 31 log unavailable or signature invalid.";
+    status.textContent="Dec 31 log unavailable, outdated or invalid.";
+    el("qqq-session").textContent="No verified session metrics available. Open the pilot to retry.";
     el("session-grid").replaceChildren();
-  }
+  }finally{refreshing=false}
 }
 async function refreshPilot(){
   try{
@@ -120,6 +129,14 @@ async function refreshPilot(){
   }catch{el("pilot-state").textContent="No verified results available";el("pilot-grid").replaceChildren();el("pilot-probe").textContent=""}
 }
 void refreshPilot();
+void refreshDay();
+function refreshVisible(){
+  if(document.hidden || archived)return;
+  const now=Date.now()/1000;
+  if(now>=closeTime-390*60 && now<closeTime+3600)void refreshDay();
+}
+window.setInterval(refreshVisible,60000);
+document.addEventListener("visibilitychange",refreshVisible);
 const pilot=el<HTMLDetailsElement>("pilot-panel");
 pilot.addEventListener("toggle",()=>{if(pilot.open){void refreshPilot();void refreshDay()}});
 function openPilot(){
