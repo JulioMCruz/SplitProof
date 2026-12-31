@@ -1,0 +1,387 @@
+//! One testnet pool. The visitor is the control and this contract owns the capped position.
+//! The domain below authenticates exactly one SPY / Circle USDC $50 exit study.
+#![no_std]
+#[path = "../../qqq-stage/src/parts.rs"]
+mod parts;
+use parts::{
+    blend, Asset, Count, DollarClient, Expected, FeedClient, OracleClient, RegistryClient, Report,
+    Rules, Source,
+};
+use soroban_sdk::{
+    auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
+    contract, contractimpl, contracttype, vec, Address, Bytes, BytesN, ContractExecutable, Env,
+    IntoVal, String, Symbol, Val, Vec,
+};
+const UNIT: i128 = 10_000_000;
+const ONE: i128 = 1_000_000_000_000_000_000;
+const TESTNET: [u8; 32] = [
+    0xce, 0xe0, 0x30, 0x2d, 0x59, 0x84, 0x4d, 0x32, 0xbd, 0xca, 0x91, 0x5c, 0x82, 0x03, 0xdd, 0x44,
+    0xb3, 0x3f, 0xbb, 0x7e, 0xdc, 0x19, 0x05, 0x1e, 0xa3, 0x7a, 0xbe, 0xdf, 0x28, 0xec, 0xd4, 0x72,
+];
+const KEY: [u8; 32] = [
+    0x68, 0x45, 0x56, 0x06, 0x0b, 0x5f, 0x4f, 0xcd, 0x66, 0xe0, 0x5e, 0x1c, 0x24, 0x67, 0x34, 0x98,
+    0x1f, 0x39, 0x43, 0x38, 0x43, 0xfd, 0x09, 0x44, 0xc9, 0xdc, 0xc2, 0xee, 0x73, 0x9d, 0x1a, 0x6f,
+];
+#[contracttype]
+#[derive(Clone)]
+pub struct Parts {
+    pub owner: Address,
+    pub backstop: Address,
+    pub feed: BytesN<32>,
+    pub pool: BytesN<32>,
+    pub oracle: BytesN<32>,
+    pub dollar: BytesN<32>,
+    pub registry: BytesN<32>,
+}
+#[contracttype]
+#[derive(Clone)]
+pub struct Quote {
+    pub at: i128,
+    pub time: i128,
+    pub share: i128,
+    pub bid: i128,
+    pub count: i128,
+    pub qty: i128,
+    pub out: i128,
+    pub digest: BytesN<32>,
+}
+#[contracttype]
+#[derive(Clone)]
+pub struct Scene {
+    pub pool: Address,
+    pub oracle: Address,
+    pub usd: Address,
+    pub stock: Address,
+    pub quote: Quote,
+}
+#[contracttype]
+#[derive(Clone)]
+pub struct Receipt {
+    pub result: Symbol,
+    pub before: i128,
+    pub after: i128,
+    pub balance: i128,
+    pub amount: i128,
+    pub digest: BytesN<32>,
+    pub limit: i128,
+    pub control: bool,
+}
+fn valid(q: &Quote, t: i128) -> bool {
+    if !(q.at <= t
+        && t - q.at < 60
+        && q.time <= t
+        && t - q.time < 300
+        && q.out > 0
+        && q.count > 0
+        && q.share > 0
+        && q.bid > 0
+        && q.qty > 0)
+    {
+        return false;
+    }
+    let adjusted = q.share * q.count / ONE;
+    let mark = q.qty * q.bid / UNIT;
+    (adjusted - q.bid).abs() * 10000 <= q.bid * 25 && (50 * UNIT - 1000..=50 * UNIT).contains(&mark)
+}
+fn ceiling(q: &Quote) -> i128 {
+    // A path may only lower the cap. Blend also enforces its own health check.
+    (q.out * 9 / 10).min(35 * UNIT)
+}
+fn permits(cap: i128, debt: i128, draw: i128) -> bool {
+    draw > 0 && debt >= 0 && debt <= cap && draw <= cap - debt
+}
+fn verify(e: &Env, q: &Quote, sig: &BytesN<64>) {
+    let mut msg = Bytes::from_slice(e, b"splitproof.cc/testnet/SPY-USDC/50/v1\n");
+    for value in [q.at, q.time, q.share, q.bid, q.count, q.qty, q.out] {
+        msg.extend_from_slice(&value.to_be_bytes());
+    }
+    msg.extend_from_slice(&q.digest.to_array());
+    e.crypto()
+        .ed25519_verify(&BytesN::from_array(e, &KEY), &msg, sig);
+    assert!(valid(q, e.ledger().timestamp() as i128));
+}
+#[contract]
+pub struct ExitStage;
+#[contractimpl]
+impl ExitStage {
+    pub fn __constructor(e: Env, parts: Parts) {
+        assert_eq!(e.ledger().network_id(), BytesN::from_array(&e, &TESTNET));
+        e.storage().instance().set(&0u32, &parts);
+    }
+    pub fn open(e: Env, visitor: Address, q: Quote, sig: BytesN<64>) -> Scene {
+        let p = authorize(&e, &visitor);
+        assert!(!e.storage().instance().has(&1u32));
+        verify(&e, &q, &sig);
+        let me = e.current_contract_address();
+        let deploy = |i: u8| {
+            e.deployer()
+                .with_current_contract(BytesN::from_array(&e, &[i; 32]))
+        };
+        let text = |s: &str| String::from_str(&e, s);
+        let stock =
+            deploy(6).deploy_contract(wasm(&p.dollar), (&me, text("Test SPY"), text("tSPY"), 0u64));
+        let share = Asset::Other(Symbol::new(&e, "SPY"));
+
+        let usd = deploy(0).deploy_contract(
+            wasm(&p.dollar),
+            (&me, text("Test Dollar"), text("tUSD"), 0u64),
+        );
+        let dollar_feed = deploy(1).deploy_contract(wasm(&p.feed), (&me,));
+        FeedClient::new(&e, &dollar_feed).set_price(&Asset::Stellar(usd.clone()), &UNIT);
+
+        FeedClient::new(&e, &dollar_feed).set_price(&share, &q.share);
+        let router = dollar_feed;
+        let registry = deploy(3).deploy_contract(wasm(&p.registry), (vec![&e, me.clone()], 1u32));
+        let count = Count {
+            before: q.count,
+            after: q.count,
+            effective_at: 0,
+            origin: text("Signed SPY snapshot"),
+        };
+        RegistryClient::new(&e, &registry).report(
+            &me,
+            &vec![
+                &e,
+                Report {
+                    token: stock.clone(),
+                    count,
+                },
+            ],
+        );
+        let oracle = deploy(4).deploy_contract(wasm(&p.oracle), (&me, &router));
+        let price = FeedClient::new(&e, &router).lastprice(&share).unwrap();
+        assert_eq!(price.timestamp, e.ledger().timestamp());
+        // The oracle accepts ages <= max_price_age. The desk requires age < 300.
+        OracleClient::new(&e, &oracle).list(
+            &stock,
+            &share,
+            &Source::Registry(registry.clone()),
+            &Rules {
+                close_before: 900,
+                max_move_bps: 2000,
+                max_price_age: 299,
+                max_mark_age: 86400,
+                max_count_age: 21600,
+                watch_for: 86400,
+            },
+            &Expected {
+                multiplier: q.count,
+                price: price.price * q.count / ONE,
+            },
+        );
+        let builder = deploy(5);
+        let pool = builder.deployed_address();
+        let args = (
+            &me,
+            text("SPY exit check"),
+            &oracle,
+            1_000_000u32,
+            4u32,
+            0i128,
+            &p.backstop,
+            &p.backstop,
+        );
+        sign(&e, &pool, "__constructor", args.clone().into_val(&e));
+        builder.deploy_contract(wasm(&p.pool), args);
+        let client = blend::Client::new(&e, &pool);
+        for (index, asset, c, l) in [(0, &stock, 8_000_000, 0), (1, &usd, 0, 10_000_000)] {
+            client.queue_set_reserve(asset, &reserve(index, c, l));
+            client.set_reserve(asset);
+        }
+        client.set_status(&0);
+
+        DollarClient::new(&e, &usd).mint(&visitor, &(200 * UNIT));
+        client.submit(
+            &visitor,
+            &visitor,
+            &visitor,
+            &request(&e, 0, &usd, 200 * UNIT),
+        );
+        for borrower in [&visitor, &me] {
+            DollarClient::new(&e, &stock).mint(borrower, &q.qty);
+            if borrower == &me {
+                sign(&e, &stock, "transfer", (&me, &pool, q.qty).into_val(&e));
+            }
+            client.submit(borrower, borrower, borrower, &request(&e, 2, &stock, q.qty));
+        }
+        let scene = Scene {
+            pool,
+            oracle,
+            usd,
+            stock,
+            quote: q,
+        };
+        e.storage().instance().set(&1u32, &scene);
+        scene
+    }
+    // The control path can spend only the visitor's own credit. No caller chooses a borrower.
+    pub fn draw(e: Env, visitor: Address, control: bool, amount: i128) -> Receipt {
+        authorize(&e, &visitor);
+        assert!(amount > 0 && amount <= 35 * UNIT);
+        let s: Scene = e.storage().instance().get(&1u32).unwrap();
+        let user = if control {
+            visitor
+        } else {
+            e.current_contract_address()
+        };
+        let client = blend::Client::new(&e, &s.pool);
+        let before = debt(&client, &s.usd, &user);
+        let result = if !control && !valid(&s.quote, e.ledger().timestamp() as i128) {
+            "Expired"
+        } else if !control && !permits(ceiling(&s.quote), before, amount) {
+            "ExitLimit"
+        } else {
+            client.submit(&user, &user, &user, &request(&e, 4, &s.usd, amount));
+            "Lent"
+        };
+        receipt(&e, &s, &user, control, before, amount, result)
+    }
+    pub fn initial(e: Env, visitor: Address) -> Receipt {
+        authorize(&e, &visitor);
+        let s: Scene = e.storage().instance().get(&1u32).unwrap();
+        receipt(&e, &s, &e.current_contract_address(), false, 0, 0, "Ready")
+    }
+    pub fn repay(e: Env, visitor: Address, control: bool, amount: i128) -> Receipt {
+        authorize(&e, &visitor);
+        let s: Scene = e.storage().instance().get(&1u32).unwrap();
+        let me = if control {
+            visitor
+        } else {
+            e.current_contract_address()
+        };
+        let client = blend::Client::new(&e, &s.pool);
+        let before = debt(&client, &s.usd, &me);
+        assert!(amount > 0 && amount <= before);
+        if !control {
+            sign(&e, &s.usd, "transfer", (&me, &s.pool, amount).into_val(&e));
+        }
+        client.submit(&me, &me, &me, &request(&e, 5, &s.usd, amount));
+        receipt(&e, &s, &me, control, before, amount, "Repaid")
+    }
+}
+fn authorize(e: &Env, owner: &Address) -> Parts {
+    let p: Parts = e.storage().instance().get(&0u32).unwrap();
+    assert_eq!(*owner, p.owner);
+    owner.require_auth();
+    p
+}
+
+fn debt(client: &blend::Client, usd: &Address, user: &Address) -> i128 {
+    let shares = client.get_positions(user).liabilities.get(1).unwrap_or(0);
+    let rate = client.get_reserve(usd).data.d_rate;
+    (shares * rate + 999_999_999_999) / 1_000_000_000_000
+}
+fn receipt(
+    e: &Env,
+    s: &Scene,
+    user: &Address,
+    control: bool,
+    before: i128,
+    amount: i128,
+    result: &str,
+) -> Receipt {
+    Receipt {
+        result: Symbol::new(e, result),
+        control,
+        before,
+        amount,
+        after: debt(&blend::Client::new(e, &s.pool), &s.usd, user),
+        balance: DollarClient::new(e, &s.usd).balance(user),
+        digest: s.quote.digest.clone(),
+        limit: ceiling(&s.quote),
+    }
+}
+fn sign(e: &Env, contract: &Address, function: &str, args: Vec<Val>) {
+    e.authorize_as_current_contract(vec![
+        e,
+        InvokerContractAuthEntry::Contract(SubContractInvocation {
+            context: ContractContext {
+                contract: contract.clone(),
+                fn_name: Symbol::new(e, function),
+                args,
+            },
+            sub_invocations: vec![e],
+        }),
+    ]);
+}
+
+fn wasm(hash: &BytesN<32>) -> ContractExecutable {
+    ContractExecutable::Wasm(hash.clone())
+}
+
+fn reserve(index: u32, c_factor: u32, l_factor: u32) -> blend::ReserveConfig {
+    blend::ReserveConfig {
+        index,
+        decimals: 7,
+        c_factor,
+        l_factor,
+        util: 5_000_000,
+        max_util: 9_500_000,
+        r_base: 1_000,
+        r_one: 500_000,
+        r_two: 1_000_000,
+        r_three: 5_000_000,
+        reactivity: 0,
+        supply_cap: i64::MAX as i128,
+        enabled: true,
+    }
+}
+
+fn request(e: &Env, request_type: u32, asset: &Address, amount: i128) -> Vec<blend::Request> {
+    vec![
+        e,
+        blend::Request {
+            request_type,
+            address: asset.clone(),
+            amount,
+        },
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn sample() -> Quote {
+        Quote {
+            at: 1000,
+            time: 990,
+            bid: 500 * UNIT,
+            share: 500 * UNIT,
+            count: ONE,
+            qty: UNIT / 10,
+            out: 47_778_593,
+            digest: BytesN::from_array(&Env::default(), &[0; 32]),
+        }
+    }
+    #[test]
+    fn boundary() {
+        let mut q = sample();
+        assert!(valid(&q, 1059));
+        assert!(!valid(&q, 1060));
+        assert!(!valid(&q, 999));
+        q.time = 700;
+        assert!(!valid(&q, 1000));
+        q.time = 1000;
+        q.count *= 2;
+        assert!(!valid(&q, 1000));
+        q.count = ONE;
+        q.qty += 1;
+        assert!(!valid(&q, 1000));
+        q.qty -= 1;
+        q.out = 0;
+        assert!(!valid(&q, 1000));
+    }
+    #[test]
+    fn aggregate() {
+        let mut q = sample();
+        let cap = ceiling(&q);
+        assert_eq!(cap, 43_000_733);
+        assert!(permits(cap, 0, 4 * UNIT));
+        assert!(!permits(cap, 4 * UNIT, UNIT));
+        assert!(!permits(cap, 0, 35 * UNIT));
+        assert!(permits(cap, 1, cap - 1));
+        assert!(!permits(cap, 0, 0));
+        q.out = 500 * UNIT;
+        assert_eq!(ceiling(&q), 35 * UNIT);
+    }
+}

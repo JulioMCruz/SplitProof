@@ -75,3 +75,22 @@
 .depth .sale :is(th,td):nth-child(2){display:none}
 }
 @media(max-width:24rem){.depth .primary{font-size:.8rem}.depth .controls{gap:.5rem}.depth .metrics b{font-size:1.16rem}}
+.depth #credit{margin-top:1.5rem;scroll-margin-top:5rem}
+#credit .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;border-block:1px solid var(--line);padding:1.05rem 0}
+#credit .pair span{color:var(--soft);font-weight:650;font-size:.92rem}
+#credit .pair strong{display:block;font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.05em}
+#credit .pair>div+div strong{color:var(--accent)}
+#credit>p{margin:1rem 0;max-width:85ch}
+#credit #proof-status{font-weight:740;color:var(--ink);padding:.72rem;background:var(--wash);max-width:none}
+#credit .scroll{overflow-x:auto}
+#credit td:nth-child(3){font-weight:750}
+@media(max-width:620px){
+ #credit .pair{grid-template-columns:1fr;gap:1rem}
+ #credit .pair strong{font-size:1.6rem}
+ #credit :is(th,td){padding:.58rem .25rem;font-size:.75rem;white-space:normal}
+ #credit td:first-child{max-width:7.7rem}
+ #credit td:last-child{min-width:3.3rem}
+ #credit table{min-width:0}
+}
+@media(max-width:620px){.depth #credit :is(th,td):nth-child(2){display:table-cell}}
+#credit .pair+button{margin-top:1rem}

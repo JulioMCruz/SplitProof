@@ -57,7 +57,7 @@
         <div><p class="kicker">Stellar mainnet &nbsp; / &nbsp; Pre-listing review</p>
           <h1>Could the collateral cover the loan?</h1>
           <p>Compare a token’s reference value with what a sale on Stellar could return in USDC.</p></div>
-        <a href="#coverage">Screen 47 assets ↓</a>
+        <div class="actions"><a href="#credit">Verify the $35 loan ↓</a><a href="#coverage">Screen 47 assets ↓</a></div>
       </div>
       <section class="sale" aria-label="Liquidation simulator">
         <div class="controls">
@@ -84,6 +84,22 @@
         </div>
         <div class="actions"><button class="textlink" id="save" disabled>Save signed quote ↓</button><a id="repeat" target="_blank" rel="noreferrer" hidden>Repeat in Horizon ↗</a><a href="#method">Method &amp; limits</a></div>
       </section>
+      <section class="sale" id="credit" aria-labelledby="credit-title">
+        <div class="desk-top"><div>
+          <p class="kicker">Recorded run &nbsp; / &nbsp; Blend v2.1 &nbsp; / &nbsp; Stellar testnet</p>
+          <h2 id="credit-title">Would you lend $35 against $50 of SPY?</h2>
+          <p>Two borrowers deposited the same 0.0681559 test SPY in one pool. Only one used the SplitProof credit limit.</p>
+        </div><button id="prove" class="primary" disabled>Verify 11 transactions</button></div>
+        <div class="pair">
+          <div><span>Standard borrowing</span><strong>$35 lent</strong><p>At 80% collateral factor, Blend allowed the draw.</p></div>
+          <div><span>With the exit limit</span><strong>$35 blocked</strong><p>The contract capped debt at $4.33. A $4 loan went through.</p></div>
+        </div>
+        <p id="proof-status" role="status">Checking the signed recording…</p>
+        <p>At 02:58:28 UTC on Dec 31, the best native route from SPY to USDC quoted 4.8118976 USDC on mainnet. The test contract allowed 90% of that amount for 60 seconds. No sale took place.</p>
+        <div class="scroll"><table aria-label="Recorded credit decisions"><thead><tr><th>Request</th><th>Age</th><th>Decision</th><th>Receipt</th></tr></thead><tbody id="decisions"></tbody></table></div>
+        <p>Each receipt links to Stellar. Repayments returned both principal amounts after expiry. Interest left less than $0.000002 in test debt per position. Only the contract-owned position is capped. Direct Blend borrowing remains unchanged.</p>
+        <div class="actions"><a href="/credit-replay.mp4" target="_blank" rel="noreferrer">Watch 89s · captions only ↗</a><a href="/exit-loan.json" download>Signed run ↓</a><a href="./?pitch=1">Test a stock split ↗</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/CREDIT.md">Policy and costs ↗</a></div>
+      </section>
       <aside class="field"><div><p class="kicker">SPY · Dec 1–30, 2026 UTC</p><h2>573 swaps moved just 0.0251 SPY</h2></div><div>Five Stellar liquidity pools recorded trades on 29 days. One payment can cross several pools. Swap counts do not measure borrowers or distinct users. <a href="/spy-trades.json" download>Inspect the data ↓</a></div></aside>
       <section id="coverage">
         <div class="desk-top"><div><p class="kicker">Blend · Fixed V2.1 and BLNT Fixed</p><h2>Collateral coverage</h2></div>
@@ -106,7 +122,7 @@
       </section>
       <section id="method"><h2>How to read this estimate</h2>
       <p>Each size is an independent Horizon strict-send query to Circle USDC. We divide the selected dollar value by the external token bid and round down to seven decimals. We compare the best returned amount with the hypothetical loan, assuming USDC at par. Paths can change or fail. A missing path is different from a failed read. Neither is valued at zero.</p>
-      <p>These queries cover Stellar’s native order books and pools. They exclude other venues and do not simulate auction discounts or fees outside the path. Quotes expire here after 60 seconds. No result can change a price, authorize a loan or trigger liquidation. Signatures attest to SplitProof’s report, not to execution.</p>
+      <p>These queries cover Stellar’s native order books and pools. They exclude other venues and do not simulate auction discounts or fees outside the path. Quotes expire here after 60 seconds. The simulator never triggers a transaction. A separate, signed SPY sample was used by the testnet credit contract above. Signatures attest to SplitProof’s report, not to execution.</p>
       <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/EXIT-DEPTH.md" target="_blank" rel="noreferrer">Verify locally and inspect the methodology ↗</a></section>
     </main>
   </body>

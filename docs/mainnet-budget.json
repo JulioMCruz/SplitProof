@@ -1,5 +1,49 @@
 {
-  "generatedAt": "2026-12-31T02:06:40.258Z",
+  "generatedAt": "2026-12-31T03:02:09.242Z",
+  "sensitivity": {
+    "start": "2026-12-31",
+    "through": "2027-01-29",
+    "weekdays": 22,
+    "priceAssumption": 0.01,
+    "feeProxyUSDC": 0.0011573854045799999,
+    "scenarios": [
+      {
+        "policy": "current",
+        "batches": 4064,
+        "data": 40.64,
+        "postProxy": 4.70361428421312,
+        "subtotal": 55.30550239811651,
+        "remaining": -5.305502398116509,
+        "maxDataPriceBeforeOtherCosts": 0.008694512205187866
+      },
+      {
+        "policy": "sessionOnly",
+        "batches": 2860,
+        "data": 28.6,
+        "postProxy": 3.3101222570987994,
+        "subtotal": 41.87201037100219,
+        "remaining": 8.12798962899781,
+        "maxDataPriceBeforeOtherCosts": 0.0128419544157335
+      }
+    ]
+  },
+  "testnetPostSamples": [
+    {
+      "hash": "542c5de6d730d1e8d3303ae0d06c974cf365b0c1f089e02614852a4d28658ea7",
+      "ledger": 6530947,
+      "feeStroops": 104406
+    },
+    {
+      "hash": "4efca3f054dc4a4dbd5fdde40ec2dc9cc191da9e3260dea9b6e936be2aa1ba8f",
+      "ledger": 6531005,
+      "feeStroops": 104406
+    },
+    {
+      "hash": "46ede853646ff98621dab6c942bb368310c9a969cf080296b448552d2e0f9f0c",
+      "ledger": 6531784,
+      "feeStroops": 104406
+    }
+  ],
   "network": "public",
   "mode": "simulation",
   "uploads": [
@@ -7,35 +51,35 @@
       "name": "splitproof_oracle",
       "digest": "aea6afa8e52bdd3f583cd912664bfd810e8ca6b092e7b4c65a29487d5f71d7ec",
       "bytes": 29301,
-      "ledger": 66278255,
+      "ledger": 66278921,
       "resourceFeeXlm": 40.1600048
     },
     {
       "name": "share_registry",
       "digest": "93c587996fe4d069dec0048d04456db65a52bed0ab4311622bbf37a571274e5a",
       "bytes": 11311,
-      "ledger": 66278255,
+      "ledger": 66278921,
       "resourceFeeXlm": 17.1284027
     },
     {
       "name": "signed_feed",
       "digest": "f3aa5bc08a7c1782e2caa5f0608b1d1907085996327f7675943094c7c509b759",
       "bytes": 6014,
-      "ledger": 66278255,
+      "ledger": 66278921,
       "resourceFeeXlm": 10.5501149
     },
     {
       "name": "feed_router",
       "digest": "02e072c373c9cc3128bc5168fc168a05a9c493102284b06745f9d19be70ea2f2",
       "bytes": 9098,
-      "ledger": 66278255,
+      "ledger": 66278921,
       "resourceFeeXlm": 16.9807139
     },
     {
       "name": "quote_consumer",
       "digest": "74a5070259f8c93369332aa40f7130fb3b2770108b9b7a244c0b1213e0c0e3ca",
       "bytes": 2263,
-      "ledger": 66278255,
+      "ledger": 66278921,
       "resourceFeeXlm": 5.045461
     }
   ],
@@ -43,7 +87,7 @@
     "stellar:testnet"
   ],
   "uploadXlm": 89.8646973,
-  "estimatedUploadUSDC": 9.87939386354512,
+  "estimatedUploadUSDC": 9.96188811390339,
   "limitUSDC": 50,
   "unpriced": [
     "creation",

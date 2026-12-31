@@ -2,6 +2,7 @@ import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import "./workspace.css";
 import "./desk.css";
+import "./credit-view.ts";
 import {authentic} from "./verify-report.ts";
 import {catalog,clock,hold,recovery,routeQuery,sizes,validCoverage,validStudy,type Coverage,type Study} from "./exit-model.ts";
 import {factor} from "./watch.ts";
@@ -69,7 +70,7 @@ function paint(){
  const path=[s.symbol,...selected.via.map(x=>x.split(":")[0]),"USDC"].join(" → ");
  set("route",result?path+" · "+selected.out+" USDC quoted at "+date(selected.at):
  selected.state==="no-route"?"Horizon returned no path for this size. Recovery is unknown.":"The route check failed. Retry before drawing conclusions.");
- set("basis","External bid $"+cash(Number(s.ref.bid))+" per token · "+date(s.ref.at)+". USDC at par. Each size is a separate quote.");
+ set("basis","External bid $"+cash(Number(s.ref.bid))+" per token · "+date(s.ref.at)+". USDC at par. Prices, counts and routes are sampled separately. Refresh before deciding.");
  const body=el("exit-rows") as HTMLTableSectionElement;body.replaceChildren();
  for(const sale of s.sales){
    const row=body.insertRow(),r=recovery(sale,ltv);

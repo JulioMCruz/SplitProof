@@ -1,12 +1,36 @@
 # SplitProof
 
-[![Tests](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml/badge.svg)](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)   [Check Stellar exit depth](https://splitproof.cc/liquidity.html) · [90-second demo](https://splitproof.cc/?pitch=1) · [Check the loan](https://splitproof.cc/evidence.html) · [Curator desk](https://splitproof.cc/operators.html?pitch=4#qqq)
+[Verify the $35 decision](https://splitproof.cc/liquidity.html#credit) · [Watch 89 seconds with captions, no audio](https://splitproof.cc/credit-replay.mp4) · [Screen 47 assets](https://splitproof.cc/liquidity.html#coverage) · [Try a stock split](https://splitproof.cc/?pitch=1) · [CI](https://github.com/JulioMCruz/SplitProof/actions/workflows/test.yml)
+
+**Would you lend $35 against $50 of tokenized SPY?** On Dec 31, 2026 at 02:58:28 UTC the best native Stellar route we found quoted **4.81 USDC**. That would cover 13.75% of the requested loan before liquidation costs. We carried the signed quote into a real Blend v2.1 pool on **Stellar testnet** and deposited identical test collateral for two borrowers.
+
+| Same pool, same 0.0681559 test SPY | Request | Decision | Evidence |
+|---|---:|---|---|
+| Direct borrower | $35 | Lent | [Blend transfer](https://stellar.expert/explorer/testnet/tx/11b9ab4a1f2e5d61c34fe6a6d6a308ebf8ef0a82c27e17ba4dfed9634c4dff1f) |
+| SplitProof contract | $35 | Blocked before submission | [ExitLimit](https://stellar.expert/explorer/testnet/tx/f612efcf6794db3dff93d7c5b3a652aad767ed0785eace6088101e7370668fcf) |
+| SplitProof contract | $4 | Lent | [Blend transfer](https://stellar.expert/explorer/testnet/tx/57a2bf18f5a3545a4fd4ceb2d6003370cf0a08bbfce672ab844f1f4b60de3be9) |
+| Same position | Another $1 | Blocked on total debt | [ExitLimit](https://stellar.expert/explorer/testnet/tx/84101b10c947b657386176f6c3b8b09c756e1b35a207a01e2d28f623fa851879) |
+
+A curator can test two independent risks before launching a Blend pool. **Can the collateral be sold?** Compare a reference bid with native USDC paths. **What does one token represent?** The Soroban SEP-40 oracle checks whether the share count and price agree through a corporate action. A second share price alone cannot answer either question.
+
+**Verify in a minute.** Select **Verify 11 transactions** in the [recording](https://splitproof.cc/liquidity.html#credit), or run the commands below with Node 24. No wallet or private key is needed.
+
+```sh
+cd web
+npm ci
+npm run verify:exit
+npm test
+```
+
+The [verifier](web/src/exit-receipts.ts) checks both signatures, the three contract hashes, equal deposits, amounts, ledger results and transfers. Use `npm run verify:exit -- --offline` to inspect the signed recording without checking ledger inclusion. From the repository root, `make check && make test` checks the contracts with Rust and the Stellar CLI.
+
+**Scope.** The testnet contract caps its own debt at 90% of quoted proceeds for 60 seconds. After expiry, both borrowers returned principal. Interest dust remained. Direct Blend users keep their original limits. Mainnet supplies observations only. No sale, production borrower or customer adoption is claimed. [Read the policy and budget](docs/CREDIT.md) · [Inspect the signed run](web/public/exit-loan.json) · [Reproduce a fresh test](web/exit-loan.mjs).
+
+## When a split inflates collateral
 
 **A stock split made $7,193 of collateral look like $60,413.** A curator opening a Blend pool on Stellar chooses its oracle at creation. SplitProof is a Soroban SEP-40 oracle that checks how many shares a token represents before Blend lends against it.
 
 [One transaction, two unmodified Blend v2.1 pools](https://stellar.expert/explorer/testnet/tx/539a3fbea251a5f3bbe9477fe3f1094d249c540c7e5c553a578ada8943be0322). Each borrower owed $4,000 against ten SanDisk test tokens. At the 8-for-1 split, one pool combined 80 shares with yesterday's $755.16 price and lent $20,000 more. That left $16,807 uncovered at the new $89.91 open. SplitProof withheld the price. Once the inputs aligned, the protected pool [still refused $20,000 and lent $500](https://stellar.expert/explorer/testnet/tx/112bb72b0363d33b5c24f5fe01bbe94b9747113043026aa69c530f598747aa1c). These are Stellar testnet decisions with test assets.
-
-**Could a lender recover $35 against $50 of SPY?** At 02:03 UTC on Dec 31 the [Stellar liquidity screen](https://splitproof.cc/liquidity.html) found a native route quoting only **4.77 USDC** for 0.0682624 SPY. The size uses a Robinhood token bid. This is a hypothetical loan with a real path quote. Compare four sizes, inspect the route and download the signed report. Five native pools recorded [573 swap legs](web/public/spy-trades.json) but only 0.0250969 SPY gross over Dec 1–30.
 
 [![Two recorded loan decisions on Stellar testnet](docs/loan-decisions.png)](https://splitproof.cc/?pitch=1)
 
