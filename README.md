@@ -1,10 +1,23 @@
 # SplitProof
 
-**Two borrowers want $7. Selling their collateral together quotes just $4.90 on Stellar.** Each $3.50 request passes alone. SplitProof stops the second loan because the two borrowers would sell into the same bids.
+**Two borrowers want $7. The same buyers offer just $4.90 for both lots.** SplitProof lets a Blend curator cap total debt at what one sale could cover. It checks the combined quantity and existing debt shares inside the loan transaction on Stellar.
 
-[Verify 18 Blend testnet transactions without a wallet](https://splitproof.cc/sdk.html#joint) · [Screen 47 tokens and remove the best exit](https://splitproof.cc/sdk.html#depth) · [SDK](sdk/README.md)
+[Compare two liquidations](https://splitproof.cc/auctions.html) · [Verify the two-wallet limit](https://splitproof.cc/sdk.html#joint) · [Test 47 listings](https://splitproof.cc/sdk.html#depth) · [SDK](sdk/README.md)
 
-**Would you list SPY?** In a separate mainnet screen at 21:05 UTC on Dec 31, only SPY covered a $3.50 loan per $50 lot. 36 assets failed and 10 lacked confirmation. After removing all routes through SPY’s best confirmed first market, its limit fell from $3.94 to $0.36. No asset passed. Inspect the [signed screen](web/public/depth.json) and [reproduce the policy](docs/DEPTH.md). SDF and LOBSTR are separate providers observing the same Stellar liquidity. The outage is simulated.
+## Who covers the shortfall?
+
+We replayed the same quote in two Blend v2.1 pools on Stellar testnet. One aggregate position per pool, the same synthetic price drop and the same prefunded test bid. Both auctions settled.
+
+| Pool | Lent · tUSD | Repaid to pool | Debt to test backstop |
+|---|---:|---:|---:|
+| [Standard credit](https://stellar.expert/explorer/testnet/tx/2ed4db74c68ccec92723050142a11f73f9ac7e129d307d7128be6c261eb1fbab) | 7.0000000 | 4.7950008 | **2.2050004** |
+| [SplitProof](https://stellar.expert/explorer/testnet/tx/e9d23208a5253f47c691d4dad58aeb18c017b2564eede8a0dcf9844d20035111) | 4.1868543 | 4.1868546 | **0.0000000** |
+
+The protected pool issued 2.8131457 less tUSD. A late buyer can still leave debt. [Inspect all nine transactions and replay the experiment](docs/SETTLEMENT.md). The test buyer was funded with synthetic tokens. No trade took place on mainnet.
+
+**Does every market need a tighter cap?** Three [real Blend positions](https://splitproof.cc/auctions.html#book) at Stellar mainnet ledger 66,292,134 had 11,532.2801765 XLM in collateral and 525.6783084 USDC in debt. Quoting the full collateral together reduced proceeds by just 0.0027683 USDC. Both quotes and positions were observed at the same ledger. The debt was covered.
+
+**Would you list SPY?** In a separate mainnet screen at 21:05 UTC on Dec 31, only SPY covered a $3.50 loan per $50 lot. 36 assets failed and 10 lacked confirmation. After removing all routes through SPY’s best confirmed first market, its limit fell from $3.94 to $0.36. No asset passed. Inspect the [signed screen](web/public/depth.json) and [reproduce the policy](docs/DEPTH.md). SDF and LOBSTR are separate providers observing the same Stellar liquidity. The outage is simulated. If a backup route is required, defer the listing until it quotes at least 4.0935673 USDC. The screen shows the remaining gap and lets you test one unit above the limit.
 
 ## Two borrowers on Blend testnet
 
@@ -56,6 +69,8 @@ Use Node 24 from the repository root. The first replay works offline after insta
 ```sh
 cd web
 npm ci
+npm run verify:settlement -- --offline
+npm run verify:settlement
 npm run verify:joint -- --offline
 npm run verify:joint
 npm run verify:policy -- --adverse --offline

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liquidation replay | SplitProof</title>
+    <meta name="description" content="Compare two completed Blend liquidation auctions on Stellar testnet and inspect a three-position mainnet control." />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/auction-page.ts"></script>
+  </head>
+  <body class="sp sp-auctions">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./liquidity.html">Exit depth</a>
+          <a href="./sdk.html">SDK</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./auctions.html" aria-current="page">Auctions</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+
+    <main id="workspace" class="wrap verdict">
+      <div class="overline">Stellar testnet &nbsp; / &nbsp; Blend v2.1 &nbsp; / &nbsp; Recorded experiment</div>
+      <h1>Who covers the shortfall?</h1>
+      <p class="lead">Two pools start with the same collateral and a 7 tUSD request. A test buyer has 4.8969057 tUSD for the entire lot. SplitProof caps credit before the price falls.</p>
+      <section class="results" aria-label="Liquidation comparison">
+        <div class="tools">
+          <div role="group" aria-label="Replay stage" class="stage">
+            <button type="button" data-mode="0">Loan</button>
+            <button type="button" data-mode="1">Price drop</button>
+            <button type="button" data-mode="2" aria-pressed="true">Settlement</button>
+          </div>
+          <span id="clock">Reading receipts…</span>
+        </div>
+        <div class="arms" id="arms" aria-live="polite"></div>
+        <div class="proof"><div><b id="conclusion">Loading testnet events…</b><p id="note"></p></div>
+          <button type="button" id="confirm" disabled>Verify 9 transactions</button></div>
+        <p id="audit" role="status"></p>
+      </section>
+      <div class="links"><a href="./settlement.json" download>Download receipts ↓</a>
+        <a href="./sdk.html#joint">Trace two borrowers ↗</a><a href="./sdk.html#depth">Review 47 listings ↗</a>
+        <a href="#book">Mainnet control ↓</a></div>
+      <section class="clockbox" aria-labelledby="timing">
+        <div class="overline">Timing simulation · No transactions</div>
+        <h2 id="timing">How late is too late?</h2>
+        <p>Delay the liquidator in both auctions. A buyer needs a 1% margin. Once 200 ledgers have passed, a full fill can still leave debt with the backstop.</p>
+        <div class="track-label"><label for="delay">Ledgers after auction start</label><output for="delay" id="tick"></output></div>
+        <input id="delay" type="range" min="1" max="399" step="1" value="200">
+        <div id="jump-time"><button data-tick="173">First protected bid</button><button data-tick="200">Full lot</button><button data-tick="205">5 ledgers late</button><button data-tick="262">First standard bid</button></div>
+        <div id="projection" aria-live="polite"></div>
+        <small>The model holds interest flat and excludes fees. “Wait” means the buyer would decline. Recorded fills above use Blend’s actual rates and inclusion times.</small>
+      </section>
+      <details><summary>How we separated lending risk from liquidation timing</summary>
+        <p>Each pool holds one aggregate position of 0.1376988 tSPY. We replayed a historical Stellar quote as a prefunded, fixed-price test buyer. Its cash payout scales with collateral sold. The underlying Blend code, reserve settings and synthetic price drop from about 100 to 3.80 tUSD per lot match in both pools. The control lends 7. The protected pool lends at most 95% × 90% of the exit quote, rounded down at each step.</p>
+        <p>One liquidator watches both auctions and submits once the simulated proceeds exceed the principal portion payable by at least 1%. Ledger inclusion and accrued interest affect the final amounts. A delayed fill can leave debt even in the protected pool. The backstop is a test fixture. Its debt is a transferred liability, not a realized depositor loss.</p>
+        <p>The original quote is indicative. No mainnet trade, live SPY reserve, or third-party liquidity commitment is implied. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/SETTLEMENT.md">Read the experiment</a></p>
+      </details>
+      <section id="book">
+        <div class="overline">Stellar mainnet &nbsp; / &nbsp; Fixed v2.1 &nbsp; / &nbsp; Read only</div>
+        <h2>When three positions fit the same exit</h2>
+        <p id="book-facts"></p>
+        <table><thead><tr><th>Borrow event</th><th>XLM collateral</th><th>USDC debt</th><th>USDC quote</th></tr></thead>
+          <tbody id="accounts"></tbody>
+        </table>
+        <p id="book-result"></p>
+        <p>Only positions with XLM as the sole collateral and USDC as the sole debt qualify. Balances use stored rates. Quotes sell all collateral for comparison. No liquidation occurred in this sample. This measures depth, not demand for tokenized stocks.</p>
+        <div class="links"><a href="./blend-book.json" download>Download XDR and quotes ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/web/blend-book.mjs">Reproduce the math ↗</a></div>
+      </section>
+    </main>
+  </body>
+</html>

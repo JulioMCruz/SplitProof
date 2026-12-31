@@ -1,0 +1,321 @@
+.sp .verdict {
+  padding-block: clamp(1.5rem, 4vw, 3rem) 5rem;
+  max-width: 1130px;
+  line-height: 1.55;
+  font-size: 1rem;
+}
+.verdict .overline,
+.verdict #clock {
+  color: var(--soft);
+  font: 600 0.79rem/1.5 var(--mono);
+}
+.verdict .overline {
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.sp .verdict h1 {
+  font-size: clamp(2.1rem, 4.5vw, 3.55rem);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 0.55rem 0 0.8rem;
+}
+.sp .verdict h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+  margin: 0.6rem 0;
+}
+.verdict p {
+  margin: 0;
+  color: var(--soft);
+  max-width: 51rem;
+}
+.verdict .lead {
+  font-size: 1.07rem;
+}
+.verdict .results {
+  margin: 1.6rem 0 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.verdict :is(.tools, .proof, .links, .armhead, dl div, .stage) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.verdict .tools,
+.verdict .proof {
+  padding: 1rem 1.4rem;
+}
+.verdict .stage {
+  gap: 0.14rem;
+  padding: 0.2rem;
+  background: var(--wash);
+  border-radius: 6px;
+}
+.sp .verdict button {
+  cursor: pointer;
+  padding: 0.58rem 0.9rem;
+  font-size: 0.875rem;
+  background: transparent;
+  color: var(--press);
+  font-weight: 750;
+  line-height: 1.3;
+  border: none;
+  border-radius: 4px;
+}
+.sp .verdict button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002;
+}
+.sp .verdict #confirm {
+  background: var(--paid);
+  color: var(--on-paid);
+  padding: 0.85rem 1.1rem;
+}
+.sp .verdict button:hover {
+  outline: 1px solid var(--soft);
+}
+.sp .verdict button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.verdict .arms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--line);
+}
+.verdict article {
+  padding: 1.1rem 1.55rem 1.4rem;
+  min-width: 0;
+}
+.verdict article + article {
+  border-left: 1px solid var(--line);
+}
+.sp .verdict article h2 {
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+}
+.verdict a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.verdict a:hover {
+  text-decoration-thickness: 2px;
+}
+.verdict .amount {
+  margin-top: 0.6rem;
+  font-weight: 730;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  font-size: clamp(1.8rem, 3.5vw, 2.55rem);
+  font-variant-numeric: tabular-nums;
+}
+.verdict [data-mode="2"][aria-pressed="true"] {
+  font-weight: 800;
+}
+.results:has([data-mode="2"][aria-pressed="true"]) .control .amount {
+  color: var(--risk);
+}
+.verdict .protected .amount {
+  color: var(--good);
+}
+.verdict .amount small,
+.verdict .unit,
+.verdict dt,
+.verdict .proof p {
+  color: var(--soft);
+  font-size: 0.88rem;
+  letter-spacing: 0;
+}
+.verdict meter {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  margin: 1rem 0 1.2rem;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #e89b81;
+  appearance: none;
+}
+.verdict meter::-webkit-meter-bar {
+  border: 0;
+  background: #e89b81;
+  height: 0.6rem;
+}
+.verdict meter::-webkit-meter-optimum-value {
+  background: #159477;
+}
+.verdict meter::-moz-meter-bar {
+  background: #159477;
+}
+.verdict dl,
+.verdict dd {
+  margin: 0;
+}
+.verdict dl div {
+  padding: 0.23rem 0;
+}
+.verdict dd,
+.verdict td {
+  font: 600 0.91rem/1.4 var(--mono);
+}
+.verdict .proof p {
+  margin-top: 0.25rem;
+}
+.verdict #audit:not(:empty) {
+  padding: 0 1.4rem 1rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.verdict .links {
+  justify-content: flex-start;
+  column-gap: 1.35rem;
+}
+.verdict details {
+  margin: 1.5rem 0 2rem;
+  border-block: 1px solid var(--line);
+  padding: 1rem 0;
+}
+.verdict summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.verdict details p,
+.verdict #book .links {
+  margin-top: 0.9rem;
+}
+.verdict table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  margin: 1.5rem 0;
+}
+.verdict :is(td, th) {
+  padding: 0.65rem 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.verdict th:first-child {
+  text-align: left;
+}
+.verdict tbody tr:last-child {
+  background: var(--wash);
+}
+.verdict #book p + p {
+  margin-top: 0.7rem;
+}
+@media (max-width: 760px) {
+  .verdict .arms {
+    grid-template-columns: 1fr;
+  }
+  .verdict article + article {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .verdict :is(.tools, .proof, article) {
+    padding: 1rem;
+  }
+  .verdict .stage {
+    flex-wrap: nowrap;
+  }
+  .sp .verdict .stage button {
+    font-size: 0.78rem;
+    padding: 0.5rem 0.45rem;
+  }
+  .verdict :is(td, th),
+  .verdict th a {
+    font-size: clamp(0.63rem, 2.55vw, 0.86rem);
+    padding: 0.55rem 0.11rem;
+  }
+  .verdict .overline,
+  .verdict #clock {
+    font-size: 0.72rem;
+  }
+}
+.verdict #book tr > :not(:first-child) {
+  text-align: right;
+}
+.verdict #book tbody tr:last-child th {
+  font-weight: 750;
+}
+.clockbox {
+  margin-top: 2.2rem;
+  padding: 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.clockbox input[type="range"] {
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  accent-color: var(--good);
+  cursor: pointer;
+}
+.clockbox .track-label,
+.clockbox #jump-time {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.clockbox .track-label {
+  font-weight: 750;
+  margin-top: 1.2rem;
+}
+.clockbox output {
+  font: 700 1.25rem var(--mono);
+}
+.sp .clockbox #jump-time button {
+  padding: 0.55rem 0.7rem;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.sp .clockbox #jump-time button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  border-color: var(--soft);
+}
+#projection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.3rem 0;
+  padding: 1rem 0;
+  gap: 1.3rem;
+  border-block: 1px solid var(--line);
+}
+#projection strong {
+  display: block;
+  font-size: 1.23rem;
+  letter-spacing: -0.02em;
+  margin: 0.15rem 0;
+}
+.clockbox small {
+  color: var(--soft);
+  font-size: 0.86rem;
+}
+#projection .loss {
+  color: var(--risk);
+}
+#projection .clear {
+  color: var(--good);
+}
+@media (max-width: 760px) {
+  #projection {
+    grid-template-columns: 1fr;
+  }
+  .clockbox {
+    padding: 1rem;
+  }
+  .sp .clockbox #jump-time button {
+    flex-grow: 1;
+  }
+}

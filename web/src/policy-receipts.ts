@@ -102,8 +102,7 @@ export async function replayPolicy(run:PolicyRun) {
  }
  return {pool:String(pool),oracle:String(oracle),borrower,rows,matched,requests,adverse};
 }
-export async function ledgerCall(run:PolicyRun,i:number,source=run.account){
-  const s=run.steps[i];
+export async function confirmedCall(s:Recording['steps'][number],source:string){
   const response=await patiently(async()=>{
     const r=await fetch("https://horizon-testnet.stellar.org/transactions/"+s.hash,{signal:AbortSignal.timeout(12000)});
     if(!r.ok)throw Error("Horizon unavailable");
@@ -118,7 +117,11 @@ export async function ledgerCall(run:PolicyRun,i:number,source=run.account){
     JSON.stringify(result).includes('"success":"'+digest+'"'),s.label+" ledger result");
   const op=tx.operations[0];
   if(tx.operations.length!==1 || op.type!=="invokeHostFunction")throw Error(s.label);
-  const f=op.func;
+  return op.func;
+}
+export async function ledgerCall(run:PolicyRun,i:number,source=run.account){
+  const s=run.steps[i];
+  const f=await confirmedCall(s,source);
   if(i===0)check(f.type==="hostFunctionTypeUploadContractWasm",s.label);
 
   else if(i===1){

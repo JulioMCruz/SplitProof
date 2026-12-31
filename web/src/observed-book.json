@@ -1,0 +1,36 @@
+{
+  "pool": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+  "ledger": 66292134,
+  "quoteLedger": 66292134,
+  "events": 101,
+  "observed": 7,
+  "accounts": [
+    {
+      "account": "GBVTMFWR2PPGD3ZRP5C3PO5KDRHO5HNVINWUBSVCVTQAYTI6ITN72GEK",
+      "tx": "ea7aa6d193a7a51460c4d749532be80e4bbf93c17e3330f32c0990a31cc69ab9",
+      "xlm": "244.6805460",
+      "debt": "13.4115891",
+      "quote": "26.0648781"
+    },
+    {
+      "account": "GAM42UHNE3UBNTKU5VTRO6FTE6H5FWCCPFE3I4KQENXJSMUGOALZDT5V",
+      "tx": "5f8f467d69a414b38abff3263218d651d2fadd3878236d7c28649b8cbc82c91a",
+      "xlm": "10987.5996281",
+      "debt": "502.2585678",
+      "quote": "1170.4059817"
+    },
+    {
+      "account": "GC5JMKFHTN5HU5ELATLFMLBYHRMAUJ52HGQLWT4OJWTAYFKFAW7VEFGY",
+      "tx": "75b3c0bdbdbdb3516e4a53bba34753e889f4d09786fe5b22f81a6053b38e17ab",
+      "xlm": "300.0000024",
+      "debt": "10.0081515",
+      "quote": "31.9575342"
+    }
+  ],
+  "xlm": "11532.2801765",
+  "debt": "525.6783084",
+  "separate": "1228.4283940",
+  "together": "1228.4256257",
+  "gapUnits": "27683",
+  "covers": true
+}
