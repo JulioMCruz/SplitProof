@@ -86,10 +86,10 @@
             <a id="guard-upload" target="_blank" rel="noreferrer">WASM upload ↗</a>
             <code id="guard-hash"></code>
           </div>
-          <div><strong>Local verification · Dec 30, 2026</strong>
-            <p>182 Rust tests and 152 web tests passed. The rebuilt guard matched the testnet upload. Check 53 receipts across four runs with one command.</p>
+          <div><strong>Verify the current build</strong>
+            <p>Run the contract and web tests, then verify Stellar testnet receipts for early, late and missing reports. The separate QQQ check includes the shared feed recovery and reads the reserves of a Stellar mainnet pool.</p>
             <details><summary>Reproduce the checks</summary>
-              <code>cargo test --locked --workspace</code><code>cd web &amp;&amp; npm test &amp;&amp; npm run verify:demo</code>
+              <code>cargo test --locked --workspace</code><code>cd web &amp;&amp; npm test &amp;&amp; npm run verify:demo &amp;&amp; npm run judge</code>
             </details>
           </div>
         </div>

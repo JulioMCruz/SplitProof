@@ -69,7 +69,7 @@
 
     <main id="workspace" tabindex="-1" class="wrap">
       <div class="desk-heading">
-        <div><h1>One split, two loan decisions</h1><p>Both pools run Blend. SplitProof checks how many shares each token represents before quoting a price.</p></div>
+        <div><h1>One split, two loan decisions</h1><p>Before launching a Blend pool on Stellar, test how its oracle handles a stock split. Both pools run the same lending code.</p></div>
         <div class="guide-options"><a class="tour-start" href="./?pitch=1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 16 10 6 16Z"/></svg>90-second demo</a><a href="./?guide=1">Full walkthrough</a></div>
       </div>
       <section class="demo" id="demo" data-story="split" aria-label="The same loan, with SplitProof and without it">
@@ -233,7 +233,7 @@
       <div class="desk-links"><a href="./mainnet.html">Trace the SanDisk split</a><a href="./operators.html#alert-replay">Replay the alert</a><a href="./mainnet.html#recovery">Verify 48 recoveries</a><a href="./operators.html#qqq">Estimate a QQQ loan</a><a href="#use">Check a token</a></div>
 
       <aside class="market-link">
-        <b>Would Blend accept QQQ?</b> One Stellar pool can hold the token, yet its oracle returned no quote. A new pool needs an oracle for every reserve.
+        <b>Would Blend accept QQQ?</b> We checked one Stellar pool. Its oracle priced XLM, USDC and EURC but returned error #104 for QQQ. Check coverage before you choose an oracle.
         <a href="./operators.html#listing-evidence">Check Stellar mainnet ↗</a> · <a href="./history.html">Replay QQQ history ↗</a> · <a href="./history.html#early">See the early refusal ↗</a>
       </aside>
 
