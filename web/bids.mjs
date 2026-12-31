@@ -1,0 +1,213 @@
+// Testnet-only. Both principals use the same replay fixture. No user keys required.
+
+import { readFile, writeFile } from "node:fs/promises";
+import { randomBytes, createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
+import assert from "node:assert/strict";
+import { Address, Operation, Networks, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import deployment from "../deployments/testnet.json" with { type: "json" };
+import { newVisitor, send, create, transact, server, patiently, codeOf } from "./src/stage.ts";
+const wasm = await readFile("../target/wasm32v1-none/release/committed.wasm");
+const digest = createHash("sha256").update(wasm).digest("hex");
+assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
+const who = (a) => new Address(a.address).toScVal();
+const code = (k) => nativeToScVal(Buffer.from(deployment.wasm[k], "hex"));
+const file = "../target/bids-" + Date.now() + ".json";
+const run = { network: "testnet", digest, steps: [] };
+console.log(file);
+async function record(label, fn) {
+  const { hash, value } = await patiently(fn);
+  const tx = await patiently(async () => {
+    const v = await server.getTransaction(hash);
+    assert.equal(v.status, "SUCCESS");
+    return v;
+  });
+  const preimage = new xdr.InvokeHostFunctionSuccessPreImage({
+    returnValue: tx.returnValue,
+    events: tx.events.contractEventsXdr.flat(),
+  }).toXDR("base64");
+  run.steps.push({ label, hash, ledger: tx.ledger, time: Number(tx.createdAt), preimage, value });
+  console.log(label, tx.ledger, hash);
+  await writeFile(file, JSON.stringify(run, (_, v) => (typeof v === "bigint" ? String(v) : v), 2) + "\n");
+  return value;
+}
+const done = (k) => run.steps.find((s) => s.label === k);
+
+import { execFileSync } from "node:child_process";
+import { scValToNative } from "@stellar/stellar-sdk";
+const repo = "JulioMCruz/SplitProof";
+const cli = (...a) =>
+  execFileSync("gh", a.concat(["-R", repo]), {
+    encoding: "utf8",
+    timeout: 35000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+const hash = await readFile("public/wasm/committed.wasm");
+assert.deepEqual(wasm, hash);
+const original = server.prepareTransaction.bind(server);
+server.prepareTransaction = async (tx) => {
+  try {
+    return await original(tx);
+  } catch (e) {
+    console.error(String(e).slice(0, 540));
+    throw e;
+  }
+};
+const visitor = async () => {
+  const v = await patiently(newVisitor);
+  await sleep(700);
+  return v;
+};
+const user = {
+  lender: await visitor(),
+  first: await visitor(),
+  second: await visitor(),
+  maker: await visitor(),
+};
+const map = (values) =>
+  xdr.ScVal.scvMap(
+    Object.entries(values)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, val]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val })),
+  );
+const people = map(Object.fromEntries(Object.entries(user).map(([k, v]) => [k, who(v)])));
+const i = (n) => nativeToScVal(BigInt(n), { type: "i128" });
+const post = 48_969_057n;
+const sides = ["control", "guarded"];
+const borrowers = ["first", "second"];
+const stage = {};
+const call = (side, label, signer, method, args = []) =>
+  record(side + "-" + label, () => send(signer, stage[side], method, args));
+const lender = user.lender;
+await record("upload", () => transact(lender, "upload", Operation.uploadContractWasm({ wasm }), false));
+for (const side of sides) {
+  const salt = randomBytes(32);
+  stage[side] = await record(side + "-create", () =>
+    create(
+      lender,
+      digest,
+      [
+        people,
+        code("share_token"),
+        code("blend_pool_v2"),
+        code("demo_feed"),
+        new Address(deployment.backstop).toScVal(),
+        nativeToScVal(side === "guarded"),
+      ],
+      salt,
+    ),
+  );
+  console.log("Stage", side, stage[side]);
+  const arm = await call(side, "seed", lender, "seed");
+  assert.equal(await codeOf(arm.pool), deployment.wasm.blend_pool_v2);
+  const terms = await call(side, "post", user.maker, "post", [i(post), nativeToScVal(1100, { type: "u32" })]);
+  assert.equal(terms.budget, post);
+}
+const id = stage.guarded;
+async function witnesses() {
+  console.log("Dispatching witness", id);
+  cli("workflow", "run", "witness.yml", "--ref", "main", "-f", "stage=" + id);
+  for (let n = 0; n < 50; n++) {
+    await sleep(6000);
+    const job = JSON.parse(
+      cli(
+        "run",
+        "list",
+        "--workflow",
+        "witness.yml",
+        "--json",
+        "databaseId,displayTitle,status,conclusion,headSha",
+      ),
+    ).find((j) => j.displayTitle === "Witness " + id);
+    if (!job) continue;
+    console.log("witness", job.databaseId, job.status, job.conclusion);
+    if (job.status !== "completed") continue;
+    assert.equal(job.conclusion, "success");
+    const logs = cli("run", "view", String(job.databaseId), "--log");
+    const votes = [...logs.matchAll(/BID_VOTE=([A-Za-z0-9+/=]{120,})/g)].map((m) =>
+      JSON.parse(Buffer.from(m[1], "base64")),
+    );
+    assert.equal(votes.length, 2);
+    assert.notEqual(votes[0].host, votes[1].host);
+    assert.notEqual(votes[0].key, votes[1].key);
+    assert.equal(votes[0].terms, votes[1].terms);
+    for (const v of votes) {
+      assert.equal(v.stage, id);
+      assert.equal(v.runId, String(job.databaseId));
+      assert.equal(scValToNative(xdr.ScVal.fromXDR(v.terms, "base64")).budget, post);
+    }
+    run.workflow = job.headSha;
+    return votes;
+  }
+  throw Error("No completed job");
+}
+for (let j = 0; ; j++) {
+  try {
+    run.votes = await witnesses();
+    break;
+  } catch (e) {
+    console.warn("Witness retry", String(e.message).slice(0, 280));
+    if (j >= 2) throw e;
+    await sleep(13000);
+  }
+}
+const cert = await call(
+  "guarded",
+  "certify",
+  lender,
+  "certify",
+  run.votes.map((v) =>
+    map({ key: nativeToScVal(Buffer.from(v.key, "hex")), sig: nativeToScVal(Buffer.from(v.sig, "base64")) }),
+  ),
+);
+console.log("certified", cert);
+const tasks = [];
+for (const side of sides)
+  for (const k of borrowers) {
+    const a = await call(side, "draw-" + k, user[k], "draw", [who(user[k]), i(35_000_000)]);
+    console.log(side, k, a.paid, a.debt, a.shares);
+  }
+const liquidator = await visitor();
+for (const side of sides)
+  for (const k of borrowers) {
+    const block = await call(side, "start-" + k, lender, "start", [who(user[k])]);
+    const principal = done(side + "-draw-" + k).value.shares;
+    let tick = 1;
+    for (; tick < 400; tick++) {
+      const sold = (688494n * BigInt(Math.min(tick, 200))) / 200n;
+      const cash = (post * sold) / 1376988n;
+      const cost = (principal * BigInt(Math.min(400 - tick, 200)) + 199n) / 200n;
+      if (cash * 100n >= cost * 101n) break;
+    }
+    assert(tick < 400);
+    tasks.push({ side, k, block, tick, goal: block + tick });
+  }
+console.log(tasks);
+for (const { side, k, goal } of tasks.sort((a, b) => a.goal - b.goal)) {
+  for (;;) {
+    const { sequence } = await patiently(() => server.getLatestLedger());
+    if (sequence >= goal) break;
+    console.log(side, k, goal - sequence, "ledgers remaining");
+    await sleep(Math.min(30000, (goal - sequence) * 3200));
+  }
+  const r = await call(side, "fill-" + k, liquidator, "fill", [who(user[k]), who(liquidator)]);
+  console.log(r);
+}
+for (const side of sides) {
+  const refund = await call(side, "release", user.maker, "release");
+  console.log(side, "returned", refund);
+}
+const published = {
+  ...run,
+  steps: run.steps.map(({ label, hash, ledger, time, preimage }) => ({
+    label,
+    hash,
+    ledger,
+    time,
+    preimage,
+  })),
+};
+const { verifyBids } = await import("./src/committed-proof.ts");
+await verifyBids(published);
+await writeFile(file.replace(".json", "-receipts.json"), JSON.stringify(published, null, 2) + "\n");
+console.log("Complete", file);

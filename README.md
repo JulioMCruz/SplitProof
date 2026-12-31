@@ -1,10 +1,29 @@
 # SplitProof
 
-**Two borrowers want $7. The same buyers offer just $4.90 for both lots.** SplitProof lets a Blend curator cap total debt at what one sale could cover. It checks the combined quantity and existing debt shares inside the loan transaction on Stellar.
+**Two borrowers can pass a credit check using the same buyer twice.** SplitProof lets a Blend curator cap new loans against a single funded bid. A Soroban contract checks existing debt, locks the buyer’s money and pays for collateral as each auction settles.
 
-[Compare two liquidations](https://splitproof.cc/auctions.html) · [Verify the two-wallet limit](https://splitproof.cc/sdk.html#joint) · [Test 47 listings](https://splitproof.cc/sdk.html#depth) · [SDK](sdk/README.md)
+Why check exit liquidity? Before a 1M USDC loan at YieldBlox, just 182 USDC traded in the direct collateral pair on Stellar the previous day. Volume alone cannot guarantee a buyer.
 
-## Who covers the shortfall?
+[Compare four liquidations](https://splitproof.cc/auctions.html#commitments) · [Replay YieldBlox](https://splitproof.cc/incident.html) · [SDK](sdk/README.md)
+
+## What changed on Stellar testnet?
+
+Two borrowers asked for 7 tUSD in total. The same buyer locked 4.8969057 tUSD per Blend v2.1 pool. Under the same price shock, standard credit moved **2.2050004 tUSD** of debt to the backstop. SplitProof lent **4.1868540 tUSD** and moved **0.0000000**. Both borrowers received credit. Two GitHub runners signed the funded order. Verify all 22 transactions with `cd web && npm ci && npm run verify:bids`.
+
+The buyer, borrowers and tokens are test fixtures under our control. The backstop balance measures debt transferred. Depositor loss was not measured.
+
+| Pool | Bid deposit | Lent | Cash repaid | Buyer paid | Buyer refund |
+|---|---:|---:|---:|---:|---:|
+| Standard | [4.8969057](https://stellar.expert/explorer/testnet/tx/d9deebf43bc51e58a82ea00d8742b377fc33052906638187dc1c17b68e1f1508) | 7.0000000 | 4.7950008 | 4.8969056 | [0.0000001](https://stellar.expert/explorer/testnet/tx/2fb1a4fd11e23b59313b6ef27d65d00aadfaa8974f9f042bd67f3f73aee9abd2) |
+| SplitProof | [4.8969057](https://stellar.expert/explorer/testnet/tx/b10b2c13ed2992aadf99e3f3d90f65207c279ad4bc5f03fbfbcb5ccaf810f0f2) | 4.1868540 | 4.1868544 | 4.2603024 | [0.6366033](https://stellar.expert/explorer/testnet/tx/9d584edfe5ccdf3926bfb8e672fbabdd07ce5d7d593c03321b7b74dd8114661b) |
+
+[Receipts, assumptions and rerun instructions](docs/COMMITMENTS.md) · [Market contract](contracts/committed/src/lib.rs) · [Two signing jobs](https://github.com/JulioMCruz/SplitProof/actions/runs/53048576068) · [Audit the receipts](web/src/committed-proof.ts)
+
+## Why a curator would check before listing
+
+On February 22, 2026, the YieldBlox pool paid out 1,000,196.7040837 USDC after receiving USTRY collateral. The previous UTC day saw only 182.1328489 USDC traded in that direct pair. The [incident study](https://splitproof.cc/incident.html) links four Stellar mainnet transactions and 30 days of data. Historical turnover cannot establish available bids. Without a verified commitment the proposed rule holds new credit. We cannot quantify any loss it might have prevented.
+
+## Earlier experiment with one combined position per pool
 
 We replayed the same quote in two Blend v2.1 pools on Stellar testnet. One aggregate position per pool, the same synthetic price drop and the same prefunded test bid. Both auctions settled.
 
@@ -19,7 +38,7 @@ The protected pool issued 2.8131457 less tUSD. A late buyer can still leave debt
 
 **Would you list SPY?** In a separate mainnet screen at 21:05 UTC on Dec 31, only SPY covered a $3.50 loan per $50 lot. 36 assets failed and 10 lacked confirmation. After removing all routes through SPY’s best confirmed first market, its limit fell from $3.94 to $0.36. No asset passed. Inspect the [signed screen](web/public/depth.json) and [reproduce the policy](docs/DEPTH.md). SDF and LOBSTR are separate providers observing the same Stellar liquidity. The outage is simulated. If a backup route is required, defer the listing until it quotes at least 4.0935673 USDC. The screen shows the remaining gap and lets you test one unit above the limit.
 
-## Two borrowers on Blend testnet
+## Earlier two-wallet test with a first-come allocation
 
 A **Blend pool curator** can screen a stock reserve before listing it and enforce a debt limit across borrowers. Even a correct oracle price does not tell a curator how much USDC a forced sale could raise. SplitProof quotes the exact combined quantity on Stellar, then checks that quote and both accounts’ existing debt **inside the borrow transaction** on Blend v2.1 testnet.
 
@@ -35,7 +54,7 @@ A **Blend pool curator** can screen a stock reserve before listing it and enforc
 
 The contract reads Blend debt shares, checks the publisher and two witness signatures, and opens and closes the pool around a single transfer. A duplicate witness failed. The old quote expired, both accounts could repay, and a fresh quote restored credit 20 seconds after the refusal. [Reproduce the test](docs/JOINT.md) · [Soroban code](contracts/pool-policy/src/joint.rs) · [Independent verifier](web/src/joint-receipts.ts).
 
-Mainnet supplied indicative quotes only. No sale occurred. The two test wallets deposited 0.08 tSPY each, enough to cover each quoted lot. Both witnesses ran on one machine. Neither of the two Blend pools screened on mainnet listed any of the 47 stock and fund tokens. This is a pre-listing tool and a controlled testnet pool, with no claim of adoption.
+Mainnet supplied indicative quotes only. No sale occurred. The two test wallets deposited 0.08 tSPY each, enough to cover each quoted lot. In that earlier test both witnesses ran on one machine. Neither of the two Blend pools screened on mainnet listed any of the 47 stock and fund tokens. This is a pre-listing tool and a controlled testnet pool, with no claim of adoption.
 
 [Try different amounts in the SDK](https://splitproof.cc/sdk.html#calculator) · [Check live liquidity](https://splitproof.cc/liquidity.html) · [Review the mainnet screen](https://splitproof.cc/operators.html#listing-evidence)
 
@@ -69,6 +88,9 @@ Use Node 24 from the repository root. The first replay works offline after insta
 ```sh
 cd web
 npm ci
+npm run verify:bids -- --offline
+npm run verify:bids
+npm run verify:incident
 npm run verify:settlement -- --offline
 npm run verify:settlement
 npm run verify:joint -- --offline
@@ -85,7 +107,7 @@ efada24a592e72d7bc8bd44c28f604c9f141325dfd9aa7bb2ffa8d2bc9690659
 
 ## Limits and supporting evidence
 
-The exit is a quote. No stock was sold. The test pool uses a demo backstop, two witness processes on one host and a publisher. Its default lock also restricts deposits. The SDK models delay, fees and USDC discounts locally. A missing route or expired observation returns HOLD. No production lending or customer adoption is claimed.
+The mainnet exit is indicative. Only test assets changed hands. The funded bid uses two GitHub runners. Earlier experiments use two witness processes on one host. Both setups share an administrator and use a demo backstop. Its default lock also restricts deposits. The SDK models delay, fees and USDC discounts locally. A missing route or expired observation returns HOLD. No production lending or customer adoption is claimed.
 
 - [Stock splits](https://splitproof.cc/?pitch=1). If a share count changes before the price, the SEP-40 oracle withholds a valuation. Across [85 historical events](EVIDENCE.md#tested-on-what-really-happened), 76 reopened automatically and nine required review.
 - [QQQ monitoring](https://splitproof.cc/operators.html#pilot-panel). After 83 missed minutes, the [signed checkpoint](https://splitproof.cc/observations/pilot-signed.json) shows 60 consecutive captures from 15:54 UTC, with 59 eligible and one hold. [Check the signed log](docs/PILOT.md) for capture and eligibility separately.

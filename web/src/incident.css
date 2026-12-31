@@ -1,0 +1,126 @@
+.sp-case main {
+  max-width: 62rem;
+  padding-block: 2.4rem 5rem;
+}
+.sp-case main p {
+  margin: 0.5rem 0;
+  color: var(--soft);
+  line-height: 1.6;
+}
+.sp-case main a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.sp-case .case-heading,
+.sp-case .sources {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.sp-case .lead {
+  max-width: 70ch;
+  font-size: 1.08rem;
+}
+.sp-case main h1 {
+  margin: 1rem 0;
+}
+.sp-case section {
+  margin: 1.7rem 0 0.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.sp-case main h2 {
+  margin: 0;
+}
+.sp-case .case-heading button {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 0.48rem 0.8rem;
+  background: var(--paper);
+  cursor: pointer;
+}
+.sp-case .case-heading [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.sp-case .split {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  margin: 1rem 0;
+}
+.sp-case .split strong {
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+  font-weight: 740;
+  letter-spacing: -0.04em;
+}
+.sp-case .split > div + div strong {
+  color: var(--risk);
+}
+.sp-case .track {
+  height: 0.7rem;
+  background: var(--wash);
+  margin: 0.3rem 0 1rem;
+}
+.sp-case .track span {
+  display: block;
+  height: 100%;
+  background: var(--press);
+}
+.sp-case #volume {
+  background: var(--good);
+}
+.sp-case .decision {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+.sp-case main .explain,
+.sp-case #archive-status,
+.sp-case .sources {
+  font-size: 0.88rem;
+}
+.sp-case #transfers {
+  margin: 1.5rem 0;
+}
+.sp-case #transfers a {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1.25fr;
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.94rem;
+}
+.sp-case #transfers span:last-child {
+  text-align: right;
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .sp-case .split {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .sp-case #transfers a {
+    grid-template-columns: 1fr auto;
+    font-size: 0.84rem;
+  }
+  .sp-case #transfers span:nth-child(2) {
+    text-align: right;
+  }
+}
+@media (max-width: 430px) {
+  .sp-case #transfers a {
+    grid-template-columns: 1fr;
+  }
+  .sp-case #transfers span:nth-child(n) {
+    text-align: left;
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "transactions": [
+    {
+      "hash": "b810ba4a8d7547bb024f17b58c32cc644533176206d0f8178d4ba0a545cb7597",
+      "ledger": 61340381,
+      "time": "2026-02-22T00:21:51Z",
+      "change": {
+        "asset_type": "credit_alphanum12",
+        "asset_code": "USTRY",
+        "asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+        "type": "transfer",
+        "from": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+        "to": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+        "amount": "13003.2374199"
+      }
+    },
+    {
+      "hash": "ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff",
+      "ledger": 61340384,
+      "time": "2026-02-22T00:22:09Z",
+      "change": {
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+        "type": "transfer",
+        "from": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+        "to": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+        "amount": "1000196.7040837"
+      }
+    },
+    {
+      "hash": "81f304ae627ba294df0f9c0708a58a2fe770b39d65f8cd0efe1d7d6d6cc885a6",
+      "ledger": 61340405,
+      "time": "2026-02-22T00:24:10Z",
+      "change": {
+        "asset_type": "credit_alphanum12",
+        "asset_code": "USTRY",
+        "asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+        "type": "transfer",
+        "from": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+        "to": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+        "amount": "140000.0000000"
+      }
+    },
+    {
+      "hash": "3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657",
+      "ledger": 61340408,
+      "time": "2026-02-22T00:24:27Z",
+      "change": {
+        "asset_type": "native",
+        "type": "transfer",
+        "from": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+        "to": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+        "amount": "61249278.3064502"
+      }
+    }
+  ],
+  "days": [
+    {
+      "timestamp": "1769126400000",
+      "trade_count": "145",
+      "counter_volume": "152.2151202",
+      "close": "1.0549750"
+    },
+    {
+      "timestamp": "1769212800000",
+      "trade_count": "40",
+      "counter_volume": "2.2459519",
+      "close": "1.0559510"
+    },
+    {
+      "timestamp": "1769299200000",
+      "trade_count": "100",
+      "counter_volume": "17.5729826",
+      "close": "1.0560380"
+    },
+    {
+      "timestamp": "1769385600000",
+      "trade_count": "114",
+      "counter_volume": "11.7054412",
+      "close": "1.0561280"
+    },
+    {
+      "timestamp": "1769472000000",
+      "trade_count": "105",
+      "counter_volume": "19981.8376390",
+      "close": "1.0562791"
+    },
+    {
+      "timestamp": "1769558400000",
+      "trade_count": "89",
+      "counter_volume": "10.4303602",
+      "close": "1.0563761"
+    },
+    {
+      "timestamp": "1769644800000",
+      "trade_count": "159",
+      "counter_volume": "31.0126680",
+      "close": "1.0564706"
+    },
+    {
+      "timestamp": "1769731200000",
+      "trade_count": "170",
+      "counter_volume": "10026.2436145",
+      "close": "1.0554758"
+    },
+    {
+      "timestamp": "1769817600000",
+      "trade_count": "216",
+      "counter_volume": "82.8487805",
+      "close": "1.0565202"
+    },
+    {
+      "timestamp": "1769904000000",
+      "trade_count": "239",
+      "counter_volume": "16.0846259",
+      "close": "1.0555809"
+    },
+    {
+      "timestamp": "1769990400000",
+      "trade_count": "280",
+      "counter_volume": "142.6729363",
+      "close": "1.0557447"
+    },
+    {
+      "timestamp": "1770076800000",
+      "trade_count": "275",
+      "counter_volume": "44.9453629",
+      "close": "1.0558507"
+    },
+    {
+      "timestamp": "1770163200000",
+      "trade_count": "224",
+      "counter_volume": "158.1155582",
+      "close": "1.0568722"
+    },
+    {
+      "timestamp": "1770249600000",
+      "trade_count": "435",
+      "counter_volume": "635.0986435",
+      "close": "1.0555362"
+    },
+    {
+      "timestamp": "1770336000000",
+      "trade_count": "481",
+      "counter_volume": "680.2787790",
+      "close": "1.0572692"
+    },
+    {
+      "timestamp": "1770422400000",
+      "trade_count": "182",
+      "counter_volume": "22.9808517",
+      "close": "1.0559038"
+    },
+    {
+      "timestamp": "1770508800000",
+      "trade_count": "146",
+      "counter_volume": "10359.7477690",
+      "close": "1.0559627"
+    },
+    {
+      "timestamp": "1770595200000",
+      "trade_count": "188",
+      "counter_volume": "8.9860727",
+      "close": "1.0563602"
+    },
+    {
+      "timestamp": "1770681600000",
+      "trade_count": "183",
+      "counter_volume": "98.8097918",
+      "close": "1.0573946"
+    },
+    {
+      "timestamp": "1770768000000",
+      "trade_count": "189",
+      "counter_volume": "15.1086958",
+      "close": "1.0565214"
+    },
+    {
+      "timestamp": "1770854400000",
+      "trade_count": "187",
+      "counter_volume": "11.7440624",
+      "close": "1.0575807"
+    },
+    {
+      "timestamp": "1770940800000",
+      "trade_count": "191",
+      "counter_volume": "167.6720674",
+      "close": "1.0567063"
+    },
+    {
+      "timestamp": "1771027200000",
+      "trade_count": "183",
+      "counter_volume": "14.8473691",
+      "close": "1.0576847"
+    },
+    {
+      "timestamp": "1771113600000",
+      "trade_count": "275",
+      "counter_volume": "28.1063003",
+      "close": "1.0577788"
+    },
+    {
+      "timestamp": "1771200000000",
+      "trade_count": "144",
+      "counter_volume": "61.8723110",
+      "close": "1.0578668"
+    },
+    {
+      "timestamp": "1771286400000",
+      "trade_count": "110",
+      "counter_volume": "4.9719872",
+      "close": "1.0570331"
+    },
+    {
+      "timestamp": "1771372800000",
+      "trade_count": "148",
+      "counter_volume": "6.3539485",
+      "close": "1.0571691"
+    },
+    {
+      "timestamp": "1771459200000",
+      "trade_count": "98",
+      "counter_volume": "27.3550636",
+      "close": "1.0572390"
+    },
+    {
+      "timestamp": "1771545600000",
+      "trade_count": "150",
+      "counter_volume": "140.5745600",
+      "close": "1.0582960"
+    },
+    {
+      "timestamp": "1771632000000",
+      "trade_count": "93",
+      "counter_volume": "182.1328489",
+      "close": "1.0574269"
+    }
+  ]
+}

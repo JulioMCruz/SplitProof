@@ -4,11 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Liquidation replay | SplitProof</title>
-    <meta name="description" content="Compare two completed Blend liquidation auctions on Stellar testnet and inspect a three-position mainnet control." />
+    <meta name="description" content="Trace two borrowers against one funded bid per Blend pool on Stellar testnet. Compare backstop debt and inspect individual settlement receipts." />
     <meta name="theme-color" content="#ffffff" />
     <script src="/theme.js"></script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/auction-page.ts"></script>
+    <script type="module" src="/src/bidders-page.ts"></script>
   </head>
   <body class="sp sp-auctions">
     <a class="skip-link" href="#workspace">Skip to content</a>
@@ -45,8 +46,63 @@
 
 
     <main id="workspace" class="wrap verdict">
-      <div class="overline">Stellar testnet &nbsp; / &nbsp; Blend v2.1 &nbsp; / &nbsp; Recorded experiment</div>
-      <h1>Who covers the shortfall?</h1>
+      <div class="overline">Stellar testnet &nbsp; / &nbsp; Blend v2.1 &nbsp; / &nbsp; Liquidation study</div>
+      <h1>Two borrowers share one funded bid.</h1>
+      <p class="lead">The same test buyer funds a separate bid in each pool. The pools face the same synthetic price drop. SplitProof limits total credit before the auctions start.</p>
+
+      <section id="commitments" aria-labelledby="bid-title">
+        <div class="bid-head">
+          <h2 id="bid-title">Debt transferred to the backstop</h2>
+          <a href="./incident.html">YieldBlox on mainnet ↗</a><a href="#single">Earlier single position ↓</a>
+        </div>
+        <div class="bid-report">
+          <div id="bid-data" hidden>
+            <div class="bid-totals">
+              <div>
+                <span>Standard credit</span>
+                <strong id="bid-control"></strong>
+              </div>
+              <div>
+                <span>With SplitProof</span>
+                <strong id="bid-guarded"></strong>
+              </div>
+            </div>
+            <p id="bid-delta"></p>
+            <div class="bid-switch">
+              <h3>Settlement breakdown</h3>
+              <div class="bid-options" role="group" aria-label="Settlement view">
+                <button type="button" data-bid-view="all" aria-pressed="true">Combined</button>
+                <button type="button" data-bid-view="0" aria-pressed="false">Borrower A</button>
+                <button type="button" data-bid-view="1" aria-pressed="false">Borrower B</button>
+              </div>
+            </div>
+            <table aria-labelledby="bid-view">
+              <thead>
+                <tr><th scope="col" id="bid-view">Both borrowers</th><th scope="col">Standard</th><th scope="col">SplitProof</th></tr>
+              </thead>
+              <tbody id="bid-lines"></tbody>
+            </table>
+            <p id="bid-delivery" role="status"></p>
+            <details id="bid-records">
+              <summary>Inspect deposits, loans and auction fills</summary>
+              <div id="bid-trail"></div>
+              <p id="bid-signers"></p>
+              <div class="links">
+                <a id="bid-run" target="_blank" rel="noopener noreferrer">Signing workflow ↗</a>
+                <a href="./commitments.json" download>Download testnet receipts ↓</a>
+              </div>
+            </details>
+          </div>
+          <div class="bid-check">
+            <p role="status" id="bid-status">Reading the recorded transactions…</p>
+            <button type="button" id="bid-verify" disabled>Verify on testnet</button>
+          </div>
+        </div>
+        <p class="bid-limit">The borrowers and buyer are test accounts. The backstop takes on remaining debt. These figures do not measure depositor losses or demonstrate live market demand.</p>
+      </section>
+
+      <div class="overline" id="single">Earlier experiment &nbsp; / &nbsp; One position per pool</div>
+      <h2>Who covers a single loan’s shortfall?</h2>
       <p class="lead">Two pools start with the same collateral and a 7 tUSD request. A test buyer has 4.8969057 tUSD for the entire lot. SplitProof caps credit before the price falls.</p>
       <section class="results" aria-label="Liquidation comparison">
         <div class="tools">

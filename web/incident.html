@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YieldBlox case study | SplitProof</title>
+    <meta
+      name="description"
+      content="Trace four YieldBlox transfers on Stellar and compare USDC borrowing to USTRY trading volume."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/incident-page.ts"></script>
+  </head>
+  <body class="sp sp-case">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14">
+        <path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" />
+      </symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./liquidity.html">Exit depth</a>
+          <a href="./sdk.html">SDK</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+          <a href="./history.html">QQQ history</a>
+          <a href="./evidence.html">Evidence</a>
+          <a href="./shares.html">Holdings</a>
+          <a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a
+            class="repo"
+            href="https://github.com/JulioMCruz/SplitProof"
+            aria-label="Source code on GitHub"
+            title="Source code"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18" /></svg
+          ></a>
+          <button
+            class="tone"
+            id="theme"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Dark theme"
+            title="Change theme"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z" />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="navigation-toggle"
+            aria-expanded="false"
+            aria-controls="navigation"
+            aria-label="Navigation"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="workspace">
+      <div class="case-heading">
+        <p class="caption">Stellar mainnet &nbsp; / &nbsp; 22 February 2026</p>
+        <a href="./auctions.html#commitments">See the testnet experiment →</a>
+      </div>
+      <h1>Could the market absorb the YieldBlox loan?</h1>
+      <p class="lead">
+        A borrower posted USTRY and received over a million USDC from the YieldBlox pool 18 seconds later.
+        Compare that loan with trades on Stellar before the oracle incident.
+      </p>
+      <section id="comparison" hidden>
+        <div class="case-heading">
+          <h2>USTRY / USDC</h2>
+          <div role="group" aria-label="Days before incident">
+            <button data-days="1">1 day</button><button data-days="7">7 days</button
+            ><button data-days="30">30 days</button>
+          </div>
+        </div>
+        <div class="split" aria-live="polite">
+          <div>
+            <p>First loan · USDC</p>
+            <strong id="exposure"></strong>
+            <div class="track"><span></span></div>
+            <p id="market"></p>
+            <strong id="amount"></strong>
+            <div class="track"><span id="volume"></span></div>
+          </div>
+          <div>
+            <strong id="ratio"></strong>
+            <p id="summary"></p>
+          </div>
+        </div>
+        <p class="explain">
+          Each window ends at 00:00 UTC on February 22. These are completed trades in the direct pair. The
+          archive cannot tell us how much a sale would have returned at the time.
+        </p>
+        <div class="decision">
+          <h2>Replay decision · Hold new credit</h2>
+          <p>
+            Without a verified bid, SplitProof would wait. To cover this USDC loan alone, the rule requires at
+            least <b id="minimum"></b> in committed proceeds after accounting for 5% slippage and a 10%
+            buffer.
+          </p>
+          <p>
+            This is a retrospective policy test. SplitProof was not running at YieldBlox. We cannot infer how
+            much loss it would have prevented.
+          </p>
+        </div>
+      </section>
+      <p id="archive-status" role="status">Checking the archived records…</p>
+      <section>
+        <h2>Follow the transfers</h2>
+        <p>The second loan was in XLM. We exclude it from the USDC comparison.</p>
+        <div id="transfers"></div>
+        <p class="sources">
+          <a href="yieldblox.json">Saved records</a><a id="history">Horizon trade history ↗</a
+          ><a
+            href="https://blockaid.io/blog/73-quarantined-how-blockaid-and-stellar-validators-contained-a-10m-price-manipulation-attack"
+            >Blockaid incident report ↗</a
+          ><a
+            href="https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain"
+            >BlockSec analysis ↗</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
