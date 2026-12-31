@@ -1,0 +1,35 @@
+name: Witness a funded testnet order
+run-name: Witness ${{ inputs.stage }}
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "SplitProof testnet market contract ID"
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  inspect:
+    name: Observe ${{ matrix.station }}
+    strategy:
+      fail-fast: false
+      matrix:
+        station: [north, south]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: web
+      - name: Independently read the escrow and sign on this runner
+        working-directory: web
+        env:
+          STAGE: ${{ inputs.stage }}
+          STATION: ${{ matrix.station }}
+        run: node bid-witness.mjs
