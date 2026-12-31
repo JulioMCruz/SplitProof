@@ -1,6 +1,6 @@
 {
   "name": "@splitproof/sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Read-only Stellar collateral and exit-depth checks for Blend curators",
   "license": "Apache-2.0",
   "type": "module",

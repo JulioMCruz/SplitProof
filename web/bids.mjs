@@ -7,9 +7,16 @@ import assert from "node:assert/strict";
 import { Address, Operation, Networks, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import deployment from "../deployments/testnet.json" with { type: "json" };
 import { newVisitor, send, create, transact, server, patiently, codeOf } from "./src/stage.ts";
-const renewal = process.argv.includes("--renew");
+const liquidate = process.argv.includes("--liquidate");
+const rescue = process.argv.includes("--rescue");
+assert(!(rescue && liquidate));
+const renewal = rescue || liquidate || process.argv.includes("--renew");
 const wasm = await readFile(
-  renewal ? "../target/wasm32v1-none/release/committed.wasm" : "public/wasm/committed.wasm",
+  rescue
+    ? "public/wasm/rescue.wasm"
+    : renewal
+      ? "../target/wasm32v1-none/release/committed.wasm"
+      : "public/wasm/committed.wasm",
 );
 const digest = createHash("sha256").update(wasm).digest("hex");
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
@@ -45,7 +52,9 @@ const cli = (...a) =>
     timeout: 35000,
     maxBuffer: 4 * 1024 * 1024,
   });
-const hash = await readFile(renewal ? "public/wasm/renewal.wasm" : "public/wasm/committed.wasm");
+const hash = await readFile(
+  rescue ? "public/wasm/rescue.wasm" : renewal ? "public/wasm/renewal.wasm" : "public/wasm/committed.wasm",
+);
 assert.deepEqual(wasm, hash);
 const original = server.prepareTransaction.bind(server);
 server.prepareTransaction = async (tx) => {
@@ -183,10 +192,37 @@ if (renewal) {
     await sleep(Math.min(30000, n * 4700));
   }
   assert.deepEqual(await audit("expired"), [next, true, 2, post, true]);
-  await repay("first");
-  assert.deepEqual(await audit("partial"), [next, true, 1, post, true]);
-  await repay("second");
-  assert.equal(await guard("release", user.maker, "release"), post);
+  if (liquidate) {
+    const fills = [];
+    for (const k of borrowers) {
+      const block = await guard("start-" + k, lender, "start", [who(user[k])]);
+      fills.push({ k, block, liquidator: await visitor() });
+    }
+    let remaining = post;
+    for (const { k, block, liquidator } of fills) {
+      for (;;) {
+        const age = (await patiently(() => server.getLatestLedger())).sequence - block;
+        assert(age < 385, "Auction window missed");
+        if (age >= 173) break;
+        console.log("waiting for auction", k, 173 - age);
+        await sleep(Math.min(30000, (173 - age) * 3500));
+      }
+      const r = await guard("fill-" + k, liquidator, "fill", [who(user[k]), who(liquidator)]);
+      remaining -= r.received;
+      console.log(k, r.cash, r.sold, r.received, remaining);
+      assert.equal(r.remaining, remaining);
+      assert.equal(r.backstop, 0n);
+      if (k === "first") assert.deepEqual(await audit("partial"), [next, true, 1, remaining, true]);
+    }
+    assert.deepEqual(await audit("settled"), [next, true, 0, remaining, true]);
+    assert.equal(await guard("release", user.maker, "release"), remaining);
+  } else {
+    if (rescue) for (const k of borrowers) await guard("start-" + k, lender, "start", [who(user[k])]);
+    await repay("first");
+    assert.deepEqual(await audit("partial"), [next, true, 1, post, true]);
+    await repay("second");
+    assert.equal(await guard("release", user.maker, "release"), post);
+  }
   assert.deepEqual(await audit("closed"), [next, true, 0, 0n, true]);
 } else {
   const tasks = [];

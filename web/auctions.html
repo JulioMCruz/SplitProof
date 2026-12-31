@@ -51,7 +51,7 @@
       <h1>Two borrowers share one funded bid.</h1>
       <p class="lead">The same test buyer funds a separate bid in each pool. The pools face the same synthetic price drop. SplitProof limits total credit before the auctions start.</p>
 
-      <nav class="case-nav" aria-label="Study"><a href="#commitments">Four auctions</a><a href="#cost">Cost of the cap</a><a href="#renewal">Bid renewal</a><a href="#book">Mainnet control</a><a href="#pitch">Watch the pitch</a></nav>
+      <nav class="case-nav" aria-label="Study"><a href="./pools.html">Read a mainnet pool ↗</a><a href="#after-expiry">Post-expiry auctions</a><a href="#commitments">Four auctions</a><a href="#cost">Cost of the cap</a><a href="#renewal">Bid renewal</a><a href="#book">Mainnet control</a><a href="#pitch">Watch the pitch</a></nav>
       <section id="commitments" aria-labelledby="bid-title">
         <div class="bid-head">
           <h2 id="bid-title">Debt transferred to the backstop</h2>
@@ -103,8 +103,27 @@
         <p class="bid-limit">The borrowers and buyer are test accounts. The backstop takes on remaining debt. These figures do not measure depositor losses or demonstrate live market demand.</p>
       </section>
 
+      <section class="decision-study" id="after-expiry" aria-labelledby="expiry-heading">
+        <div class="overline">Stellar testnet &nbsp; / &nbsp; Two independent trials</div>
+        <h2 id="expiry-heading">Who closes the loan after the bid expires?</h2>
+        <p>The buyer funded each trial once. A drew first. The maker extended the deadline and invalidated the first pair of signatures. Two new signatures let B draw. Both auctions opened after expiry.</p>
+        <div class="close-tabs" role="group" aria-label="How the loans close">
+          <button type="button" data-path="liquidation" aria-pressed="true">Two liquidation fills</button>
+          <button type="button" data-path="rescue" aria-pressed="false">Borrowers repay during auction</button>
+        </div>
+        <div class="close-panel" id="path-panel" aria-live="polite">
+          <h3 id="path-summary">Loading saved receipts…</h3>
+          <p id="path-detail"></p>
+          <div id="path-flow"></div>
+          <p id="path-program"></p>
+          <details><summary id="path-total">Receipts</summary><div id="path-list"></div></details>
+        </div>
+        <div class="lease-controls"><button type="button" id="path-verify" disabled>Verify on testnet</button><span id="path-status" role="status"></span></div>
+        <p class="case-note">Each trial uses its own deployment, test assets, a simulated price drop and two signing jobs under one administrator. The rescue build adds borrower cancellation only with full repayment. If neither repayment nor a fill occurs, funds stay locked.</p>
+        <div class="case-nav"><a href="./liquidation.json" download>Liquidation receipts ↓</a><a href="./rescue.json" download>Repayment receipts ↓</a><a href="./pools.html">Read a real pool ↗</a></div>
+      </section>
       <section class="decision-study" id="cost">
-        <div class="overline">Curator worksheet &nbsp; / &nbsp; SDK 0.5</div>
+        <div class="overline">Curator worksheet &nbsp; / &nbsp; SDK 0.6</div>
         <h2>Is giving up 40% of credit worth it?</h2>
         <p>Compare interest on the credit withheld with the share of backstop debt that might go unrecovered. Use your own assumptions for the next 30 days.</p>
         <div class="worksheet">
@@ -113,7 +132,7 @@
             <label>Chance of this shock in 30 days <output id="odds-out" for="odds"></output><input id="odds" type="range" min="0" max="20" step="0.1" value="3"></label>
             <label>Backstop recovery <output id="recovery-out" for="recovery"></output><input id="recovery" type="range" min="0" max="100" value="50"></label>
             <label>Extra cost per pool <output id="costs-out" for="costs"></output><input id="costs" type="range" min="0" max="0.1" value="0" step="0.001"></label>
-            <button id="reset-model" type="button">Reset assumptions</button>
+            <button id="cost-flip" type="button">Try 0.01 tUSD extra</button> <button id="reset-model" type="button">Reset assumptions</button>
           </div>
           <div aria-live="polite" class="sheet-result">
             <p>30-day difference · test dollars per pool</p>
@@ -123,11 +142,12 @@
           </div>
         </div>
         <p class="case-note">Illustration only. The four auction receipts supply the principal and backstop balances. The rates, timing and probabilities are assumptions. We assume one possible shock at period end and simple interest. A curator must also consider who bears each cost.</p>
-        <p class="case-note"><a href="#book">Compare three XLM positions on mainnet ↓</a> Their combined quote changed by less than one cent and covered all three debts.</p>
+        <p class="case-note">At the starting assumptions, 0.01 tUSD of extra cost makes the tighter cap uneconomic. <a href="./pools.html">Test the reserve factors in an existing pool ↗</a></p>
+        <p class="case-note"><a href="#book">Compare the earlier XLM control ↓</a> Their combined quote changed by less than one cent and covered all three debts.</p>
       </section>
       <section class="decision-study" id="renewal">
-        <div class="overline">Stellar testnet &nbsp; / &nbsp; Separate renewal trial</div>
-        <h2>What happens when the bid expires?</h2>
+        <div class="overline">Stellar testnet &nbsp; / &nbsp; Earlier renewal · no auction</div>
+        <h2>What if both borrowers pay before any auction?</h2>
         <p>Extending a funded bid clears the original approval. Two fresh signatures are required for a new loan. Expiry stops new borrowing while existing loans keep the funds locked.</p>
         <div id="lease-flow"></div>
         <div class="lease-controls"><button type="button" id="lease-check" disabled>Verify renewal</button><span id="lease-status" role="status">Checking the saved trial…</span></div>

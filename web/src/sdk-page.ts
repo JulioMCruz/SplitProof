@@ -119,7 +119,7 @@ function resetScan() {
   scanId++;
   el("pools").replaceChildren();
   button("scan").disabled = false;
-  set("scan-status", "Check " + ticker.value + " against the reserves and oracles of two Blend pools.");
+  set("scan-status", "Check " + ticker.value + " against the reserves and oracles of Blend Fixed v2.1 and BLNT Fixed V3.");
 }
 el("request").oninput = invalidate;
 ticker.onchange = resetScan;

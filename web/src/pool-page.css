@@ -1,0 +1,293 @@
+.reader {
+  padding-block: 2.5rem 5rem;
+  --ui: clamp(1rem, 2vw, 1.55rem);
+}
+.reader [hidden] {
+  display: none !important;
+}
+.reader h1,
+.reader h2,
+.reader h3,
+.reader p {
+  margin: 0.45rem 0;
+}
+.reader h3 {
+  font-size: 1.1rem;
+  margin-top: 1.65rem;
+}
+.reader > p {
+  color: var(--soft);
+  max-width: 73ch;
+}
+.reader a,
+.reader button:not(.main-btn),
+.reader summary {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.reader button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+}
+.reader a:hover,
+.reader button:not(.main-btn):hover,
+.reader summary:hover {
+  text-decoration: underline;
+}
+.reader button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.eyeline {
+  color: var(--soft);
+  font: 600 0.76rem/1.5 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+#inspect,
+#reading {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: var(--ui);
+}
+#inspect {
+  margin-top: 1.65rem;
+}
+.reader label {
+  display: block;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.reader :is(select, input:not([type="range"]), .main-btn) {
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--ink);
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.34rem;
+  display: block;
+  width: 100%;
+  font: inherit;
+  height: 2.85rem;
+  margin-top: 0.4rem;
+}
+.reader :is(#pool-id, #address-list, #request) {
+  font: 500 0.86rem var(--mono);
+}
+.reader button.main-btn {
+  background: var(--paid);
+  color: var(--on-paid);
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+}
+.src-row {
+  display: grid;
+  grid-template-columns: 15rem 1fr 10rem;
+  align-items: end;
+  gap: 1rem;
+}
+.reader details {
+  margin-top: 0.95rem;
+  font-size: 0.88rem;
+}
+.reader details label {
+  margin-top: 0.8rem;
+}
+.context-row,
+.read-links,
+.read-head,
+.quick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.55rem 1.1rem;
+  flex-wrap: wrap;
+}
+.read-head {
+  margin-bottom: 0.75rem;
+}
+.context-row,
+.read-links,
+.quick {
+  color: var(--soft);
+  font-size: 0.86rem;
+}
+.context-row {
+  padding: 0.5rem 0;
+}
+.read-links,
+.quick {
+  justify-content: start;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--line);
+}
+.totals {
+  padding: 1.15rem 0.3rem 1.15rem 0;
+  min-width: 0;
+}
+.totals b {
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+  letter-spacing: -0.03em;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.totals span,
+#model > p,
+#scope,
+.reader details p,
+#proof {
+  font-size: 0.85rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.scenario {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--ui);
+  margin: 1.25rem 0;
+}
+.ruling,
+#no-model {
+  padding: var(--ui);
+  background: var(--wash);
+  border-radius: 0.34rem;
+}
+.ruling h3,
+#no-model h3 {
+  margin: 0.3rem 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+#no-model h3,
+.reader .risk {
+  color: var(--risk);
+}
+.reader .safe {
+  color: var(--good);
+}
+.ruling p {
+  font-size: 0.85rem;
+}
+.reader .slider {
+  margin: 1.45rem 0 1rem;
+}
+.reader output {
+  float: right;
+  font-family: var(--mono);
+}
+.reader input[type="range"] {
+  width: 100%;
+  display: block;
+  accent-color: var(--good);
+  margin: 0.85rem 0;
+}
+.limit-chart > div {
+  display: grid;
+  grid-template-columns: 6rem 1fr 9rem;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.79rem;
+  margin-top: 0.48rem;
+}
+.limit-chart span {
+  text-align: right;
+  font-family: var(--mono);
+}
+.limit-chart progress {
+  width: 100%;
+  height: 0.85rem;
+  accent-color: var(--accent);
+}
+.limit-chart > div:last-child progress {
+  accent-color: var(--ink);
+}
+.scroller {
+  max-width: 100%;
+  overflow: auto;
+}
+.reader table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  white-space: nowrap;
+}
+.reader :is(th, td) {
+  padding: 0.78rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.reader th {
+  background: var(--wash);
+  color: var(--soft);
+  font-size: 0.81rem;
+}
+.reader :is(th, td):first-child {
+  text-align: left;
+}
+.reader aside {
+  margin-top: 2rem;
+}
+@media (max-width: 900px) {
+  .src-row {
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .reader .main-btn {
+    grid-column: 1/-1;
+  }
+  .scenario {
+    grid-template-columns: 1fr;
+  }
+  .comparison {
+    grid-template-columns: 1fr 1fr;
+  }
+  .totals:last-child {
+    grid-column: 1/-1;
+  }
+  .reader .read-links {
+    padding-bottom: 0.5rem;
+  }
+}
+@media (max-width: 610px) {
+  .reader {
+    padding-top: 1.25rem;
+  }
+  .src-row,
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+  .totals {
+    padding: 0.65rem 0;
+  }
+  .totals + .totals {
+    border-top: 1px solid var(--line);
+  }
+  .limit-chart > div {
+    grid-template-columns: auto 1fr;
+  }
+  .limit-chart progress {
+    grid-area: 2/1/3/3;
+  }
+  .context-row {
+    margin-bottom: 0.35rem;
+  }
+  .reader :is(select, input:not([type="range"])) {
+    font-size: 1rem;
+  }
+  .reader .read-head h2 {
+    overflow-wrap: anywhere;
+  }
+  .reader .slider output {
+    float: none;
+    margin-left: 0.5rem;
+  }
+}

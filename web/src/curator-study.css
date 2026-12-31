@@ -157,3 +157,60 @@
     font-size: 0.82rem;
   }
 }
+.close-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 1.1rem 0;
+}
+.sp .verdict .decision-study .close-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.close-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.close-panel h3,
+.close-panel p,
+.close-panel details {
+  margin: 1rem 1.2rem;
+}
+.close-panel h3 {
+  font-size: 1.2rem;
+  color: var(--good);
+}
+.close-panel p,
+.close-panel details {
+  font-size: 0.91rem;
+}
+.close-panel summary {
+  font-weight: 750;
+  color: var(--accent);
+  cursor: pointer;
+}
+#path-flow {
+  border-block: 1px solid var(--line);
+}
+#path-flow .lease-row {
+  padding-block: 0.72rem;
+}
+#path-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+#path-program {
+  font: 500 0.83rem var(--mono);
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+#cost-flip {
+  margin-bottom: 0.45rem;
+}

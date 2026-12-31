@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mainnet pool reader | SplitProof</title>
+    <meta name="description" content="Check an existing Blend pool on Stellar mainnet against one shared exit, with no wallet or transactions." />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="/theme.js"></script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/pool-page.ts"></script>
+  </head>
+  <body class="sp sp-auctions">
+    <a class="skip-link" href="#workspace">Skip to content</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-out" viewBox="0 0 10 10"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 14 10"><path d="M0 5h13M9 1l4 4-4 4" /></symbol>
+      <symbol id="icon-save" viewBox="0 0 14 14"><path d="M7 1v8.500M3.500 6 7 9.500 10.500 6M1 10v3h12v-3" /></symbol>
+    </svg>
+
+    <header class="appbar">
+      <div class="wrap app-row">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30" />SplitProof</a>
+        <nav id="navigation" aria-label="Main">
+          <a href="./">Simulator</a>
+          <a href="./operators.html">Monitor</a>
+          <a href="./liquidity.html">Exit depth</a>
+          <a href="./sdk.html">SDK</a>
+          <a href="./mainnet.html">Mainnet replay</a>
+
+          <a href="./evidence.html">Evidence</a>
+          <a href="./pools.html" aria-current="page">Pools</a>
+          <a href="./auctions.html">Auctions</a><a href="./splits.html">Split lab</a>
+        </nav>
+        <div class="utilities">
+          <a class="repo" href="https://github.com/JulioMCruz/SplitProof" aria-label="Source code on GitHub" title="Source code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></svg></a>
+          <button class="tone" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Change theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9.2 9.2 0 1 0 20.6 14Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          </button>
+          <button type="button" id="navigation-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+
+
+    <main id="workspace" class="wrap reader">
+      <div class="eyeline">Stellar mainnet &nbsp; / &nbsp; Read only</div>
+      <h1>Can this pool cover a shared exit?</h1>
+      <p>Compare one joint sale of XLM with separate quotes for the same borrowers. Check USDC debt against both the pool oracle and the exit route. No wallet needed.</p>
+      <form id="inspect">
+        <div class="src-row">
+          <label>Market<select id="presets"></select></label>
+          <label>Pool contract<input id="pool-id" autocomplete="off" spellcheck="false" required maxlength="56" placeholder="C…"></label>
+          <button id="run-pool" class="main-btn" type="submit">Read mainnet</button>
+        </div>
+        <details id="accounts"><summary>Choose public borrower accounts</summary>
+          <label>Up to 10 public addresses, separated by commas or spaces<input type="text" id="address-list" autocomplete="off" spellcheck="false" placeholder="G… or C…"></label>
+          <p>Leave blank to check three previously observed accounts for Fixed v2.1. Other pools use up to ten distinct borrowers in the last 9,000 ledgers, from a page of up to 150 USDC borrow events. Addresses go directly to public Stellar RPC servers.</p>
+        </details>
+      </form>
+      <div class="context-row"><p role="status" id="notice">Opening the recorded mainnet example…</p><button type="button" id="reset-reader">Open saved example</button></div>
+      <section id="reading" hidden aria-label="Pool results">
+        <div class="read-head"><div><span id="network" class="eyeline"></span><h2 id="pool-name"></h2></div>
+          <div class="read-links"><a id="explore-pool">Pool ↗</a><a id="factory">Factory ↗</a><a id="oracle">Oracle ↗</a><button type="button" id="export">Export evidence ↓</button></div>
+        </div>
+        <div id="no-model" hidden><h3>Hold new credit</h3><p id="hold-reason"></p></div>
+        <div id="model" hidden>
+          <div class="comparison">
+            <div class="totals"><div class="eyeline">Sampled debt · USDC</div><b id="debt"></b><span id="sample"></span></div>
+            <div class="totals"><div class="eyeline">Joint quote · USDC</div><b id="joint"></b><span id="gap"></span></div>
+            <div class="totals"><div class="eyeline">Screen limit · USDC</div><b id="cap"></b><span id="driver"></span></div>
+          </div>
+          <div class="scenario">
+            <div>
+              <label>Additional USDC requested<input type="number" id="request" value="0" min="0" max="99999999999" step="0.0000001" required></label>
+              <label class="slider">Simulated fall in XLM and proceeds <output id="stress-value">0%</output>
+                <input type="range" id="stress" min="0" max="100" step="1" value="0">
+              </label>
+              <div class="quick"><button type="button" id="boundary">Test first unit above limit</button><button type="button" id="isolate">Find first account shortfall</button><button type="button" id="clear">Reset</button></div>
+            </div>
+            <div class="ruling" aria-live="polite"><p class="eyeline">Illustrative policy · no funded order</p><h3 id="call"></h3><p id="basis"></p>
+              <div class="limit-chart" id="bars"></div>
+            </div>
+          </div>
+          <p id="assumptions"></p>
+          <h3>Open positions in this sample</h3>
+          <div class="scroller"><table><thead><tr><th>Borrower</th><th>XLM pledged</th><th>USDC debt</th><th>Separate quote</th><th>Individual cap</th></tr></thead><tbody id="positions"></tbody></table></div>
+          <p id="local-check"></p><p id="price-age"></p>
+        </div>
+        <h3>Pool reserves</h3>
+        <div class="scroller"><table><thead><tr><th>Reserve</th><th>Supplied</th><th>Borrowed</th><th>Last rate update · UTC</th></tr></thead><tbody id="reserves"></tbody></table></div>
+        <p id="scope"></p>
+        <details><summary>Inputs, assumptions and limits</summary>
+          <p id="proof"></p>
+          <p>Only positions with XLM as their sole collateral and USDC as their sole debt qualify. The debt uses stored reserve rates at this ledger, before any unposted accrual. This is a sample, not the pool's entire loan book.</p>
+          <p>The screen uses the lower of two limits. The joint route keeps 95% of quoted proceeds and then reserves a further 10%. The oracle valuation uses the smaller of 70% and the product of the two reserve factors. The slider reduces both prices and proceeds proportionally. It does not reprice liquidity on an exchange.</p>
+          <p>Quotes are indicative. No funds are reserved on mainnet. A live lending decision would require a signed, funded exit and a fresh position check. A saved observation cannot authorize a loan.</p>
+          <div class="read-links"><a href="./sdk.html#pool-screen">SDK integration</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/POOLS.md">Reproduce and audit ↗</a></div>
+        </details>
+      </section>
+      <aside><h2>What if a buyer locks funds?</h2><p>Follow the separate experiment on Stellar testnet. Two borrowers draw against one deposit, the order expires and Blend opens two auctions.</p>
+        <a href="./auctions.html#after-expiry">Trace the liquidations →</a> · <a href="./incident.html">Inspect the YieldBlox incident →</a>
+      </aside>
+    </main>
+  </body>
+</html>

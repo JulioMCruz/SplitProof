@@ -59,7 +59,7 @@ const ceil = (n: bigint, d: bigint) => (n + d - 1n) / d;
 const scale = 1_000_000_000_000n;
 const limit = (((bid * 95n) / 100n) * 9n) / 10n;
 
-function event(s: Step, contract: string, name: string, from: string | number, to: string) {
+export function event(s: Step, contract: string, name: string, from: string | number, to: string) {
   const matches = readEvents(s.preimage).filter(
     (e) => e.contract === contract && e.topics[0] === name && e.topics[1] === from && e.topics[2] === to,
   );

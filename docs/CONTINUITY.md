@@ -1,0 +1,16 @@
+# Start here before repeating a trial
+
+Compare the checked-out revision with [release.json](https://splitproof.cc/release.json). A new deployment can change the interface without changing a historical receipt. Keep separate manifests and identify the deployed program by hash.
+
+| Question | Existing evidence | When to rerun |
+|---|---|---|
+| Do splits, dividends and stale or missing reports affect lending? | [Splits](SPLITS.md), [late](LATE-REPORT.md), [missing](MISSING-REPORT.md), [recovery](MAINNET-RECOVERY.md) | New feed, action type or policy |
+| Did the QQQ pilot recover? | [History](QQQ-HISTORY.md), [cycle](QQQ-CYCLE.md), [debt](QQQ-DEBT.md), [pool](QQQ-POOL.md) | New session or changed eligibility rule |
+| Are quotes enough for both borrowers? | [Exit depth](DEPTH.md), [joint settlement](JOINT.md), [first settlement](SETTLEMENT.md) | New lot, market or route |
+| Who actually paid? | [Matched auctions](COMMITMENTS.md), [renewal](RENEWAL.md), [expiry and recovery](AFTER-EXPIRY.md) | Different auction condition or contract build |
+| Can a curator read existing pools? | [Pool reader](POOLS.md), [SDK](../sdk/README.md) | New ledger, new asset mix or another factory |
+| Would the policy have paused YieldBlox? | [Incident](https://splitproof.cc/incident.html) and `npm run verify:incident` in web | An archived bid or a new policy. Volume alone cannot prove avoided loss. |
+
+Prefer an offline replay first. Use online verification to check existing hashes against Horizon. A new testnet run is useful when it changes one condition. Store the new receipts without overwriting the previous case. Keep testnet assets, mainnet observations, simulated shocks and demand for the product separate.
+
+Known boundaries include one administrator for the two signing jobs, public RPC availability, unposted interest, unsupported collateral mixes, controlled test accounts and the lack of a guaranteed buyer on mainnet. A borrower who cannot pay and an absent liquidator can still leave escrow locked. No claim of mainnet installation or adoption is made.

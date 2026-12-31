@@ -1,12 +1,31 @@
 # SplitProof
 
-**Two borrowers can count the same buyer twice.** SplitProof lets a Blend curator cap total credit against one funded bid. A Soroban contract checks existing debt before each loan. A buyer cannot withdraw the backing of an open loan when the bid expires.
+**Two borrowers. One buyer.** A lender can count the same buyer twice. The reverse is dangerous too. A healthy pool total can hide one borrower’s shortfall. I built SplitProof so a Blend curator can check both before extending credit.
 
-[Watch the 58-second demo](https://splitproof.cc/auctions.html#pitch) · [Test the cost](https://splitproof.cc/auctions.html#cost) · [SDK](sdk/README.md)
+[Read a live Stellar pool](https://splitproof.cc/pools.html) · [Verify post-expiry auctions](https://splitproof.cc/auctions.html#after-expiry) · [58-second walkthrough](https://splitproof.cc/auctions.html#pitch) · [SDK](sdk/README.md)
 
-**Two experiments on Stellar testnet.** A buyer locked 4.8969057 tUSD per pool. Four Blend auctions settled. Standard lending moved 2.2050004 tUSD to the backstop. SplitProof moved zero by issuing 40.19% less credit. Try the cost model before choosing that tradeoff.
+**Try it in 30 seconds.** Open the pool reader. Select **Find first account shortfall** on the saved Fixed v2.1 observation. A simulated 39% decline leaves a 0.9597538 USDC aggregate surplus while one account is short 4.4253105 USDC. Reset and click **Read mainnet**. No wallet required. The reader does not trade.
 
-In a separate renewal, two fresh signatures reopened borrowing. After expiry the full deposit stayed locked until both borrowers repaid. [Verify all 38 transactions](docs/RENEWAL.md) with `cd web && npm ci && npm run verify:bids && npm run verify:renewal`. The accounts and price shock are controlled test fixtures.
+**Test enforcement separately.** On Stellar testnet one buyer locks 4.8969057 tUSD. A Soroban contract counts existing debt against that single deposit. Renewal clears approval until two new signatures arrive. The buyer cannot withdraw the backing of an open loan, even after expiry.
+
+## How to run
+
+Use Node 24 from the repository root. No keys or environment variables are needed for the demo.
+
+```sh
+cd web && npm ci && npm run dev -- --open /pools.html
+```
+
+[Pool inputs and limits](docs/POOLS.md) · [Four separate testnet runs](docs/AFTER-EXPIRY.md) · [What to repeat](docs/CONTINUITY.md)
+
+| Experiment | What happened | Evidence |
+|---|---|---|
+| Two matched pools, four auctions | Standard lending moved 2.2050004 tUSD to the test backstop. The capped pool moved zero, issuing 40.19% less credit. | [22 receipts](web/public/commitments.json) |
+| Renew, expire, pay before an auction | Both borrowers repaid. The full deposit returned to the buyer. | [16 receipts](web/public/renewal.json) |
+| Renew, expire, liquidate | Two separate liquidators filled both auctions with the same renewal program. Only unspent cash returned. | [19 receipts](web/public/liquidation.json) |
+| Recover an unfilled auction | In a separate build, each borrower paid in full and cancelled an open auction in the same operation. | [18 receipts](web/public/rescue.json) |
+
+These are controlled tests with synthetic assets and a simulated shock. The mainnet reader recognizes Blend v2, v2.1 and the separate BLNT V3 derivative by factory and program. It screens sampled XLM collateral and USDC liabilities. No mainnet pool runs our test contract.
 
 ## Follow the money
 
@@ -62,7 +81,7 @@ A **Blend pool curator** can screen a stock reserve before listing it and enforc
 
 The contract reads Blend debt shares, checks the publisher and two witness signatures, and opens and closes the pool around a single transfer. A duplicate witness failed. The old quote expired, both accounts could repay, and a fresh quote restored credit 20 seconds after the refusal. [Reproduce the test](docs/JOINT.md) · [Soroban code](contracts/pool-policy/src/joint.rs) · [Independent verifier](web/src/joint-receipts.ts).
 
-Mainnet supplied indicative quotes only. No sale occurred. The two test wallets deposited 0.08 tSPY each, enough to cover each quoted lot. In that earlier test both witnesses ran on one machine. Neither of the two Blend pools screened on mainnet listed any of the 47 stock and fund tokens. This is a pre-listing tool and a controlled testnet pool, with no claim of adoption.
+Mainnet supplied indicative quotes only. No sale occurred. The two test wallets deposited 0.08 tSPY each, enough to cover each quoted lot. In that earlier test both witnesses ran on one machine. Neither of the Blend Fixed v2.1 and BLNT Fixed V3 screened on mainnet listed any of the 47 stock and fund tokens. This is a pre-listing tool and a controlled testnet pool, with no claim of adoption.
 
 [Try different amounts in the SDK](https://splitproof.cc/sdk.html#calculator) · [Check live liquidity](https://splitproof.cc/liquidity.html) · [Review the mainnet screen](https://splitproof.cc/operators.html#listing-evidence)
 
@@ -85,17 +104,19 @@ The [Soroban administrator](contracts/pool-policy/src/lib.rs) requires two disti
 
 ## Why screen a token you might decline?
 
-Neither of the [two mainnet Blend pools we checked](https://splitproof.cc/operators.html#listing-evidence) listed any of the 47 stock and fund tokens screened. A curator evaluating a proposal can reject it with a dated quote, record the missing depth and repeat the check before creating a pool. For a $35 loan under the 5% stress above, the route would need to quote at least **40.9356726 USDC**. The observed route delivered an indicative quote of just 4.6644070. **Keep this reserve unlisted at that size.**
+Neither of the [two mainnet pools we checked, Blend Fixed v2.1 and BLNT Fixed V3](https://splitproof.cc/operators.html#listing-evidence) listed any of the 47 stock and fund tokens screened. A curator evaluating a proposal can reject it with a dated quote, record the missing depth and repeat the check before creating a pool. For a $35 loan under the 5% stress above, the route would need to quote at least **40.9356726 USDC**. The observed route delivered an indicative quote of just 4.6644070. **Keep this reserve unlisted at that size.**
 
 [Compare four sale sizes](https://splitproof.cc/liquidity.html), export a signed report or embed the [read-only SDK](sdk/README.md). A [separate snapshot](web/src/market-snapshot.json) found $877,261 borrowed against 12 of these assets on Robinhood Chain. That sizes the external use case. Demand on Stellar remains unproven.
 
-## Reproduce it
+## Verify the receipts
 
-Use Node 24 from the repository root. The first replay works offline after installation. The second checks Stellar testnet. Neither spends funds.
+Use Node 24 from the repository root. Commands with --offline use saved receipts after installation. Other verification commands query public networks. None spends funds.
 
 ```sh
 cd web
 npm ci
+npm run verify:liquidation -- --offline
+npm run verify:rescue -- --offline
 npm run verify:renewal -- --offline
 npm run verify:renewal
 npm run verify:bids -- --offline

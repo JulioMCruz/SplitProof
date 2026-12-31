@@ -45,12 +45,29 @@
 
     <main class="wrap kit" id="workspace">
       <div class="kit-head">
-        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.5.0</p>
+        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.6.0</p>
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
-        <div class="jump"><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
+        <div class="jump"><a href="./pools.html">Pool reader ↗</a><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
+      <section class="pair" id="pool-screen">
+        <p class="caption">New in 0.6 · Existing pools</p>
+        <h2>Can a healthy total hide a shortfall?</h2>
+        <p><a href="./pools.html">Open the mainnet reader</a> and select Find first account shortfall. With a simulated 39% fall, the recorded Fixed v2.1 positions pass as a group but one fails on its own. The SDK checks both limits.</p>
+        <div class="code"><div class="row"><b>Pure calculation · illustrative USDC inputs</b><button data-copy="pool-code">Copy</button></div><pre id="pool-code">import { SplitProof } from "@splitproof/sdk";
+const result = SplitProof.poolExposure({
+  positions: [
+    {account:"A", xlm:"100", debt:"65", quote:"100"},
+    {account:"B", xlm:"100", debt:"10", quote:"100"}
+  ],
+  together:"200", xlmPrice:"1", usdcPrice:"1",
+  collateralFactor:9000000, liabilityFactor:9000000,
+  shockBps:1000, requested:"0"
+});
+console.log(result.decision, result.deficit); // HOLD 2.0000000</pre></div>
+        <p>For a live read, run <code>cd web &amp;&amp; npm ci &amp;&amp; npm run read:pool</code> from the repository. Pass a pool ID followed by up to ten public account IDs after <code>--</code>. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/POOLS.md">Verify an export ↗</a></p>
+      </section>
       <section class="pair" id="economics">
         <p class="caption">New in 0.5 · Curator analysis</p>
         <h2>What does the credit limit cost?</h2>
@@ -262,13 +279,13 @@ console.log(r.breakEvenBps, r.net); // 210, "0.0099532"</pre></div>
       <section class="chapter" id="install">
         <div><p class="caption">01 &nbsp; / &nbsp; Quickstart</p><h2>Install the SDK</h2>
           <p>Node 22.18+ with ES modules or a modern browser with Web Crypto and Ed25519. Zero runtime dependencies.</p>
-          <div class="jump"><a href="./sdk/v0.5.0/splitproof-sdk-0.5.0.tgz" download>Package ↓</a><a href="./sdk/v0.5.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.5.0/examples/curator.mjs" download>Example ↓</a></div>
+          <div class="jump"><a href="./sdk/v0.6.0/splitproof-sdk-0.6.0.tgz" download>Package ↓</a><a href="./sdk/v0.6.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.6.0/examples/curator.mjs" download>Example ↓</a></div>
         </div>
         <div>
           <p>Install the versioned archive directly from SplitProof. No API key or npm login is required.</p>
-          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.5.0/splitproof-sdk-0.5.0.tgz</pre></div>
+          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.6.0/splitproof-sdk-0.6.0.tgz</pre></div>
           <p>Save the JavaScript above in <code>check.mjs</code> and run <code>node check.mjs</code>. The default replay works offline after installation. For a browser module, use the versioned URL below.</p>
-          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.5.0/index.js";
+          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.6.0/index.js";
 
 const result = await SplitProof.evaluate({
   asset: "SPY", collateralUSD: 50, requestedLoan: 35

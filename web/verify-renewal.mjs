@@ -2,17 +2,24 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { checkJobs } from "./check-jobs.mjs";
-import { replayRenewal, verifyRenewal, renewalHash } from "./src/renewal-proof.ts";
+import { replayRenewal, verifyRenewal, renewalHash, rescueHash } from "./src/renewal-proof.ts";
+const file = process.argv.includes("--liquidate")
+  ? "liquidation"
+  : process.argv.includes("--rescue")
+    ? "rescue"
+    : "renewal";
 const run = JSON.parse(
-  await readFile(process.argv.find((x) => x.endsWith(".json")) ?? "public/renewal.json", "utf8"),
+  await readFile(process.argv.find((x) => x.endsWith(".json")) ?? "public/" + file + ".json", "utf8"),
 );
 assert.equal(
   createHash("sha256")
-    .update(await readFile("public/wasm/renewal.wasm"))
+    .update(await readFile(file === "rescue" ? "public/wasm/rescue.wasm" : "public/wasm/renewal.wasm"))
     .digest("hex"),
-  renewalHash,
+  file === "rescue" ? rescueHash : renewalHash,
 );
-const { runs, terms, seconds, count, repayments } = replayRenewal(run);
+const { runs, terms, seconds, count, repayments, fills, mode, refund } = replayRenewal(run);
+assert.equal(mode, file);
+console.log({ mode, refund, fills });
 console.log(
   "Renewed through",
   terms.expires,

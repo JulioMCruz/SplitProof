@@ -1,5 +1,26 @@
 # @splitproof/sdk
 
+## Existing pool risk · 0.6.0
+
+[Check a public pool](https://splitproof.cc/pools.html) or [read the implementation](../docs/POOLS.md). The web adapter handles Stellar XDR and queries. The SDK calculation is offline, dependency-free and advisory.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+const result = SplitProof.poolExposure({
+  positions: [
+    { account: "A", xlm: "100", debt: "65", quote: "100" },
+    { account: "B", xlm: "100", debt: "10", quote: "100" }
+  ],
+  together: "200", xlmPrice: "1", usdcPrice: "1",
+  collateralFactor: 9000000, liabilityFactor: 9000000,
+  shockBps: 1000, requested: "0"
+});
+console.log(result.limit, result.deficit, result.decision);
+// 126.0000000 2.0000000 HOLD
+```
+
+Use one to ten distinct accounts. Amounts are decimal strings with up to seven places. Positions contain XLM pledged, USDC debt and the USDC quote for that exact lot. Supply the single USDC quote for all lots together, both oracle prices in the same unit, reserve factors in ten-millionths, a uniform modeled shock in basis points and any additional USDC request. HOLD indicates an existing aggregate or individual shortfall, LIMIT an excessive request, WITHIN_SCREEN a numerical screen only. Room is bounded by joint and individual capacity. A pool-wide request has no borrower allocation. No result proves execution, verifies a snapshot or authorizes a loan.
+
 Read-only JavaScript and TypeScript client for Stellar pre-listing checks. The SDK verifies signed exit quotes and compares one hypothetical new loan plus existing debt with a shared limit. [Try it in the browser](https://splitproof.cc/sdk.html) · [See the separate on-chain test](https://splitproof.cc/liquidity.html#policy).
 
 ## Can two loans use the same bid?
@@ -36,10 +57,10 @@ Assume a single possible shock at period end and simple interest. Subtract inter
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.5.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.6.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.5.0/splitproof-sdk-0.5.0.tgz
+npm install https://splitproof.cc/sdk/v0.6.0/splitproof-sdk-0.6.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -76,7 +97,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.5.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.6.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -84,7 +105,7 @@ A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `Spli
 - `evaluate(input, report?)` fetches a signed study from [the public market endpoint](https://splitproof.cc/api/markets?asset=SPY), or checks a supplied JSON observation against the current time. Only the ticker enters the URL. Network timeout is 15 seconds. The application supplies debt for the same exit capacity. The SDK holds no positions and does not reserve capacity between calls.
 - `replay(input, report)` uses the signed issuance time. Its output always has mode `replay`. A historical PASS must never be used for a current loan.
 - `verify(report, asset)` returns a promise of a boolean. Checks the report schema, key, network, token and Ed25519 signature. It does not check current freshness.
-- `coverage()` returns a verified signed mainnet screen for two Blend pools and 47 assets. It throws if data are unavailable, incomplete at pool level or at least 300 seconds old. Check each token feed separately. An oracle response of 104 means the oracle returned that error. A returned quote still requires an age check. The timeout is 45 seconds.
+- `coverage()` returns a verified signed mainnet screen for Blend Fixed v2.1 and BLNT Fixed V3 and 47 assets. It throws if data are unavailable, incomplete at pool level or at least 300 seconds old. Check each token feed separately. An oracle response of 104 means the oracle returned that error. A returned quote still requires an age check. The timeout is 45 seconds.
 
 ```js
 const screen = await SplitProof.coverage();
@@ -140,7 +161,7 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.5.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.6.0/SHA256SUMS).
 
 ### Signed depth screen for 47 Stellar assets
 
