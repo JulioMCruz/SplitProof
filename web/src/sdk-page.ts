@@ -259,3 +259,82 @@ async function study(){
   for(const b of buttons)b.onclick=()=>render(Number(b.dataset.wait) as 15|30|60);
 }
 void study().catch(()=>set("window-result","Could not reproduce the window. Check the recorded observations."));
+
+
+// Keep a fit on the same signed observation. Any manual edit invalidates
+// the displayed decision and any pending fetch.
+type Pair = Awaited<ReturnType<typeof SplitProof.compareExits>>;
+let pairState: Pair | undefined;
+let pairTicket = 0;
+let pairExpiry: number | undefined;
+function clearPair(message: string) {
+  ++pairTicket;
+  window.clearTimeout(pairExpiry);
+  pairState = undefined;
+  for (const id of ["pair-fit","pair-save"]) button(id).disabled=true;
+  for (const id of ["separate","joint-result"]) {
+    set(id,"—");
+    delete el(id).dataset.ok;
+  }
+  for (const id of ["pair-source","twice","combined","pair-note"]) set(id,"");
+  for (const id of ["naive","actual"]) el(id).style.width="0";
+  set("joint-trace",message);
+}
+async function showPair(live: boolean, prior?: Pair) {
+  clearPair("Checking signed quotes…");
+  const ticket = pairTicket;
+  const input = {asset:"SPY",loanA:field("pair-a").value.trim(),loanB:field("pair-b").value.trim(),slippageBps:500,delaySeconds:0};
+  try {
+    const r = live ? await SplitProof.compareExits(input,prior?.report) : await SplitProof.replayExits(input,sample);
+    if (ticket !== pairTicket) return;
+    pairState=r;
+    const c=r.comparison;
+    set("pair-source",(live?"Live":"Replay")+" · "+(r.report && r.verified?"Signature verified · "+utc(r.report.completed):"Unverified"));
+    button("pair-save").disabled=!r.verified || !r.report;
+    set("joint-result",r.decision);
+    if (!c) {
+      set("joint-trace","Hold credit · "+r.reason.replaceAll("_"," ").toLowerCase());
+      return;
+    }
+    if (live && r.expiresAt) {
+      const expire=()=>{
+        if (ticket!==pairTicket) return;
+        clearPair("Expired · Check live SPY again");
+        set("joint-result","HOLD");
+      };
+      const ms=r.expiresAt*1000-Date.now();
+      if(ms<=0)return expire();
+      pairExpiry=window.setTimeout(expire,ms);
+    }
+    set("separate",c.splitDecisions.join(" + "));
+    el("separate").dataset.ok=String(c.splitDecisions.every(v=>v==="PASS"));
+    el("joint-result").dataset.ok=String(r.decision==="PASS");
+    const max=Math.max(Number(c.naiveUSDC), Number(c.combinedUSDC));
+    el("naive").style.width=100*Number(c.naiveUSDC)/max+"%";
+    el("actual").style.width=100*Number(c.combinedUSDC)/max+"%";
+    set("twice","2 × "+c.singleUSDC+" = "+c.naiveUSDC+" USDC · Assumes the same depth twice");
+    set("combined",c.combinedLot+" SPY → "+c.combinedUSDC+" USDC · One sale");
+    set("joint-trace","Shared limit $"+c.sharedLimit+" · $"+c.remainingForB+" left for B");
+    set("pair-note","$"+c.quotedGapUSD+" uncovered at quoted output before stress · Individual limit $"+c.singleLimit+" · Quotes "+c.routeSkewSeconds+"s apart · Indicative only, no trade.");
+    button("pair-fit").disabled=Number(c.remainingForB)<=0 || r.loanB===c.remainingForB;
+  } catch {
+    if (ticket===pairTicket) clearPair("Check amounts or retry the signed replay.");
+  }
+}
+button("pair-run").onclick=()=>showPair(false);
+button("pair-live").onclick=()=>showPair(true);
+for(const id of ["pair-a","pair-b"])field(id).oninput=()=>clearPair("Choose signed replay or a live check.");
+button("pair-fit").onclick=()=>{
+  if(!pairState?.comparison)return;
+  field("pair-b").value=pairState.comparison.remainingForB;
+  void showPair(pairState.mode==="live",pairState);
+};
+button("pair-save").onclick=()=>{
+  if(!pairState?.report || !pairState.verified)return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(pairState.report,null,2)],{type:"application/json"}));
+  a.download="splitproof-spy-"+pairState.report.completed+".json";
+  a.click();
+  window.setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+void showPair(false);

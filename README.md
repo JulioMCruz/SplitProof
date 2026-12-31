@@ -1,6 +1,8 @@
 # SplitProof
 
-**Would you lend $35 against $50 of tokenized SPY?** The best Stellar mainnet path we found for that sale quoted **4.6644070 USDC**. The share price could be exactly right and the lender could still be short more than $30.
+**Two $4 loans pass separately. Would you approve both?** [Replay the signed SPY quotes](https://splitproof.cc/sdk.html#joint). Each borrower posts $50 in stock tokens. Doubling one Stellar bid suggests 9.6294464 USDC. Quoting the exact combined quantity returns just **5.0711850 USDC**, leaving $2.9288150 of debt uncovered even before slippage. Set loan B to the remaining $0.3358631 and check again.
+
+The SDK compares two indicative mainnet quotes from the same second. The separate Blend testnet experiment below enforces a fixed pool limit using a different observation. No mainnet trade was executed.
 
 SplitProof helps a **Blend pool curator** decide whether to list a stock token, how much debt the whole pool can carry and when to stop lending. It checks what a token represents and how much USDC a sale could return. Two borrowers cannot each claim the same exit.
 

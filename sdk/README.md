@@ -2,12 +2,28 @@
 
 Read-only JavaScript and TypeScript client for Stellar pre-listing checks. The SDK verifies signed exit quotes and compares one hypothetical new loan plus existing debt with a shared limit. [Try it in the browser](https://splitproof.cc/sdk.html) · [See the separate on-chain test](https://splitproof.cc/liquidity.html#policy).
 
+## Can two loans use the same bid?
+
+[Run the two-borrower example](https://splitproof.cc/sdk.html#joint) or use the installed module with the signed example from this repository.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+import report from "./examples/spy.json" with {type:"json"};
+const input = {asset:"SPY", loanA:"4", loanB:"4", slippageBps:500, delaySeconds:0};
+const r = await SplitProof.replayExits(input, report);
+console.log(r.decision, r.comparison?.splitDecisions, r.comparison?.remainingForB);
+// REJECT, [ 'PASS', 'PASS' ], '0.3358631'
+console.log(await SplitProof.compareExits(input)); // live, may HOLD
+```
+
+Two equal $50 lots, no outstanding debt. Each must fit its individual limit. Combined debt must also fit the smaller of $70 and 90% of the combined quote after slippage. The SDK requires an exact double quantity within three seconds of the first quote. Missing, stale (live), or inconsistent data put the check on hold. The quoted gap is debt above raw proceeds, before stress or buffers. Signatures establish the source, not executable depth. This read-only simulation does not reserve liquidity.
+
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.2.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.3.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.2.0/splitproof-sdk-0.2.0.tgz
+npm install https://splitproof.cc/sdk/v0.3.0/splitproof-sdk-0.3.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -44,7 +60,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.2.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.3.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -108,4 +124,4 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.2.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.3.0/SHA256SUMS).

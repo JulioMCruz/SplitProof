@@ -22,6 +22,8 @@ writeFileSync(join(cwd,"stress.mjs"), `
   import later from "@splitproof/sdk/later" with { type:"json" };
   const q = {asset:"SPY",collateralUSD:50,requestedLoan:4,slippageBps:600,delaySeconds:0};
   const result = await SplitProof.replayLiquidation(q,later);
+  const pair=await SplitProof.replayExits({...q,loanA:4,loanB:4,slippageBps:500},(await import("@splitproof/sdk/sample",{with:{type:"json"}})).default);
+  if(pair.reason!=="SHARED_LIMIT")throw Error("Pair replay");
   if(result.decision!=="REJECT"||result.maximumCredit!=="3.9900007")throw Error("Adverse replay");
 `);
 execFileSync(process.execPath,["stress.mjs"],{cwd});

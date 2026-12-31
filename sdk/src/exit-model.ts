@@ -13,7 +13,7 @@ export type FeedCheck={id:string;ledger:number;state:"returned"|"104"|"none"|"un
 export type PoolCheck={id:string;ledger:number;oracle:string;reserves:string[]};
 export type Screen={symbol:string;id:string;ref:Reference|null;count:Qty|null;registry:string;level:string;contracts:number|null;amms:number|null;balance:string|null;feeds:FeedCheck[]};
 export type Coverage={kind:"listing-v1";network:"public";advisoryOnly:true;started:number;completed:number;pools:PoolCheck[];controls:FeedCheck[];rows:Screen[]};
-export type Study={kind:"exit-v1";network:"public";advisoryOnly:true;symbol:string;id:string;started:number;completed:number;ref:Reference|null;count:Qty|null;reason:string|null;sales:Sale[]};
+export type Study={pair?:Sale;kind:"exit-v1";network:"public";advisoryOnly:true;symbol:string;id:string;started:number;completed:number;ref:Reference|null;count:Qty|null;reason:string|null;sales:Sale[]};
 export const clock=()=>Math.floor(Date.now()/1000);
 export function units(text:string){
  if(typeof text!=="string"||!/^\d{1,12}(\.\d{1,24})?$/.test(text))throw Error("Invalid decimal");

@@ -184,9 +184,62 @@ async function liquidate(input: LiquidationInput, mode: Assessment["mode"], supp
   };
 }
 
+export type ExitPair = {
+  asset: string; loanA: string | number; loanB: string | number;
+  slippageBps: number; delaySeconds: number;
+};
+export type PairDecision = {
+  mode: Assessment["mode"]; advisoryOnly: true; verified: boolean;
+  decision: Assessment["decision"]; reason: Reason | "LOT_MISMATCH" | "QUOTE_SKEW" | "SHARED_LIMIT" | "INDIVIDUAL_LIMIT";
+  report: Signed<Study> | null; expiresAt: number | null;
+  loanA: string; loanB: string; slippageBps: number; delaySeconds: number;
+  comparison: null | {
+    lot: string; combinedLot: string; singleUSDC: string; combinedUSDC: string;
+    naiveUSDC: string; quotedGapUSD: string; remainingForB: string;
+    singleLimit: string; sharedLimit: string; splitDecisions: ["PASS"|"REJECT","PASS"|"REJECT"];
+    routeSkewSeconds: number;
+  };
+};
+
+// A liquidation of two equal lots needs its own observed path. Never add
+// the standalone bids, interpolate outputs, or round the sale quantity up.
+async function pair(input: ExitPair, mode: Assessment["mode"], supplied: unknown): Promise<PairDecision> {
+  const {asset}=input;
+  const a=amount(input.loanA), b=amount(input.loanB);
+  const slippageBps=integer(input.slippageBps,10000), delaySeconds=integer(input.delaySeconds,86400);
+  const single=await liquidate({asset,collateralUSD:50,requestedLoan:decimal(a),slippageBps,delaySeconds},mode,supplied);
+  const {report,expiresAt,verified}=single;
+  const base:PairDecision={mode,report,expiresAt,verified,advisoryOnly:true,decision:"HOLD",reason:single.reason,
+    loanA:decimal(a),loanB:decimal(b),slippageBps,delaySeconds,comparison:null};
+  if(!report || single.decision==="HOLD" || !single.maximumCredit)return base;
+  const lot=report.sales[1], both=report.pair===undefined?report.sales[2]:report.pair;
+  const twice=decimal(2n*units(lot.units));
+  if(!both || both.units!==twice || both.usd!==100)return {...base,reason:"LOT_MISMATCH"};
+  if(!Number.isSafeInteger(both.at)||both.at<report.started||both.at>report.completed||
+     !Array.isArray(both.via))return {...base,reason:"INVALID_REPORT"};
+  const skew=Math.abs(both.at-lot.at);
+  if(skew>3)return {...base,reason:"QUOTE_SKEW"};
+  if(both.state!=="route")return {...base,reason:both.state==="no-route"?"NO_ROUTE":"ROUTE_UNAVAILABLE"};
+  if(typeof both.out!=="string"||!/^\d{1,12}\.\d{7}$/.test(both.out)||!units(both.out))
+    return {...base,reason:"INVALID_REPORT"};
+  const one=units(single.maximumCredit), output=units(both.out);
+  const stressed=output*BigInt(10000-slippageBps)/10000n*9n/10n;
+  const cap=stressed<70n*scale?stressed:70n*scale;
+  const left=cap>a?cap-a:0n;
+  const each=a<=one&&b<=one;
+  const ok=each&&a+b<=cap;
+  return {...base,decision:ok?"PASS":"REJECT",reason:ok?"WITHIN_LIMIT":each?"SHARED_LIMIT":"INDIVIDUAL_LIMIT",
+    comparison:{lot:lot.units,combinedLot:twice,singleUSDC:single.quotedUSDC!,combinedUSDC:both.out,
+      naiveUSDC:decimal(2n*units(single.quotedUSDC!)),quotedGapUSD:decimal(a+b>output?a+b-output:0n),
+      remainingForB:decimal(a>one?0n:left<one?left:one),singleLimit:decimal(one),sharedLimit:decimal(cap),
+      splitDecisions:[a<=one?"PASS":"REJECT",b<=one?"PASS":"REJECT"],routeSkewSeconds:skew}};
+}
+
 /** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
 export const SplitProof = Object.freeze({
   assets, verify, coverage,
+  compareExits: (input:ExitPair,report?:unknown)=>pair(input,"live",report),
+  replayExits: (input:ExitPair,report:unknown)=>pair(input,"replay",report),
   /** Signed source, local assumptions. A delayed execution must still be fresh. */
   liquidate: (input: LiquidationInput, report?: unknown) => liquidate(input, "live", report),
   replayLiquidation: (input: LiquidationInput, report: unknown) => liquidate(input, "replay", report),

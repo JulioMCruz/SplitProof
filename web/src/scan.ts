@@ -3,7 +3,7 @@ import {READER} from "./stage.ts";
 import {STOCK_ISSUER} from "./issuers.ts";
 import {fromRegistry,fromRobinhoodChain,type Stock,type Count} from "./stocks.ts";
 import {inspect,reportDeadline} from "./watch.ts";
-import {bestRoute,catalog,clock,hold,pools,quantity,routeQuery,sizes,units,type Coverage,type FeedCheck,type PoolCheck,type Reference,type Sale,type Study} from "./exit-model.ts";
+import {bestRoute,catalog,clock,decimal,hold,pools,quantity,routeQuery,sizes,units,type Coverage,type FeedCheck,type PoolCheck,type Reference,type Sale,type Study} from "./exit-model.ts";
 
 async function json(url:string){
  const response=await fetch(url,{signal:AbortSignal.timeout(5500),redirect:"error"});
@@ -26,16 +26,23 @@ export async function study(s:Stock):Promise<Study>{
  const count=encode(counts[0]);
  const sample:Study={kind:"exit-v1",network:"public",advisoryOnly:true,symbol:s.symbol,id:s.stellar,started,completed:clock(),ref,count,reason:hold(ref,count,clock()),sales:[]};
  if(sample.reason||!ref)return sample;
- const sales=await Promise.all(sizes.map(async (usd):Promise<Sale>=>{
-   const amount=quantity(usd,ref.bid);
+ const readSale=async(usd:number,amount:string):Promise<Sale>=>{
    try{
      const r=await json(routeQuery(s.symbol,amount));
      return {usd,units:amount,...bestRoute(r._embedded.records,s.symbol,amount),at:clock()};
    }catch{return {usd,units:amount,state:"unavailable",out:null,via:[],at:clock()}}
- }));
+ };
+ const twice=decimal(units(quantity(50,ref.bid))*2n);
+ const sales=await Promise.all([...sizes.map(usd=>readSale(usd,quantity(usd,ref.bid))),
+   ...(twice===quantity(100,ref.bid)?[]:[readSale(100,twice)])]);
  sample.completed=clock();
  sample.reason=hold(ref,count,sample.completed);
- if(!sample.reason)sample.sales=sales;
+ if(!sample.reason){
+   sample.sales=sales.slice(0,sizes.length);
+   // Independently rounded $100 can represent one extra 10^-7 token.
+   // Only a strict-send for exactly twice the $50 lot is comparable.
+   if(sales.length>sizes.length)sample.pair=sales[sizes.length];
+ }
  return sample;
 }
 const servers=["https://mainnet.sorobanrpc.com","https://soroban-rpc.mainnet.stellar.gateway.fm"].map(url=>new rpc.Server(url,{timeout:5500}));
