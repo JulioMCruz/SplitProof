@@ -6,13 +6,13 @@
     <title>Shared liquidity limits for Blend | SplitProof</title>
     <meta
       name="description"
-      content="Check a borrower's limit against one shared exit. Explore real Blend positions and verify controlled liquidation tests on Stellar."
+      content="Cap loans against one funded bid. Verify 24 Stellar testnet transactions and compare a pre-agreed sale with a Blend auction."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Same price, less liquidity. Test a Blend credit limit on Stellar." />
+    <meta property="og:title" content="SplitProof | Two loans. One buyer. Recover a Blend loan on Stellar." />
     <meta
       property="og:description"
-      content="Check a borrower's limit against one shared exit. Explore real Blend positions and verify controlled liquidation tests on Stellar."
+      content="Cap loans against one funded bid. Verify 24 Stellar testnet transactions and compare a pre-agreed sale with a Blend auction."
     />
     <meta property="og:url" content="https://splitproof.cc/" />
     <meta property="og:image" content="https://splitproof.cc/cover.jpg" />
@@ -75,27 +75,45 @@
 
     <main id="workspace" tabindex="-1" class="wrap">
       <div class="desk-heading">
-        <div><h1>Can $4.90 cover $7 in loans?</h1><p>Blend curators can check how much each borrower can draw when two loans rely on the same buyer.</p></div>
+        <div><h1>Two loans. One buyer.</h1><p>SplitProof caps Blend loans against the cash a shared buyer has left.</p></div>
         <div class="guide-options"><a class="tour-start" href="./?pitch=1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 16 10 6 16Z"/></svg>90-second demo</a><a href="./?guide=1">Full walkthrough</a></div>
       </div>
-      <section class="credit-brief" aria-label="Blend lending decision">
+      <section class="credit-brief" id="recovery-brief" aria-labelledby="brief-title">
         <div class="brief-main">
-          <div class="brief-label">Controlled comparison &nbsp; / &nbsp; Stellar testnet</div>
-          <h2>Less debt for the backstop.<br/>Less credit for borrowers.</h2>
-          <p>We settled four auctions across two Blend pools after the same price shock. Limiting loans to the funded bid kept debt off the backstop in this test.</p>
-          <div class="brief-actions"><a class="brief-primary" href="#depth">Sign a credit decision ↓</a><a href="./auctions.html#pitch">Watch the 59s pitch</a></div>
+          <div class="brief-label">Blend v2 &nbsp; / &nbsp; Stellar testnet</div>
+          <h2 id="brief-title">Debt cleared without a second borrower signature.</h2>
+          <p>The borrower agreed to a sale when drawing 8.55 tUSD. After maturity, a keeper used the buyer’s 10 tUSD deposit to repay Blend and return about 1.45 tUSD to the borrower.</p>
+          <div class="brief-actions">
+            <button class="brief-primary" id="wo-quick" type="button" disabled>Verify 24 transactions</button>
+            <a href="#workout">Trace the payments ↓</a>
+          </div>
+          <p id="wo-check" role="status">Checking the signed receipts…</p>
+          <a id="wo-settlement" target="_blank" rel="noopener" hidden>View settlement on Stellar Expert ↗</a>
         </div>
-        <div class="brief-data">
-          <table><caption>Two borrowers · One buyer · tUSD</caption>
-            <thead><tr><th scope="col">Outcome</th><th scope="col">Standard</th><th scope="col">With cap</th></tr></thead>
-            <tbody><tr><th scope="row">Credit issued</th><td>7.0000</td><td>4.1869</td></tr>
-            <tr><th scope="row">Backstop debt</th><td>2.2050</td><td>0.0000</td></tr></tbody>
-          </table>
-          <p><strong>40.19% less credit</strong> · <a href="./auctions.html#cost">Price the tradeoff</a></p>
-          <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
+        <div class="brief-buyer">
+          <h3>Commit now or wait for a Blend auction?</h3>
+          <p id="wo-placeholder">Loading the recorded auction and 200 local fills…</p>
+          <div id="wo-preview" hidden>
+            <div class="brief-ticks" role="group" aria-label="Choose auction timing">
+              <span>Tick</span>
+              <button type="button" id="wo-sample" aria-pressed="true">161 · Testnet</button>
+              <button type="button" id="wo-cross" aria-pressed="false">172 · Local</button>
+              <button type="button" id="wo-final" aria-pressed="false">200 · Local</button>
+            </div>
+            <div class="brief-label">Buyer cost · tUSD per tLOT</div>
+            <div class="brief-price"><span>SplitProof <small id="wo-fixed-lot"></small></span><strong id="wo-fixed-price"></strong></div>
+            <div class="brief-track" aria-hidden="true"><span id="wo-fixed-bar"></span></div>
+            <div class="brief-price"><span>Blend auction <small id="wo-auction-lot"></small></span><strong id="wo-auction-price"></strong></div>
+            <div class="brief-track" aria-hidden="true"><span id="wo-auction-bar"></span></div>
+            <div aria-live="polite" aria-atomic="true">
+              <p id="wo-edge"></p>
+              <p id="wo-caveat"></p>
+            </div>
+            <a href="#wo-lab" id="wo-explore">Test prices and fees ↓</a>
+          </div>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="#workout">What if C defaults? ↓</a><a href="#funded">Follow the funded bid ↓</a><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="#backstop">Backstop impact ↓</a><a href="#depth">Sign a credit decision ↓</a><a href="./auctions.html#pitch">Watch the 59s pitch</a><a href="#funded">Follow the funded bid ↓</a><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
       <section id="funded" aria-labelledby="funded-title">
         <div class="overline">Blend v2 · Stellar testnet · Recorded transactions</div>
         <h2 id="funded-title">Can two loans spend the same bid?</h2>
@@ -139,7 +157,7 @@
               <div class="wo-links"><a id="wo-start" target="_blank" rel="noopener">Auction opens ↗</a><a id="wo-fill" target="_blank" rel="noopener">Buyer fills ↗</a></div>
             </div>
           </div>
-          <div class="wo-judge">
+          <div class="wo-judge" id="wo-lab">
             <div><h3>Should the buyer commit?</h3><p id="wo-benchmark"></p></div>
             <button id="wo-reset" type="button">Reset to testnet</button>
           </div>
@@ -190,6 +208,23 @@
           </table>
         </details>
         <p id="wo-status" role="status">Checking testnet receipts…</p>
+      </section>
+      <section class="credit-brief" id="backstop" aria-label="Blend lending decision">
+        <div class="brief-main">
+          <div class="brief-label">Controlled comparison &nbsp; / &nbsp; Stellar testnet</div>
+          <h2>Less debt for the backstop.<br/>Less credit for borrowers.</h2>
+          <p>We settled four auctions across two Blend pools after the same price shock. Limiting loans to the funded bid kept debt off the backstop in this test.</p>
+          <div class="brief-actions"><a class="brief-primary" href="#depth">Sign a credit decision ↓</a><a href="./auctions.html#pitch">Watch the 59s pitch</a></div>
+        </div>
+        <div class="brief-data">
+          <table><caption>Two borrowers · One buyer · tUSD</caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Standard</th><th scope="col">With cap</th></tr></thead>
+            <tbody><tr><th scope="row">Credit issued</th><td>7.0000</td><td>4.1869</td></tr>
+            <tr><th scope="row">Backstop debt</th><td>2.2050</td><td>0.0000</td></tr></tbody>
+          </table>
+          <p><strong>40.19% less credit</strong> · <a href="./auctions.html#cost">Price the tradeoff</a></p>
+          <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
+        </div>
       </section>
       <section id="depth" aria-labelledby="depth-head">
         <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>

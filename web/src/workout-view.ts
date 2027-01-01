@@ -58,6 +58,7 @@ async function load() {
       " seconds after draw. Neither pool passed debt to the backstop.",
   );
   const cross = curve.find((f) => buyerCost(f, 4000000n).priceDiff < 0n)?.tick;
+  if (!cross) throw Error("Missing unit-cost crossover");
   const observed = buyerCost(receipt, 4000000n);
   say(
     "benchmark",
@@ -229,18 +230,73 @@ async function load() {
   el("audit").hidden = false;
   el("facts").hidden = false;
   say("status", "24 signed transactions checked locally. Verify the results against Horizon.");
+  // The cover uses the same verified receipt and local Blend curve as the detailed calculator.
+  // Keep the chart scale fixed across all three samples, with a zero baseline.
+  const choices = [
+    ["sample", receipt],
+    ["cross", curve[cross - 1]],
+    ["final", curve[curve.length - 1]],
+  ] as const;
+  const scale = Math.max(...choices.map(([, fill]) => {
+    const { vault, auction } = buyerCost(fill, 4000000n);
+    return Math.max(Number(vault.breakEven), Number(auction.breakEven));
+  }));
+  let selected = receipt.tick;
+  function preview(index: number) {
+    const [, fill] = choices[index];
+    selected = fill.tick;
+    const { vault, auction, priceDiff } = buyerCost(fill, 4000000n);
+    for (const [id, trade] of [["fixed", vault], ["auction", auction]] as const) {
+      say(id + "-lot", qty(trade.qty) + " tLOT");
+      say(id + "-price", fixed(trade.breakEven));
+      el(id + "-bar").style.width = (100 * Number(trade.breakEven)) / scale + "%";
+    }
+    const cheaper = priceDiff > 0n ? "SplitProof" : "Blend";
+    const saving = Math.abs(Number(priceDiff)) / Math.max(Number(vault.breakEven), Number(auction.breakEven));
+    say("edge", cheaper + " cost " + (saving * 100).toFixed(2) + "% less per unit at tick " + selected + ".");
+    say("caveat", index === 0
+      ? "Recorded fill, before fees. At a 0.40 mark, both buyers lost value. Passing was better."
+      : index === 1
+        ? "First cheaper auction tick before fees, if still available. The buyer gets fewer units. Both lose at 0.40."
+        : "Same 20 units, if still available. At 0.40 both trades lose value before fees. Passing was better.");
+    choices.forEach(([id, option], i) => {
+      say(id, option.tick + (i === 0 ? " · Testnet" : " · Local"));
+      el(id).setAttribute("aria-pressed", String(i === index));
+    });
+  }
+  choices.forEach(([id], i) => { el(id).onclick = () => preview(i); });
+  el("explore").onclick = () => {
+    input("tick").value = String(selected);
+    local = selected !== receipt.tick;
+    update();
+  };
+  preview(0);
+  el("placeholder").hidden = true;
+  el("preview").hidden = false;
+  (el("settlement") as HTMLAnchorElement).href = (el("exit") as HTMLAnchorElement).href;
+  el("settlement").hidden = false;
+  const quick = el("quick") as HTMLButtonElement;
+  quick.disabled = false;
+  say("check", "24 signed transactions checked locally. Confirm on Stellar.");
   const button = el("verify") as HTMLButtonElement;
-  button.onclick = async () => {
-    button.disabled = true;
-    say("status", "Checking Stellar testnet…");
+  const report = (message: string) => {
+    say("status", message);
+    say("check", message);
+  };
+  quick.onclick = button.onclick = async () => {
+    quick.disabled = button.disabled = true;
+    report("Checking Stellar testnet…");
     try {
-      await confirmRecovery(run, (n) => say("status", n + " of 24 checked…"));
-      say("status", "24 of 24 confirmed by Stellar testnet. Both closing balances show zero debt shares.");
+      await confirmRecovery(run, (n) => report(n + " of 24 checked…"));
+      report("24 of 24 confirmed by Stellar testnet. Both closing balances show zero debt shares.");
     } catch {
-      say("status", "Network confirmation incomplete. Retry or use the signed recording offline.");
+      report("Network confirmation incomplete. Retry or use the signed recording offline.");
     } finally {
-      button.disabled = false;
+      quick.disabled = button.disabled = false;
     }
   };
 }
-load().catch(() => say("status", "Unable to verify this recording. Reload before using the comparison."));
+load().catch(() => {
+  const message = "Unable to verify this recording. Reload before using the comparison.";
+  for (const id of ["check", "placeholder", "status"]) say(id, message);
+});

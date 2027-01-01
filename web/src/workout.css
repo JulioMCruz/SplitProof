@@ -262,3 +262,48 @@
 #wo-audit :is(td, th):last-child {
   text-align: right;
 }
+
+/* Recorded auction and local timing comparison on the credit desk. */
+#wo-lab, #backstop { scroll-margin-top: 5rem; }
+#recovery-brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
+#recovery-brief .brief-main h2 { max-width: 20ch; font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.1; }
+#recovery-brief .brief-main p { max-width: 46ch; }
+#recovery-brief button { font: inherit; cursor: pointer; font-size: .89rem; font-weight: 700; }
+#recovery-brief button:disabled { cursor: wait; opacity: .7; }
+#wo-quick { border: 0; }
+#recovery-brief #wo-check, #recovery-brief #wo-caveat {
+  color: var(--soft); font-size: .86rem; margin: .45rem 0; line-height: 1.48;
+}
+.brief-buyer { border-inline-start: 1px solid var(--line); padding-left: clamp(1.5rem, 4vw, 4rem); }
+.brief-buyer h3 { margin: 0; line-height: 1.15; letter-spacing: -.03em; font-size: clamp(1.18rem, 1.6vw, 1.5rem); }
+.brief-ticks span { font-size: .8rem; font-weight: 650; color: var(--soft); margin-right: .2rem; }
+.brief-ticks { display: flex; align-items: center; gap: .32rem; margin: .95rem 0 1.25rem; }
+#recovery-brief .brief-ticks button {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: .2rem;
+  font-size: .82rem; padding: .55rem .68rem; font-variant-numeric: tabular-nums;
+}
+#recovery-brief .brief-ticks button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+#recovery-brief .brief-ticks button:hover { border-color: var(--ink); }
+.brief-price { display: flex; align-items: baseline; justify-content: space-between; font-weight: 650; line-height: 1.25; margin: .7rem 0 .3rem; font-size: .93rem; }
+.brief-price small { margin-inline-start: .32rem; font-weight: 500; font-size: .8rem; color: var(--soft); }
+#recovery-brief .brief-price strong { font: 650 1.05rem/1.25 var(--mono); }
+.brief-track { background: var(--line); height: .56rem; }
+.brief-track span { display: block; height: 100%; background: var(--paid); }
+#wo-auction-bar { background: repeating-linear-gradient(-55deg,var(--ink) 0 3px,transparent 3px 5px); }
+#recovery-brief #wo-edge { margin: 1rem 0 .25rem; font-size: .97rem; font-weight: 720; line-height: 1.35; }
+@media (max-width: 850px) {
+  #recovery-brief { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .brief-buyer { border-inline-start: 0; border-top: 1px solid var(--line); padding: 1.25rem 0 0; }
+  #recovery-brief .brief-main h2, #recovery-brief .brief-main p { max-width: none; }
+}
+@media (max-width: 480px) {
+  #recovery-brief .brief-ticks button { flex: 1 1 auto; padding: .6rem .15rem; font-size: .75rem; }
+  .brief-price { font-size: .83rem; }
+  .brief-price small { font-size: .72rem; margin-inline-start: .1rem; }
+  #recovery-brief .brief-price strong { font-size: .95rem; }
+  #recovery-brief .brief-actions { gap: .7rem 1rem; margin-top: .9rem; }
+}
+@media (max-width: 380px), (min-width: 851px) and (max-width: 990px) {
+  .brief-ticks span { display: none; }
+}
+#recovery-brief .brief-main h2, .brief-buyer h3 { text-wrap: balance; }
