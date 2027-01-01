@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { replayBids, verifyBids, marketWasm } from "./src/committed-proof.ts";
+import { replayTicket, confirmTicket } from "./src/ticket-proof.ts";
+import { ticketWasm, underwriteWasm } from "./src/ticket.ts";
+import { marketBook } from "./src/underwrite.ts";
+import { replayJoint } from "./src/joint-receipts.ts";
+import { jointTick } from "./src/joint-tick.ts";
+import { bid, quantity } from "./src/settlement.ts";
+import { decimal } from "./src/exit-model.ts";
+import { audit, decide, verifyHistory } from "./src/decision-log.ts";
+
+const bytes = (file) => readFileSync(new URL(file, import.meta.url));
+const load = (name) => JSON.parse(bytes("public/" + name + ".json").toString());
+const digest = (file) => createHash("sha256").update(bytes(file)).digest("hex");
+export async function verify(offline) {
+  const current = load("underwrite");
+  for (const [name, expected] of [
+    ["ticket", ticketWasm],
+    ["underwrite", underwriteWasm],
+    ["committed", marketWasm],
+  ]) {
+    assert.equal(digest("public/wasm/" + name + ".wasm"), expected, name + " WASM");
+  }
+  assert.equal(current.digest, underwriteWasm);
+  const file = current.ticket.file;
+  assert.deepEqual(
+    Buffer.from(marketBook(file.proposal).toXDR()),
+    bytes("../contracts/committed/tests/fixtures/book.bin"),
+  );
+  console.log("PASS  Testnet programs and pinned Blend book", file.proposal.ledger);
+  const joint = load("pool-joint");
+  await replayJoint(joint);
+  const { extra } = await jointTick(joint.rounds[1].report);
+  assert.equal(extra[2], quantity);
+  assert.equal(extra[3], bid);
+  const auctions = load("commitments");
+  const { control, guarded } = replayBids(auctions);
+  const total = (a) => a.loans.reduce((sum, r) => sum + r.paid, 0n);
+  const before = total(control),
+    after = total(guarded);
+  const pct = Number(((before - after) * 1000000n) / before) / 10000;
+  assert.equal(auctions.steps.length, 22);
+  assert.equal(control.backstop, 22050004n);
+  assert.equal(guarded.backstop, 0n);
+  assert.equal(pct.toFixed(2), "40.19");
+  console.log(
+    "PASS  4 auctions / 22 recorded transactions. Backstop debt",
+    decimal(control.backstop),
+    "→",
+    decimal(guarded.backstop),
+    "tUSD. Credit issued",
+    decimal(before),
+    "→",
+    decimal(after),
+    "(-" + pct.toFixed(2) + "%).",
+  );
+  const previous = await Promise.all(["ticket", "credit-desk"].map((name) => replayTicket(load(name))));
+  const report = await replayTicket(current);
+  assert.equal(new Set([...previous, report].map((r) => r.stage)).size, 3);
+  assert(report.stricter < report.limit && report.limit === report.paid);
+  console.log(
+    "PASS  Same signed amount",
+    decimal(report.limit),
+    "tUSD. At 38.01% Soroban capped it at",
+    decimal(report.stricter),
+    "and declined. At 38.00% it admitted the order.",
+  );
+  console.log(
+    "PASS  Excess 0, paid",
+    decimal(report.paid),
+    ", repeat 0. Repaid",
+    decimal(report.repaid),
+    "and returned",
+    decimal(report.refund),
+    "tUSD.",
+  );
+  const k = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+  const entry = await decide(
+    file,
+    file.proposal.intent,
+    "REDUCE",
+    "1.98",
+    "Local exercise",
+    [],
+    k.privateKey,
+  );
+  const pin = await audit([entry], k.publicKey);
+  await verifyHistory([entry], k.publicKey, pin);
+  await assert.rejects(
+    verifyHistory([{ ...entry, row: { ...entry.row, reason: "Rewritten" } }], k.publicKey, pin),
+  );
+  await assert.rejects(verifyHistory([], k.publicKey, pin));
+  console.log("PASS  Local curator signature, checkpoint and two tamper checks. No wallet.");
+  if (offline) {
+    console.log("OFFLINE  Verified saved data only. Network inclusion was not checked.");
+    return;
+  }
+  console.log(
+    "Checking Stellar testnet. RPC or Horizon unavailable? Use node verify.mjs --offline for saved data.",
+  );
+  const payments = await confirmTicket(current);
+  assert.equal(payments, 12);
+  console.log("PASS  Horizon confirmed all 12 underwriting transactions.");
+  assert.equal(await verifyBids(auctions), 22);
+  console.log("PASS  Stellar confirmed 34/34 transactions across the new loan and both liquidation markets.");
+}

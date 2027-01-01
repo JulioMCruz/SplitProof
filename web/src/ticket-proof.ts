@@ -10,9 +10,12 @@ import {
 import { checkVotes, payment, type BidRun, type Terms } from "./committed-proof.ts";
 import { check } from "./late-check.ts";
 import { confirmedCall, readEvents } from "./policy-receipts.ts";
-import { checkTicket, ticketWasm, type TestTicket } from "./ticket.ts";
+import { checkTicket, ticketWasm, underwriteWasm, type TestTicket } from "./ticket.ts";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { replayPool, type Observation } from "./pool-reader.ts";
+import { marketBook } from "./underwrite.ts";
+import { poolRequests } from "../../sdk/src/pool-exposure.ts";
+import { units } from "./exit-model.ts";
 import { canonical } from "./report-codec.ts";
 
 const hex = (v: Uint8Array) => Array.from(v, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -24,25 +27,31 @@ const labels =
   );
 export type TicketRun = BidRun & { ticket: TestTicket; envelopes: string[] };
 export async function replayTicket(run: TicketRun) {
-  const { steps: s, ticket: t, envelopes } = run;
+  const { steps, ticket: t, envelopes, digest } = run;
+  const current = digest === underwriteWasm;
+  const size = current ? 12 : 11;
+  // The new market inserts a stricter-policy denial before the original admission.
+  const logical = (index: number) => (current && index >= 6 ? index - 1 : index);
+  const s = steps.filter((_, j) => !current || j !== 5);
   check(
     run.network === "testnet" &&
-      run.digest === ticketWasm &&
-      s.length === 11 &&
-      new Set(s.map((x) => x.hash)).size === 11 &&
-      envelopes.length === 11,
+      (current || digest === ticketWasm) &&
+      steps.length === size &&
+      new Set(steps.map((x) => x.hash)).size === size &&
+      envelopes.length === size,
     "testnet recording",
   );
-  const raw = s.map((r, i) => {
+  const outputs = steps.map((r, i) => {
     check(
-      r.label === labels[i] &&
+      r.label === (current && i === 5 ? "guarded-stricter" : labels[logical(i)]) &&
         r.ledger > 0 &&
         r.time > 0 &&
-        (!i || (s[i - 1].ledger < r.ledger && s[i - 1].time < r.time)),
+        (!i || (steps[i - 1].ledger < r.ledger && steps[i - 1].time < r.time)),
       "ledger order",
     );
     return xdr.InvokeHostFunctionSuccessPreImage.fromXDR(r.preimage, "base64").returnValue;
   });
+  const raw = outputs.filter((_, j) => !current || j !== 5);
   const v = raw.map((x) => scValToNative(x));
   const a: Terms = v[3],
     { stage, stock, usd, pool, people } = a,
@@ -55,7 +64,7 @@ export async function replayTicket(run: TicketRun) {
   const { requested: _, ...book } = obs.book;
   check(canonical(book) === canonical(p.book) && obs.prices.at === p.priceAt, "price and routes");
   check(
-    hex(v[0]) === ticketWasm &&
+    hex(v[0]) === digest &&
       v[1] === stage &&
       v[2].stage === stage &&
       v[2].pool === pool &&
@@ -75,6 +84,45 @@ export async function replayTicket(run: TicketRun) {
       hex(v[5].proposal) === t.proposal,
     "certified ticket",
   );
+  let stricter: bigint | undefined;
+  if (current) {
+    const expected = hex(hash(marketBook(p).toXDR()));
+    check(
+      expected === "9b5551ee723972fd81fce3bd39ea65012e726ee8d38577eac0e62462563027b0" &&
+        p.ledger === 66293714 &&
+        p.intent.account === book.positions[0].account,
+      "pinned account book",
+    );
+    for (const index of [5, 6]) {
+      const result = scValToNative(outputs[index]);
+      const shockBps = index === 5 ? 3801 : 3800;
+      const request = poolRequests({ ...book, shockBps }, [
+        { account: p.intent.account, requested: p.intent.amount },
+      ]).results[0];
+      const account = units(request.accountRoom),
+        group = units(request.sharedRoom);
+      const funded = v[4] / 2n - 1n;
+      const maximum = [account, group, funded, 35000000n].reduce((x, y) => (x < y ? x : y));
+      const z = result.screen;
+      check(
+        result.accepted === (index === 6) &&
+          result.accepted === (n <= maximum) &&
+          hex(result.proposal) === t.proposal &&
+          hex(result.terms) === terms &&
+          result.maximum === n &&
+          z.shock === shockBps &&
+          z.ledger === p.ledger &&
+          hex(z.book) === expected &&
+          z.ceiling === maximum &&
+          z.account === account &&
+          z.group === group &&
+          z.funded === funded &&
+          readEvents(steps[index].preimage).length === 0,
+        "recomputed admission",
+      );
+      if (index === 5) stricter = maximum;
+    }
+  }
   check(v[6] === -1n && v[7] === n && v[8] === -2n && s[7].ledger + 10 < a.expires, "outcomes");
   for (const j of [6, 8]) check(readEvents(s[j].preimage).length === 0, "denied without transfer");
   check(v[9] >= n && v[9] < 22000000n && v[10] === a.budget && s[10].ledger >= a.expires, "repay and refund");
@@ -87,13 +135,15 @@ export async function replayTicket(run: TicketRun) {
   payment(s[10], usd, stage, maker, a.budget);
   const sources = [lender, lender, lender, maker, lender, lender, first, first, first, first, maker];
   // Verify signed inputs offline. Only a ledger lookup confirms inclusion and outputs.
-  envelopes.forEach((encoded, i) => {
+  if (current) sources.splice(5, 0, lender);
+  envelopes.forEach((encoded, index) => {
+    const i = logical(index);
     const tx = TransactionBuilder.fromXDR(encoded, Networks.TESTNET);
-    const source = sources[i];
+    const source = sources[index];
     check(
       "source" in tx &&
         tx.source === source &&
-        hex(tx.hash()) === s[i].hash &&
+        hex(tx.hash()) === steps[index].hash &&
         tx.signatures.length === 1 &&
         Keypair.fromPublicKey(source).verify(tx.hash(), tx.signatures[0].signature),
       "transaction signature",
@@ -104,7 +154,7 @@ export async function replayTicket(run: TicketRun) {
     const f = op.func;
     if (i === 0) {
       if (f.type !== "hostFunctionTypeUploadContractWasm") throw Error("No upload");
-      check(hex(hash(f.wasm)) === ticketWasm, "upload digest");
+      check(hex(hash(f.wasm)) === digest, "upload digest");
       return;
     }
     if (i === 1) {
@@ -114,7 +164,7 @@ export async function replayTicket(run: TicketRun) {
         h = deployment.wasm;
       check(
         executable.type === "contractExecutableWasm" &&
-          hex(executable.wasmHash.value) === ticketWasm &&
+          hex(executable.wasmHash.value) === digest &&
           canonical(args[0]) === canonical(people) &&
           hex(args[1]) === h.share_token &&
           hex(args[2]) === h.blend_pool_v2 &&
@@ -141,7 +191,11 @@ export async function replayTicket(run: TicketRun) {
       );
     else if (i === 5)
       check(
-        args.length === 3 &&
+        args.length === (current ? 5 : 3) &&
+          (!current ||
+            (args[4] === (index === 5 ? 3801 : 3800) &&
+              c.args[4].type === "scvU32" &&
+              c.args[3].toXDR("base64") === marketBook(p).toXDR("base64"))) &&
           hex(args[0]) === t.proposal &&
           args[1] === n &&
           hex(args[2]) === hex(from64(t.signature)),
@@ -160,6 +214,7 @@ export async function replayTicket(run: TicketRun) {
     sources,
     stage,
     terms,
+    stricter,
     limit: n,
     paid: v[7] as bigint,
     repaid: v[9] as bigint,
@@ -169,7 +224,7 @@ export async function replayTicket(run: TicketRun) {
 export async function confirmTicket(run: TicketRun, update?: (count: number) => void) {
   const { sources } = await replayTicket(run);
   let count = 0;
-  for (let j = 0; j < 11; j += 3)
+  for (let j = 0; j < run.steps.length; j += 3)
     await Promise.all(
       run.steps.slice(j, j + 3).map(async (s, k) => {
         await confirmedCall(s, sources[j + k]);

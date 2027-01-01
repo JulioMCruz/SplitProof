@@ -394,14 +394,14 @@ function example() {
   preset.value = examples.find((e) => e.id === pool.value.trim())?.id ?? examples[0].id;
   pool.value = preset.value;
   addresses.value = "";
-  void read(true);
+  return read(true);
 }
 field("reset-reader").onclick = example;
 (el("inspect") as HTMLFormElement).onsubmit = (e) => {
   e.preventDefault();
   void read(false);
 };
-example();
+const initialExample = example();
 function expire() {
   if (live && active && Math.floor(Date.now() / 1000) >= validUntil) {
     invalidate();
@@ -468,4 +468,9 @@ async function study() {
 void study().catch(() =>
   say("study-verdict", "Unable to reproduce both observations. No comparison available."),
 );
-void ticketPanel();
+// The account panel above the receipt grows after the recorded book loads.
+const initialHash = location.hash;
+void Promise.all([initialExample, ticketPanel(), document.fonts.ready]).then(() => {
+  if (location.hash === initialHash && ["#ticket", "#proposal", "#history", "#study", "#control"].includes(initialHash))
+    document.getElementById(initialHash.slice(1))?.scrollIntoView({ block: "start" });
+});

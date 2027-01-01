@@ -111,3 +111,28 @@ test("contract admission fixtures are the original public testnet inputs", () =>
     Buffer.concat(votes.flatMap((v) => [Buffer.from(v.key, "hex"), Buffer.from(v.sig, "base64")])),
   );
 });
+const underwritten = () =>
+  JSON.parse(readFileSync(new URL("../public/underwrite.json", import.meta.url), "utf8")) as TicketRun;
+test("Soroban declines at 38.01%, admits the identical mandate at 38% and settles once", async () => {
+  const run = underwritten();
+  const { stricter, limit, paid, refund, sources } = await replayTicket(run);
+  assert.equal(stricter, 19804866n);
+  assert.equal(limit, 19823040n);
+  assert.equal(paid, limit);
+  assert.equal(refund, 48969057n);
+  assert.equal(sources.length, 12);
+});
+test("replacing a stress receipt, transaction, input or program cannot erase the refusal", async () => {
+  for (const patch of [
+    (r: TicketRun) => (r.steps[5].preimage = r.steps[6].preimage),
+    (r: TicketRun) => (r.steps[6].preimage = r.steps[5].preimage),
+    (r: TicketRun) => (r.envelopes[5] = r.envelopes[6]),
+    (r: TicketRun) => r.steps.splice(5, 1),
+    (r: TicketRun) => (r.digest = fixture().digest),
+    (r: TicketRun) => (r.ticket.file.proposal.book.positions[0].debt = "0.0000001"),
+  ]) {
+    const run = underwritten();
+    patch(run);
+    await assert.rejects(replayTicket(run));
+  }
+});

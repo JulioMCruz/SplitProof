@@ -8,7 +8,7 @@ const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const [path, history, publicKey, checkpoint] = process.argv.slice(2);
 const record = path
   ? read(path)
-  : await fetch("https://splitproof.cc/credit-desk.json", { redirect: "error" }).then((r) => {
+  : await fetch("https://splitproof.cc/underwrite.json", { redirect: "error" }).then((r) => {
       if (!r.ok) throw Error("Proof unavailable");
       return r.json();
     });

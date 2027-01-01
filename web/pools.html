@@ -49,7 +49,7 @@
       <div class="eyeline">Stellar mainnet &nbsp; / &nbsp; Read only</div>
       <h1>Can this borrower take 10 USDC?</h1>
       <p>Switch from A to B in the saved Blend sample. The same request fits the group but exceeds A’s own limit. No wallet required.</p>
-      <nav class="jump-links" aria-label="Review steps"><a href="#ticket">On-chain credit limit ↓</a><a href="#proposal">Signed proposal</a><a href="#history">Decision history</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">58s walkthrough ↗</a></nav>
+      <nav class="jump-links" aria-label="Review steps"><a href="#ticket">On-chain credit limit ↓</a><a href="#proposal">Signed proposal</a><a href="#history">Decision history</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">50s walkthrough ↗</a></nav>
       <form id="inspect">
         <div class="src-row">
           <label>Market<select id="presets"></select></label>
@@ -146,18 +146,23 @@
       </section>
       <section class="study" id="ticket" aria-labelledby="ticket-title">
         <span class="eyeline">Stellar testnet / funded Blend pool</span>
-        <div class="pro-top"><h2 id="ticket-title">One signed limit. One payout.</h2><div class="pro-cta"><button type="button" class="main-btn" id="ticket-check" disabled>Verify on Stellar</button></div></div>
-        <p>A 38% stress on A’s recorded position reduced the 10 USDC request to 1.9823040. We used that number for a separate test loan in tUSD. The lender admitted a signed ticket bound to this borrower, pool and deposit.</p>
+        <div class="pro-top"><h2 id="ticket-title">Can a valid signature still be refused?</h2><div class="pro-cta"><button type="button" class="main-btn" id="ticket-check" disabled>Verify on Stellar</button></div></div>
+        <p>We submitted the same signed amount twice. Soroban independently priced the three recorded Blend positions and applied the funded bid. Raising the stress by one basis point made the signed amount too high.</p>
         <p id="ticket-status" role="status">Checking the saved record…</p>
         <div id="ticket-data" hidden>
+          <h3>Signed amount &nbsp; <span id="signed-limit"></span></h3>
+          <div class="admission-head" aria-hidden="true"><span>Stress</span><span>Soroban limit</span><span>Decision</span><span>Stellar testnet</span></div>
+          <ol id="admission-rows" aria-label="Admission checks by stress level, recalculated ceiling and decision"></ol>
+          <p class="ticket-note">The contract pins a historical input set from ledger 66,293,714. The lender can tighten the test policy, but cannot go below 38%. The accounts and funds used for the loan are synthetic.</p>
+          <h3>After admission</h3>
           <ol id="ticket-attempts"></ol>
           <p id="ticket-close"></p>
-          <details><summary>Inspect all 11 transactions and proposal hash</summary>
+          <details><summary>Inspect all 12 transactions and proposal hash</summary>
             <p id="ticket-id"></p><ol id="ticket-steps"></ol>
           </details>
         </div>
-        <div class="pro-cta"><a href="./credit-desk.json" download>Download 11 receipts ↓</a><a href="./sdk.html#credit-desk">Run the SDK example ↗</a><a href="./ticket.json" download>Earlier run ↓</a><a href="./sdk.html#ticket-guide">Verification guide ↗</a><a href="#proposal">Review a mainnet example ↑</a></div>
-        <p class="ticket-note">The installed SDK requested one signature from a test wallet. We submitted the two denied calls separately to demonstrate contract enforcement. All three calls were recorded successfully. A denial returns a code without moving tokens. No mainnet funds were used. Your local decisions do not trigger these transactions.</p>
+        <div class="pro-cta"><a href="./underwrite.json" download>Download 12 receipts ↓</a><a href="./sdk.html#verify-all">One-command check ↗</a><a href="./credit-desk.json" download>Video run · 11 receipts ↓</a><a href="./sdk.html#credit-desk">Run the SDK example ↗</a><a href="./ticket.json" download>Earlier run ↓</a><a href="./sdk.html#ticket-guide">Verification guide ↗</a><a href="#proposal">Review a mainnet example ↑</a></div>
+        <p class="ticket-note">The installed SDK requested one signature from a test wallet. We submitted the two denied calls separately to demonstrate contract enforcement. All three draws returned a result. A denial returns a code without moving tokens. No mainnet funds were used. Your local decisions do not trigger these transactions.</p>
       </section>
       <section id="study" class="study"><span class="eyeline">Recorded mainnet positions / hypothetical requests</span>
        <h2>Which requests would change?</h2>

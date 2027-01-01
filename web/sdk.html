@@ -49,8 +49,17 @@
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
-        <div class="jump"><a href="#credit-desk">Credit desk ↓</a><a href="#proposals">Signed API ↓</a><a href="./pools.html">Pool reader ↗</a><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
+        <div class="jump"><a href="#verify-all">One command ↓</a><a href="#credit-desk">Credit desk ↓</a><a href="#proposals">Signed API ↓</a><a href="./pools.html">Pool reader ↗</a><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
+      <section class="pair" id="verify-all">
+        <p class="caption">Independent verification / Node 24+</p>
+        <h2>Check the credit decision in one command</h2>
+        <p>From a <a href="https://github.com/JulioMCruz/SplitProof">checkout of SplitProof</a>, run the line below. No account, wallet, API key or Rust installation is required.</p>
+        <div class="code"><div class="row"><b>Repository root</b><button data-copy="all-code">Copy</button></div><pre id="all-code">node verify.mjs</pre></div>
+        <p>Expect 34 confirmed transactions. The verifier compares the signed limit with Soroban’s calculation, checks repayment and reproduces the cost of the cap across two pools. It only reads Stellar. On first use it installs locked dependencies in a temporary folder.</p>
+        <p>Without network access, use <code>node verify.mjs --offline</code> with installed or cached dependencies. This checks the saved evidence without confirming ledger inclusion.</p>
+        <div class="jump"><a href="./pools.html#ticket">Review the two decisions ↗</a><a href="./underwrite.json" download>12 transaction records ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/UNDERWRITE.md">Inputs and trust assumptions ↗</a></div>
+      </section>
       <section class="pair" id="credit-desk">
         <p class="caption">Integration example / Node 24</p>
         <h2>Check a loan before asking for a signature</h2>
@@ -59,7 +68,7 @@
 npm install --ignore-scripts
 npm run demo</pre></div>
         <p>The archive is read-only. In a separate funded testnet run, the installed adapter requested one test signature and paid 1.9823040 tUSD. We sent the excess and duplicate directly to Soroban to confirm the contract also stopped them. This is an internal integration test with synthetic funds.</p>
-        <div class="jump"><a href="https://github.com/JulioMCruz/SplitProof/tree/main/integrations/credit-desk">Consumer code ↗</a><a href="./credit-desk.json" download>Signed record ↓</a><a href="./pools.html#ticket">11 receipts ↗</a><a href="#ticket-guide">Verify history ↓</a></div>
+        <div class="jump"><a href="https://github.com/JulioMCruz/SplitProof/tree/main/integrations/credit-desk">Consumer code ↗</a><a href="./underwrite.json" download>Signed record ↓</a><a href="./pools.html#ticket">New · 12 receipts ↗</a><a href="#ticket-guide">Verify history ↓</a></div>
       </section>
       <section class="pair" id="proposals">
         <p class="caption">SDK 0.10 · Signed credit proposals</p>
@@ -82,7 +91,7 @@ console.log(state, decision, proposed);
         <div class="jump"><a href="./pools.html#ticket">Verify the payout ↗</a><a href="./pools.html#history">Curator history ↗</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/TICKETS.md">Implementation ↗</a></div>
         <div class="code"><div class="row"><b>Run in the repository · Node 24</b><button data-copy="ticket-code">Copy</button></div><pre id="ticket-code">cd web
 npm ci
-npm run verify:ticket -- --sdk --offline
+npm run verify:ticket -- --underwrite --offline
 npm run verify:ticket -- --sdk</pre></div>
         <p>For a local review, choose Accept, Reduce or Reject on a signed proposal. Export the history, trusted public key and checkpoint. Verify with <code>node verify-decisions.mjs history.json public.json checkpoint.json</code>. Keep your trusted key and checkpoint separately.</p>
       </section>

@@ -6,11 +6,15 @@ A group can have ample room while a single account has very little. Apply a hypo
 
 The experiment uses the same numerical ceiling with **different accounts and assets**. A new Stellar testnet contract manages a Blend pool, test collateral, test dollars and a 4.8969057 tUSD bid. No mainnet authority, wallet or live credit line is involved. This measures enforcement. It does not validate future prices or indicate demand.
 
+## Current market
+
+The [new underwriting build](UNDERWRITE.md) independently recomputes the ceiling. It uses a separate [12-transaction archive](https://splitproof.cc/underwrite.json). Both earlier 11-transaction archives and their original WASM remain available for verification.
+
 ## Installed SDK and second market
 
-[Standalone app and reproduction steps](../integrations/credit-desk) · [Current 11 receipts](https://splitproof.cc/credit-desk.json) · [SDK adapter](../sdk/examples/stellar-testnet.mjs)
+[Standalone app and reproduction steps](../integrations/credit-desk) · [Video run · 11 receipts](https://splitproof.cc/credit-desk.json) · [SDK adapter](../sdk/examples/stellar-testnet.mjs)
 
-The dashboard and video follow the second run. Use `npm run verify:ticket -- --sdk` in web to check its receipts. Ledgers 6548602 through 6548604 show denial, payment and denial. The buyer recovered 4.8969057 tUSD after repayment of 1.9823041 tUSD. Both markets use the same contract build and different stage identities.
+The video follows the second run. Use `npm run verify:ticket -- --sdk` in web to check its receipts. Ledgers 6548602 through 6548604 show denial, payment and denial. The buyer recovered 4.8969057 tUSD after repayment of 1.9823041 tUSD. Both markets use the same contract build and different stage identities.
 
 ## Original market evidence
 
@@ -42,7 +46,7 @@ Offline verification checks signed transaction envelopes, exact method arguments
 4. [The ticket build](../contracts/committed/src/ticket.rs) has no public `draw` entry point. The contract checks the network during construction, verifies the issuer against a pinned key and requires the lender to call `admit` once. Only the first borrower can call `execute`. A successful draw consumes the entire ticket even for a partial amount. A failed transfer rolls back consumption. A changed proposal returns −3 and changed terms or a closed admission window return −4. The deadline precedes expiry by ten ledgers in this short drill. A new stage is required for a new ticket. Testnet tokens and price inputs are synthetic.
 5. The contract trusts the issuer for the model calculation and the lender for admission. It enforces the signed amount and bid constraints. It does not recompute routes or interpret JSON. The verifier independently rebuilds the recorded example. [Escrow logic](../contracts/committed/src/lib.rs) requires zero open loans before a refund. See `scoped_renewal_invalidates_quorum_and_retains_escrow_after_expiry` in [the integration tests](../contracts/committed/tests/market.rs).
 
-To rebuild, run `make build`, then `cargo test -p committed --features ticket` and `stellar contract build --locked --package committed --features ticket`. Compare the result with `web/public/wasm/SHA256SUMS`. The default build tests the prior two-borrower experiment. A fresh funded run via `cd web && npm run demo:ticket` requires testnet Friendbot, the matching deployed issuer, and permission to dispatch this repository's two witness jobs via GitHub CLI. Capture its printed receipts file with `node verify-ticket.mjs --capture ../target/bids-<id>-receipts.json` in a scratch checkout to replace the saved evidence.
+The archived ticket.wasm predates independent underwriting. Use revision 8a55c3c to rebuild the historical binary. The current source, issuer and witness workflow target underwrite.wasm. See [current instructions](UNDERWRITE.md) before creating a new order.
 
 ## Curator workflow
 

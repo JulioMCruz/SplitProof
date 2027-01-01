@@ -9,24 +9,26 @@ npm run demo
 npm test
 ```
 
-The demo downloads the [second loan archive](https://splitproof.cc/credit-desk.json). The test reads its checked-in copy. The local order pins the expected borrower, lender, deployment, pool, asset, proposal digest and decimal amount. In your own desk, source this order independently from your approved request. Never derive your expectations from the response.
+The demo downloads the [new loan archive](https://splitproof.cc/underwrite.json). The test reads its checked-in copy. The local order pins the expected borrower, lender, deployment, pool, asset, proposal digest and decimal amount. In your own desk, source this order independently from your approved request. Never derive your expectations from the response.
 
 1. `inspectTestnet(ticket, order, termsXdr)` checks signatures and terms. An archived record always yields **INSPECTED_ONLY**. Seven rejected inputs cover a proposal alone, a review, a disguised review, an excess, a different borrower, public network and modified ceiling. No signing callback runs.
-2. [Record a hypothetical decision](https://splitproof.cc/pools.html#proposal), then export the history, public JWK and checkpoint. Run `node index.mjs ../../web/public/credit-desk.json decisions-3.json curator-public.json checkpoint-3.json` with your filenames. `SplitProof.verifyHistory(entries, trustedPublicKey, checkpoint)` recalculates limits and interest, checks both signers and verifies the chain. Retain trusted keys and the latest checkpoint separately. A replacement history with its own key proves nothing about the original operator.
+2. [Record a hypothetical decision](https://splitproof.cc/pools.html#proposal), then export the history, public JWK and checkpoint. Run `node index.mjs ../../web/public/underwrite.json decisions-3.json curator-public.json checkpoint-3.json` with your filenames. `SplitProof.verifyHistory(entries, trustedPublicKey, checkpoint)` recalculates limits and interest, checks both signers and verifies the chain. Retain trusted keys and the latest checkpoint separately. A replacement history with its own key proves nothing about the original operator.
 3. For a **new funded Stellar testnet order only**, [the test harness](../../web/bids.mjs) invokes `executeTestnet(ticket, order, signTransaction)`. This checks the network, supported contracts, current terms, expiry, simulated payout and authorization tree before asking the borrower to return the signed Stellar transaction. The test signer is in memory. Keep a real wallet separate, review the transaction and reconcile an uncertain submission by hash before retrying. Simulation cannot guarantee settlement.
 
 ## Verify the funded run
+
+Run `node verify.mjs` from the repository root for the new 12-transaction market, the auction comparison and earlier loan archives. The consumer pins the order from this third market. Only the new underwriting build can be executed by the current adapter.
 
 From the repository root, use Node 24.
 
 ```sh
 cd web
 npm ci
-npm run verify:ticket -- --sdk --offline
-npm run verify:ticket -- --sdk
+npm run verify:ticket -- --underwrite --offline
+npm run verify:ticket -- --underwrite
 ```
 
-The second command with verification checks Horizon. The [contract tests](../../contracts/committed/tests/ticket.rs) admit a genuine issuer signature with two signed witness records from the original run. The second market used the installed SDK to reject three attempts before signing (missing ticket, above ceiling, consumed ticket) and request **one signature** for the [exact draw](https://stellar.expert/explorer/testnet/tx/e5e3db913320e6d8961bf8d23001d39108ba172721faf79fcef00ccea7f81ee1). Direct contract calls establish the two denial receipts. The callback count is a harness assertion, not a ledger field.
+The second command with verification checks Horizon. The [contract tests](../../contracts/committed/tests/ticket.rs) admit a genuine issuer signature with two signed witness records from the original run. The new market used SDK 0.10.0. Only one test wallet callback was invoked for the [exact draw](https://stellar.expert/explorer/testnet/tx/326a536710c5f7ebb4edd577eebbf10285705da60762145d3c61655b1cf0acc8). The harness also submitted the two negative attempts directly to Soroban. This callback count is a local assertion. See [the policy comparison](../../docs/UNDERWRITE.md) for the two on-chain admission checks.
 
 A fresh deployment requires Friendbot, the matching testnet issuer and access to dispatch both witness jobs. In web, run `npm run build`, then `npm install --no-save --package-lock=false ./dist/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz` and `npm run demo:ticket-sdk`. Keep new orders and receipts separate from both published fixtures.
 

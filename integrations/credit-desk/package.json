@@ -7,7 +7,7 @@
   },
   "scripts": {
     "demo": "node index.mjs",
-    "test": "node index.mjs ../../web/public/credit-desk.json"
+    "test": "node index.mjs ../../web/public/underwrite.json"
   },
   "dependencies": {
     "@splitproof/sdk": "https://splitproof.cc/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz",

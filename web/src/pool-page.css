@@ -623,3 +623,16 @@
     border-top: 1px solid var(--line);
   }
 }
+#ticket h3 {font-size:1.08rem;margin:1.5rem 0 .65rem}
+#admission-rows {padding:0;list-style:none;margin:0;font-variant-numeric:tabular-nums}
+.admission-head, #admission-rows li {display:grid;align-items:center;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:.6rem;padding:.85rem 0;border-bottom:1px solid var(--line)}
+.admission-head {font-size:.84rem;color:var(--soft);font-weight:650}
+#admission-rows li:first-child strong {color:var(--risk)}
+#admission-rows li:last-child strong {color:var(--good)}
+#admission-rows li a {font-size:.87rem}
+@media(max-width:700px){
+ .admission-head {display:none}
+ #admission-rows li {grid-template-columns:minmax(0,1fr) auto;font-size:.9rem}
+ #admission-rows b::after {content:" stress";font-weight:500}
+ #admission-rows a {text-align:right}
+}

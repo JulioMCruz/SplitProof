@@ -160,3 +160,41 @@
     .desk-heading a { font-size:.74rem; }
   }
 }
+.sp-index .credit-brief {
+  display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(1rem,5vw,5rem);
+  align-items:center; background:var(--wash); padding:clamp(1.1rem,3vw,2.25rem);
+  border-block:1px solid var(--line); margin-top:1.4rem;
+}
+.sp-index[data-guide] :is(.credit-brief,.desk-paths) {display:none}
+.credit-brief .brief-label,.credit-brief caption {
+  font:600 .77rem/1.5 var(--mono); text-transform:uppercase;letter-spacing:.04em;
+  color:var(--soft);text-align:left;
+}
+.credit-brief .brief-main h2 {font-size:clamp(1.5rem,2.45vw,2.05rem);letter-spacing:-.04em;line-height:1.16;margin:.7rem 0}
+.credit-brief p {max-width:53ch;font-size:.98rem;line-height:1.55;margin:.75rem 0}
+.credit-brief table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.credit-brief :is(th,td) {padding:.75rem 0;border-bottom:1px solid var(--line);text-align:right}
+.credit-brief th {font-size:.85rem;font-weight:600}
+.credit-brief thead {color:var(--soft)}
+.credit-brief th:first-child {text-align:left}
+.credit-brief td:last-child {font-weight:800}
+.credit-brief tbody td {font-size:clamp(1rem,1.55vw,1.35rem)}
+.credit-brief :is(a,strong),.desk-paths a {font-size:.9rem;font-weight:720}
+.sp-index .brief-actions,.sp-index .desk-paths {display:flex;gap:.8rem 1.45rem;align-items:center;flex-wrap:wrap}
+.sp-index .brief-actions {margin-top:1.3rem}
+.sp-index .brief-primary {color:var(--on-paid);background:var(--paid);padding:.75rem 1rem;border-radius:.25rem;text-decoration:none}
+.sp-index .desk-paths {padding:1rem 0;border-bottom:1px solid var(--line);margin-bottom:1.4rem}
+@media(max-width:800px){
+ .sp-index .credit-brief {grid-template-columns:1fr;gap:1.65rem}
+ .credit-brief th {font-size:.77rem}
+ .credit-brief tbody td {font-size:.95rem}
+ .sp-index .desk-paths {gap:.85rem 1.2rem}
+}
+@media(max-width:400px){.sp-index .credit-brief {padding:1rem .7rem}.credit-brief th{font-size:.72rem}}
+@media(max-width:46rem){
+ body.sp-index #workspace .desk-heading {display:block}
+ body.sp-index #workspace .desk-heading > div:first-child {display:block}
+ body.sp-index #workspace .desk-heading p {margin-top:.45rem;font-size:.94rem}
+ body.sp-index:not([data-guide]) .desk-heading .guide-options {display:flex;flex-flow:row wrap;align-items:center;gap:1rem;margin-top:.65rem}
+ body.sp-index #workspace .desk-heading .guide-options a {font-size:.84rem}
+}

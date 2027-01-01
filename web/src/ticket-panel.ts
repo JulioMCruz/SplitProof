@@ -15,12 +15,30 @@ function link(title: string, hash: string) {
 export async function ticketPanel() {
   const check = el("ticket-check") as HTMLButtonElement;
   try {
-    const r = await fetch("./credit-desk.json");
+    const r = await fetch("./underwrite.json");
     if (!r.ok) throw Error();
     const run: TicketRun = await r.json();
-    const { paid, limit, repaid, refund } = await replayTicket(run);
+    const { paid, limit, repaid, refund, stricter } = await replayTicket(run);
+    if (stricter === undefined || run.steps.length !== 12) throw Error("Missing policy comparison");
+    const decisions = el("admission-rows");
+    for (const [index, value, action] of [
+      [5, stricter, "Declined"],
+      [6, limit, "Admitted"],
+    ] as const) {
+      const row = document.createElement("li");
+      const step = run.steps[index];
+      const rate = document.createElement("b");
+      rate.textContent = index === 5 ? "38.01%" : "38.00%";
+      const computed = document.createElement("span");
+      computed.textContent = decimal(value) + " tUSD";
+      const verdict = document.createElement("strong");
+      verdict.textContent = action;
+      row.append(rate, computed, verdict, link("Ledger " + step.ledger.toLocaleString("en-US"), step.hash));
+      decisions.append(row);
+    }
+    el("signed-limit").textContent = decimal(limit) + " tUSD";
     const steps =
-      "Upload program|Create market|Supply tUSD|Fund bid|Verify witnesses|Admit proposal|Excess|Draw|Repeat|Repay|Return deposit".split(
+      "Upload program|Create market|Supply tUSD|Fund bid|Verify witnesses|Decline at 38.01%|Admit at 38.00%|Excess|Draw|Repeat|Repay|Return deposit".split(
         "|",
       );
     run.steps.forEach((s, i) => {
@@ -29,7 +47,7 @@ export async function ticketPanel() {
       el("ticket-steps").append(li);
     });
     ["Above limit · denied", "At limit · paid", "Second use · denied"].forEach((name, i) => {
-      const s = run.steps[i + 6];
+      const s = run.steps[i + 7];
       const item = document.createElement("li"),
         b = document.createElement("b"),
         text = document.createElement("span");
@@ -48,14 +66,14 @@ export async function ticketPanel() {
       decimal(refund) +
       " tUSD deposit after expiry.";
     el("ticket-data").hidden = false;
-    status("Saved replay · issuer, two witnesses and 11 transaction signatures verified locally.");
+    status("Saved replay · issuer, two witnesses and 12 transaction signatures verified locally.");
     check.disabled = false;
     check.onclick = async () => {
       check.disabled = true;
       status("Contacting Stellar Horizon…");
       try {
-        await confirmTicket(run, (n) => status("Checking " + n + " of 11 transactions…"));
-        status("11 of 11 confirmed on Stellar testnet · inputs, results and token transfers match.");
+        await confirmTicket(run, (n) => status("Checking " + n + " of 12 transactions…"));
+        status("12 of 12 confirmed on Stellar testnet · inputs, results and token transfers match.");
       } catch {
         status("Live verification incomplete. The saved replay is still available. Try again.");
       } finally {

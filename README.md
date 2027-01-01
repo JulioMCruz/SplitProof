@@ -1,10 +1,20 @@
 # SplitProof
 
-**A borrower asked for one unit too much. Soroban paid zero.** The exact signed limit of 1.9823040 tUSD went through. Reusing it paid zero. The borrower repaid Blend and the maker recovered the deposit. [Verify all 11 Stellar testnet transactions](https://splitproof.cc/pools.html#ticket) · [Contract](contracts/committed/src/ticket.rs) · [Signed inputs and receipts](web/public/credit-desk.json).
+**Two borrowers. One buyer.** A Blend curator needs to know how much to lend when two $3.50 loans rely on the same $4.90 bid. SplitProof checks each borrower and the shared exit before approving a draw.
 
-**Two borrowers. One buyer.** A Blend credit desk can stop two $3.50 loans from counting the same $4.90 twice. [Run the standalone Node app](integrations/credit-desk) with the installed SDK. Seven invalid inputs produce zero wallet prompts. On a separate funded Stellar testnet run, the adapter requested one test signature. [See the evidence and integration steps](https://splitproof.cc/sdk.html#credit-desk).
+**What the cap costs.** In [four matched testnet liquidations](https://splitproof.cc/auctions.html#commitments), the standard pool passed 2.2050004 tUSD of debt to its backstop. The capped pool passed zero and issued **40.19% less credit**. [Change the economics](https://splitproof.cc/auctions.html#cost).
 
-A Blend curator can [sign a decision and its reason](https://splitproof.cc/pools.html#proposal), see the 30-day interest impact and [export a verifiable history](https://splitproof.cc/pools.html#history). The testnet proof uses a separate authorization over the signed proposal and funded order. It maps a 38% stress scenario to a synthetic borrower. [Reproduce the test and verify your log](docs/TICKETS.md).
+**What works today.** [Read real Blend positions](https://splitproof.cc/pools.html) without a wallet. Sign a decision and verify it in [another app](integrations/credit-desk). Mainnet is read-only. Enforcement requires a managed pool. Our internal pilot uses synthetic funds on Stellar testnet.
+
+**A valid signature can still fail.** [Soroban](contracts/committed/src/underwrite.rs) recalculated the ceiling from three recorded positions. At 38.01% stress it declined a signed 1.9823040 tUSD. At 38.00% the same order paid once. [Verify the 12 transactions](https://splitproof.cc/pools.html#ticket).
+
+## Verify from a checkout
+
+```sh
+node verify.mjs
+```
+
+Node 24+ with npm. No keys or wallet. The command checks the programs, signatures, local decision history and credit calculation, then confirms **34 transactions** on Stellar testnet. It installs locked dependencies in a temporary directory if needed. Run `node verify.mjs --offline` for saved evidence only, with installed or cached dependencies. [How to read the result](docs/UNDERWRITE.md) · [50-second video of the previous 11-call loan](https://splitproof.cc/auctions.html#pitch).
 
 **Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 

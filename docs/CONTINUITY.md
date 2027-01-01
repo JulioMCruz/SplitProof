@@ -9,6 +9,7 @@ Compare the checked-out revision with [release.json](https://splitproof.cc/relea
 | Are quotes enough for both borrowers? | [Exit depth](DEPTH.md), [joint settlement](JOINT.md), [first settlement](SETTLEMENT.md) | New lot, market or route |
 | Who actually paid? | [Matched auctions](COMMITMENTS.md), [renewal](RENEWAL.md), [expiry and recovery](AFTER-EXPIRY.md) | Different auction condition or contract build |
 | Can a curator read existing pools? | [Pool reader](POOLS.md), [SDK](../sdk/README.md) | New ledger, new asset mix or another factory |
+| Does Soroban recalculate the ceiling? | [Third market](UNDERWRITE.md), same signed order at 38.01% and 38.00% | Run `node verify.mjs` at the root. Rebuild for changed policy or a different book. |
 | Can the installed SDK authorize a testnet payment? | [Credit desk](../integrations/credit-desk), second market and [11 receipts](../web/public/credit-desk.json) | Verify with `npm run verify:ticket -- --sdk`. Redeploy only for a change in execution. |
 | Can a signed proposal pay twice? | [Testnet execution and curator history](TICKETS.md) · 11 receipts | Use `npm run verify:ticket` in web. Only deploy again for a changed contract or scenario. Retain the independent log key and checkpoint. |
 | Can an integrator verify the recommendation? | [Signed account API](PROPOSALS.md), SDK 0.10.0, GET /api/proposals | Replay a saved bundle before requesting another live sample. Demo review keys are temporary. Acknowledgement is not authorization. |
