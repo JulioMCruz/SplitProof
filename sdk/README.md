@@ -1,10 +1,14 @@
 # @splitproof/sdk
 
+## Read-only decisions · 0.11.0
+
+The named exports `signAdvisory` and `verifyAdvisory` bind a signed proposal to a desk’s liquidity assumption and a separate reviewer key. Use an independently retained order and public key. The consumer owns deduplication. `depthTest` holds price constant. `firstScreen(book, shockBps, certified)` returns four bigint amounts in 10⁻⁷ units for a combined price and exit shock on the first account of a three-position book. The caller authenticates that book and certified bid separately. Neither method submits a transaction. [Working integration and limitations](https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVISORY.md).
+
 ## Funded testnet orders
 
-[Install a standalone credit desk](https://github.com/JulioMCruz/SplitProof/tree/main/integrations/credit-desk). The optional Node subpath `@splitproof/sdk/stellar-testnet` requires `@stellar/stellar-sdk@17.5.0`. Inspection of an archive cannot authorize payment. Version 0.10.0 submits only to the testnet build that recomputes the ceiling in Soroban. Its three-account input is pinned to historical Blend data. The mainnet reader remains advisory. Keep the trusted order, curator key and checkpoint outside the incoming payload.
+[Install a standalone credit desk](https://github.com/JulioMCruz/SplitProof/tree/main/integrations/credit-desk). The optional Node subpath `@splitproof/sdk/stellar-testnet` requires `@stellar/stellar-sdk@17.5.0`. Inspection of an archive cannot authorize payment. Version 0.11.0 submits only to the testnet build that recomputes the ceiling in Soroban. Its three-account input is pinned to historical Blend data. The mainnet reader remains advisory. Keep the trusted order, curator key and checkpoint outside the incoming payload.
 
-## Signed credit proposals · 0.10.0
+## Signed credit proposals · 0.11.0
 
 [API reference](../docs/PROPOSALS.md) · [OpenAPI](https://splitproof.cc/proposals.openapi.json) · [Node consumer](examples/proposal.mjs)
 
@@ -100,10 +104,10 @@ Assume a single possible shock at period end and simple interest. Subtract inter
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.10.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.11.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz
+npm install https://splitproof.cc/sdk/v0.11.0/splitproof-sdk-0.11.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -140,7 +144,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.10.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.11.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -204,7 +208,7 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.10.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.11.0/SHA256SUMS).
 
 ### Signed depth screen for 47 Stellar assets
 

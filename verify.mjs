@@ -22,6 +22,8 @@ try {
       "web/verify-all.mjs",
       "web/public/wasm",
       ...(args.includes("--mandate") ? ["web/public/mandate.json","web/public/permissions.json","web/public/pools"] : []),
+      "web/public/advisory-example.json",
+      "web/public/parity.csv",
       "web/public/credit-desk.json",
       "web/public/ticket.json",
       "web/public/underwrite.json",

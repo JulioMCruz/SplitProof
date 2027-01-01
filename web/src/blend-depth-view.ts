@@ -1,3 +1,4 @@
+import { prepareHandoff, resetHandoff } from "./handoff.ts";
 import { depthTest } from "./blend-depth.ts";
 import { decimal, units } from "../../sdk/src/exit-model.ts";
 import p from "./blend-depth-sample.json" with {type:"json"};
@@ -11,6 +12,7 @@ const number = new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFra
 const pct = (bps:number) => Number((bps/100).toFixed(2))+"%";
 let exportText = "";
 function draw() {
+  resetHandoff();
   const cut = Number(input("cut").value);
   el("pct").textContent = pct(cut);
   input("cut").setAttribute("aria-valuetext",pct(cut));
@@ -37,6 +39,7 @@ function draw() {
       "Fits both limits · " + decimal(units(s.requested)) + " USDC";
     exportText = JSON.stringify({kind:"splitproof-depth-v1",ledger:p.ledger,snapshotHash:p.snapshotHash,book:{...p.book,shockBps:0},...data},null,2);
     save.disabled = false;
+    prepareHandoff(Number(input("who").value),s.requested,cut,p.snapshotHash);
   } catch {
     el("result").textContent = "Enter a positive amount with up to 9 whole and 7 decimal digits.";
   }

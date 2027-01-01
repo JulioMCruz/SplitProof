@@ -9,6 +9,7 @@
     <script src="/theme.js"></script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/sdk-page.ts"></script>
+    <script type="module" src="/src/parity-view.ts"></script>
   </head>
   <body class="sp sp-sdk">
     <a class="skip-link" href="#workspace">Skip to content</a>
@@ -45,11 +46,11 @@
 
     <main class="wrap kit" id="workspace">
       <div class="kit-head">
-        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.10.0</p>
+        <div><p class="caption">Developers &nbsp; / &nbsp; JavaScript &amp; TypeScript &nbsp; / &nbsp; v0.11.0</p>
           <h1>SplitProof SDK</h1>
           <p>Check how much credit a Stellar exit quote can cover before you list a reserve.</p>
         </div>
-        <div class="jump"><a href="#verify-all">One command ↓</a><a href="#credit-desk">Credit desk ↓</a><a href="#proposals">Signed API ↓</a><a href="./pools.html">Pool reader ↗</a><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
+        <div class="jump"><a href="#verify-all">One command ↓</a><a href="#parity">SDK vs Soroban ↓</a><a href="#credit-desk">Credit desk ↓</a><a href="#proposals">Signed API ↓</a><a href="./pools.html">Pool reader ↗</a><a href="./auctions.html">Settled auctions ↗</a><a href="./incident.html">YieldBlox ↗</a><a href="./auctions.html#cost">Credit tradeoff ↗</a><a href="#joint">Two borrowers</a><a href="#depth">47-token screen</a><a href="#stress">Stress test</a><a href="#window">40-minute study</a><a href="#blend">Blend receipts</a><a href="#install">Install</a><a href="#reference">API reference</a><a href="https://github.com/JulioMCruz/SplitProof/tree/main/sdk">Source ↗</a></div>
       </div>
       <section class="pair" id="verify-all">
         <p class="caption">Independent verification / Node 24+</p>
@@ -62,6 +63,16 @@
         <p>Expect 34 confirmed transactions. The verifier compares the signed limit with Soroban’s calculation, checks repayment and reproduces the cost of the cap across two pools. It only reads Stellar. On first use it installs locked dependencies in a temporary folder.</p>
         <p>Without network access, use <code>node verify.mjs --offline</code> with installed or cached dependencies. This checks the saved evidence without confirming ledger inclusion.</p>
         <div class="jump"><a href="./pools.html#ticket">Review the two decisions ↗</a><a href="./underwrite.json" download>12 transaction records ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/UNDERWRITE.md">Inputs and trust assumptions ↗</a></div>
+      </section>
+      <section class="pair" id="parity">
+        <p class="caption">SDK 0.11.0 &nbsp; / &nbsp; Soroban WASM replay</p>
+        <h2>Does the SDK reach the same limit?</h2>
+        <p>Compare borrower A at every basis point from 0% to 100% stress. The SDK recomputes account room, group room, funded capacity and the final cap. One unit is 0.0000001 tUSD.</p>
+        <button id="parity-run" type="button">Run 10,001 checks</button>
+        <p id="parity-status" role="status">Compare with the saved output of the testnet binary run locally.</p>
+        <table aria-label="Selected boundaries in tUSD"><thead><tr><th>Stress</th><th>SDK</th><th>Soroban</th><th>Limit</th></tr></thead><tbody id="parity-rows"></tbody></table>
+        <p>At 37.39% the account becomes the constraint. At 38.46% an individual deficit closes the group. Only the 38.00% and 38.01% decisions were submitted on testnet. This comparison uses one certified book and a combined price and exit shock, separate from B’s fixed-price scenario.</p>
+        <div class="jump"><a href="./parity.csv" download>WASM output ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVISORY.md">Rebuild the comparison ↗</a><a href="./pools.html#ticket">Testnet receipts ↗</a></div>
       </section>
       <section class="pair" id="credit-desk">
         <p class="caption">Integration example / Node 24</p>
@@ -77,7 +88,7 @@ npm run demo</pre></div>
         <p class="caption">SDK 0.10 · Signed credit proposals</p>
         <h2>Verify a proposal outside the dashboard</h2>
         <p>Ask for 10 USDC against A’s position in the saved Fixed v2.1 sample. The group has room, but A can support just 8.8885411 under this policy. The SDK verifies the SplitProof signature, checks the snapshot digest and recalculates the counteroffer.</p>
-        <div class="jump"><a href="./pools.html#proposal">Try the signatures ↗</a><a href="/api/proposals?mode=example&amp;borrower=A&amp;amount=10">Example JSON ↗</a><a href="./proposals.openapi.json">OpenAPI 3.1 ↗</a><a href="./sdk/v0.10.0/examples/proposal.mjs" download>Node consumer ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/PROPOSALS.md">Integration guide ↗</a></div>
+        <div class="jump"><a href="./pools.html#proposal">Try the signatures ↗</a><a href="/api/proposals?mode=example&amp;borrower=A&amp;amount=10">Example JSON ↗</a><a href="./proposals.openapi.json">OpenAPI 3.1 ↗</a><a href="./sdk/v0.11.0/examples/proposal.mjs" download>Node consumer ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/PROPOSALS.md">Integration guide ↗</a></div>
         <div class="code"><div class="row"><b>Node 24 · No wallet or API key</b><button data-copy="proposal-code">Copy</button></div><pre id="proposal-code">import { SplitProof } from "@splitproof/sdk";
 const expected = SplitProof.exampleIntent();
 const { file, state } = await SplitProof.fetchProposal(expected);
@@ -331,13 +342,13 @@ console.log(r.breakEvenBps, r.net); // 210, "0.0099532"</pre></div>
       <section class="chapter" id="install">
         <div><p class="caption">01 &nbsp; / &nbsp; Quickstart</p><h2>Install the SDK</h2>
           <p>Node 22.18+ with ES modules or a modern browser with Web Crypto and Ed25519. Zero runtime dependencies.</p>
-          <div class="jump"><a href="./sdk/v0.10.0/splitproof-sdk-0.10.0.tgz" download>Package ↓</a><a href="./sdk/v0.10.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.10.0/examples/curator.mjs" download>Example ↓</a></div>
+          <div class="jump"><a href="./sdk/v0.11.0/splitproof-sdk-0.11.0.tgz" download>Package ↓</a><a href="./sdk/v0.11.0/SHA256SUMS">SHA-256</a><a href="./sdk/v0.11.0/examples/curator.mjs" download>Example ↓</a></div>
         </div>
         <div>
           <p>Install the versioned archive directly from SplitProof. No API key or npm login is required.</p>
-          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz</pre></div>
+          <div class="code"><div class="row"><b>Terminal</b><button data-copy="command">Copy</button></div><pre id="command" tabindex="0">npm install https://splitproof.cc/sdk/v0.11.0/splitproof-sdk-0.11.0.tgz</pre></div>
           <p>Save the JavaScript above in <code>check.mjs</code> and run <code>node check.mjs</code>. The default replay works offline after installation. For a browser module, use the versioned URL below.</p>
-          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.10.0/index.js";
+          <div class="code"><div class="row"><b>Browser · ES module</b><button data-copy="browser-code">Copy</button></div><pre id="browser-code" tabindex="0">import { SplitProof } from "https://splitproof.cc/sdk/v0.11.0/index.js";
 
 const result = await SplitProof.evaluate({
   asset: "SPY", collateralUSD: 50, requestedLoan: 35

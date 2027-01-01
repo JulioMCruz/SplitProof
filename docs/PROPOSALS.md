@@ -9,7 +9,7 @@ A lending interface can show the maximum additional USDC supported by one accoun
 ## Reproduce in an independent Node 24 project
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz
+npm install https://splitproof.cc/sdk/v0.11.0/splitproof-sdk-0.11.0.tgz
 node node_modules/@splitproof/sdk/examples/proposal.mjs --out original.json --demo-review
 node node_modules/@splitproof/sdk/examples/proposal.mjs --file original.json
 node node_modules/@splitproof/sdk/examples/proposal.mjs --live --out latest.json

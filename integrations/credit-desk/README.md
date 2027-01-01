@@ -1,6 +1,12 @@
 # Integrate a Blend credit desk
 
-A separate Node 24 application installs [SDK 0.10.0](https://splitproof.cc/sdk.html#credit-desk) and Stellar SDK 17.5.0. It has no dependency on dashboard source, browser storage or the issuer’s private key. The adapter is an optional Node entry point. Install the Stellar dependency explicitly when using it.
+## Advisory inbox
+
+[Download a signed decision](https://splitproof.cc/#depth) and follow the [independent consumer instructions](../../docs/ADVISORY.md). With dependencies installed run `node accept.mjs receipt.json order.json reviewer.spki ./inbox example`. Preserve the inbox between calls. A desk should pin its own order and key separately and use a shared durable store across workers. No Stellar client, wallet, pool admin or signing service is needed to verify the files.
+
+## Funded ticket
+
+A separate Node 24 application installs [SDK 0.11.0](https://splitproof.cc/sdk.html#credit-desk) and Stellar SDK 17.5.0. It has no dependency on dashboard source, browser storage or the issuer’s private key. The adapter is an optional Node entry point. Install the Stellar dependency explicitly when using it.
 
 ```sh
 cd integrations/credit-desk
@@ -28,9 +34,9 @@ npm run verify:ticket -- --underwrite --offline
 npm run verify:ticket -- --underwrite
 ```
 
-The second command with verification checks Horizon. The [contract tests](../../contracts/committed/tests/ticket.rs) admit a genuine issuer signature with two signed witness records from the original run. The new market used SDK 0.10.0. Only one test wallet callback was invoked for the [exact draw](https://stellar.expert/explorer/testnet/tx/326a536710c5f7ebb4edd577eebbf10285705da60762145d3c61655b1cf0acc8). The harness also submitted the two negative attempts directly to Soroban. This callback count is a local assertion. See [the policy comparison](../../docs/UNDERWRITE.md) for the two on-chain admission checks.
+The second command with verification checks Horizon. The [contract tests](../../contracts/committed/tests/ticket.rs) admit a genuine issuer signature with two signed witness records from the original run. The recorded market used SDK 0.10.0. Only one test wallet callback was invoked for the [exact draw](https://stellar.expert/explorer/testnet/tx/326a536710c5f7ebb4edd577eebbf10285705da60762145d3c61655b1cf0acc8). The harness also submitted the two negative attempts directly to Soroban. This callback count is a local assertion. See [the policy comparison](../../docs/UNDERWRITE.md) for the two on-chain admission checks.
 
-A fresh deployment requires Friendbot, the matching testnet issuer and access to dispatch both witness jobs. In web, run `npm run build`, then `npm install --no-save --package-lock=false ./dist/sdk/v0.10.0/splitproof-sdk-0.10.0.tgz` and `npm run demo:ticket-sdk`. Keep new orders and receipts separate from both published fixtures.
+A fresh deployment requires Friendbot, the matching testnet issuer and access to dispatch both witness jobs. In web, run `npm run build`, then `npm install --no-save --package-lock=false ./dist/sdk/v0.11.0/splitproof-sdk-0.11.0.tgz` and `npm run demo:ticket-sdk`. Keep new orders and receipts separate from both published fixtures.
 
 ## What this pilot establishes
 

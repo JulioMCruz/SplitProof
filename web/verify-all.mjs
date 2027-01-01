@@ -1,3 +1,6 @@
+import { compareGrid, parityHash } from "./src/parity.ts";
+import { signAdvisory, verifyAdvisory } from "../sdk/src/advisory.ts";
+import { exampleIntent } from "../sdk/src/proposal.ts";
 import { confirmMandate, replayMandate, gateWasm } from "./src/mandate-proof.ts";
 import { matrix } from "./src/permissions.ts";
 import { depthTest } from "./src/blend-depth.ts";
@@ -34,6 +37,24 @@ export async function verify(offline) {
   );
   console.log("PASS  Testnet programs and pinned Blend book", file.proposal.ledger);
   const book = file.proposal.book;
+  assert.equal(digest("public/parity.csv"),parityHash);
+  assert.equal(compareGrid(book,bytes("public/parity.csv").toString()),10001);
+  console.log("PASS  SDK vs saved local Soroban WASM preview. 10,001 shocks, 40,004 exact comparisons, borrower A.");
+  const example = load("advisory-example");
+  const reviewer = await crypto.subtle.generateKey("Ed25519",false,["sign","verify"]);
+  const spki = Buffer.from(await crypto.subtle.exportKey("spki",reviewer.publicKey)).toString("base64");
+  const intent = {...exampleIntent(1),amount:"100",reference:"73aec134bc1c4c3ab32eb1602d4f9468"};
+  assert.equal(example.proposal.snapshotHash,file.proposal.snapshotHash);
+  for (const [cutBps,action,amount] of [[0,"ACCEPT","100.0000000"],[4500,"REDUCE","53.4448539"],[5500,"PAUSE","0.0000000"]]) {
+    const order={intent,cutBps};
+    const receipt=await signAdvisory(example,order,reviewer.privateKey);
+    const result=await verifyAdvisory(receipt,order,spki);
+    assert.equal(result.action,action);
+    assert.equal(result.amount,amount);
+    assert.equal(result.poolCalled,false);
+    await assert.rejects(verifyAdvisory(receipt,{...order,cutBps:cutBps+1},spki));
+  }
+  console.log("PASS  Two signatures · ACCEPT 100 / REDUCE 53.4448539 / PAUSE 0 · changed orders rejected · no admin or payment.");
   const replay = (bps) => depthTest(book, book.positions[1].account, "100", bps);
   const demo = replay(4500);
   assert.equal(demo.firstRejectedBps, 4055);

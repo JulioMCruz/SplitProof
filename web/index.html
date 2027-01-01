@@ -80,7 +80,7 @@
           <div class="brief-label">Controlled comparison &nbsp; / &nbsp; Stellar testnet</div>
           <h2>Less debt for the backstop.<br/>Less credit for borrowers.</h2>
           <p>We settled four auctions across two Blend pools after the same price shock. Limiting loans to the funded bid kept debt off the backstop in this test.</p>
-          <div class="brief-actions"><a class="brief-primary" href="#depth">Stress a Blend request ↓</a><a href="./auctions.html#pitch">Watch the 59s pitch</a></div>
+          <div class="brief-actions"><a class="brief-primary" href="#depth">Sign a credit decision ↓</a><a href="./auctions.html#pitch">Watch the 59s pitch</a></div>
         </div>
         <div class="brief-data">
           <table><caption>Two borrowers · One buyer · tUSD</caption>
@@ -92,7 +92,7 @@
           <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="./pools.html#proposal">Sign a decision</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Send to a credit desk</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
       <section id="depth" aria-labelledby="depth-head">
         <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>
         <h2 id="depth-head">Same price. Fewer buyers.</h2>
@@ -116,10 +116,22 @@
             <div id="depth-result" role="status">Loading the recorded sample…</div>
           </div>
         </div>
+        <section id="handoff" aria-labelledby="handoff-title">
+          <div class="overline">Credit desk &nbsp; / &nbsp; Read-only</div>
+          <h3 id="handoff-title">What would you recommend?</h3>
+          <p>Sign a recommendation for your desk without a wallet or pool permissions. SplitProof signs the source data. A temporary key in this tab signs your liquidity assumption and decision. No loan is issued.</p>
+          <div class="depth-tools"><button id="desk-sign" disabled>Sign this decision</button><button id="desk-live" disabled>Read current balances</button></div>
+          <div id="desk-message" role="status"></div>
+          <div id="desk-ready" hidden>
+            <div class="depth-tools"><button id="desk-receipt">Signed receipt ↓</button><button id="desk-order">Expected order ↓</button><button id="desk-key">Reviewer key ↓</button></div>
+            <p>Send only the receipt to a desk that already knows the order and reviewer key. These three files let you rehearse both sides locally.</p>
+          </div>
+          <div class="depth-tools"><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVISORY.md">Verify outside this site ↗</a><a href="./sdk.html#parity">Compare SDK and Soroban ↗</a></div>
+        </section>
         <div class="depth-tools"><button id="depth-save" disabled>Export scenario ↓</button><a href="./pools.html#proposal">Check a real position ↗</a><a href="./sdk.html#verify-all">Reproduce the 100 USDC case</a></div>
         <details><summary>How could a Blend curator use this?</summary>
           <p><b>Review before lending.</b> Check public positions without a wallet. A price alert alone sees no change here. A simultaneous sale can still leave too little cash for the group. Compare the smaller of each borrower’s remaining limit and the shared limit after debt. A shortfall pauses all requests.</p>
-          <p><b>Hand off a decision.</b> Use the <a href="./pools.html#proposal">signed proposal</a> for a supported observation and check it in a <a href="./sdk.html#credit-desk">separate app</a>. This export is an unsigned what-if scenario. Quotes reserve no funds.</p>
+          <p><b>Hand off a decision.</b> Use the <a href="./pools.html#proposal">signed proposal</a> for a supported observation and check it in a <a href="./sdk.html#credit-desk">separate app</a>. Export scenario saves unsigned inputs. Signed receipt includes the decision and both signatures. Quotes reserve no funds.</p>
           <p><b>Enforce in a managed market.</b> An operator must control every borrowing route. On our <a href="./pools.html#ticket">testnet market</a> the lender authorizes admission and the borrower authorizes a single draw. A read-only integration cannot block borrowing in another pool.</p>
           <p>Source: three historical positions from <a href="./underwrite.json">the recorded book</a>. Here we reset price stress to zero, keep individual quotes fixed and reduce the joint quote before the SDK’s 5% slippage allowance and 90% advance rate. The separate Soroban experiment changes price stress instead. Amounts display in USDC rounded to cents. Export for full precision.</p>
         </details>

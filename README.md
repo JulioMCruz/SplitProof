@@ -2,6 +2,10 @@
 
 **Two borrowers. One buyer.** Two $3.50 loans rely on one $4.90 bid. Even at the right price, selling both leaves $2.10 uncovered. SplitProof helps Blend curators set a limit before lending on Stellar.
 
+**[Sign a credit decision without pool admin](https://splitproof.cc/#depth)**. A Blend risk desk can review 100 USDC, recommend 53.4448539 or pause, even if governance controls the pool. Read public balances, sign locally and [verify in a separate Node app](docs/ADVISORY.md). The app recomputes the amount, checks both signatures and rejects duplicate orders. No wallet or loan. Our internal demo uses a temporary reviewer key.
+
+**[SDK vs Soroban](https://splitproof.cc/sdk.html#parity)**. Run `node verify.mjs`. All 40,004 integer amounts match over 10,001 stress levels for borrower A on one fixed book. The deployed WASM ran locally. Two decisions also ran on Stellar testnet.
+
 **[Can a Blend operator take control back?](https://splitproof.cc/pools.html#mandate)** An existing testnet pool lent before SplitProof was installed. Its operator delegated admin, three direct routes closed, the gate paid 53.4448539 tUSD once and the operator took back control. We ran two keys in separate processes on one machine. [Four mainnet pools](https://splitproof.cc/pools.html#control) stay read-only. [Verify 37 receipts](docs/PERMISSIONS.md) with `node verify.mjs --mandate`.
 
 **[Try the 100 USDC request](https://splitproof.cc/#depth)** with three recorded Blend Fixed v2.1 positions. Keep prices and individual quotes unchanged. Cut only joint sale proceeds by 45%. Borrower B’s offer drops to **53.4448539 USDC**. At 55% all lending pauses. Export the simulation or run `node verify.mjs`. [How a desk can adopt it](docs/CURATOR.md).
@@ -22,7 +26,7 @@ Node 24+ with npm. No keys or wallet. The command checks the programs, signature
 
 **Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 
-[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.10.0](sdk/README.md) · [Product video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
+[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.11.0](sdk/README.md) · [Product video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
 
 **Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. The public reader and local log cannot authorize loans. [Node consumer and request format](docs/PROPOSALS.md).
 

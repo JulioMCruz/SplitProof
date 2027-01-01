@@ -1,5 +1,7 @@
 # Start here before repeating a trial
 
+[No-admin desk and WASM equivalence](ADVISORY.md) are in SDK 0.11.0. Use `node verify.mjs --offline` before repeating any experiment. The original testnet stage has settled. Its preview requires active terms. Reproduce the original certification locally with the shipped binary. Do not count 10,001 local previews as network transactions.
+
 Compare the checked-out revision with [release.json](https://splitproof.cc/release.json). A new deployment can change the interface without changing a historical receipt. Keep separate manifests and identify the deployed program by hash.
 
 | Question | Existing evidence | When to rerun |
@@ -12,7 +14,7 @@ Compare the checked-out revision with [release.json](https://splitproof.cc/relea
 | Does Soroban recalculate the ceiling? | [Third market](UNDERWRITE.md), same signed order at 38.01% and 38.00% | Run `node verify.mjs` at the root. Rebuild for changed policy or a different book. |
 | Can the installed SDK authorize a testnet payment? | [Credit desk](../integrations/credit-desk), second market and [11 receipts](../web/public/credit-desk.json) | Verify with `npm run verify:ticket -- --sdk`. Redeploy only for a change in execution. |
 | Can a signed proposal pay twice? | [Testnet execution and curator history](TICKETS.md) · 11 receipts | Use `npm run verify:ticket` in web. Only deploy again for a changed contract or scenario. Retain the independent log key and checkpoint. |
-| Can an integrator verify the recommendation? | [Signed account API](PROPOSALS.md), SDK 0.10.0, GET /api/proposals | Replay a saved bundle before requesting another live sample. Demo review keys are temporary. Acknowledgement is not authorization. |
+| Can an integrator verify the recommendation? | [Signed account API](PROPOSALS.md), SDK 0.11.0, GET /api/proposals | Replay a saved bundle before requesting another live sample. Demo review keys are temporary. Acknowledgement is not authorization. |
 | Can A borrow 10 USDC? | [Account screen](REQUESTS.md), [48 requests](requests.csv) and SDK 0.7.0 | New borrower, observation or decision rule. Reuse the two snapshots for regressions |
 | Can a reader impose a pause? | [Local test](../contracts/committed/tests/market.rs) and [scope](REQUESTS.md) | Different role, admin authorization or pool implementation |
 | Would the policy have paused YieldBlox? | [Incident](https://splitproof.cc/incident.html) and `npm run verify:incident` in web | An archived bid or a new policy. Volume alone cannot prove avoided loss. |

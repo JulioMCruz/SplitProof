@@ -1,3 +1,7 @@
+export { signAdvisory, verifyAdvisory } from "./advisory.ts";
+export type { DeskOrder, DeskReceipt } from "./advisory.js";
+export { firstScreen } from "./screen.ts";
+export { depthTest } from "./blend-depth.ts";
 import {verifyHistory} from "./decision-log.ts";
 export type {Action,Entry} from "./decision-log.js";
 export type {TestTicket} from "./ticket.js";
