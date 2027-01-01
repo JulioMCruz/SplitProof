@@ -67,6 +67,7 @@
       <section class="pair" id="parity">
         <p class="caption">SDK 0.11.0 &nbsp; / &nbsp; Soroban WASM replay</p>
         <h2>Does the SDK reach the same limit?</h2>
+        <p>For borrower B, <a href="./#joint-depth">check six testnet calls and 9,901 joint cuts</a> with the oracle price held fixed. To replay the two-provider pool check and B's results from the repository, run <code>node verify.mjs --joint-depth</code>.</p>
         <p>Compare borrower A at every basis point from 0% to 100% stress. The SDK recomputes account room, group room, funded capacity and the final cap. One unit is 0.0000001 tUSD.</p>
         <button id="parity-run" type="button">Run 10,001 checks</button>
         <p id="parity-status" role="status">Compare with the saved output of the testnet binary run locally.</p>

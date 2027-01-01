@@ -1,4 +1,4 @@
-// From a checkout: node verify.mjs [--mandate] [--offline]. Never reads wallet files or .env.
+// From a checkout: node verify.mjs [--mandate | --joint-depth] [--offline]. Never reads wallet files or .env.
 import { mkdtempSync, cpSync, existsSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pathToFileURL } from "node:url";
 const args = process.argv.slice(2);
-if (Number(process.versions.node.split(".")[0]) < 24 || args.some((x) => x !== "--offline" && x !== "--mandate"))
-  throw Error("Use Node 24+ and node verify.mjs [--mandate] [--offline]");
+if ((args.includes("--mandate") && args.includes("--joint-depth")) || Number(process.versions.node.split(".")[0]) < 24 || args.some((x) => x !== "--offline" && x !== "--mandate" && x !== "--joint-depth"))
+  throw Error("Use Node 24+ and node verify.mjs [--mandate | --joint-depth] [--offline]");
 const source = fileURLToPath(new URL("./", import.meta.url));
 let tmp;
 try {
@@ -24,6 +24,7 @@ try {
       ...(args.includes("--mandate") ? ["web/public/mandate.json","web/public/permissions.json","web/public/pools"] : []),
       "web/public/advisory-example.json",
       "web/public/parity.csv",
+      ...(args.includes("--joint-depth") ? ["web/public/joint-depth.json","web/public/joint-grid.csv","web/public/direct-source.json","integrations/credit-desk/source.mjs"] : []),
       "web/public/credit-desk.json",
       "web/public/ticket.json",
       "web/public/underwrite.json",
@@ -43,8 +44,8 @@ try {
       { cwd: join(base, "web"), stdio: "inherit", shell: process.platform === "win32" },
     );
   }
-  const { verify, verifyOperator } = await import(pathToFileURL(join(base, "web/verify-all.mjs")).href);
-  await (args.includes("--mandate") ? verifyOperator : verify)(args.includes("--offline"));
+  const { verify, verifyOperator, verifyB } = await import(pathToFileURL(join(base, "web/verify-all.mjs")).href);
+  await (args.includes("--joint-depth") ? verifyB : args.includes("--mandate") ? verifyOperator : verify)(args.includes("--offline"));
 } catch (error) {
   console.error("Verification incomplete.", error.message);
   process.exitCode = 1;

@@ -2,6 +2,10 @@
 
 **Two borrowers. One buyer.** Two $3.50 loans rely on one $4.90 bid. Even at the right price, selling both leaves $2.10 uncovered. SplitProof helps Blend curators set a limit before lending on Stellar.
 
+**[When does 100 USDC stop fitting?](https://splitproof.cc/#joint-depth)** At 40.54% less joint liquidity, B still fits. At 40.55%, Soroban returns 99.9680473. The price never moves. [Eight Stellar testnet transactions](web/public/joint-depth.json) cover deployment, six recommendations and recovery. No funds moved through the contract.
+
+**[Check the issuer before signing](https://splitproof.cc/#handoff)**. A separate Blend desk reads the pool and oracle itself. [Two RPC providers](docs/DIRECT.md) matched ten entries and both prices at ledger 66,296,302. Signed exit quotes remain indicative. Run `node verify.mjs --joint-depth` for the saved check, testnet receipts and all 9,901 cuts in a local WASM replay.
+
 **[Sign a credit decision without pool admin](https://splitproof.cc/#depth)**. A Blend risk desk can review 100 USDC, recommend 53.4448539 or pause, even if governance controls the pool. Read public balances, sign locally and [verify in a separate Node app](docs/ADVISORY.md). The app recomputes the amount, checks both signatures and rejects duplicate orders. No wallet or loan. Our internal demo uses a temporary reviewer key.
 
 **[SDK vs Soroban](https://splitproof.cc/sdk.html#parity)**. Run `node verify.mjs`. All 40,004 integer amounts match over 10,001 stress levels for borrower A on one fixed book. The deployed WASM ran locally. Two decisions also ran on Stellar testnet.

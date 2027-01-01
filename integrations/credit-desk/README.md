@@ -2,7 +2,7 @@
 
 ## Advisory inbox
 
-[Download a signed decision](https://splitproof.cc/#depth) and follow the [independent consumer instructions](../../docs/ADVISORY.md). With dependencies installed run `node accept.mjs receipt.json order.json reviewer.spki ./inbox example`. Preserve the inbox between calls. A desk should pin its own order and key separately and use a shared durable store across workers. No Stellar client, wallet, pool admin or signing service is needed to verify the files.
+[Download a signed decision](https://splitproof.cc/#depth) and follow the [independent consumer instructions](../../docs/ADVISORY.md). With dependencies installed run `node accept.mjs receipt.json order.json reviewer.spki ./inbox example`. Preserve the inbox between calls. A desk should pin its own order and key separately and use a shared durable store across workers. Example verification needs no Stellar client. A live order requires a successful [direct RPC comparison](../../docs/DIRECT.md) before the consumer writes the inbox record. Run `node read-live.mjs` here after installing dependencies to inspect a fresh signed proposal against the pool and its oracle without using a wallet or a reviewer key. Optional output path must be a new file. A later ledger with changed data requires a fresh order.
 
 ## Funded ticket
 

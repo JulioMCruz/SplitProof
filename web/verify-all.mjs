@@ -1,6 +1,7 @@
+import { replayB, confirmB, gridB, gridHash, jointHash } from "./src/joint-check.ts";
 import { compareGrid, parityHash } from "./src/parity.ts";
 import { signAdvisory, verifyAdvisory } from "../sdk/src/advisory.ts";
-import { exampleIntent } from "../sdk/src/proposal.ts";
+import { exampleIntent, verifyProposal } from "../sdk/src/proposal.ts";
 import { confirmMandate, replayMandate, gateWasm } from "./src/mandate-proof.ts";
 import { matrix } from "./src/permissions.ts";
 import { depthTest } from "./src/blend-depth.ts";
@@ -152,4 +153,25 @@ export async function verifyOperator(offline) {
   const n=await confirmMandate(proof);
   assert.equal(n,37);
   console.log("PASS  Horizon confirmed 37/37 transactions on Stellar testnet.");
+}
+export async function verifyB(offline) {
+  const {compareSources}=await import("../integrations/credit-desk/source.mjs");
+  const stellar=await import("@stellar/stellar-sdk");
+  assert.equal(digest("public/direct-source.json"),"7ff34372c2737f8d3203667b0727bcd6839ae9f325919cdffc80acf59b8bfb46");
+  const {file,observed}=load("direct-source");
+  const intent={...exampleIntent(1),mode:"live",amount:"100",reference:"cb18702562d948c6b51a41d791ae11dc"};
+  await verifyProposal(file,intent); // Historical replay only, never accepted into a live inbox.
+  const report=compareSources(stellar,file,observed);
+  assert.equal(report.state,"SAME_LEDGER");
+  assert.notEqual(report.source,file.snapshot.source);
+  assert.equal(report.ledger,66296302);
+  console.log("PASS  Saved mainnet read · two providers, ledger 66,296,302 · ten entries, three positions, two prices. Historical only.");
+  assert.equal(digest("public/wasm/joint_depth.wasm"),jointHash);
+  assert.equal(digest("public/joint-grid.csv"),gridHash);
+  const run=load("joint-depth");
+  for(const r of replayB(run))console.log("PASS  B",r.cut,"bps",r.offer,"USDC · testnet ledger",r.ledger);
+  assert.equal(await gridB(bytes("public/joint-grid.csv").toString()),9901);
+  console.log("PASS  Local Soroban WASM vs SDK · B · 9,901 cuts, 59,406 integer comparisons · price fixed");
+  if(offline)console.log("OFFLINE  Verified signed envelopes and saved outputs only.");
+  else console.log("PASS  Horizon confirmed",await confirmB(run),"of 8 testnet transactions. No draw.");
 }

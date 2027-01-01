@@ -22,6 +22,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/home.ts"></script>
     <script type="module" src="/src/blend-depth-view.ts"></script>
+    <script type="module" src="/src/joint-view.ts"></script>
     <script type="module" src="/src/compare-view.ts"></script>
   </head>
   <body class="sp sp-index">
@@ -92,7 +93,7 @@
           <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Send to a credit desk</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
       <section id="depth" aria-labelledby="depth-head">
         <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>
         <h2 id="depth-head">Same price. Fewer buyers.</h2>
@@ -119,14 +120,33 @@
         <section id="handoff" aria-labelledby="handoff-title">
           <div class="overline">Credit desk &nbsp; / &nbsp; Read-only</div>
           <h3 id="handoff-title">What would you recommend?</h3>
-          <p>Sign a recommendation for your desk without a wallet or pool permissions. SplitProof signs the source data. A temporary key in this tab signs your liquidity assumption and decision. No loan is issued.</p>
+          <p>For live orders, check three positions and both oracle prices directly on Stellar before signing. SplitProof supplies the exit quotes. Your temporary browser key signs the simulated cut and decision. No wallet or pool authority needed.</p>
           <div class="depth-tools"><button id="desk-sign" disabled>Sign this decision</button><button id="desk-live" disabled>Read current balances</button></div>
           <div id="desk-message" role="status"></div>
+          <div id="direct-proof" hidden>
+            <b id="direct-state"></b>
+            <dl><dt>RPC sources</dt><dd id="direct-rpc"></dd><dt>Pool ledger</dt><dd id="direct-ledger"></dd>
+              <dt>Fixed v2.1</dt><dd id="direct-entries"></dd>
+              <dt>XLM / USDC</dt><dd id="direct-price"></dd>
+              <dt>Oracle ledgers</dt><dd id="direct-feeds"></dd>
+            </dl>
+            <div class="depth-tools"><a id="direct-feed" target="_blank" rel="noopener">Oracle contract ↗</a><button id="direct-save">Read report ↓</button></div>
+          </div>
           <div id="desk-ready" hidden>
             <div class="depth-tools"><button id="desk-receipt">Signed receipt ↓</button><button id="desk-order">Expected order ↓</button><button id="desk-key">Reviewer key ↓</button></div>
             <p>Send only the receipt to a desk that already knows the order and reviewer key. These three files let you rehearse both sides locally.</p>
           </div>
-          <div class="depth-tools"><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVISORY.md">Verify outside this site ↗</a><a href="./sdk.html#parity">Compare SDK and Soroban ↗</a></div>
+          <div class="depth-tools"><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/ADVISORY.md">Verify outside this site ↗</a><a href="./sdk.html#parity">Compare SDK and Soroban ↗</a><a href="/direct-source.json" download>Two RPCs · Ledger 66,296,302 ↓</a></div>
+        </section>
+        <section id="joint-depth" aria-labelledby="joint-title">
+          <div class="overline">Borrower B &nbsp; / &nbsp; Stellar testnet</div>
+          <h3 id="joint-title">One basis point changes the offer.</h3>
+          <p>Keep the price and individual bids fixed. When joint proceeds fall by 40.55%, B can no longer borrow the full 100 USDC. Soroban calculates the limit without issuing a loan.</p>
+          <table aria-label="B's recorded 100 USDC request"><thead><tr><th>Joint cut</th><th>Limit · USDC</th><th>Testnet ledger</th></tr></thead><tbody id="joint-rows"></tbody></table>
+          <p id="joint-status" role="status">Loading signed records…</p>
+          <div class="depth-tools"><button id="joint-network">Verify on Stellar</button><button id="joint-grid">Compare 9,901 cuts</button><a href="/joint-depth.json" download>Receipts ↓</a><a href="/joint-grid.csv" download>WASM output ↓</a></div>
+          <p id="joint-progress" role="status"></p>
+          <details><summary>What runs on the network?</summary><p>Six calculations and two deployment transactions on testnet. Each call uses the same historical three-position book. The full comparison runs the SDK here against saved output from the same WASM executed locally.</p></details>
         </section>
         <div class="depth-tools"><button id="depth-save" disabled>Export scenario ↓</button><a href="./pools.html#proposal">Check a real position ↗</a><a href="./sdk.html#verify-all">Reproduce the 100 USDC case</a></div>
         <details><summary>How could a Blend curator use this?</summary>

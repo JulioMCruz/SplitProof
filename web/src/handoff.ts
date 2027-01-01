@@ -18,13 +18,14 @@ export function resetHandoff() {
   revision++;
   clearTimeout(timer);
   ready.hidden=true;
+  document.getElementById("direct-proof")!.hidden=true;
   message.textContent="";
   sign.disabled=live.disabled=true;
   sign.textContent="Sign recorded scenario";
   live.textContent="Read current balances";
 }
 export function prepareHandoff(index:number, amount:string, cutBps:number, snapshot:string) {
-  const request = async (mode:"example"|"live")=>{
+  const request = async (mode:"example"|"live",retry=0):Promise<void>=>{
     resetHandoff();
     const id=revision;
     const current=()=>revision===id;
@@ -34,13 +35,39 @@ export function prepareHandoff(index:number, amount:string, cutBps:number, snaps
       message.textContent="No active decision · "+(e instanceof Error?e.message:"Unable to verify");
       prepareHandoff(index,amount,cutBps,snapshot);
     };
-    message.textContent="Checking the issuer signature and order…";
+    message.textContent=retry?"Ledger moved · fetching a new order and checking it again…":"Checking the issuer signature and order…";
     try {
       const reference=crypto.randomUUID().replaceAll("-","");
       const order:DeskOrder={intent:{...exampleIntent(index),amount,mode,reference},cutBps};
       const {file}=await fetchProposal(order.intent);
       if(!current())return;
       const p=file.proposal;
+      if(mode==="live"){
+        message.textContent="Reading Blend storage and both oracle prices directly from Stellar…";
+        const {directRead}=await import("./direct-read.ts");
+        let r;
+        try {
+          r=await directRead(file);
+        } catch(error) {
+          // New order and reference, before signing only. Do not retry a
+          // same-ledger discrepancy or pass a stale receipt to the inbox.
+          if(current() && retry<2 && error instanceof Error &&
+             /^Inconclusive · (pool changed|oracle changed|behind signed ledger)/.test(error.message))
+            return request("live",retry+1);
+          throw error;
+        }
+        if(!current())return;
+        const el=(id:string)=>document.getElementById("direct-"+id)!;
+        el("state").textContent=r.state==="SAME_LEDGER"?"Same ledger · Pool and oracle match":"Separate reads · Pool entries and oracle values unchanged";
+        el("rpc").textContent="Issuer "+new URL(r.issuerSource).hostname+" · Desk "+new URL(r.source).hostname;
+        el("ledger").textContent="Signed "+r.signedLedger.toLocaleString("en-US")+" · Read "+r.ledger.toLocaleString("en-US");
+        el("entries").textContent=r.entries+" entries match · "+r.positions+" positions recalculated";
+        el("price").textContent=r.ratio+" · "+new Date(r.priceAt*1000).toISOString().replace("T"," ").slice(0,19)+" UTC";
+        el("feeds").textContent="Signed "+r.signedOracleLedgers.join(" / ")+" · Read "+r.oracleLedgers.join(" / ");
+        (el("feed") as HTMLAnchorElement).href="https://stellar.expert/explorer/public/contract/"+r.oracle;
+        el("save").onclick=()=>download("direct-read.json",JSON.stringify(r,null,2));
+        el("proof").hidden=false;
+      }
       if(mode==="example" && p.snapshotHash!==snapshot) throw Error("Recorded book changed");
       const {scenario}=depthTest(p.book,order.intent.account,amount,cutBps);
       const effect=scenario.proposed==="0.0000000"?"Pause":(scenario.decision==="LIMIT"?"Reduce to ":"Accept ")+scenario.proposed+" USDC";

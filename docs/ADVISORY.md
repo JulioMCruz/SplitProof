@@ -19,7 +19,7 @@ The issuer signs the base observation and request through the [public API](PROPO
 
 ## Consume the decision outside SplitProof
 
-From the repository root with Node 24, put the three files in the root and run the following commands. The read-only consumer imports just the SDK.
+From the repository root with Node 24, put the three files in the root and run the following commands. The consumer uses the SDK for recorded receipts. Live orders also require the Stellar client for a direct read.
 
 ```sh
 npm install --prefix integrations/credit-desk --ignore-scripts --no-save --package-lock=false
@@ -34,7 +34,7 @@ const receipt = await signAdvisory(issuerFile, expectedOrder, reviewerPrivateKey
 const result = await verifyAdvisory(receipt, expectedOrder, trustedReviewerSPKI);
 ```
 
-The expected order contains a normalized proposal intent with a unique 32-character lowercase hex reference, zero price shock and a separate cutBps from 0 to 9900. The reviewer key is Ed25519. Supply the expected public key as base64 SPKI. Verification uses the SDK's pinned issuer and reruns the decision. The consumer still relies on the issuer for the observed book. It does not independently fetch Stellar state.
+The expected order contains a normalized proposal intent with a unique 32-character lowercase hex reference, zero price shock and a separate cutBps from 0 to 9900. The reviewer key is Ed25519. Supply the expected public key as base64 SPKI. Verification uses the SDK's pinned issuer and reruns the decision. For a live Fixed v2.1 order the [consumer rechecks the pool and oracle](DIRECT.md) directly before recording. Quotes remain issuer inputs.
 
 ## Does the SDK agree with Soroban?
 
@@ -61,4 +61,4 @@ node verify.mjs --offline
 
 The Rust test fails if any output differs from the saved CSV. Set `SPLITPROOF_EXPORT_PARITY=1` on the cargo command to write a fresh candidate to target/parity.csv instead. Inspect differences before changing the pinned digest. The browser checks the saved file hash and recomputes the SDK outputs on demand.
 
-**Scope.** This is a differential test for the first account of one three-position market book and one certified bid. It uses a combined price and exit shock in whole basis points. It cannot prove equivalence for other books, for arbitrary request queues or for B’s fixed-price liquidity scenario above. The historical gate, public pool permissions and new recommendations are separate demonstrations.
+**Scope.** This is a differential test for the first account of one three-position market book and one certified bid. It uses a combined price and exit shock in whole basis points. It cannot prove equivalence for other books, for arbitrary request queues or for B’s fixed-price liquidity scenario above. The [B contract](DIRECT.md) tests that separate fixed-price scenario. The historical gate and public pool permissions remain separate demonstrations.
