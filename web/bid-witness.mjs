@@ -23,7 +23,7 @@ const digest = createHash("sha256").update(readFileSync("public/wasm/committed.w
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
 const renewed = createHash("sha256").update(readFileSync("public/wasm/renewal.wasm")).digest("hex");
 const rescue = createHash("sha256").update(readFileSync("public/wasm/rescue.wasm")).digest("hex");
-const ticket = createHash("sha256").update(readFileSync("public/wasm/ticket.wasm")).digest("hex");
+const ticket = createHash("sha256").update(readFileSync("public/wasm/underwrite.wasm")).digest("hex");
 const deployed = await codeOf(STAGE);
 assert(deployed === digest || deployed === renewed || deployed === rescue || deployed === ticket);
 await replayJoint(run);

@@ -1,0 +1,43 @@
+import { exampleIntent, observationHash, verifyProposal } from "./proposal.js";
+import { units } from "./exit-model.js";
+import pin from "./report-key.json" with { type: "json" };
+export const ticketWasm = "b7d6593d87ff25b1658fe03fcf0aa2e75d2f64da0853f7ace678fa0f7d5fa370";
+export const ticketIntent = (terms) => ({
+    ...exampleIntent(),
+    shockBps: 3800,
+    reference: terms.slice(0, 32),
+});
+const raw = (h) => {
+    if (!/^[a-f0-9]{64}$/.test(h))
+        throw Error("Expected 32-byte hash");
+    return Uint8Array.from(h.match(/../g), (b) => parseInt(b, 16));
+};
+export function ticketBytes(terms, proposal, n) {
+    if (n <= 0n || n > 35000000n)
+        throw Error("Unsupported limit");
+    const b = new Uint8Array(16);
+    new DataView(b.buffer).setBigUint64(8, n);
+    return new Uint8Array([
+        ...new TextEncoder().encode("splitproof.cc/testnet/first/v1\n"),
+        ...raw(terms),
+        ...raw(proposal),
+        ...b,
+    ]);
+}
+const decode = (s) => Uint8Array.from(atob(s), (b) => b.charCodeAt(0));
+export async function checkTicket(t, expectedTerms) {
+    const v = await verifyProposal(t.file, ticketIntent(expectedTerms));
+    const p = v.file.proposal;
+    const h = await observationHash(p);
+    const n = units(p.result.request.proposed);
+    if (t.network !== "testnet" ||
+        t.terms !== expectedTerms ||
+        t.proposal !== h ||
+        v.state !== "EXAMPLE" ||
+        t.maximum !== n.toString())
+        throw Error("Ticket mismatch");
+    const key = await crypto.subtle.importKey("spki", decode(pin.spki), "Ed25519", false, ["verify"]);
+    if (!(await crypto.subtle.verify("Ed25519", key, decode(t.signature), ticketBytes(expectedTerms, h, n))))
+        throw Error("Invalid testnet signature");
+    return n;
+}

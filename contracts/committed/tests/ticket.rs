@@ -6,7 +6,7 @@ use soroban_sdk::{testutils::Ledger, xdr::ToXdr, BytesN, Env};
 // Replay the public testnet ceremony using the same deployment IDs, ledger,
 // signed terms and issuer. No ticket or certification slots are pre-populated.
 fn admitted() -> (Env, Terms, BytesN<32>) {
-    use committed::{Market, Vote};
+    use committed::{Market, MarketBook, Vote};
     use soroban_sdk::{xdr::FromXdr, Bytes};
     let (e, _, _) = common::setup(true);
     e.mock_all_auths();
@@ -42,17 +42,47 @@ fn admitted() -> (Env, Terms, BytesN<32>) {
     assert_eq!(c.certify(&vote(0), &vote(96)), 41868543);
     let hash = BytesN::from_array(&e, include_bytes!("fixtures/proposal.bin"));
     let sig = BytesN::from_array(&e, include_bytes!("fixtures/signature.bin"));
+    let book = MarketBook::from_xdr(
+        &e,
+        &Bytes::from_slice(&e, include_bytes!("fixtures/book.bin")),
+    )
+    .unwrap();
+    let audit = c.preview(&book, &3800);
+    assert_eq!(audit.account, 19823040);
+    assert_eq!(audit.group, 95256660);
+    assert_eq!(audit.funded, 20934270);
+    assert_eq!(audit.ceiling, audit.account);
+    assert_eq!(c.preview(&book, &0).account, 88885411);
+    assert_eq!(c.preview(&book, &0).ceiling, audit.funded);
+    assert_eq!(c.preview(&book, &3900).ceiling, 0);
+    assert!(c.try_preview(&book, &10001).is_err());
+    let mut changed = book.clone();
+    let mut borrower = changed.positions.get(0).unwrap();
+    borrower.debt -= 1;
+    changed.positions.set(0, borrower);
+    assert!(c.try_preview(&changed, &3800).is_err());
     let n = 19823040;
+    // Same valid signature, same stage and amount. A lender may add stress,
+    // never relax the policy floor. Neither failed attempt consumes the slot.
+    assert!(c.preview(&book, &3801).ceiling < n);
+    let denied = c.admit(&hash, &n, &sig, &book, &3801);
+    assert!(!denied.accepted);
+    assert!(denied.screen.ceiling < n);
+    assert!(c.try_execute(&hash, &1).is_err());
+    assert!(c.try_admit(&hash, &n, &sig, &book, &3799).is_err());
+    assert!(c.try_admit(&hash, &n, &sig, &changed, &3800).is_err());
     assert!(c.try_execute(&hash, &n).is_err());
     assert!(c
-        .try_admit(&hash, &n, &BytesN::from_array(&e, &[0; 64]))
+        .try_admit(&hash, &n, &BytesN::from_array(&e, &[0; 64]), &book, &3800)
         .is_err());
-    assert!(c.try_admit(&hash, &(n + 1), &sig).is_err());
+    assert!(c.try_admit(&hash, &(n + 1), &sig, &book, &3800).is_err());
     assert!(c
-        .try_admit(&BytesN::from_array(&e, &[0; 32]), &n, &sig)
+        .try_admit(&BytesN::from_array(&e, &[0; 32]), &n, &sig, &book, &3800)
         .is_err());
-    assert_eq!(c.admit(&hash, &n, &sig).maximum, n);
-    assert!(c.try_admit(&hash, &n, &sig).is_err());
+    let admitted = c.admit(&hash, &n, &sig, &book, &3800);
+    assert!(admitted.accepted);
+    assert_eq!(admitted.maximum, n);
+    assert!(c.try_admit(&hash, &n, &sig, &book, &3800).is_err());
 
     (e, a, hash)
 }

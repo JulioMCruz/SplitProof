@@ -1,6 +1,7 @@
 import { exampleIntent, observationHash, verifyProposal, type ProposalFile } from "./proposal.ts";
 import { units } from "./exit-model.ts";
 import pin from "./report-key.json" with { type: "json" };
+export const underwriteWasm = "b577b3ec71e203f62e14b333c0edd75b0af4ba3059ccbcff87e1572d4945a5ac";
 export const ticketWasm = "b7d6593d87ff25b1658fe03fcf0aa2e75d2f64da0853f7ace678fa0f7d5fa370";
 export const ticketIntent = (terms: string) => ({
   ...exampleIntent(),

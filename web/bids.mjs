@@ -16,7 +16,7 @@ assert(!ticket || (!rescue && !liquidate));
 const renewal = ticket || rescue || liquidate || process.argv.includes("--renew");
 const wasm = await readFile(
   ticket
-    ? "public/wasm/ticket.wasm"
+    ? "public/wasm/underwrite.wasm"
     : rescue
       ? "public/wasm/rescue.wasm"
       : renewal
@@ -58,7 +58,7 @@ const cli = (...a) =>
     maxBuffer: 4 * 1024 * 1024,
   });
 const checks = await readFile("public/wasm/SHA256SUMS", "utf8");
-const name = ticket ? "ticket" : rescue ? "rescue" : renewal ? "renewal" : "committed";
+const name = ticket ? "underwrite" : rescue ? "rescue" : renewal ? "renewal" : "committed";
 assert(
   checks
     .trim()
@@ -204,7 +204,23 @@ if (ticket) {
   const limit = await checkTicket(run.ticket, terms);
   const proposal = nativeToScVal(Buffer.from(run.ticket.proposal, "hex"));
   const signature = nativeToScVal(Buffer.from(run.ticket.signature, "base64"));
-  await call("guarded", "admit", lender, "admit", [proposal, i(limit), signature]);
+  const { marketBook } = await import("./src/underwrite.ts");
+  const book = marketBook(run.ticket.file.proposal);
+  const admit = (name, shock) =>
+    call("guarded", name, lender, "admit", [
+      proposal,
+      i(limit),
+      signature,
+      book,
+      nativeToScVal(shock, { type: "u32" }),
+    ]);
+  const denied = await admit("stricter", 3801);
+  assert.equal(denied.accepted, false);
+  assert(denied.screen.ceiling < limit);
+  const accepted = await admit("admit", 3800);
+  assert.equal(accepted.accepted, true);
+  assert.equal(accepted.screen.ceiling, limit);
+  console.log("Soroban recomputed", denied.screen.ceiling, accepted.screen.ceiling);
   const attempt = async (label, amount, expected) => {
     const paid = await call("guarded", label, user.first, "execute", [proposal, i(amount)]);
     console.log("Requested", String(amount), "result", String(paid));

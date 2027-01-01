@@ -8,7 +8,7 @@ A Blend curator can [sign a decision and its reason](https://splitproof.cc/pools
 
 **Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 
-[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.9.0](sdk/README.md) · [50-second video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
+[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.10.0](sdk/README.md) · [50-second video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
 
 **Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. The public reader and local log cannot authorize loans. [Node consumer and request format](docs/PROPOSALS.md).
 

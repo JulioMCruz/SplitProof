@@ -1,6 +1,6 @@
 {
   "name": "@splitproof/sdk",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Blend credit screens, signed decision history and an optional Stellar testnet adapter",
   "license": "Apache-2.0",
   "type": "module",

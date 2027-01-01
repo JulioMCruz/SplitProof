@@ -13,7 +13,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { createHash } from "node:crypto";
-import { checkTicket, ticketWasm } from "../dist/ticket.js";
+import { checkTicket, underwriteWasm } from "../dist/ticket.js";
 import { units, decimal } from "../dist/exit-model.js";
 
 const hex = (b) => Buffer.from(b).toString("hex");
@@ -144,7 +144,7 @@ export async function executeTestnet(ticket, order, sign) {
   const [stageHash, poolHash, assetHash] = await Promise.all(
     [p.stage, p.pool, p.asset].map((id) => code(server, id)),
   );
-  need(stageHash === ticketWasm && poolHash === blend && assetHash === token, "UNKNOWN_PROGRAM");
+  need(stageHash === underwriteWasm && poolHash === blend && assetHash === token, "UNKNOWN_PROGRAM");
   const market = new Contract(p.stage);
   const build = async (op) =>
     new TransactionBuilder(await server.getAccount(p.borrower), { fee: "100000", networkPassphrase })

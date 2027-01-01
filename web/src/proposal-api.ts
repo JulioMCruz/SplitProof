@@ -9,7 +9,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { codeOf, server, READER } from "./stage.ts";
-import { checkTicket, ticketBytes, ticketIntent, ticketWasm, type TestTicket } from "./ticket.ts";
+import { checkTicket, ticketBytes, ticketIntent, underwriteWasm, type TestTicket } from "./ticket.ts";
 import { units } from "../../sdk/src/exit-model.ts";
 import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { capturePool, validateInput, replayPool, type Observation } from "./pool-reader.ts";
@@ -132,7 +132,7 @@ export async function ticket(req: Request) {
   const stage = q.get("stage");
   if (q.size !== 1 || !stage || !StrKey.isValidContract(stage)) return fail("INVALID_REQUEST", 400);
   try {
-    if ((await codeOf(stage)) !== ticketWasm) return fail("UNKNOWN_BUILD", 422);
+    if ((await codeOf(stage)) !== underwriteWasm) return fail("UNKNOWN_BUILD", 422);
     const tx = new TransactionBuilder(new Account(READER, "0"), {
       fee: "100",
       networkPassphrase: Networks.TESTNET,

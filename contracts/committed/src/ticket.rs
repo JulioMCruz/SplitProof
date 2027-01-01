@@ -1,3 +1,4 @@
+include!("underwrite.rs");
 // Separate testnet-only build. No public draw entry point.
 // The issuer binds first borrower, assets, testnet pool, stage and escrow deadline
 // through SHA-256 of the exact Terms XDR already certified by the two witnesses.
@@ -11,6 +12,8 @@ pub struct Ticket {
     pub terms: BytesN<32>,
     pub proposal: BytesN<32>,
     pub maximum: i128,
+    pub screen: Screen,
+    pub accepted: bool,
 }
 fn terms_hash(e: &Env, a: &Terms) -> BytesN<32> {
     e.crypto().sha256(&a.clone().to_xdr(e)).into()
@@ -24,25 +27,46 @@ fn ticket_bytes(e: &Env, t: &Ticket) -> soroban_sdk::Bytes {
 }
 #[contractimpl]
 impl Market {
+    /// Read-only stress analysis. Admission has a non-negotiable 38% floor.
+    pub fn preview(e: Env, book: MarketBook, shock: u32) -> Screen {
+        let a = Self::terms(e.clone());
+        let certified: i128 = e.storage().instance().get(&2u32).unwrap();
+        assert!(certified == ceiling(a.budget));
+        recompute(&e, &book, shock, certified)
+    }
     /// One lender-approved proposal per funded stage, even after settlement.
-    pub fn admit(e: Env, proposal: BytesN<32>, maximum: i128, signature: BytesN<64>) -> Ticket {
+    pub fn admit(
+        e: Env,
+        proposal: BytesN<32>,
+        maximum: i128,
+        signature: BytesN<64>,
+        book: MarketBook,
+        shock: u32,
+    ) -> Ticket {
         let a = Self::terms(e.clone());
         a.people.lender.require_auth();
         let store = e.storage().instance();
         assert!(a.protected && !store.has(&30u32));
         let shared: i128 = store.get(&2u32).unwrap();
-        assert!(maximum > 0 && maximum <= 35_000_000 && maximum < shared / 2);
+        assert!(shock >= 3800 && shared == ceiling(a.budget));
+        let screen = recompute(&e, &book, shock, shared);
+        assert!(maximum > 0);
         let t = Ticket {
             terms: terms_hash(&e, &a),
             proposal,
             maximum,
+            accepted: maximum <= screen.ceiling,
+            screen,
         };
         e.crypto().ed25519_verify(
             &BytesN::from_array(&e, &ISSUER),
             &ticket_bytes(&e, &t),
             &signature,
         );
-        store.set(&30u32, &t);
+        // Commit a verifiable denial without consuming the admission slot.
+        if t.accepted {
+            store.set(&30u32, &t);
+        }
         t
     }
     /// Positive = paid. Negative outcomes are committed denials with zero transfer.
