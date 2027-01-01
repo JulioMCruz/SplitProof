@@ -187,3 +187,25 @@ export async function verifyFunded(offline){
   if(offline)console.log("OFFLINE  Signed envelopes, events and pinned results only.");
   else console.log("PASS  Horizon confirmed",await confirmFunded(run),"of 23 testnet transactions.");
 }
+export async function verifyWorkout(offline){
+ const {replayRecovery,confirmRecovery,recoveryHash}=await import("./src/workout-check.ts");
+ const {buyerCost,readCurve}=await import("./src/buyer-cost.ts");
+ const {decimal}=await import("./src/exit-model.ts");
+ const run=load("workout");
+ assert.equal(digest("public/wasm/recovery.wasm"),recoveryHash);
+ assert.equal(digest("public/wasm/joint_depth.wasm"),jointHash);
+ const receipt=replayRecovery(run);
+ const rows=readCurve(bytes("public/blend-curve.csv").toString());
+ console.log("PASS  Both pools · C accepted terms on draw, received 8.55 tUSD against 20 tLOT · early calls blocked");
+ console.log("PASS  Keeper after maturity · no borrower auth · repaid",decimal(receipt.vaultPaid),"· change to C",decimal(receipt.change),"· 20 tLOT to buyer");
+ console.log("PASS  Blend auction · tick",receipt.tick,"· buyer paid",decimal(receipt.paid),"for",decimal(receipt.acquired),"tLOT · zero debt shares in both pools");
+ console.log("PASS  Draw to close · vault",receipt.vaultSeconds,"s · auction",receipt.directSeconds,"s · repeat settlement blocked");
+ for(const mark of [4000000n,6000000n]){
+  const {vault,auction,best}=buyerCost(receipt,mark);
+  const out=n=>(n<0n?"-":"")+decimal(n<0n?-n:n);
+  console.log("MODEL  Mark",decimal(mark),"· commit",out(vault.pnl),"· auction",out(auction.pnl),"· best",best,"· before fees");
+ }
+ console.log("LOCAL ",rows.length,"Blend WASM reference fills · auction first costs less per unit at tick",rows.find(f=>buyerCost(f,0n).priceDiff<0n)?.tick);
+ if(offline)console.log("OFFLINE  Signed recording and local reference only.");
+ else console.log("PASS  Horizon confirmed",await confirmRecovery(run),"of 24 testnet transactions.");
+}

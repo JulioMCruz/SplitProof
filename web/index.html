@@ -24,6 +24,7 @@
     <script type="module" src="/src/blend-depth-view.ts"></script>
     <script type="module" src="/src/joint-view.ts"></script>
     <script type="module" src="/src/funded-view.ts"></script>
+    <script type="module" src="/src/workout-view.ts"></script>
     <script type="module" src="/src/compare-view.ts"></script>
   </head>
   <body class="sp sp-index">
@@ -94,7 +95,7 @@
           <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="#funded">Follow the funded bid ↓</a><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="#workout">What if C defaults? ↓</a><a href="#funded">Follow the funded bid ↓</a><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
       <section id="funded" aria-labelledby="funded-title">
         <div class="overline">Blend v2 · Stellar testnet · Recorded transactions</div>
         <h2 id="funded-title">Can two loans spend the same bid?</h2>
@@ -116,6 +117,79 @@
         <p class="funded-note">The same three positions face a 45% drop in joint proceeds. Each 1 tUSD of buyer cash supports up to 0.855 tUSD of credit. One operator controls four test accounts. Sales need borrower approval. Synthetic assets, historical inputs.</p>
         <div class="depth-tools"><button id="funded-verify" disabled>Verify 23 transactions</button><a href="/funded-depth.json" download>Receipts ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/FUNDED.md">How it works ↗</a></div>
         <p id="funded-status" role="status">Checking the recorded bid…</p>
+      </section>
+      <section id="workout" aria-labelledby="wo-title">
+        <div class="overline">Default recovery &nbsp; / &nbsp; Two Blend v2 test pools</div>
+        <h2 id="wo-title">C stops signing. Who gets paid?</h2>
+        <p class="wo-intro">C takes 8.55 tUSD against 20 tLOT in each pool. In one, C signs a fixed sale at origination. In the other, a buyer waits for a Blend auction. Both use a test price that falls from 1.00 to 0.40.</p>
+        <div id="wo-facts" hidden>
+          <div class="wo-case">
+            <div class="wo-proof">
+              <h3>One signature at draw</h3>
+              <p>C places the collateral in a contract. Anyone can trigger the agreed sale after maturity. The borrower can repay early.</p>
+              <div class="wo-flow" aria-label="Where the 10 tUSD went"><span>Buyer deposit</span><b>10 tUSD</b><span>Repaid to Blend</span><b id="wo-paid"></b><span>Returned to C</span><b id="wo-change"></b></div>
+              <p id="wo-zero"></p>
+              <div class="wo-links"><a id="wo-sign" target="_blank" rel="noopener">C’s terms ↗</a><a id="wo-exit" target="_blank" rel="noopener">Keeper’s settlement ↗</a></div>
+            </div>
+            <div class="wo-direct">
+              <h3>Wait for the auction</h3>
+              <p id="wo-actual"></p>
+              <div class="wo-flow"><span>Buyer outlay</span><b id="wo-bid"></b><span>To the buyer</span><b id="wo-stock"></b><span>Left with C</span><b id="wo-left"></b></div>
+              <p id="wo-direct-zero"></p>
+              <div class="wo-links"><a id="wo-start" target="_blank" rel="noopener">Auction opens ↗</a><a id="wo-fill" target="_blank" rel="noopener">Buyer fills ↗</a></div>
+            </div>
+          </div>
+          <div class="wo-judge">
+            <div><h3>Should the buyer commit?</h3><p id="wo-benchmark"></p></div>
+            <button id="wo-reset" type="button">Reset to testnet</button>
+          </div>
+          <div class="wo-lab">
+            <div class="wo-controls">
+              <label for="wo-mark">Value per tLOT <output id="wo-mark-label"></output></label>
+              <input id="wo-mark" type="range" min="0" max="100" value="40" step="1">
+              <div class="wo-presets"><button id="wo-shock">0.40 shock</button><button id="wo-rebound">0.60 rebound</button></div>
+              <label for="wo-tick">Auction tick <output id="wo-tick-label"></output></label>
+              <input id="wo-tick" type="range" min="1" max="200" step="1">
+              <div class="wo-presets"><button id="wo-recorded">Recorded fill</button><button id="wo-late">Wait to 200</button></div>
+              <details id="wo-friction"><summary>Include costs per trade</summary>
+                <label for="wo-lock">Commitment cost <output id="wo-lock-label"></output></label>
+                <input id="wo-lock" type="range" min="0" max="200" value="0">
+                <label for="wo-fees">Auction cost <output id="wo-fees-label"></output></label>
+                <input id="wo-fees" type="range" min="0" max="200" value="0">
+                <p>Optional tUSD estimates for fees, capital and execution. Testnet network fees are excluded.</p>
+              </details>
+            </div>
+            <div class="wo-outcomes">
+              <div id="wo-source"></div>
+              <table aria-label="Buyer economics in test dollars">
+                <thead><tr><th scope="col">Buyer</th><th scope="col">Commit</th><th scope="col">Auction</th></tr></thead>
+                <tbody id="wo-table"></tbody>
+              </table>
+              <div id="wo-verdict" role="status"></div>
+            </div>
+          </div>
+          <div class="wo-chart">
+            <div><b>When does waiting pay?</b><span>Local Blend replay · tUSD per trade</span></div>
+            <svg viewBox="0 0 600 114" role="img" aria-labelledby="wo-chart-title">
+              <title id="wo-chart-title">Buyer results over 200 auction ticks</title>
+              <path id="wo-null" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 4" fill="none"/>
+              <path id="wo-baseline" stroke="var(--ink)" stroke-width="2" fill="none"/>
+              <path id="wo-curve" stroke="var(--wo-accent)" stroke-width="3" fill="none"/>
+              <path id="wo-cursor" stroke="var(--soft)" stroke-width="1" fill="none"/>
+              <circle id="wo-dot" r="5" fill="var(--wo-accent)"/>
+            </svg>
+            <div><span>Tick 1</span><span id="wo-break"></span><span>Tick 200</span></div>
+            <p id="wo-comparison"></p>
+          </div>
+          <p class="wo-scope">The recorded fill is one timing choice. Other ticks replay the same Blend WASM locally with a five-second ledger assumption. Later fills depend on the lot still being available. Values are marks, not resale receipts. A single operator used five temporary keys, synthetic assets and a test oracle. Only the opt-in vault can settle this way.</p>
+          <div class="wo-links"><button id="wo-verify" type="button">Verify 24 transactions</button><a href="/workout.json" download>Signed receipts ↓</a><a href="/blend-curve.csv" download>200 local fills ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/WORKOUT.md">Method ↗</a></div>
+        </div>
+        <details id="wo-audit" hidden><summary>Inspect the 24 signatures and outcomes</summary>
+          <table aria-label="Testnet transaction log">
+            <thead><tr><th>Step</th><th>Signer</th><th>Ledger ↗</th></tr></thead><tbody id="wo-ledgers"></tbody>
+          </table>
+        </details>
+        <p id="wo-status" role="status">Checking testnet receipts…</p>
       </section>
       <section id="depth" aria-labelledby="depth-head">
         <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>

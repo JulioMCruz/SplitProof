@@ -1,5 +1,7 @@
 # Start here before repeating a trial
 
+[Default and buyer economics](WORKOUT.md) adds a separate testnet comparison. Run `node verify.mjs --workout` first. C opts into a contract-owned position at draw. A keeper settles after maturity with no new borrower signature. The direct control uses a real auction on a second test pool. The slider is a local replay outside the recorded fill. Build the recovery variant with `--features recovery` only. The original 23 receipts and their default build remain distinct. The 59-second film predates both.
+
 [Funded B and C](FUNDED.md) has 23 testnet receipts at ledgers 6,550,267–6,550,290. Run `node verify.mjs --funded` before creating any more testnet accounts. Both orders closed. The earlier eight-call quote test remains independent. The 59-second pitch predates this proof.
 
 [No-admin desk and WASM equivalence](ADVISORY.md) are in SDK 0.11.0. Use `node verify.mjs --offline` before repeating any experiment. The original testnet stage has settled. Its preview requires active terms. Reproduce the original certification locally with the shipped binary. Do not count 10,001 local previews as network transactions.

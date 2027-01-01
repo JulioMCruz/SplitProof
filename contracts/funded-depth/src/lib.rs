@@ -111,6 +111,8 @@ fn verify_program(e: &Env, pricing: &Address) {
         .into();
     assert_eq!(pricing.executable(), Some(Executable::Wasm(code)));
 }
+#[cfg(feature = "recovery")]
+mod recovery;
 #[contractimpl]
 impl DeskMarket {
     pub fn __constructor(
@@ -209,6 +211,8 @@ impl DeskMarket {
     pub fn fund(e: Env, round: u32, budget: i128, cut: u32) -> Bid {
         let d = desk(&e);
         d.people.maker.require_auth();
+        #[cfg(feature = "recovery")]
+        assert!(round == 1 && budget == 60 * UNIT && cut == 4500);
         let old = bid(&e);
         assert!(old.closed && round == old.round + 1 && (UNIT..=100 * UNIT).contains(&budget));
         assert!((4500..=9900).contains(&cut));
@@ -234,6 +238,8 @@ impl DeskMarket {
         let d = desk(&e);
         let slot = who(&d, &user);
         let mut b = bid(&e);
+        #[cfg(feature = "recovery")]
+        assert!(slot == 0 && want == 427_500_000);
         let store = e.storage().instance();
         let mut out = Draw {
             code: 1,
@@ -306,6 +312,8 @@ impl DeskMarket {
         let mut b = bid(&e);
         assert!(round == b.round && !b.closed);
         let store = e.storage().instance();
+        #[cfg(feature = "recovery")]
+        assert!(slot == 0 && !sell);
         let lot: i128 = store.get(&(round, slot)).unwrap();
         assert!(lot > 0);
         store.set(&(round, slot), &0i128);
@@ -345,6 +353,17 @@ impl DeskMarket {
         let d = desk(&e);
         d.people.maker.require_auth();
         let mut b = bid(&e);
+        #[cfg(feature = "recovery")]
+        if e.storage().instance().has(&2u32) {
+            return (
+                false,
+                0,
+                blend::Client::new(&e, &d.pool)
+                    .get_reserve(&d.usd)
+                    .data
+                    .d_supply,
+            );
+        }
         let debt = blend::Client::new(&e, &d.pool)
             .get_reserve(&d.usd)
             .data
@@ -420,8 +439,11 @@ mod tests {
         xdr::FromXdr,
         Bytes,
     };
-    fn setup() -> (Env, Address, Desk, depth::MarketBook) {
-        let e = Env::default();
+    pub(super) fn setup() -> (Env, Address, Desk, depth::MarketBook) {
+        let mut e = Env::default();
+        e.set_config(soroban_sdk::testutils::EnvTestConfig {
+            capture_snapshot_at_drop: false,
+        });
         e.mock_all_auths();
         e.cost_estimate().budget().reset_unlimited();
         e.ledger().set_network_id(TESTNET);
@@ -470,6 +492,7 @@ mod tests {
         .unwrap();
         (e, id, desk, book)
     }
+    #[cfg(not(feature = "recovery"))]
     #[test]
     fn joint_limit_binds_and_cannot_reopen() {
         let (e, id, d, book) = setup();
@@ -489,6 +512,7 @@ mod tests {
         assert_eq!(c.release(&1), (true, 70 * UNIT, 0));
         assert!(!c.release(&1).0);
     }
+    #[cfg(not(feature = "recovery"))]
     #[test]
     fn funded_exit_consumed_exactly_once() {
         let (e, id, d, book) = setup();
@@ -512,6 +536,7 @@ mod tests {
         );
         assert_eq!(DollarClient::new(&e, &d.usd).balance(&id), 0);
     }
+    #[cfg(not(feature = "recovery"))]
     #[test]
     fn changes_expiry_and_round_isolation() {
         let (e, id, d, book) = setup();

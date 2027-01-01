@@ -1,4 +1,4 @@
-// From a checkout: node verify.mjs [--mandate | --joint-depth | --funded] [--offline]. Never reads wallet files or .env.
+// From a checkout: node verify.mjs [--mandate | --joint-depth | --funded | --workout] [--offline]. Never reads wallet files or .env.
 import { mkdtempSync, cpSync, existsSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pathToFileURL } from "node:url";
 const args = process.argv.slice(2);
-if (args.filter(x=>x!=="--offline").length>1 || Number(process.versions.node.split(".")[0]) < 24 || args.some((x) => x !== "--offline" && x !== "--mandate" && x !== "--joint-depth" && x !== "--funded"))
-  throw Error("Use Node 24+ and node verify.mjs [--mandate | --joint-depth | --funded] [--offline]");
+if (args.filter(x=>x!=="--offline").length>1 || Number(process.versions.node.split(".")[0]) < 24 || args.some((x) => x !== "--offline" && x !== "--mandate" && x !== "--joint-depth" && x !== "--funded" && x !== "--workout"))
+  throw Error("Use Node 24+ and node verify.mjs [--mandate | --joint-depth | --funded | --workout] [--offline]");
 const source = fileURLToPath(new URL("./", import.meta.url));
 let tmp;
 try {
@@ -21,6 +21,7 @@ try {
       "web/src",
       "web/verify-all.mjs",
       "web/public/wasm",
+      ...(args.includes("--workout") ? ["web/public/workout.json","web/public/blend-curve.csv"] : []),
       ...(args.includes("--funded") ? ["web/public/funded-depth.json"] : []),
       ...(args.includes("--mandate") ? ["web/public/mandate.json","web/public/permissions.json","web/public/pools"] : []),
       "web/public/advisory-example.json",
@@ -45,8 +46,8 @@ try {
       { cwd: join(base, "web"), stdio: "inherit", shell: process.platform === "win32" },
     );
   }
-  const { verify, verifyOperator, verifyB, verifyFunded } = await import(pathToFileURL(join(base, "web/verify-all.mjs")).href);
-  await (args.includes("--funded") ? verifyFunded : args.includes("--joint-depth") ? verifyB : args.includes("--mandate") ? verifyOperator : verify)(args.includes("--offline"));
+  const { verify, verifyOperator, verifyB, verifyFunded, verifyWorkout } = await import(pathToFileURL(join(base, "web/verify-all.mjs")).href);
+  await (args.includes("--workout") ? verifyWorkout : args.includes("--funded") ? verifyFunded : args.includes("--joint-depth") ? verifyB : args.includes("--mandate") ? verifyOperator : verify)(args.includes("--offline"));
 } catch (error) {
   console.error("Verification incomplete.", error.message);
   process.exitCode = 1;

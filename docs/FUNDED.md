@@ -2,6 +2,8 @@
 
 [Switch between the two funded bids](https://splitproof.cc/#funded) or download the [signed transactions and event preimages](../web/public/funded-depth.json). The desk needs to know how much a second loan can safely draw under a stated policy after the first loan has already committed part of a buyer's cash.
 
+The [separate fixed-term experiment](WORKOUT.md) shows how C can pre-authorize custody so a keeper can close after maturity. Its terms cannot be applied retroactively to the voluntary sales here.
+
 ## Verify without a wallet
 
 From a checkout with Node 24 or later, run `node verify.mjs --funded`. The command checks the two WASM hashes, deployment arguments, sources, signatures, quote inputs, token movements, reserves and final debt shares. It checks each transaction result hash against Horizon on Stellar testnet. Add `--offline` for the pinned recording only, with dependencies installed or cached. A network outage or reset may prevent historical confirmation. The [verifier](../web/src/funded-check.ts) independently computes both quotes with the SDK.

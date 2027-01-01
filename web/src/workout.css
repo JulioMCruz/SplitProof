@@ -1,0 +1,264 @@
+.sp-index[data-guide] #workout {
+  display: none;
+}
+#workout {
+  margin: 2rem 0 3rem;
+  padding: 0 0 2rem;
+  scroll-margin-top: 5rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#workout h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  margin: 0.8rem 0;
+}
+#workout h3 {
+  font-size: clamp(1.16rem, 1.6vw, 1.45rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+#workout p {
+  font-size: 0.96rem;
+  line-height: 1.5;
+  max-width: 85ch;
+  margin: 0.65rem 0;
+}
+#workout .wo-intro {
+  font-size: 1.08rem;
+  max-width: 80ch;
+}
+.wo-case,
+.wo-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5%;
+}
+.wo-case {
+  margin: 1.6rem 0 2rem;
+}
+.wo-case > div {
+  border-top: 3px solid var(--ink);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+.wo-case .wo-proof {
+  border-color: var(--paid);
+}
+.wo-case .wo-links {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+.wo-flow {
+  display: grid;
+  grid-template-columns: auto max-content;
+  align-items: baseline;
+  margin: 0.4rem 0;
+  padding: 0.75rem 0;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  border-block: 1px solid var(--line);
+}
+.wo-flow b {
+  text-align: right;
+}
+.wo-links,
+.wo-presets,
+.wo-judge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.wo-links a,
+#workout summary {
+  font-size: 0.88rem;
+  font-weight: 670;
+}
+.wo-judge {
+  justify-content: space-between;
+  align-items: start;
+  margin: 0 0 0.85rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line);
+}
+.wo-judge > div {
+  flex: 1 1 340px;
+}
+.wo-lab {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  padding: 1.4rem;
+  background: var(--wash);
+}
+#workout button {
+  background: var(--paper, var(--page));
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  padding: 0.64rem 0.84rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 660;
+}
+#workout button:hover {
+  border-color: var(--ink);
+}
+#workout #wo-verify {
+  background: var(--paid);
+  color: var(--on-paid);
+  border: none;
+}
+#workout button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.wo-controls label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem;
+  font-weight: 680;
+  font-size: 0.92rem;
+}
+.wo-controls input {
+  display: block;
+  width: 100%;
+  accent-color: var(--ink);
+  margin: 0.45rem 0;
+  cursor: pointer;
+  padding: 0;
+  height: 1.65rem;
+}
+.wo-controls summary {
+  cursor: pointer;
+}
+.wo-controls details[open] summary {
+  margin-bottom: 1rem;
+}
+.wo-presets {
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+}
+.wo-outcomes table {
+  width: 100%;
+  font-size: 0.92rem;
+  border-collapse: collapse;
+}
+.wo-outcomes th {
+  text-align: left;
+  font-weight: 530;
+}
+.wo-outcomes thead th,
+.wo-outcomes tr:last-child :is(td, th) {
+  font-weight: 710;
+}
+.wo-outcomes :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0.57rem 0;
+}
+.wo-outcomes :is(th, td):not(:first-child) {
+  text-align: right;
+}
+#wo-source {
+  font-size: 0.77rem;
+  font-weight: 720;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+#wo-verdict {
+  line-height: 1.5;
+  font-size: 0.94rem;
+  font-weight: 650;
+  padding: 0.25rem 0 0.25rem 0.8rem;
+  margin-top: 1rem;
+  border-left: 4px solid var(--paid);
+}
+#workout :is(.wo-scope, #wo-status) {
+  font-size: 0.86rem;
+  color: var(--soft);
+  max-width: 100ch;
+  margin: 0.9rem 0;
+}
+@media (max-width: 800px) {
+  .wo-case,
+  .wo-lab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .wo-lab {
+    padding: 1rem;
+  }
+  .wo-flow,
+  .wo-outcomes table {
+    font-size: clamp(0.75rem, 3.3vw, 0.94rem);
+  }
+  #workout button {
+    padding: 0.63rem 0.68rem;
+  }
+}
+@media (max-width: 420px) {
+  .wo-lab {
+    margin-inline: 0;
+    padding: 0.6rem;
+  }
+  .wo-outcomes table {
+    font-size: clamp(0.69rem, 3.25vw, 0.88rem);
+  }
+}
+.wo-chart {
+  --wo-accent: #00706d;
+  margin-top: 1.25rem;
+  max-width: 60rem;
+}
+:root[data-theme="dark"] .wo-chart {
+  --wo-accent: #55ded4;
+}
+.wo-chart > div {
+  display: flex;
+  gap: 0.25rem 0.8rem;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.wo-chart svg {
+  display: block;
+  width: 100%;
+  margin-block: 0.45rem;
+}
+.wo-chart span {
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+.wo-chart #wo-break {
+  font-weight: 710;
+  color: var(--wo-accent);
+}
+#workout #wo-comparison {
+  font-size: 0.86rem;
+}
+#wo-audit {
+  margin-top: 1rem;
+}
+#wo-audit table {
+  font-size: 0.85rem;
+  width: 100%;
+  max-width: 48rem;
+  border-collapse: collapse;
+}
+#wo-audit summary {
+  cursor: pointer;
+}
+#wo-audit :is(td, th) {
+  padding: 0.6rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+#wo-audit :is(td, th):last-child {
+  text-align: right;
+}
