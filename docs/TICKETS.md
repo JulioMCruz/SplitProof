@@ -12,9 +12,9 @@ The [new underwriting build](UNDERWRITE.md) independently recomputes the ceiling
 
 ## Installed SDK and second market
 
-[Standalone app and reproduction steps](../integrations/credit-desk) · [Video run · 11 receipts](https://splitproof.cc/credit-desk.json) · [SDK adapter](../sdk/examples/stellar-testnet.mjs)
+[Standalone app and reproduction steps](../integrations/credit-desk) · [Previous run · 11 receipts](https://splitproof.cc/credit-desk.json) · [SDK adapter](../sdk/examples/stellar-testnet.mjs)
 
-The video follows the second run. Use `npm run verify:ticket -- --sdk` in web to check its receipts. Ledgers 6548602 through 6548604 show denial, payment and denial. The buyer recovered 4.8969057 tUSD after repayment of 1.9823041 tUSD. Both markets use the same contract build and different stage identities.
+[The current video](DEMO-VIDEO.md) follows a [third market with 12 receipts](UNDERWRITE.md). This section documents the earlier second run. Use `npm run verify:ticket -- --sdk` in web to check its receipts. Ledgers 6548602 through 6548604 show denial, payment and denial. The buyer recovered 4.8969057 tUSD after repayment of 1.9823041 tUSD. Both markets use the same contract build and different stage identities.
 
 ## Original market evidence
 

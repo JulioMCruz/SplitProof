@@ -1,0 +1,32 @@
+{
+  "ledger": 66293714,
+  "snapshotHash": "7713f912219efe18d734ad66b018c96c82e935cf994467abcb70d9dcce147222",
+  "book": {
+    "positions": [
+      {
+        "account": "GBVTMFWR2PPGD3ZRP5C3PO5KDRHO5HNVINWUBSVCVTQAYTI6ITN72GEK",
+        "xlm": "244.6805460",
+        "debt": "9.2857670",
+        "quote": "25.9531317"
+      },
+      {
+        "account": "GAM42UHNE3UBNTKU5VTRO6FTE6H5FWCCPFE3I4KQENXJSMUGOALZDT5V",
+        "xlm": "10987.5996305",
+        "debt": "502.2668241",
+        "quote": "1165.0159901"
+      },
+      {
+        "account": "GC5JMKFHTN5HU5ELATLFMLBYHRMAUJ52HGQLWT4OJWTAYFKFAW7VEFGY",
+        "xlm": "300.0000025",
+        "debt": "10.0083160",
+        "quote": "31.8197997"
+      }
+    ],
+    "together": "1222.7661056",
+    "xlmPrice": "0.1061110",
+    "usdcPrice": "1",
+    "collateralFactor": 7500000,
+    "liabilityFactor": 9500000,
+    "shockBps": 3800
+  }
+}

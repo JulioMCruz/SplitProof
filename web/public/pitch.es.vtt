@@ -1,58 +1,58 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.230
-¿Qué pasa si dos préstamos dependen del mismo comprador?
+00:00:00.940 --> 00:00:03.500
+Este préstamo tiene una firma válida.
 
-00:00:04.230 --> 00:00:08.400
-No puedes contar los mismos 4,90 dólares dos veces.
+00:00:03.540 --> 00:00:05.940
+Mira qué sucede en la red de pruebas de Stellar.
 
-00:00:08.400 --> 00:00:12.000
-Creé SplitProof para los curadores de Blend en Stellar.
+00:00:05.980 --> 00:00:09.060
+Soroban recalcula el límite y lo rechaza.
 
-00:00:12.000 --> 00:00:14.170
-Mira estas tres posiciones reales.
+00:00:09.100 --> 00:00:12.780
+Con un punto básico menos de estrés, la misma solicitud pasa.
 
-00:00:14.170 --> 00:00:17.660
-En conjunto tienen margen para más de 300 dólares.
+00:00:12.820 --> 00:00:14.080
+Cobramos una vez.
 
-00:00:17.660 --> 00:00:20.100
-Pero este prestatario ni siquiera puede pedir diez.
+00:00:14.120 --> 00:00:16.059
+Otro intento y nada se mueve.
 
-00:00:20.100 --> 00:00:22.000
-Puedo reducir el monto,
+00:00:16.100 --> 00:00:18.800
+¿Para qué le sirve esto a un curador de Blend?
 
-00:00:22.000 --> 00:00:24.770
-explicar el motivo y firmar mi decisión.
+00:00:18.840 --> 00:00:21.910
+Imagina dos préstamos de 3,50 dólares cada uno.
 
-00:00:24.770 --> 00:00:27.510
-Otra aplicación puede verificar el cálculo y mi firma.
+00:00:21.950 --> 00:00:24.750
+El único comprador tiene 4,90 dólares.
 
-00:00:27.510 --> 00:00:30.370
-Veamos otro préstamo en la red de pruebas de Stellar.
+00:00:24.790 --> 00:00:28.400
+Incluso con el precio correcto, faltan 2,10 dólares.
 
-00:00:30.370 --> 00:00:32.780
-Bloqueamos los fondos del comprador y firmamos un límite.
+00:00:28.440 --> 00:00:31.750
+Creé SplitProof para detectar ese déficit antes de prestar.
 
-00:00:32.780 --> 00:00:35.220
-Pedí una unidad mínima de más.
+00:00:31.790 --> 00:00:33.680
+En cuatro liquidaciones de prueba,
 
-00:00:35.220 --> 00:00:36.280
-No se transfirió nada.
+00:00:33.720 --> 00:00:36.660
+redujimos a cero la deuda transferida al fondo de respaldo.
 
-00:00:36.280 --> 00:00:38.510
-Con el importe exacto, recibí el pago.
+00:00:36.700 --> 00:00:39.620
+¿El coste? Un 40 % menos de crédito.
 
-00:00:38.510 --> 00:00:40.520
-Lo intenté de nuevo. Bloqueado.
+00:00:39.660 --> 00:00:42.900
+Consulta posiciones reales de Blend en mainnet sin billetera.
 
-00:00:40.520 --> 00:00:42.130
-El prestatario devolvió el préstamo
+00:00:42.940 --> 00:00:45.650
+Verifica la decisión firmada en tu propia aplicación.
 
-00:00:42.130 --> 00:00:44.030
-y el comprador recuperó hasta el último centavo.
+00:00:45.690 --> 00:00:48.670
+Aplicamos el límite en nuestro pool de prueba.
 
-00:00:44.030 --> 00:00:46.560
-Verifica tú mismo las once transacciones
+00:00:48.710 --> 00:00:51.550
+Un comando comprueba las 34 transacciones.
 
-00:00:46.560 --> 00:00:49.840
-en SplitProof.cc.
+00:00:51.590 --> 00:00:54.480
+Pruébalo en SplitProof.cc.

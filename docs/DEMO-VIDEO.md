@@ -1,19 +1,21 @@
-# SplitProof in 50 seconds
+# SplitProof in 55 seconds
 
-[Play with English or Spanish captions](https://splitproof.cc/auctions.html#pitch) · [MP4](../web/public/splitproof.mp4)
+[Play with English or Spanish captions](https://splitproof.cc/auctions.html#pitch) · [Download the MP4](../web/public/splitproof.mp4) · [SHA-256](../web/public/pitch.sha256)
+
+Julio M Cruz presents the product in English using his HeyGen avatar and voice. The figures and screenshots show an internal exercise. Testnet funds have no mainnet value.
 
 | Time | What to verify |
 | --- | --- |
-| 00:00 | Two $3.50 loans share $4.90 of exit liquidity, leaving $2.10 uncovered in the rounded illustration. |
-| 00:08 | [Recorded Blend positions](https://splitproof.cc/pools.html) at ledger 66,293,714. Group room exceeds 335 USDC. A’s own room is 8.8885411. |
-| 00:20 | [Local curator decision](https://splitproof.cc/pools.html#history). A separate [Node consumer](../integrations/credit-desk) verifies the exported history against a trusted key and checkpoint. |
-| 00:28 | [Distinct testnet market](../web/public/credit-desk.json). A 38% stress case sets the 1.9823040 tUSD limit for a synthetic borrower. The maker’s deposit is locked. |
-| 00:33 | Ledgers 6548602–4 show a denied excess, an exact draw through the installed SDK and a denied replay. |
-| 00:41 | Repayment and deposit release. [Verify all 11 transactions](https://splitproof.cc/pools.html#ticket). |
+| 00:00–00:16 | [One signed loan](UNDERWRITE.md) on Stellar testnet. At 38.01% stress the cap is too low. At 38.00% the order is admitted and pays once. [12 receipts](../web/public/underwrite.json). |
+| 00:16–00:28 | Two $3.50 requests share one $4.90 buyer. The rounded illustration leaves $2.10 uncovered. |
+| 00:28–00:32 | [Change only joint sale proceeds](CURATOR.md) using three archived Blend positions. At −45%, the model offers B 53.4448539 USDC instead of 100. This is a simulation. |
+| 00:32–00:40 | [Four matched auctions](https://splitproof.cc/auctions.html#commitments). 22 transactions. Debt transferred to the backstop fell from 2.2050004 to zero tUSD at the cost of issuing 40.19% less credit. |
+| 00:40–00:46 | [Read-only review](https://splitproof.cc/pools.html#proposal). A separate 10 USDC request for borrower A. The issuer signs a proposal, the local reviewer can sign a decision and a second app can verify it. |
+| 00:46–00:55 | Enforcement in the managed testnet market only. Run `node verify.mjs` from a checkout with Node 24+ and npm. |
 
-English narration using Julio M Cruz’s HeyGen voice. Dashboard captures show an internal exercise. The amounts and ledger numbers in the motion graphics reproduce recorded evidence.
+## Narration
 
-What happens when two loans depend on the same buyer? You can't count the same $4.90 twice. I built SplitProof for Blend curators on Stellar. Look at these three real positions. Together, they have room for over $300. But this borrower can't even take ten. I can lower the amount, explain why, and sign my decision. Another app can check the math and my signature. Now watch a separate loan on Stellar testnet. We locked the buyer's funds and signed a limit. I asked for one tiny unit too much. Nothing moved. At the exact limit, I got paid. I tried again. Blocked. The borrower repaid the loan, and the buyer got every cent back. Check all eleven transactions yourself at SplitProof.cc.
+This loan has a valid signature. Watch what happens on Stellar testnet. Soroban recalculates the limit and says no. Lower the stress by one basis point, and the same request passes. We get paid once. Try again, and nothing moves. Why would a Blend curator want this? Imagine two loans of $3.50 each. The same buyer has $4.90. Even with a perfect price, you're $2.10 short. I built SplitProof to catch that gap before lending. In four testnet liquidations, we cut the debt passed to the backstop to zero. The tradeoff? Forty percent less credit. Check real Blend positions on mainnet without a wallet. Verify a signed decision in your own app. We enforce the limit in our testnet pool. One command checks all 34 transactions. Try it at SplitProof.cc.
 
 ## Archive · earlier price-feed tour
 

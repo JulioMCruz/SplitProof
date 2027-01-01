@@ -9,7 +9,7 @@
       content="Check a borrower's limit against one shared exit. Explore real Blend positions and verify controlled liquidation tests on Stellar."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Can a borrower take 10 USDC? Check a Blend pool on Stellar." />
+    <meta property="og:title" content="Same price, less liquidity. Test a Blend credit limit on Stellar." />
     <meta
       property="og:description"
       content="Check a borrower's limit against one shared exit. Explore real Blend positions and verify controlled liquidation tests on Stellar."
@@ -21,6 +21,7 @@
     <script src="/theme.js"></script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/home.ts"></script>
+    <script type="module" src="/src/blend-depth-view.ts"></script>
     <script type="module" src="/src/compare-view.ts"></script>
   </head>
   <body class="sp sp-index">
@@ -79,7 +80,7 @@
           <div class="brief-label">Controlled comparison &nbsp; / &nbsp; Stellar testnet</div>
           <h2>Less debt for the backstop.<br/>Less credit for borrowers.</h2>
           <p>We settled four auctions across two Blend pools after the same price shock. Limiting loans to the funded bid kept debt off the backstop in this test.</p>
-          <div class="brief-actions"><a class="brief-primary" href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./auctions.html#pitch">Watch the 50s pitch</a></div>
+          <div class="brief-actions"><a class="brief-primary" href="#depth">Stress a Blend request ↓</a><a href="./auctions.html#pitch">Watch the 55s pitch</a></div>
         </div>
         <div class="brief-data">
           <table><caption>Two borrowers · One buyer · tUSD</caption>
@@ -91,7 +92,38 @@
           <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html">Check a real Blend position</a><a href="./pools.html#proposal">Sign a decision</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Who can enforce a limit?</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="./pools.html#proposal">Sign a decision</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Who can enforce a limit?</a></nav>
+      <section id="depth" aria-labelledby="depth-head">
+        <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>
+        <h2 id="depth-head">Same price. Fewer buyers.</h2>
+        <p>Can borrower B still take 100 USDC? Keep all three positions and the oracle price fixed. Change only what one sale of their combined collateral would fetch.</p>
+        <div class="depth-grid">
+          <div>
+            <div class="depth-fields">
+              <label>Borrower<select id="depth-who"><option value="0">A</option><option value="1" selected>B</option><option value="2">C</option></select></label>
+              <label>Request · USDC<input id="depth-ask" inputmode="decimal" value="100" maxlength="17" autocomplete="off"></label>
+            </div>
+            <label for="depth-cut">Joint sale proceeds down <b id="depth-pct">45%</b></label>
+            <input id="depth-cut" type="range" min="0" max="9900" value="4500" step="1">
+            <div class="depth-tools"><button data-bps="0">Recorded</button><button data-bps="4500">−45%</button><button data-bps="5500">−55%</button></div>
+            <p id="depth-threshold"></p>
+          </div>
+          <div>
+            <table aria-label="USDC limits at unchanged oracle prices">
+              <thead><tr><th>USDC</th><th>Recorded</th><th>Scenario</th></tr></thead>
+              <tbody id="depth-rows"></tbody>
+            </table>
+            <div id="depth-result" role="status">Loading the recorded sample…</div>
+          </div>
+        </div>
+        <div class="depth-tools"><button id="depth-save" disabled>Export scenario ↓</button><a href="./pools.html#proposal">Check a real position ↗</a><a href="./sdk.html#verify-all">Reproduce the 100 USDC case</a></div>
+        <details><summary>How could a Blend curator use this?</summary>
+          <p><b>Review before lending.</b> Check public positions without a wallet. A price alert alone sees no change here. A simultaneous sale can still leave too little cash for the group. Compare the smaller of each borrower’s remaining limit and the shared limit after debt. A shortfall pauses all requests.</p>
+          <p><b>Hand off a decision.</b> Use the <a href="./pools.html#proposal">signed proposal</a> for a supported observation and check it in a <a href="./sdk.html#credit-desk">separate app</a>. This export is an unsigned what-if scenario. Quotes reserve no funds.</p>
+          <p><b>Enforce in a managed market.</b> An operator must control every borrowing route. On our <a href="./pools.html#ticket">testnet market</a> the lender authorizes admission and the borrower authorizes a single draw. A read-only integration cannot block borrowing in another pool.</p>
+          <p>Source: three historical positions from <a href="./underwrite.json">the recorded book</a>. Here we reset price stress to zero, keep individual quotes fixed and reduce the joint quote before the SDK’s 5% slippage allowance and 90% advance rate. The separate Soroban experiment changes price stress instead. Amounts display in USDC rounded to cents. Export for full precision.</p>
+        </details>
+      </section>
       <section class="demo" id="demo" data-story="split" aria-label="The same loan, with SplitProof and without it">
         <div class="ask">
           <p class="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7 12 12 2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Stellar testnet</p>

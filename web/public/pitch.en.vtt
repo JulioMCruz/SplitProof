@@ -1,58 +1,58 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.230
-What happens when two loans depend on the same buyer?
+00:00:00.940 --> 00:00:03.500
+This loan has a valid signature.
 
-00:00:04.230 --> 00:00:08.400
-You can't count the same $4.90 twice.
+00:00:03.540 --> 00:00:05.940
+Watch what happens on Stellar testnet.
 
-00:00:08.400 --> 00:00:12.000
-I built SplitProof for Blend curators on Stellar.
+00:00:05.980 --> 00:00:09.060
+Soroban recalculates the limit and says no.
 
-00:00:12.000 --> 00:00:14.170
-Look at these three real positions.
+00:00:09.100 --> 00:00:12.780
+Lower the stress by one basis point, and the same request passes.
 
-00:00:14.170 --> 00:00:17.660
-Together, they have room for over $300.
+00:00:12.820 --> 00:00:14.080
+We get paid once.
 
-00:00:17.660 --> 00:00:20.100
-But this borrower can't even take ten.
+00:00:14.120 --> 00:00:16.059
+Try again, and nothing moves.
 
-00:00:20.100 --> 00:00:22.000
-I can lower the amount,
+00:00:16.100 --> 00:00:18.800
+Why would a Blend curator want this?
 
-00:00:22.000 --> 00:00:24.770
-explain why, and sign my decision.
+00:00:18.840 --> 00:00:21.910
+Imagine two loans of $3.50 each.
 
-00:00:24.770 --> 00:00:27.510
-Another app can check the math and my signature.
+00:00:21.950 --> 00:00:24.750
+The same buyer has $4.90.
 
-00:00:27.510 --> 00:00:30.370
-Now watch a separate loan on Stellar testnet.
+00:00:24.790 --> 00:00:28.400
+Even with a perfect price, you're $2.10 short.
 
-00:00:30.370 --> 00:00:32.780
-We locked the buyer's funds and signed a limit.
+00:00:28.440 --> 00:00:31.750
+I built SplitProof to catch that gap before lending.
 
-00:00:32.780 --> 00:00:35.220
-I asked for one tiny unit too much.
+00:00:31.790 --> 00:00:33.680
+In four testnet liquidations,
 
-00:00:35.220 --> 00:00:36.280
-Nothing moved.
+00:00:33.720 --> 00:00:36.660
+we cut the debt passed to the backstop to zero.
 
-00:00:36.280 --> 00:00:38.510
-At the exact limit, I got paid.
+00:00:36.700 --> 00:00:39.620
+The tradeoff? Forty percent less credit.
 
-00:00:38.510 --> 00:00:40.520
-I tried again. Blocked.
+00:00:39.660 --> 00:00:42.900
+Check real Blend positions on mainnet without a wallet.
 
-00:00:40.520 --> 00:00:42.130
-The borrower repaid the loan,
+00:00:42.940 --> 00:00:45.650
+Verify a signed decision in your own app.
 
-00:00:42.130 --> 00:00:44.030
-and the buyer got every cent back.
+00:00:45.690 --> 00:00:48.670
+We enforce the limit in our testnet pool.
 
-00:00:44.030 --> 00:00:46.560
-Check all eleven transactions yourself
+00:00:48.710 --> 00:00:51.550
+One command checks all 34 transactions.
 
-00:00:46.560 --> 00:00:49.840
-at SplitProof.cc.
+00:00:51.590 --> 00:00:54.480
+Try it at SplitProof.cc.

@@ -1,3 +1,4 @@
+import { depthTest } from "./src/blend-depth.ts";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -30,6 +31,16 @@ export async function verify(offline) {
     bytes("../contracts/committed/tests/fixtures/book.bin"),
   );
   console.log("PASS  Testnet programs and pinned Blend book", file.proposal.ledger);
+  const book = file.proposal.book;
+  const replay = (bps) => depthTest(book, book.positions[1].account, "100", bps);
+  const demo = replay(4500);
+  assert.equal(demo.firstRejectedBps, 4055);
+  assert.equal(replay(4054).scenario.decision, "WITHIN_SCREEN");
+  assert.equal(replay(4055).scenario.decision, "LIMIT");
+  assert.equal(demo.reference.valuation, demo.scenario.valuation);
+  assert.equal(demo.scenario.proposed, "53.4448539");
+  assert.equal(replay(5500).scenario.decision, "HOLD");
+  console.log("PASS  Fixed prices, simulated joint proceeds down 45%. B: 100 to 53.4448539 USDC. First cut 40.55%. Hold at 55%.");
   const joint = load("pool-joint");
   await replayJoint(joint);
   const { extra } = await jointTick(joint.rounds[1].report);

@@ -1,12 +1,14 @@
 # SplitProof
 
-**Two borrowers. One buyer.** A Blend curator needs to know how much to lend when two $3.50 loans rely on the same $4.90 bid. SplitProof checks each borrower and the shared exit before approving a draw.
+**Two borrowers. One buyer.** Two $3.50 loans rely on one $4.90 bid. Even at the right price, selling both leaves $2.10 uncovered. SplitProof helps Blend curators set a limit before lending on Stellar.
+
+**[Try the 100 USDC request](https://splitproof.cc/#depth)** with three recorded Blend Fixed v2.1 positions. Keep prices and individual quotes unchanged. Cut only joint sale proceeds by 45%. Borrower B’s offer drops to **53.4448539 USDC**. At 55% all lending pauses. Export the simulation or run `node verify.mjs`. [How a desk can adopt it](docs/CURATOR.md).
+
+**[Watch Soroban reject a valid signature](https://splitproof.cc/auctions.html#pitch)**. With one basis point less stress, the same order pays once. [12 testnet receipts](https://splitproof.cc/pools.html#ticket).
 
 **What the cap costs.** In [four matched testnet liquidations](https://splitproof.cc/auctions.html#commitments), the standard pool passed 2.2050004 tUSD of debt to its backstop. The capped pool passed zero and issued **40.19% less credit**. [Change the economics](https://splitproof.cc/auctions.html#cost).
 
 **What works today.** [Read real Blend positions](https://splitproof.cc/pools.html) without a wallet. Sign a decision and verify it in [another app](integrations/credit-desk). Mainnet is read-only. Enforcement requires a managed pool. Our internal pilot uses synthetic funds on Stellar testnet.
-
-**A valid signature can still fail.** [Soroban](contracts/committed/src/underwrite.rs) recalculated the ceiling from three recorded positions. At 38.01% stress it declined a signed 1.9823040 tUSD. At 38.00% the same order paid once. [Verify the 12 transactions](https://splitproof.cc/pools.html#ticket).
 
 ## Verify from a checkout
 
@@ -14,11 +16,11 @@
 node verify.mjs
 ```
 
-Node 24+ with npm. No keys or wallet. The command checks the programs, signatures, local decision history and credit calculation, then confirms **34 transactions** on Stellar testnet. It installs locked dependencies in a temporary directory if needed. Run `node verify.mjs --offline` for saved evidence only, with installed or cached dependencies. [How to read the result](docs/UNDERWRITE.md) · [50-second video of the previous 11-call loan](https://splitproof.cc/auctions.html#pitch).
+Node 24+ with npm. No keys or wallet. The command checks the programs, signatures, local decision history and credit calculation, then confirms **34 transactions** on Stellar testnet. It installs locked dependencies in a temporary directory if needed. Run `node verify.mjs --offline` for saved evidence only, with installed or cached dependencies. [How to read the result](docs/UNDERWRITE.md) · [Product video](https://splitproof.cc/auctions.html#pitch).
 
 **Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 
-[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.10.0](sdk/README.md) · [50-second video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
+[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.10.0](sdk/README.md) · [Product video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
 
 **Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. The public reader and local log cannot authorize loans. [Node consumer and request format](docs/PROPOSALS.md).
 
