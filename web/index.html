@@ -23,6 +23,7 @@
     <script type="module" src="/src/home.ts"></script>
     <script type="module" src="/src/blend-depth-view.ts"></script>
     <script type="module" src="/src/joint-view.ts"></script>
+    <script type="module" src="/src/funded-view.ts"></script>
     <script type="module" src="/src/compare-view.ts"></script>
   </head>
   <body class="sp sp-index">
@@ -93,7 +94,29 @@
           <a href="./auctions.html#commitments">Inspect 22 receipts ↗</a>
         </div>
       </section>
-      <nav class="desk-paths" aria-label="Credit desk tools"><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <nav class="desk-paths" aria-label="Credit desk tools"><a href="#funded">Follow the funded bid ↓</a><a href="./pools.html#ticket">Verify the signed loan ↗</a><a href="./pools.html">Check a real Blend position</a><a href="#handoff">Check the pool and oracle</a><a href="#joint-depth">B on Soroban ↗</a><a href="./sdk.html#verify-all">Verify with one command</a><a href="./pools.html#control">Pool permissions</a><a href="./pools.html#mandate">Verify the admin handover ↗</a></nav>
+      <section id="funded" aria-labelledby="funded-title">
+        <div class="overline">Blend v2 · Stellar testnet · Recorded transactions</div>
+        <h2 id="funded-title">Can two loans spend the same bid?</h2>
+        <div class="funded-layout">
+          <div>
+            <div class="funded-choice" role="group" aria-label="Buyer deposit in test dollars">
+              <button id="funded-cash" aria-pressed="true">60 tUSD bid</button>
+              <button id="funded-risk" aria-pressed="false">70 tUSD bid</button>
+            </div>
+            <p id="funded-case" aria-live="polite"></p>
+            <div id="funded-bar" aria-hidden="true"><span></span><span></span></div>
+            <div id="funded-allocation"></div>
+            <p id="funded-result"></p>
+          </div>
+          <table aria-label="Transaction receipts"><thead><tr><th>Action</th><th>Outcome</th><th>Ledger ↗</th></tr></thead>
+            <tbody id="funded-rows"></tbody>
+          </table>
+        </div>
+        <p class="funded-note">The same three positions face a 45% drop in joint proceeds. Each 1 tUSD of buyer cash supports up to 0.855 tUSD of credit. One operator controls four test accounts. Sales need borrower approval. Synthetic assets, historical inputs.</p>
+        <div class="depth-tools"><button id="funded-verify" disabled>Verify 23 transactions</button><a href="/funded-depth.json" download>Receipts ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/FUNDED.md">How it works ↗</a></div>
+        <p id="funded-status" role="status">Checking the recorded bid…</p>
+      </section>
       <section id="depth" aria-labelledby="depth-head">
         <div class="overline">Blend Fixed v2.1 &nbsp; / &nbsp; Recorded ledger 66,293,714 · Simulated sale</div>
         <h2 id="depth-head">Same price. Fewer buyers.</h2>

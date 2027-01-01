@@ -1,5 +1,7 @@
 # Start here before repeating a trial
 
+[Funded B and C](FUNDED.md) has 23 testnet receipts at ledgers 6,550,267–6,550,290. Run `node verify.mjs --funded` before creating any more testnet accounts. Both orders closed. The earlier eight-call quote test remains independent. The 59-second pitch predates this proof.
+
 [No-admin desk and WASM equivalence](ADVISORY.md) are in SDK 0.11.0. Use `node verify.mjs --offline` before repeating any experiment. The original testnet stage has settled. Its preview requires active terms. Reproduce the original certification locally with the shipped binary. Do not count 10,001 local previews as network transactions.
 
 [B and the direct mainnet check](DIRECT.md) have a separate command, `node verify.mjs --joint-depth`. Replay the eight recorded transactions before considering a new deployment. The two-provider observation at ledger 66,296,302 is historical. For a new public observation run `node read-live.mjs` in the installed credit desk.

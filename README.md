@@ -1,6 +1,10 @@
 # SplitProof
 
-**Two borrowers. One buyer.** Two $3.50 loans rely on one $4.90 bid. Even at the right price, selling both leaves $2.10 uncovered. SplitProof helps Blend curators set a limit before lending on Stellar.
+**Two borrowers. One funded buyer.** SplitProof helps Blend risk desks decide how much to lend when borrowers would sell to the same buyer. A price feed can value both loans correctly while counting the same exit twice.
+
+**[Follow the money on Stellar](https://splitproof.cc/#funded)**. With the oracle price fixed and joint proceeds down 45%, Soroban computes B’s limit and checks a buyer’s deposit before paying through Blend v2. B borrows 42.75 against 50 of a 60 tUSD bid. C still has 10.6948539 of group room. Asking for 10 fails. Even 8.5500001 fails. Exactly 8.55 clears. The buyer pays 50 + 10 once, receives 120 tLOT and both debts close. With a 70 bid the group limit binds first. [Replay all 23 transactions](docs/FUNDED.md) with `node verify.mjs --funded`.
+
+A desk can run the SDK without admin access. Execution uses a dedicated testnet pool, historical positions and synthetic assets. One operator controls all four signers. Sales require borrower approval. External demand remains unproven.
 
 **[When does 100 USDC stop fitting?](https://splitproof.cc/#joint-depth)** At 40.54% less joint liquidity, B still fits. At 40.55%, Soroban returns 99.9680473. The price never moves. [Eight Stellar testnet transactions](web/public/joint-depth.json) cover deployment, six recommendations and recovery. No funds moved through the contract.
 

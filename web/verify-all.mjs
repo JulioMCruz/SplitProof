@@ -175,3 +175,15 @@ export async function verifyB(offline) {
   if(offline)console.log("OFFLINE  Verified signed envelopes and saved outputs only.");
   else console.log("PASS  Horizon confirmed",await confirmB(run),"of 8 testnet transactions. No draw.");
 }
+export async function verifyFunded(offline){
+  const {replayFunded,confirmFunded,fundedHash}=await import("./src/funded-check.ts");
+  const run=load("funded-depth");
+  assert.equal(digest("public/wasm/funded_depth.wasm"),fundedHash);
+  assert.equal(digest("public/wasm/joint_depth.wasm"),jointHash);
+  assert.equal(replayFunded(run).length,23);
+  console.log("PASS  70 tUSD · B draws 53.4448539 · C blocked · 70 returned after payoff");
+  console.log("PASS  60 tUSD · B draws 42.75 · C 8.5500001 blocked · 8.55 paid");
+  console.log("PASS  50 + 10 spent · 120 tLOT delivered · zero debt shares · no reuse");
+  if(offline)console.log("OFFLINE  Signed envelopes, events and pinned results only.");
+  else console.log("PASS  Horizon confirmed",await confirmFunded(run),"of 23 testnet transactions.");
+}

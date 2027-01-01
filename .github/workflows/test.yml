@@ -62,6 +62,7 @@ jobs:
       - run: npm run verify:ticket -- --sdk --offline
       - run: node ../verify.mjs --offline
       - run: node ../verify.mjs --joint-depth --offline
+      - run: node ../verify.mjs --funded --offline
       - run: npm run verify:rescue -- --offline
       - run: npm run verify:liquidation -- --offline
       - run: npm run verify:incident -- --offline
