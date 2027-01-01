@@ -5,6 +5,15 @@ use soroban_sdk::{
     Address, Bytes, Env,
 };
 use soroban_sdk::{xdr::ToXdr, BytesN};
+// Clippy runs before make build in CI. Load generated fixtures only at test time.
+fn wasm(name: &str) -> Vec<u8> {
+    std::fs::read(format!(
+        "{}/../../target/wasm32v1-none/release/{name}.wasm",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .expect("run make build first")
+}
+
 fn run(protected: bool, expire: bool) {
     let (e, id, people) = setup(protected);
     e.mock_all_auths();
@@ -98,13 +107,6 @@ fn setup(protected: bool) -> (Env, Address, Actors) {
     e.ledger().set_sequence_number(40000);
     e.ledger().set_timestamp(1798752100);
     e.ledger().set_min_persistent_entry_ttl(100000);
-    let wasm = |name: &str| {
-        std::fs::read(format!(
-            "{}/../../target/wasm32v1-none/release/{name}.wasm",
-            env!("CARGO_MANIFEST_DIR")
-        ))
-        .expect("run make build first")
-    };
     let upload = |bin: &[u8]| {
         e.deployer()
             .upload_contract_wasm(Bytes::from_slice(&e, bin))
@@ -418,10 +420,7 @@ fn independent_pool_requires_its_own_administrator() {
     let (e, _stage, people) = setup(true);
     let admin = Address::generate(&e);
     let oracle = Address::generate(&e);
-    let backstop = e.register(
-        include_bytes!("../../../target/wasm32v1-none/release/demo_backstop.wasm").as_slice(),
-        (),
-    );
+    let backstop = e.register(wasm("demo_backstop").as_slice(), ());
     e.mock_all_auths_allowing_non_root_auth();
     let pool = e.register(
         include_bytes!("../../../vendor/blend_pool_v2.wasm").as_slice(),
