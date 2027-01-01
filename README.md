@@ -1,8 +1,10 @@
 # SplitProof
 
-**Can A borrow 10 USDC?** Three real Blend accounts have 335.03 USDC of combined room in a saved Stellar mainnet observation. Borrower A has only 8.8885411. A pool curator using SplitProof can catch that mismatch before extending credit.
+**Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 
-[Try A and B without a wallet](https://splitproof.cc/pools.html) · [58-second video](https://splitproof.cc/auctions.html#pitch) · [SDK 0.7.0](sdk/README.md) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
+[Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.8.0](sdk/README.md) · [58-second video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
+
+**Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. No signature authorizes a loan. [Node consumer and request format](docs/PROPOSALS.md).
 
 **Two borrowers. One buyer.** A group surplus can hide a weak account. Two individually sound loans can also count the same buyer twice. The SDK checks both limits and spends the shared budget once per accepted request. On Stellar testnet a Soroban contract holds a funded bid across two loans, two liquidations and the final refund. The mainnet reader is advisory.
 

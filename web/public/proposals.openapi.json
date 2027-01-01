@@ -1,0 +1,208 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SplitProof credit proposals",
+    "version": "1.0.0",
+    "description": "Read-only Stellar mainnet screen, signed by SplitProof. No loan approval. Example or live observation."
+  },
+  "servers": [
+    {
+      "url": "https://splitproof.cc"
+    }
+  ],
+  "paths": {
+    "/api/proposals": {
+      "get": {
+        "operationId": "getCreditProposal",
+        "summary": "Request an advisory credit proposal",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mode",
+            "description": "Required. example returns a historical scenario. live collects a new observation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "example",
+                "live"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "borrower",
+            "description": "A–J in the ordered sample, or the public Stellar account ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amount",
+            "description": "Additional USDC requested, positive, up to seven decimals.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,7})?$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pool",
+            "description": "Stellar pool contract. Defaults to Fixed v2.1. Other pools require explicit accounts.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "accounts",
+            "description": "One to ten distinct G or C addresses in order, comma separated. The default is the three published accounts.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shockBps",
+            "description": "Modeled fall in both valuation and quote, in basis points.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "aprBps",
+            "description": "Simple annual rate in basis points for the 30 day illustration.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 1000
+            }
+          },
+          {
+            "in": "query",
+            "name": "reference",
+            "description": "Optional fresh client challenge. Use a unique public random value, never a secret.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed calculation and separate snapshot. Recompute its digest before use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "proposal",
+                    "snapshot"
+                  ],
+                  "properties": {
+                    "proposal": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "policy",
+                        "intent",
+                        "ledger",
+                        "observedAt",
+                        "expiresAt",
+                        "book",
+                        "snapshotHash",
+                        "result",
+                        "keyId",
+                        "issuer",
+                        "signature",
+                        "issuedAt",
+                        "advisoryOnly"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "credit-proposal-v1"
+                        },
+                        "policy": {
+                          "const": "splitproof-account-v1"
+                        },
+                        "advisoryOnly": {
+                          "const": true
+                        },
+                        "issuer": {
+                          "const": "splitproof.cc"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "description": "Unix seconds. 0 means example only."
+                        },
+                        "intent": {
+                          "type": "object"
+                        },
+                        "snapshotHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "request": {
+                              "type": "object",
+                              "properties": {
+                                "decision": {
+                                  "enum": [
+                                    "WITHIN_SCREEN",
+                                    "LIMIT",
+                                    "HOLD"
+                                  ]
+                                },
+                                "proposed": {
+                                  "type": "string"
+                                },
+                                "reduction": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "signature": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "snapshot": {
+                      "type": "object",
+                      "description": "RPC and Horizon observation, covered by the signed SHA-256 digest."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown, invalid, duplicate or missing parameter"
+          },
+          "422": {
+            "description": "Unavailable pool or borrower screen"
+          },
+          "503": {
+            "description": "Read, freshness or signing unavailable. No signed result."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,20 @@
 # @splitproof/sdk
 
-## Account requests · 0.7.0
+## Signed credit proposals · 0.8.0
+
+[API reference](../docs/PROPOSALS.md) · [OpenAPI](https://splitproof.cc/proposals.openapi.json) · [Node consumer](examples/proposal.mjs)
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+const intent = SplitProof.exampleIntent(); // Fixed v2.1, borrower A, 10 USDC
+const {file, state} = await SplitProof.fetchProposal(intent);
+const checked = await SplitProof.verifyProposal(file, intent);
+console.log(state, checked.file.proposal.result.request.proposed); // EXAMPLE 8.8885411
+```
+
+Use your original intent, including the ordered account list and a fresh random 16-byte hex reference for a live request. Reject anything other than CURRENT for current information. Check validity again before use. The signature attests to SplitProof's calculation, never pool approval. The optional review receipt binds the signed proposal to the reviewer’s own Ed25519 key. See the guide for the trust boundary and example.
+
+## Account requests
 
 [Try the same request with two accounts](https://splitproof.cc/pools.html) · [Data, costs and permissions](../docs/REQUESTS.md). Use `poolRequests` to allocate credit. Use `poolExposure` for an unallocated group screen.
 
@@ -82,10 +96,10 @@ Assume a single possible shock at period end and simple interest. Subtract inter
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.7.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.8.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.7.0/splitproof-sdk-0.7.0.tgz
+npm install https://splitproof.cc/sdk/v0.8.0/splitproof-sdk-0.8.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -122,7 +136,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.7.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.8.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -186,7 +200,7 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.7.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.8.0/SHA256SUMS).
 
 ### Signed depth screen for 47 Stellar assets
 

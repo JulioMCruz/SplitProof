@@ -49,7 +49,7 @@
       <div class="eyeline">Stellar mainnet &nbsp; / &nbsp; Read only</div>
       <h1>Can this borrower take 10 USDC?</h1>
       <p>Switch from A to B in the saved Blend sample. The same request fits the group but exceeds A’s own limit. No wallet required.</p>
-      <nav class="jump-links" aria-label="Review steps"><a href="#reading">Check a request ↓</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">58s walkthrough ↗</a></nav>
+      <nav class="jump-links" aria-label="Review steps"><a href="#reading">Check a request ↓</a><a href="#proposal">Signed proposal</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">58s walkthrough ↗</a></nav>
       <form id="inspect">
         <div class="src-row">
           <label>Market<select id="presets"></select></label>
@@ -64,7 +64,7 @@
       <div class="context-row"><p role="status" id="notice">Opening the recorded mainnet example…</p><button type="button" id="reset-reader">Open saved example</button></div>
       <section id="reading" hidden aria-label="Pool results">
         <div class="read-head"><div><span id="network" class="eyeline"></span><h2 id="pool-name"></h2></div>
-          <div class="read-links"><a id="explore-pool">Pool ↗</a><a id="factory">Factory ↗</a><a id="oracle">Oracle ↗</a><button type="button" id="export">Export review ↓</button></div>
+          <div class="read-links"><a id="explore-pool">Pool ↗</a><a id="factory">Factory ↗</a><a id="oracle">Oracle ↗</a><button type="button" id="export">Unsigned data ↓</button></div>
         </div>
         <div id="no-model" hidden><h3>Hold new credit</h3><p id="hold-reason"></p></div>
         <div id="model" hidden>
@@ -87,6 +87,22 @@
               <div class="limit-chart" id="bars"></div>
             </div>
           </div>
+          <section id="proposal" aria-labelledby="proposal-title">
+            <div class="pro-top"><div><span class="eyeline">Integration / Ed25519</span>
+              <h3 id="proposal-title">Give a reviewer the evidence</h3></div>
+              <div class="pro-cta"><button type="button" class="main-btn" id="issue">Get signed proposal</button><a href="./sdk.html#proposals">API &amp; SDK ↗</a></div></div>
+            <p id="pro-note"></p><p id="pro-state" role="status"></p>
+            <div id="pro-details" hidden>
+              <dl class="pro-facts"><div><dt>Proposed USDC</dt><dd id="pro-amount"></dd></div>
+                <div><dt>Ledger</dt><dd id="pro-ledger"></dd></div><div><dt>Validity</dt><dd id="pro-clock"></dd></div>
+              </dl>
+              <p id="pro-digest"></p>
+              <div class="quick"><button type="button" id="pro-save">Download signed JSON ↓</button>
+                <button type="button" id="pro-review">Simulate reviewer signature</button>
+                <button type="button" id="pro-demo">Check a changed amount</button></div>
+              <p id="pro-result" role="status"></p>
+            </div>
+          </section>
           <div class="economy"><label>Annual rate <output id="rate-label">10%</output><input id="rate" type="range" min="0" max="50" step="1" value="10"></label><div><h3>What does the limit cost?</h3><p id="interest"></p><p id="next"></p><a href="./auctions.html#cost">When does a cap cost more than it saves? ↗</a></div></div>
           <p id="assumptions"></p>
           <h3>Open positions in this sample</h3>

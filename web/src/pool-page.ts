@@ -3,6 +3,7 @@ import "./home.css";
 import "./workspace.css";
 import "./pool-page.css";
 import { capturePool, replayPool, examples, type Observation } from "./pool-reader.ts";
+import { proposalPanel } from "./proposal-panel.ts";
 import { review, matrix, toCsv } from "./account-review.ts";
 import { decimal, units } from "./exit-model.ts";
 const el = (id: string) => document.getElementById(id)!;
@@ -26,11 +27,13 @@ const amount = (n: string) => n.replace(/\B(?=(\d{3})+\.)/g, ",");
 const explorer = (id: string) => "https://stellar.expert/explorer/public/contract/" + id;
 const field = (id: string) => el(id) as HTMLButtonElement;
 let active: Observation | undefined;
+const proposal = proposalPanel();
 let version = 0;
 for (const item of examples) preset.add(new Option(item.label, item.id));
 preset.add(new Option("Other contract…", ""));
 pool.value = preset.value;
 function invalidate() {
+  proposal.clear();
   active = undefined;
   live = false;
   field("export").disabled = true;
@@ -65,6 +68,7 @@ function row(id: string, cells: (string | Node)[]) {
   el(id).append(tr);
 }
 function redraw() {
+  proposal.clear();
   expire();
   if (!active) return;
   say("stress-value", stress.value + "%");
@@ -92,6 +96,7 @@ function redraw() {
     aprBps: Number(rate.value) * 100,
   });
   const q = check.request;
+  proposal.set(active, live, q.account, q.requested, m.shockBps, Number(rate.value) * 100);
   field("export").disabled = false;
   field("boundary").disabled = q.decision === "HOLD";
   say("own-room", amount(q.accountRoom));
