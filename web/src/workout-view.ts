@@ -1,4 +1,5 @@
 import "./workout.css";
+import { fundedReady } from "./funded-view.ts";
 import { replayRecovery, confirmRecovery, type RecoveryRun } from "./workout-check.ts";
 import { buyerCost, readCurve, unit } from "./buyer-cost.ts";
 import { decimal } from "./exit-model.ts";
@@ -296,7 +297,25 @@ async function load() {
     }
   };
 }
-load().catch(() => {
+const workoutReady = load().catch(() => {
   const message = "Unable to verify this recording. Reload before using the comparison.";
   for (const id of ["check", "placeholder", "status"]) say(id, message);
 });
+
+// Direct links can land before the cover and bid ledger finish expanding.
+// Restore the requested section once, unless the visitor has already interacted.
+const initialHash = location.hash;
+if (["#workout", "#funded", "#backstop", "#wo-lab", "#depth", "#joint-depth", "#handoff"].includes(initialHash)) {
+  const guard = new AbortController();
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"]) {
+    window.addEventListener(event, () => guard.abort(), { once: true, passive: true, signal: guard.signal });
+  }
+  const ready = document.readyState === "complete" ? Promise.resolve() :
+    new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
+  Promise.all([ready, fundedReady, workoutReady, document.fonts.ready]).then(() => {
+    if (!guard.signal.aborted && location.hash === initialHash) {
+      document.getElementById(initialHash.slice(1))?.scrollIntoView({ block: "start" });
+    }
+    guard.abort();
+  });
+}

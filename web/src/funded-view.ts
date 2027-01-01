@@ -31,7 +31,7 @@ function present(run:FundedRun,cash:boolean){
  el("case").textContent=cash?
    "B borrows 42.75 and reserves 50 of the buyer’s 60 tUSD. The pool’s risk limit still allows 10.6948539, but the last 10 of buyer cash can back only 8.55 for C.":
    "With a larger deposit, the group limit binds first. B takes all 53.4448539 of available credit. Even with cash left, C cannot borrow a single additional unit.";
- el("bar").children[0].setAttribute("style","width:"+(cash?100*50/60:100*62.5086011/70)+"%");
+ (el("bar").children[0] as HTMLElement).style.width=(cash?100*50/60:100*62.5086011/70)+"%";
  el("allocation").textContent=cash?"B reserved 50  /  C reserved 10 tUSD":"B reserved 62.5086011  /  7.4913989 tUSD unused";
  el("result").textContent=cash?
    "Both borrowers sell. The buyer pays 60 once, receives 120 tLOT and both loans close.":
@@ -70,4 +70,4 @@ async function load(){
    finally{verify.disabled=false}
  };
 }
-load().catch(()=>{status.textContent="Could not verify the recorded bid. Reload before relying on this example."});
+export const fundedReady = load().catch(()=>{status.textContent="Could not verify the recorded bid. Reload before relying on this example."});
