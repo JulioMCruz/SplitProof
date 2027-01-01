@@ -1,0 +1,13 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { audit } from "./src/decision-log.ts";
+const [ledger, pin, anchor] = process.argv.slice(2);
+if (!anchor) throw Error("Supply history.json trusted-public-key.json retained-checkpoint.json");
+const read = (f) => JSON.parse(readFileSync(f, "utf8"));
+const { kind, entries } = read(ledger);
+assert.equal(kind, "splitproof-decisions-v1");
+assert(entries.length > 0);
+const key = await crypto.subtle.importKey("jwk", read(pin), "Ed25519", false, ["verify"]);
+const checkpoint = await audit(entries, key);
+assert.deepEqual(checkpoint, read(anchor));
+console.log("Verified decisions, issuer, reviewer, amounts and chain", checkpoint);

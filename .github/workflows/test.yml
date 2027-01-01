@@ -17,6 +17,8 @@ jobs:
       - uses: stellar/stellar-cli@v30.1.0
       - run: make check
       - run: make test
+      - run: cargo test --locked -p committed --features ticket
+      - run: cargo clippy --locked -p committed --features ticket --all-targets -- -D warnings
       - run: cargo test --locked -p committed --features rescue
       - run: cargo clippy --locked -p committed --features rescue --all-targets -- -D warnings
       - run: cargo test --locked -p pool-policy --features adverse
@@ -56,6 +58,7 @@ jobs:
       - run: npm run verify:settlement -- --offline
       - run: npm run verify:bids -- --offline
       - run: npm run verify:renewal -- --offline
+      - run: npm run verify:ticket -- --offline
       - run: npm run verify:rescue -- --offline
       - run: npm run verify:liquidation -- --offline
       - run: npm run verify:incident -- --offline

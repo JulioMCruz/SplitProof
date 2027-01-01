@@ -49,7 +49,7 @@
       <div class="eyeline">Stellar mainnet &nbsp; / &nbsp; Read only</div>
       <h1>Can this borrower take 10 USDC?</h1>
       <p>Switch from A to B in the saved Blend sample. The same request fits the group but exceeds A’s own limit. No wallet required.</p>
-      <nav class="jump-links" aria-label="Review steps"><a href="#reading">Check a request ↓</a><a href="#proposal">Signed proposal</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">58s walkthrough ↗</a></nav>
+      <nav class="jump-links" aria-label="Review steps"><a href="#ticket">On-chain credit limit ↓</a><a href="#proposal">Signed proposal</a><a href="#history">Decision history</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">58s walkthrough ↗</a></nav>
       <form id="inspect">
         <div class="src-row">
           <label>Market<select id="presets"></select></label>
@@ -101,6 +101,18 @@
                 <button type="button" id="pro-review">Simulate reviewer signature</button>
                 <button type="button" id="pro-demo">Check a changed amount</button></div>
               <p id="pro-result" role="status"></p>
+              <div id="decision-form" hidden>
+                <h3>Record a curator decision</h3>
+                <p>For local review only. No funds move. Keep sensitive information out of the reason.</p>
+                <div class="decision-fields">
+                  <label>Decision<select id="decision-action"><option value="ACCEPT">Accept full request</option><option value="REDUCE">Reduce</option><option value="REJECT">Reject</option></select></label>
+                  <label>Amount · USDC<input id="decision-amount" inputmode="decimal" autocomplete="off" /></label>
+                  <label>Reason<input id="decision-reason" type="text" maxlength="240" placeholder="Why this amount?" autocomplete="off" /></label>
+                </div>
+                <p id="decision-impact" aria-live="polite"></p>
+                <div class="pro-cta"><button class="main-btn" id="decision-save" type="button" disabled>Sign &amp; save decision</button><a href="#history">View history ↓</a></div>
+              </div>
+              <p id="decision-state" role="status"></p>
             </div>
           </section>
           <div class="economy"><label>Annual rate <output id="rate-label">10%</output><input id="rate" type="range" min="0" max="50" step="1" value="10"></label><div><h3>What does the limit cost?</h3><p id="interest"></p><p id="next"></p><a href="./auctions.html#cost">When does a cap cost more than it saves? ↗</a></div></div>
@@ -119,6 +131,33 @@
           <p>Quotes are indicative. No funds are reserved on mainnet. A live lending decision would require a signed, funded exit and a fresh position check. A saved observation cannot authorize a loan.</p>
           <div class="read-links"><a href="./sdk.html#pool-screen">SDK integration</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/POOLS.md">Reproduce and audit ↗</a></div>
         </details>
+      </section>
+      <section id="history" class="study">
+        <span class="eyeline">Curator / this browser only</span>
+        <div class="pro-top"><h2>Decision history</h2><a href="#proposal">Get a signed proposal ↑</a></div>
+        <p id="history-state" role="status">Checking local records…</p>
+        <div id="history-tools" hidden>
+          <div class="scroller"><table><thead><tr><th>Entry · UTC</th><th>Source</th><th>Account · ledger</th><th>Decision</th><th>Asked</th><th>Chosen</th><th>30d forgone</th><th>Reason</th></tr></thead><tbody id="decision-list"></tbody></table></div>
+          <p>Amounts in USDC. Interest estimates use each request’s APR. Entries are independent scenarios.</p>
+          <p id="history-head"></p>
+          <div class="pro-cta"><button type="button" id="history-export">Export signed history ↓</button><button type="button" id="history-key">Public key ↓</button><button type="button" id="history-pin">Checkpoint ↓</button></div>
+        </div>
+        <details><summary>How to verify and keep records</summary><p>This browser stores your local signing key and records in IndexedDB. Clearing site data removes both. Store the public key and checkpoint separately to detect replacement or missing recent entries. A local signature does not prove a curator’s identity. <a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/TICKETS.md">Verification guide ↗</a></p></details>
+      </section>
+      <section class="study" id="ticket" aria-labelledby="ticket-title">
+        <span class="eyeline">Stellar testnet / funded Blend pool</span>
+        <div class="pro-top"><h2 id="ticket-title">One signed limit. One payout.</h2><div class="pro-cta"><button type="button" class="main-btn" id="ticket-check" disabled>Verify on Stellar</button></div></div>
+        <p>A 38% stress on A’s recorded position reduced the 10 USDC request to 1.9823040. We used that number for a separate test loan in tUSD. The lender admitted a signed ticket bound to this borrower, pool and deposit.</p>
+        <p id="ticket-status" role="status">Checking the saved record…</p>
+        <div id="ticket-data" hidden>
+          <ol id="ticket-attempts"></ol>
+          <p id="ticket-close"></p>
+          <details><summary>Inspect all 11 transactions and proposal hash</summary>
+            <p id="ticket-id"></p><ol id="ticket-steps"></ol>
+          </details>
+        </div>
+        <div class="pro-cta"><a href="./ticket.json" download>Download evidence ↓</a><a href="./sdk.html#ticket-guide">Verification guide ↗</a><a href="#proposal">Review a mainnet example ↑</a></div>
+        <p class="ticket-note">All three calls were recorded successfully. A denial returns a code without moving tokens. No mainnet funds were used. Your local decisions do not trigger these transactions.</p>
       </section>
       <section id="study" class="study"><span class="eyeline">Recorded mainnet positions / hypothetical requests</span>
        <h2>Which requests would change?</h2>

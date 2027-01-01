@@ -9,6 +9,7 @@ Compare the checked-out revision with [release.json](https://splitproof.cc/relea
 | Are quotes enough for both borrowers? | [Exit depth](DEPTH.md), [joint settlement](JOINT.md), [first settlement](SETTLEMENT.md) | New lot, market or route |
 | Who actually paid? | [Matched auctions](COMMITMENTS.md), [renewal](RENEWAL.md), [expiry and recovery](AFTER-EXPIRY.md) | Different auction condition or contract build |
 | Can a curator read existing pools? | [Pool reader](POOLS.md), [SDK](../sdk/README.md) | New ledger, new asset mix or another factory |
+| Can a signed proposal pay twice? | [Testnet execution and curator history](TICKETS.md) · 11 receipts | Use `npm run verify:ticket` in web. Only deploy again for a changed contract or scenario. Retain the independent log key and checkpoint. |
 | Can an integrator verify the recommendation? | [Signed account API](PROPOSALS.md), SDK 0.8.0, GET /api/proposals | Replay a saved bundle before requesting another live sample. Demo review keys are temporary. Acknowledgement is not authorization. |
 | Can A borrow 10 USDC? | [Account screen](REQUESTS.md), [48 requests](requests.csv) and SDK 0.7.0 | New borrower, observation or decision rule. Reuse the two snapshots for regressions |
 | Can a reader impose a pause? | [Local test](../contracts/committed/tests/market.rs) and [scope](REQUESTS.md) | Different role, admin authorization or pool implementation |

@@ -1,3 +1,4 @@
+import {ticketPanel} from "./ticket-panel.ts";
 import "@fontsource-variable/manrope/wght.css";
 import "./home.css";
 import "./workspace.css";
@@ -467,3 +468,4 @@ async function study() {
 void study().catch(() =>
   say("study-verdict", "Unable to reproduce both observations. No comparison available."),
 );
+void ticketPanel();

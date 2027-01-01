@@ -1,3 +1,4 @@
+import { curatorPanel } from "./curator-panel.ts";
 import {
   exampleIntent,
   proposalQuery,
@@ -30,8 +31,10 @@ function download(data: object, name: string) {
 export function proposalPanel() {
   let ticket = 0,
     valid = 0;
+  const log = curatorPanel(download);
   const issue = button("issue");
   function clear() {
+    log.clear();
     ticket++;
     valid = 0;
     issue.disabled = true;
@@ -50,6 +53,7 @@ export function proposalPanel() {
       say("pro-state", "Expired · historical record only. Read mainnet again.");
       node("pro-state").className = "risk";
       button("pro-review").disabled = true;
+      log.expire();
     } else say("pro-clock", seconds + " s left");
   }
   setInterval(countdown, 1000);
@@ -74,6 +78,7 @@ export function proposalPanel() {
     );
     issue.disabled = false;
     issue.onclick = async () => {
+      log.clear();
       const current = ++ticket;
       issue.disabled = true;
       valid = 0;
@@ -129,6 +134,7 @@ export function proposalPanel() {
         say("pro-amount", q.proposed);
         say("pro-ledger", p.ledger.toLocaleString("en-US"));
         say("pro-digest", "Snapshot SHA-256 · " + p.snapshotHash);
+        log.set(file, i);
         valid = p.expiresAt;
         button("pro-review").disabled = false;
         if (valid) countdown();

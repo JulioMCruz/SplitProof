@@ -94,6 +94,8 @@ Online verification additionally reads Horizon and deployed code. Append `-- --j
 
 ## Build and test
 
+Use a separate checkout of [a060834](https://github.com/JulioMCruz/SplitProof/tree/a060834) to reproduce the two historical WASM hashes below. The new ticket feature changes the compiled program. New renewal and rescue trials use the checksummed archived programs. For the current ticket build see [the testnet instructions](TICKETS.md).
+
 ```sh
 make build
 cargo test --locked -p committed

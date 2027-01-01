@@ -10,13 +10,17 @@ import { newVisitor, send, create, transact, server, patiently, codeOf } from ".
 const liquidate = process.argv.includes("--liquidate");
 const rescue = process.argv.includes("--rescue");
 assert(!(rescue && liquidate));
-const renewal = rescue || liquidate || process.argv.includes("--renew");
+const ticket = process.argv.includes("--ticket");
+assert(!ticket || (!rescue && !liquidate));
+const renewal = ticket || rescue || liquidate || process.argv.includes("--renew");
 const wasm = await readFile(
-  rescue
-    ? "public/wasm/rescue.wasm"
-    : renewal
-      ? "../target/wasm32v1-none/release/committed.wasm"
-      : "public/wasm/committed.wasm",
+  ticket
+    ? "public/wasm/ticket.wasm"
+    : rescue
+      ? "public/wasm/rescue.wasm"
+      : renewal
+        ? "public/wasm/renewal.wasm"
+        : "public/wasm/committed.wasm",
 );
 const digest = createHash("sha256").update(wasm).digest("hex");
 assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET);
@@ -52,10 +56,15 @@ const cli = (...a) =>
     timeout: 35000,
     maxBuffer: 4 * 1024 * 1024,
   });
-const hash = await readFile(
-  rescue ? "public/wasm/rescue.wasm" : renewal ? "public/wasm/renewal.wasm" : "public/wasm/committed.wasm",
+const checks = await readFile("public/wasm/SHA256SUMS", "utf8");
+const name = ticket ? "ticket" : rescue ? "rescue" : renewal ? "renewal" : "committed";
+assert(
+  checks
+    .trim()
+    .split("\n")
+    .includes(digest + "  " + name + ".wasm"),
+  "Unexpected archived WASM",
 );
-assert.deepEqual(wasm, hash);
 const original = server.prepareTransaction.bind(server);
 server.prepareTransaction = async (tx) => {
   try {
@@ -119,6 +128,19 @@ for (const side of sides) {
   assert.equal(terms.budget, post);
 }
 const id = stage.guarded;
+async function issueTicket() {
+  const response = await fetch("https://splitproof.cc/api/ticket?stage=" + id, {
+    signal: AbortSignal.timeout(32000),
+  });
+  if (!response.ok) throw Error("Ticket " + response.status + " " + (await response.text()).slice(0, 140));
+  return response.json();
+}
+const issued = ticket
+  ? patiently(issueTicket).then(
+      (t) => ({ t }),
+      (error) => ({ error }),
+    )
+  : null;
 async function witnesses() {
   console.log("Dispatching witness", id);
   cli("workflow", "run", "witness.yml", "--ref", "main", "-f", "stage=" + id);
@@ -172,7 +194,34 @@ const voteArgs = (votes) =>
   );
 const cert = await call("guarded", "certify", lender, "certify", voteArgs(run.votes));
 console.log("certified", cert);
-if (renewal) {
+if (ticket) {
+  const result = await issued;
+  if (result.error) throw result.error;
+  const { checkTicket } = await import("./src/ticket.ts");
+  const terms = createHash("sha256").update(Buffer.from(run.votes[0].terms, "base64")).digest("hex");
+  run.ticket = result.t;
+  const limit = await checkTicket(run.ticket, terms);
+  const proposal = nativeToScVal(Buffer.from(run.ticket.proposal, "hex"));
+  const signature = nativeToScVal(Buffer.from(run.ticket.signature, "base64"));
+  await call("guarded", "admit", lender, "admit", [proposal, i(limit), signature]);
+  const attempt = async (label, amount, expected) => {
+    const paid = await call("guarded", label, user.first, "execute", [proposal, i(amount)]);
+    console.log("Requested", String(amount), "result", String(paid));
+    assert.equal(paid, expected);
+  };
+  await attempt("excess", limit + 1n, -1n);
+  await attempt("paid", limit, limit);
+  await attempt("duplicate", limit, -2n);
+  const repaid = await call("guarded", "repay", user.first, "repay", [who(user.first), i(22000000)]);
+  assert(repaid >= limit && repaid <= 22000000n);
+  const until = done("guarded-post").ledger + 36;
+  for (;;) {
+    const n = until - (await patiently(() => server.getLatestLedger())).sequence;
+    if (n <= 0) break;
+    await sleep(Math.min(27000, n * 4600));
+  }
+  assert.equal(await call("guarded", "release", user.maker, "release"), post);
+} else if (renewal) {
   const next = done("guarded-post").ledger + 60;
   const guard = (label, signer, method, args) => call("guarded", label, signer, method, args);
   const audit = (label) => record(label, () => send(lender, id, "audit", [], false));

@@ -65,6 +65,17 @@ console.log(state, decision, proposed);
         <p>Use <code>mode: "live"</code> and a fresh 32-character lowercase hex reference for an independent read. Compare the signed request to the one you sent. A live file expires within 60 seconds. Examples and expired files are for inspection only. No result authorizes a loan.</p>
         <p>Use <code>signReview</code> with your own Ed25519 key and <code>verifyReview</code> with an independently trusted public key to acknowledge review. The browser demonstration uses a temporary local key. SplitProof never asks for private keys.</p>
       </section>
+      <section class="pair" id="ticket-guide">
+        <p class="caption">Soroban / testnet only</p>
+        <h2>Follow a signed limit into a funded loan</h2>
+        <p>The contract checks the issuer’s signature over the proposal hash, funded terms and maximum. The lender must admit it. Only the first test borrower can draw once. A browser decision is separate from this testnet authorization.</p>
+        <div class="jump"><a href="./pools.html#ticket">Verify the payout ↗</a><a href="./pools.html#history">Curator history ↗</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/TICKETS.md">Implementation ↗</a></div>
+        <div class="code"><div class="row"><b>Run in the repository · Node 24</b><button data-copy="ticket-code">Copy</button></div><pre id="ticket-code">cd web
+npm ci
+npm run verify:ticket -- --offline
+npm run verify:ticket</pre></div>
+        <p>For a local review, choose Accept, Reduce or Reject on a signed proposal. Export the history, trusted public key and checkpoint. Verify with <code>node verify-decisions.mjs history.json public.json checkpoint.json</code>. Keep your trusted key and checkpoint separately.</p>
+      </section>
       <section class="pair" id="pool-screen">
         <p class="caption">New in 0.7 · Account requests</p>
         <h2>Who can take the next 10 USDC?</h2>

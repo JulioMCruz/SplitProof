@@ -4,6 +4,8 @@
 
 A lending interface can show the maximum additional USDC supported by one account and a joint sale. A reviewer can check the amount without trusting the interface and acknowledge exactly the same proposal. The decision is informational. It cannot reserve funds, submit a transaction or change a pool. No access to a wallet is required.
 
+[Sign and export curator decisions](TICKETS.md#curator-workflow) or [inspect an enforced limit on testnet](TICKETS.md). The testnet ticket is a separate signature with separate authorization. Mainnet proposals remain advisory.
+
 ## Reproduce in an independent Node 24 project
 
 ```sh

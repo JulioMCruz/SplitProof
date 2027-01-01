@@ -1,10 +1,14 @@
 # SplitProof
 
+**A borrower asked for one unit too much. Soroban paid zero.** The exact signed limit of 1.9823040 tUSD went through. Reusing it paid zero. The borrower repaid Blend and the maker recovered the deposit. [Verify all 11 Stellar testnet transactions](https://splitproof.cc/pools.html#ticket) · [Contract](contracts/committed/src/ticket.rs) · [Signed inputs and receipts](web/public/ticket.json).
+
+A Blend curator can now [sign a decision and its reason](https://splitproof.cc/pools.html#proposal), see the 30-day interest impact and [export a verifiable history](https://splitproof.cc/pools.html#history). The testnet proof uses a separate authorization over the signed proposal and funded order. It maps a 38% stress scenario to a synthetic borrower. [Reproduce the test and verify your log](docs/TICKETS.md).
+
 **Can A borrow 10 USDC?** Three real Blend positions have 335.03 USDC of combined room. A has only 8.8885411. SplitProof gives a curator a signed counteroffer that another application can verify without trusting the dashboard.
 
 [Try the signed proposal](https://splitproof.cc/pools.html#proposal) · [Public API](https://splitproof.cc/api/proposals?mode=example&borrower=A&amount=10) · [SDK 0.8.0](sdk/README.md) · [58-second video](https://splitproof.cc/auctions.html#pitch) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
 
-**Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. No signature authorizes a loan. [Node consumer and request format](docs/PROPOSALS.md).
+**Verify it in one minute.** Select **Get signed proposal**, then **Check a changed amount**. The SDK rejects the altered copy. Download the original and verify it offline. Switch from the recorded example to **Read mainnet** for a fresh result that expires in at most 60 seconds. An optional second signature acknowledges review. The browser uses a temporary demo key. The public reader and local log cannot authorize loans. [Node consumer and request format](docs/PROPOSALS.md).
 
 **Two borrowers. One buyer.** A group surplus can hide a weak account. Two individually sound loans can also count the same buyer twice. The SDK checks both limits and spends the shared budget once per accepted request. On Stellar testnet a Soroban contract holds a funded bid across two loans, two liquidations and the final refund. The mainnet reader is advisory.
 
@@ -48,7 +52,7 @@ The first test used two matched Blend v2.1 pools and one buyer with a separate d
 
 At 10% APR, the 2.8131460 tUSD withheld costs 0.0231217 in gross interest over 30 days. With 50% backstop recovery and zero incremental cost, a 2.10% chance of this shock over the same period covers that cost in our model. Change the assumptions in the [curator worksheet](https://splitproof.cc/auctions.html#cost). The event rate is hypothetical.
 
-The [current contract](contracts/committed/src/lib.rs) binds the expiry to signed terms and blocks early withdrawal even after expiry while a loan remains open. The [renewal receipts](web/public/renewal.json) track the deposit from one signature round to the next through voluntary repayment. [Scoped authorization tests](contracts/committed/tests/market.rs) cover the lender, buyer, borrowers and liquidator. A missed auction window can leave funds locked. Both witnesses share a repository administrator. This is a testnet benchmark.
+The [renewal contract](contracts/committed/src/lib.rs) binds the expiry to signed terms and blocks early withdrawal even after expiry while a loan remains open. [The test rejects withdrawal with two loans open, then one](contracts/committed/tests/market.rs). The [renewal receipts](web/public/renewal.json) track the deposit from one signature round to the next through voluntary repayment. [Scoped authorization tests](contracts/committed/tests/market.rs) cover the lender, buyer, borrowers and liquidator. A missed auction window can leave funds locked. Both witnesses share a repository administrator. This is a testnet benchmark.
 
 ## Why a curator would check before listing
 
