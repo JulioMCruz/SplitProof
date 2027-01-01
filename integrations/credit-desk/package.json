@@ -1,0 +1,16 @@
+{
+  "name": "splitproof-credit-desk-example",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "demo": "node index.mjs",
+    "test": "node index.mjs ../../web/public/credit-desk.json"
+  },
+  "dependencies": {
+    "@splitproof/sdk": "https://splitproof.cc/sdk/v0.9.0/splitproof-sdk-0.9.0.tgz",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

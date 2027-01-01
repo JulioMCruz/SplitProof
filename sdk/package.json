@@ -1,7 +1,7 @@
 {
   "name": "@splitproof/sdk",
-  "version": "0.8.0",
-  "description": "Read-only Stellar collateral and exit-depth checks for Blend curators",
+  "version": "0.9.0",
+  "description": "Blend credit screens, signed decision history and an optional Stellar testnet adapter",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -18,6 +18,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./stellar-testnet": "./examples/stellar-testnet.mjs",
     "./sample": "./examples/spy.json",
     "./later": "./examples/spy-later.json"
   },

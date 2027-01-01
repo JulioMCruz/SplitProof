@@ -1,89 +1,58 @@
 WEBVTT
 
-1
-00:00:00.000 --> 00:00:02.450
-Dos prestatarios. Siete dólares en préstamos.
+00:00:00.000 --> 00:00:04.230
+¿Qué pasa si dos préstamos dependen del mismo comprador?
 
-2
-00:00:02.450 --> 00:00:06.360
-El mismo comprador solo tiene 4,90 dólares para ambos.
+00:00:04.230 --> 00:00:08.400
+No puedes contar los mismos 4,90 dólares dos veces.
 
-3
-00:00:06.360 --> 00:00:07.620
-¿Quién asume la diferencia?
+00:00:08.400 --> 00:00:12.000
+Creé SplitProof para los curadores de Blend en Stellar.
 
-4
-00:00:07.620 --> 00:00:11.520
-Creé SplitProof para que un curador de Blend lo compruebe antes de prestar.
+00:00:12.000 --> 00:00:14.170
+Mira estas tres posiciones reales.
 
-5
-00:00:11.520 --> 00:00:15.680
-Probamos dos pools en Stellar testnet con la misma caída de precio.
+00:00:14.170 --> 00:00:17.660
+En conjunto tienen margen para más de 300 dólares.
 
-6
-00:00:15.680 --> 00:00:19.380
-En cada pool, el comprador de prueba bloqueó los fondos por adelantado.
+00:00:17.660 --> 00:00:20.100
+Pero este prestatario ni siquiera puede pedir diez.
 
-7
-00:00:19.380 --> 00:00:21.520
-Dos testigos firmaron la oferta protegida.
+00:00:20.100 --> 00:00:22.000
+Puedo reducir el monto,
 
-8
-00:00:21.520 --> 00:00:24.840
-El contrato comprobó la deuda existente antes de cada préstamo.
+00:00:22.000 --> 00:00:24.770
+explicar el motivo y firmar mi decisión.
 
-9
-00:00:24.840 --> 00:00:26.580
-Ambos recibieron crédito.
+00:00:24.770 --> 00:00:27.510
+Otra aplicación puede verificar el cálculo y mi firma.
 
-10
-00:00:26.580 --> 00:00:27.620
-Se liquidaron cuatro subastas.
+00:00:27.510 --> 00:00:30.370
+Veamos otro préstamo en la red de pruebas de Stellar.
 
-11
-00:00:27.620 --> 00:00:29.940
-El comprador recibió la garantía.
+00:00:30.370 --> 00:00:32.780
+Bloqueamos los fondos del comprador y firmamos un límite.
 
-12
-00:00:29.940 --> 00:00:33.760
-El crédito estándar trasladó 2,20 dólares de deuda al fondo de respaldo.
+00:00:32.780 --> 00:00:35.220
+Pedí una unidad mínima de más.
 
-13
-00:00:33.760 --> 00:00:37.820
-SplitProof prestó 4,19 dólares y recuperó todo.
+00:00:35.220 --> 00:00:36.280
+No se transfirió nada.
 
-14
-00:00:37.820 --> 00:00:38.740
-¿El coste?
+00:00:36.280 --> 00:00:38.510
+Con el importe exacto, recibí el pago.
 
-15
-00:00:38.740 --> 00:00:40.480
-Un 40 % menos de crédito.
+00:00:38.510 --> 00:00:40.520
+Lo intenté de nuevo. Bloqueado.
 
-16
-00:00:40.480 --> 00:00:43.040
-Cambia la tasa y la probabilidad de una caída.
+00:00:40.520 --> 00:00:42.130
+El prestatario devolvió el préstamo
 
-17
-00:00:43.040 --> 00:00:44.720
-Comprueba cuándo compensa ese coste.
+00:00:42.130 --> 00:00:44.030
+y el comprador recuperó hasta el último centavo.
 
-18
-00:00:44.720 --> 00:00:46.100
-¿Y si vence la oferta?
+00:00:44.030 --> 00:00:46.560
+Verifica tú mismo las once transacciones
 
-19
-00:00:46.100 --> 00:00:49.700
-El nuevo contrato retiene los fondos mientras haya préstamos abiertos.
-
-20
-00:00:49.700 --> 00:00:53.220
-Verifica las 22 transacciones de la prueba de subastas.
-
-21
-00:00:53.220 --> 00:00:54.560
-No necesitas una billetera.
-
-22
-00:00:54.560 --> 00:00:58.000
-Prueba SplitProof.cc.
+00:00:46.560 --> 00:00:49.840
+en SplitProof.cc.

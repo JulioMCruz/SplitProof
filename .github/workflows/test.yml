@@ -59,6 +59,7 @@ jobs:
       - run: npm run verify:bids -- --offline
       - run: npm run verify:renewal -- --offline
       - run: npm run verify:ticket -- --offline
+      - run: npm run verify:ticket -- --sdk --offline
       - run: npm run verify:rescue -- --offline
       - run: npm run verify:liquidation -- --offline
       - run: npm run verify:incident -- --offline
@@ -66,3 +67,9 @@ jobs:
       - run: npm run verify:desk -- --offline
       - run: npm run build
       - run: node ../sdk/test/install.mjs
+      - name: Run the credit desk against the current package and saved receipts
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false ./dist/sdk/v0.9.0/splitproof-sdk-0.9.0.tgz
+          mkdir -p build/desk
+          cp ../integrations/credit-desk/{index.mjs,order.json} build/desk
+          node build/desk/index.mjs public/credit-desk.json

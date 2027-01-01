@@ -4,10 +4,9 @@ import assert from "node:assert/strict";
 import { ticketWasm } from "./src/ticket.ts";
 import { replayTicket, confirmTicket } from "./src/ticket-proof.ts";
 import { patiently } from "./src/stage.ts";
+const path = process.argv.includes("--sdk") ? "public/credit-desk.json" : "public/ticket.json";
 const capture = process.argv.indexOf("--capture");
-const run = JSON.parse(
-  await readFile(capture > 0 ? process.argv[capture + 1] : "public/ticket.json", "utf8"),
-);
+const run = JSON.parse(await readFile(capture > 0 ? process.argv[capture + 1] : path, "utf8"));
 assert.equal(
   createHash("sha256")
     .update(await readFile("public/wasm/ticket.wasm"))
@@ -36,5 +35,5 @@ if (!process.argv.includes("--offline")) {
   const count = await confirmTicket(run);
   assert.equal(count, 11);
   console.log(count, "transactions matched Horizon, including result hashes and return values");
-  if (capture > 0) await writeFile("public/ticket.json", JSON.stringify(run, null, 2) + "\n");
+  if (capture > 0) await writeFile(path, JSON.stringify(run, null, 2) + "\n");
 }

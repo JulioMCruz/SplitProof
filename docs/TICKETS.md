@@ -6,7 +6,13 @@ A group can have ample room while a single account has very little. Apply a hypo
 
 The experiment uses the same numerical ceiling with **different accounts and assets**. A new Stellar testnet contract manages a Blend pool, test collateral, test dollars and a 4.8969057 tUSD bid. No mainnet authority, wallet or live credit line is involved. This measures enforcement. It does not validate future prices or indicate demand.
 
-## Check the evidence
+## Installed SDK and second market
+
+[Standalone app and reproduction steps](../integrations/credit-desk) · [Current 11 receipts](https://splitproof.cc/credit-desk.json) · [SDK adapter](../sdk/examples/stellar-testnet.mjs)
+
+The dashboard and video follow the second run. Use `npm run verify:ticket -- --sdk` in web to check its receipts. Ledgers 6548602 through 6548604 show denial, payment and denial. The buyer recovered 4.8969057 tUSD after repayment of 1.9823041 tUSD. Both markets use the same contract build and different stage identities.
+
+## Original market evidence
 
 From the repository root with Node 24, run the first two checks offline after installing dependencies. The last command reads Stellar Horizon.
 

@@ -1,3 +1,6 @@
+import {verifyHistory} from "./decision-log.ts";
+export type {Action,Entry} from "./decision-log.js";
+export type {TestTicket} from "./ticket.js";
 import {exampleIntent,fetchProposal,verifyProposal,signReview,verifyReview,observationHash} from "./proposal.ts";
 export type {ProposalIntent,ProposalFile,ProposalBody,CuratorReceipt} from "./proposal.js";
 import {poolExposure,poolRequests} from "./pool-exposure.ts";
@@ -246,7 +249,7 @@ async function pair(input: ExitPair, mode: Assessment["mode"], supplied: unknown
 /** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
 export const SplitProof = Object.freeze({
   creditTradeoff,
-  poolExposure, poolRequests, exampleIntent, fetchProposal, verifyProposal, signReview, verifyReview, observationHash,
+  verifyHistory, poolExposure, poolRequests, exampleIntent, fetchProposal, verifyProposal, signReview, verifyReview, observationHash,
   assets, verify, coverage, depth, replayDepth,
   compareExits: (input:ExitPair,report?:unknown)=>pair(input,"live",report),
   replayExits: (input:ExitPair,report:unknown)=>pair(input,"replay",report),

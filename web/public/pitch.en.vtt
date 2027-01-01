@@ -1,89 +1,58 @@
 WEBVTT
 
-1
-00:00:00.000 --> 00:00:02.450
-Two borrowers. Seven dollars in loans.
+00:00:00.000 --> 00:00:04.230
+What happens when two loans depend on the same buyer?
 
-2
-00:00:02.450 --> 00:00:06.360
-But the same buyer has just $4.90 for both.
+00:00:04.230 --> 00:00:08.400
+You can't count the same $4.90 twice.
 
-3
-00:00:06.360 --> 00:00:07.620
-Who takes the hit?
+00:00:08.400 --> 00:00:12.000
+I built SplitProof for Blend curators on Stellar.
 
-4
-00:00:07.620 --> 00:00:11.520
-I built SplitProof so a Blend curator can check that before lending.
+00:00:12.000 --> 00:00:14.170
+Look at these three real positions.
 
-5
-00:00:11.520 --> 00:00:15.680
-On Stellar testnet, we ran two pools with the same price crash.
+00:00:14.170 --> 00:00:17.660
+Together, they have room for over $300.
 
-6
-00:00:15.680 --> 00:00:19.380
-In each pool, our test buyer locked the money up front.
+00:00:17.660 --> 00:00:20.100
+But this borrower can't even take ten.
 
-7
-00:00:19.380 --> 00:00:21.520
-Two witnesses signed the protected bid.
+00:00:20.100 --> 00:00:22.000
+I can lower the amount,
 
-8
-00:00:21.520 --> 00:00:24.840
-Our contract checked existing debt before each loan.
+00:00:22.000 --> 00:00:24.770
+explain why, and sign my decision.
 
-9
-00:00:24.840 --> 00:00:26.580
-Both borrowers got credit.
+00:00:24.770 --> 00:00:27.510
+Another app can check the math and my signature.
 
-10
-00:00:26.580 --> 00:00:27.620
-Four auctions settled.
+00:00:27.510 --> 00:00:30.370
+Now watch a separate loan on Stellar testnet.
 
-11
-00:00:27.620 --> 00:00:29.940
-The buyer received the collateral.
+00:00:30.370 --> 00:00:32.780
+We locked the buyer's funds and signed a limit.
 
-12
-00:00:29.940 --> 00:00:33.760
-Standard lending passed $2.20 of debt to the backstop.
+00:00:32.780 --> 00:00:35.220
+I asked for one tiny unit too much.
 
-13
-00:00:33.760 --> 00:00:37.820
-SplitProof lent $4.19 and recovered it all.
+00:00:35.220 --> 00:00:36.280
+Nothing moved.
 
-14
-00:00:37.820 --> 00:00:38.740
-The tradeoff?
+00:00:36.280 --> 00:00:38.510
+At the exact limit, I got paid.
 
-15
-00:00:38.740 --> 00:00:40.480
-Forty percent less credit.
+00:00:38.510 --> 00:00:40.520
+I tried again. Blocked.
 
-16
-00:00:40.480 --> 00:00:43.040
-Try changing the rate and the odds of a crash.
+00:00:40.520 --> 00:00:42.130
+The borrower repaid the loan,
 
-17
-00:00:43.040 --> 00:00:44.720
-See when that cost makes sense.
+00:00:42.130 --> 00:00:44.030
+and the buyer got every cent back.
 
-18
-00:00:44.720 --> 00:00:46.100
-What if the bid expires?
+00:00:44.030 --> 00:00:46.560
+Check all eleven transactions yourself
 
-19
-00:00:46.100 --> 00:00:49.700
-Our new contract keeps the funds locked while loans are open.
-
-20
-00:00:49.700 --> 00:00:53.220
-You can verify all 22 transactions from the auction test.
-
-21
-00:00:53.220 --> 00:00:54.560
-No wallet needed.
-
-22
-00:00:54.560 --> 00:00:58.000
-Try SplitProof.cc.
+00:00:46.560 --> 00:00:49.840
+at SplitProof.cc.

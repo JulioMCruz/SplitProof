@@ -1,8 +1,19 @@
-# SplitProof · Full Orbit walkthrough
+# SplitProof in 50 seconds
 
-[Current 58-second pitch](https://splitproof.cc/auctions.html#pitch) · [Video file](../web/public/splitproof.mp4)
+[Play with English or Spanish captions](https://splitproof.cc/auctions.html#pitch) · [MP4](../web/public/splitproof.mp4)
 
-The English narration uses a HeyGen rendering of the creator’s voice. The opening asks whether one buyer can cover both loans. At 00:08 the screen shows a separate read-only check on Blend Fixed v2.1. At 00:11 the film switches to controlled testnet pools. At 00:45 the renewed order settles in a separate 19-transaction test. At 00:50 we return to the original 22 receipts. [Timeline and totals](AFTER-EXPIRY.md).
+| Time | What to verify |
+| --- | --- |
+| 00:00 | Two $3.50 loans share $4.90 of exit liquidity, leaving $2.10 uncovered in the rounded illustration. |
+| 00:08 | [Recorded Blend positions](https://splitproof.cc/pools.html) at ledger 66,293,714. Group room exceeds 335 USDC. A’s own room is 8.8885411. |
+| 00:20 | [Local curator decision](https://splitproof.cc/pools.html#history). A separate [Node consumer](../integrations/credit-desk) verifies the exported history against a trusted key and checkpoint. |
+| 00:28 | [Distinct testnet market](../web/public/credit-desk.json). A 38% stress case sets the 1.9823040 tUSD limit for a synthetic borrower. The maker’s deposit is locked. |
+| 00:33 | Ledgers 6548602–4 show a denied excess, an exact draw through the installed SDK and a denied replay. |
+| 00:41 | Repayment and deposit release. [Verify all 11 transactions](https://splitproof.cc/pools.html#ticket). |
+
+English narration using Julio M Cruz’s HeyGen voice. Dashboard captures show an internal exercise. The amounts and ledger numbers in the motion graphics reproduce recorded evidence.
+
+What happens when two loans depend on the same buyer? You can't count the same $4.90 twice. I built SplitProof for Blend curators on Stellar. Look at these three real positions. Together, they have room for over $300. But this borrower can't even take ten. I can lower the amount, explain why, and sign my decision. Another app can check the math and my signature. Now watch a separate loan on Stellar testnet. We locked the buyer's funds and signed a limit. I asked for one tiny unit too much. Nothing moved. At the exact limit, I got paid. I tried again. Blocked. The borrower repaid the loan, and the buyer got every cent back. Check all eleven transactions yourself at SplitProof.cc.
 
 ## Archive · earlier price-feed tour
 

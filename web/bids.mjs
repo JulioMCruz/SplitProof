@@ -10,7 +10,8 @@ import { newVisitor, send, create, transact, server, patiently, codeOf } from ".
 const liquidate = process.argv.includes("--liquidate");
 const rescue = process.argv.includes("--rescue");
 assert(!(rescue && liquidate));
-const ticket = process.argv.includes("--ticket");
+const external = process.argv.includes("--sdk");
+const ticket = external || process.argv.includes("--ticket");
 assert(!ticket || (!rescue && !liquidate));
 const renewal = ticket || rescue || liquidate || process.argv.includes("--renew");
 const wasm = await readFile(
@@ -29,8 +30,8 @@ const code = (k) => nativeToScVal(Buffer.from(deployment.wasm[k], "hex"));
 const file = "../target/bids-" + Date.now() + ".json";
 const run = { network: "testnet", digest, steps: [] };
 console.log(file);
-async function record(label, fn) {
-  const { hash, value } = await patiently(fn);
+async function record(label, fn, once = false) {
+  const { hash, value } = once ? await fn() : await patiently(fn);
   const tx = await patiently(async () => {
     const v = await server.getTransaction(hash);
     assert.equal(v.status, "SUCCESS");
@@ -210,7 +211,39 @@ if (ticket) {
     assert.equal(paid, expected);
   };
   await attempt("excess", limit + 1n, -1n);
-  await attempt("paid", limit, limit);
+  if (external) {
+    const { executeTestnet } = await import("@splitproof/sdk/stellar-testnet");
+    const { decimal } = await import("./src/exit-model.ts");
+    const a = done("guarded-post").value;
+    const order = {
+      network: "testnet",
+      stage: id,
+      pool: a.pool,
+      asset: a.usd,
+      lender: lender.address,
+      borrower: user.first.address,
+      proposalHash: run.ticket.proposal,
+      amount: decimal(limit),
+    };
+    let prompts = 0;
+    const signer = (tx) => {
+      prompts++;
+      return user.first.sign(tx);
+    };
+    const blocked = async (document, opts, reason) => {
+      const before = prompts;
+      await assert.rejects(executeTestnet(document, opts, signer), reason);
+      assert.equal(prompts, before);
+      console.log("Before wallet", String(reason));
+    };
+    await blocked(run.ticket.file, order, /SIGNED_TICKET_REQUIRED/);
+    await blocked(run.ticket, { ...order, amount: decimal(limit + 1n) }, /ABOVE_CEILING/);
+    const paid = await record("guarded-paid", () => executeTestnet(run.ticket, order, signer), true);
+    assert.equal(paid, limit);
+    assert.equal(prompts, 1);
+    await blocked(run.ticket, order, /ALREADY_USED/);
+    console.log("SDK testnet paid once, one wallet prompt", String(paid));
+  } else await attempt("paid", limit, limit);
   await attempt("duplicate", limit, -2n);
   const repaid = await call("guarded", "repay", user.first, "repay", [who(user.first), i(22000000)]);
   assert(repaid >= limit && repaid <= 22000000n);

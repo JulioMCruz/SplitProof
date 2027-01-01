@@ -15,7 +15,7 @@ function link(title: string, hash: string) {
 export async function ticketPanel() {
   const check = el("ticket-check") as HTMLButtonElement;
   try {
-    const r = await fetch("./ticket.json");
+    const r = await fetch("./credit-desk.json");
     if (!r.ok) throw Error();
     const run: TicketRun = await r.json();
     const { paid, limit, repaid, refund } = await replayTicket(run);

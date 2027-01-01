@@ -16,6 +16,7 @@
     "demo:renewal": "node bids.mjs --renew",
     "verify:ticket": "node verify-ticket.mjs",
     "verify:decisions": "node verify-decisions.mjs",
+    "demo:ticket-sdk": "node bids.mjs --sdk",
     "demo:ticket": "node bids.mjs --ticket",
     "verify:proposal": "node verify-proposal.mjs",
     "read:pool": "node read-pool.mjs",

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { replayTicket, type TicketRun } from "./ticket-proof.ts";
 import { ticket } from "./proposal-api.ts";
-import { decide, audit, impact } from "./decision-log.ts";
+import { decide, audit, impact, verifyHistory } from "./decision-log.ts";
 
 const fixture = () =>
   JSON.parse(readFileSync(new URL("../public/ticket.json", import.meta.url), "utf8")) as TicketRun;
@@ -60,6 +60,13 @@ test("a signed local decision binds rationale, chain position, account, outcome 
   const k = await keys();
   const entry = await decide(file, intent, "REDUCE", "1.98", "Market depth", [], k.privateKey);
   const ok = await audit([entry], k.publicKey);
+  assert.deepEqual(await verifyHistory([entry], k.publicKey, ok), ok);
+  await assert.rejects(
+    verifyHistory([entry], k.publicKey, { ...ok, head: "0".repeat(64) }),
+    /Checkpoint mismatch/,
+  );
+  await assert.rejects(verifyHistory([entry], k.publicKey, { ...ok, count: 2 }), /Incomplete history/);
+  await assert.rejects(verifyHistory([], k.publicKey, { head: "", count: 0 }));
   assert.equal(ok.count, 1);
   assert.equal(ok.head.length, 64);
   await assert.rejects(decide(file, intent, "REJECT", "0", " ", [], k.privateKey));
@@ -76,4 +83,31 @@ test("a signed local decision binds rationale, chain position, account, outcome 
   ]) {
     await assert.rejects(audit([{ ...entry, row: { ...entry.row, ...patch } }], k.publicKey));
   }
+});
+test("the installed SDK funded a distinct market and its proof cannot be mixed with another run", async () => {
+  const run = JSON.parse(
+    readFileSync(new URL("../public/credit-desk.json", import.meta.url), "utf8"),
+  ) as TicketRun;
+  const prior = fixture();
+  const result = await replayTicket(run);
+  assert.notEqual(result.stage, (await replayTicket(prior)).stage);
+  assert.equal(result.paid, 19823040n);
+  assert.equal(result.repaid, 19823041n);
+  assert.equal(result.refund, 48969057n);
+  await assert.rejects(replayTicket({ ...run, ticket: prior.ticket }));
+});
+test("contract admission fixtures are the original public testnet inputs", () => {
+  const { ticket, votes } = fixture();
+  const check = (name: string, data: Buffer) =>
+    assert.deepEqual(
+      readFileSync(new URL("../../contracts/committed/tests/fixtures/" + name + ".bin", import.meta.url)),
+      data,
+    );
+  check("terms", Buffer.from(votes[0].terms, "base64"));
+  check("proposal", Buffer.from(ticket.proposal, "hex"));
+  check("signature", Buffer.from(ticket.signature, "base64"));
+  check(
+    "votes",
+    Buffer.concat(votes.flatMap((v) => [Buffer.from(v.key, "hex"), Buffer.from(v.sig, "base64")])),
+  );
 });
