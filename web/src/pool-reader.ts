@@ -365,16 +365,20 @@ export async function capturePool(
 ): Promise<Observation> {
   validateInput(pool, addresses);
   let failed: unknown;
+  let partial: Observation | undefined;
   for (const source of urls) {
     try {
       const server = new rpc.Server(source, { timeout: 8500 });
       const network = await server.getNetwork();
       requireData(network.passphrase === Networks.PUBLIC, "Expected Stellar mainnet");
-      const accounts = addresses.length
-        ? addresses
-        : pool === pools[0]
-          ? control.accounts.map((r) => r.account)
-          : await sample(server, pool);
+      // Retry the same accounts only. Never combine quotes or balances across RPCs.
+      const accounts = partial
+        ? partial.accounts
+        : addresses.length
+          ? addresses
+          : pool === pools[0]
+            ? control.accounts.map((r) => r.account)
+            : await sample(server, pool);
       validateInput(pool, accounts);
       const keys = [
         key(pool),
@@ -383,8 +387,9 @@ export async function capturePool(
         ...[xlm, usdc].flatMap((a) => [key(pool, "ResConfig", a), key(pool, "ResData", a)]),
         ...accounts.map((a) => key(pool, "Positions", a)),
       ];
-      let partial: Observation | undefined;
-      for (let attempt = 0; attempt < 5; attempt++) {
+      const attempts = partial ? 2 : 5;
+      if (partial) progress("Rechecking the same accounts with a second Stellar RPC…");
+      for (let attempt = 0; attempt < attempts; attempt++) {
         progress(
           attempt
             ? "Matching the Horizon ledger · attempt " + (attempt + 1)
@@ -426,12 +431,13 @@ export async function capturePool(
         } catch {
           /* Never mix this attempt with a later ledger. */
         }
-        await pause(850);
+        if (attempt + 1 < attempts) await pause(850);
       }
-      if (partial) return partial;
+      // An incomplete snapshot can show balances only. Try the other RPC before returning it.
     } catch (error) {
       failed = error;
     }
   }
+  if (partial) return partial;
   throw failed instanceof Error ? failed : Error("Pool unavailable");
 }
