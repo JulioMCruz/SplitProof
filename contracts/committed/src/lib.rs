@@ -266,8 +266,12 @@ impl Market {
         store.set(&2u32, &amount);
         amount
     }
+    #[cfg(not(feature = "ticket"))]
     pub fn draw(e: Env, user: Address, want: i128) -> Loan {
         user.require_auth();
+        Self::lend(e, user, want)
+    }
+    fn lend(e: Env, user: Address, want: i128) -> Loan {
         let a = Self::terms(e.clone());
         let k = slot(&a, &user);
         let store = e.storage().instance();
@@ -507,3 +511,6 @@ fn request(e: &Env, request_type: u32, asset: &Address, amount: i128) -> Vec<ble
         },
     ]
 }
+
+#[cfg(feature = "ticket")]
+include!("ticket.rs");

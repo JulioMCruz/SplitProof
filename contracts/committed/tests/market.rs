@@ -1,3 +1,4 @@
+#![cfg(not(feature = "ticket"))]
 use committed::{Actors, Market, MarketClient, Vote};
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{

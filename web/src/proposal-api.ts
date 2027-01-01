@@ -1,3 +1,17 @@
+import {
+  Account,
+  Contract,
+  TransactionBuilder,
+  Networks,
+  rpc,
+  StrKey,
+  scValToNative,
+} from "@stellar/stellar-sdk";
+import { createHash, createPrivateKey, sign } from "node:crypto";
+import { codeOf, server, READER } from "./stage.ts";
+import { checkTicket, ticketBytes, ticketIntent, ticketWasm, type TestTicket } from "./ticket.ts";
+import { units } from "../../sdk/src/exit-model.ts";
+import deployment from "../../deployments/testnet.json" with { type: "json" };
 import { capturePool, validateInput, replayPool, type Observation } from "./pool-reader.ts";
 import { seal } from "./sign-report.ts";
 import {
@@ -107,5 +121,55 @@ export async function proposals(req: Request) {
     return Response.json({ proposal, snapshot: record.snapshot }, { headers });
   } catch {
     return fail("PROPOSAL_UNAVAILABLE", 503);
+  }
+}
+
+// Narrow signing boundary. Resolve the stage on testnet and recompute a fixed
+// historical stress case. Callers cannot supply a message, limit or digest.
+export async function ticket(req: Request) {
+  if (req.method !== "GET") return fail("GET_ONLY", 405);
+  const q = new URL(req.url).searchParams;
+  const stage = q.get("stage");
+  if (q.size !== 1 || !stage || !StrKey.isValidContract(stage)) return fail("INVALID_REQUEST", 400);
+  try {
+    if ((await codeOf(stage)) !== ticketWasm) return fail("UNKNOWN_BUILD", 422);
+    const tx = new TransactionBuilder(new Account(READER, "0"), {
+      fee: "100",
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(new Contract(stage).call("terms"))
+      .setTimeout(30)
+      .build();
+    const sim = await server.simulateTransaction(tx);
+    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) return fail("NO_FUNDED_TERMS", 422);
+    const raw = sim.result.retval;
+    const a = scValToNative(raw);
+    if (
+      !a.protected ||
+      a.stage !== stage ||
+      a.budget !== 48969057n ||
+      a.quantity !== 1376988n ||
+      a.backstop !== deployment.backstop ||
+      (await codeOf(a.pool)) !== deployment.wasm.blend_pool_v2 ||
+      (await codeOf(a.usd)) !== deployment.wasm.share_token
+    )
+      return fail("UNSUPPORTED_MARKET", 422);
+    const terms = createHash("sha256").update(raw.toXDR()).digest("hex");
+    const src = await buildProposal(ticketIntent(terms));
+    if (!src) return fail("NO_PROPOSAL", 422);
+    const file = { proposal: seal(src.payload), snapshot: src.snapshot };
+    const proposal = await observationHash(file.proposal);
+    const n = units(file.proposal.result.request.proposed);
+    const key = createPrivateKey({
+      key: Buffer.from(process.env.SPLITPROOF_REPORT_KEY!, "base64"),
+      type: "pkcs8",
+      format: "der",
+    });
+    const signature = sign(null, ticketBytes(terms, proposal, n), key).toString("base64");
+    const t: TestTicket = { network: "testnet", terms, proposal, maximum: n.toString(), signature, file };
+    await checkTicket(t, terms);
+    return Response.json(t, { headers });
+  } catch {
+    return fail("TICKET_UNAVAILABLE", 503);
   }
 }

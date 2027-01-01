@@ -5,6 +5,7 @@
   "buildCommand": "cd web && npm run build",
   "outputDirectory": "web/dist",
   "functions": {
+    "api/ticket.mjs": { "maxDuration": 45 },
     "api/proposals.mjs": { "maxDuration": 45 },
     "api/markets.mjs": { "maxDuration": 90 },
     "api/markets-tick.mjs": { "maxDuration": 130 },

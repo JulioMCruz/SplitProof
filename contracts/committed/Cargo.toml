@@ -12,6 +12,7 @@ doctest = false
 
 [features]
 rescue = []
+ticket = []
 
 [dependencies]
 soroban-sdk = { workspace = true }
