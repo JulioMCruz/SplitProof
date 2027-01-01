@@ -1,58 +1,58 @@
 WEBVTT
 
-00:00:00.940 --> 00:00:03.500
+00:00:04.940 --> 00:00:07.500
 Este préstamo tiene una firma válida.
 
-00:00:03.540 --> 00:00:05.940
+00:00:07.540 --> 00:00:09.940
 Mira qué sucede en la red de pruebas de Stellar.
 
-00:00:05.980 --> 00:00:09.060
+00:00:09.980 --> 00:00:13.060
 Soroban recalcula el límite y lo rechaza.
 
-00:00:09.100 --> 00:00:12.780
+00:00:13.100 --> 00:00:16.780
 Con un punto básico menos de estrés, la misma solicitud pasa.
 
-00:00:12.820 --> 00:00:14.080
+00:00:16.820 --> 00:00:18.080
 Cobramos una vez.
 
-00:00:14.120 --> 00:00:16.059
+00:00:18.120 --> 00:00:20.060
 Otro intento y nada se mueve.
 
-00:00:16.100 --> 00:00:18.800
+00:00:20.100 --> 00:00:22.800
 ¿Para qué le sirve esto a un curador de Blend?
 
-00:00:18.840 --> 00:00:21.910
+00:00:22.840 --> 00:00:25.910
 Imagina dos préstamos de 3,50 dólares cada uno.
 
-00:00:21.950 --> 00:00:24.750
+00:00:25.950 --> 00:00:28.750
 El único comprador tiene 4,90 dólares.
 
-00:00:24.790 --> 00:00:28.400
+00:00:28.790 --> 00:00:32.400
 Incluso con el precio correcto, faltan 2,10 dólares.
 
-00:00:28.440 --> 00:00:31.750
+00:00:32.440 --> 00:00:35.750
 Creé SplitProof para detectar ese déficit antes de prestar.
 
-00:00:31.790 --> 00:00:33.680
+00:00:35.790 --> 00:00:37.680
 En cuatro liquidaciones de prueba,
 
-00:00:33.720 --> 00:00:36.660
+00:00:37.720 --> 00:00:40.660
 redujimos a cero la deuda transferida al fondo de respaldo.
 
-00:00:36.700 --> 00:00:39.620
+00:00:40.700 --> 00:00:43.620
 ¿El coste? Un 40 % menos de crédito.
 
-00:00:39.660 --> 00:00:42.900
+00:00:43.660 --> 00:00:46.900
 Consulta posiciones reales de Blend en mainnet sin billetera.
 
-00:00:42.940 --> 00:00:45.650
+00:00:46.940 --> 00:00:49.650
 Verifica la decisión firmada en tu propia aplicación.
 
-00:00:45.690 --> 00:00:48.670
+00:00:49.690 --> 00:00:52.670
 Aplicamos el límite en nuestro pool de prueba.
 
-00:00:48.710 --> 00:00:51.550
+00:00:52.710 --> 00:00:55.550
 Un comando comprueba las 34 transacciones.
 
-00:00:51.590 --> 00:00:54.480
+00:00:55.590 --> 00:00:58.480
 Pruébalo en SplitProof.cc.

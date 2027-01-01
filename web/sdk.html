@@ -56,6 +56,9 @@
         <h2>Check the credit decision in one command</h2>
         <p>From a <a href="https://github.com/JulioMCruz/SplitProof">checkout of SplitProof</a>, run the line below. No account, wallet, API key or Rust installation is required.</p>
         <div class="code"><div class="row"><b>Repository root</b><button data-copy="all-code">Copy</button></div><pre id="all-code">node verify.mjs</pre></div>
+        <h3>Can an established pool adopt the limit?</h3>
+        <p>Replay four mainnet permission records and 37 additional testnet transactions. This check follows a separate pool from its first direct loan through the handover and back to its original administrator. <a href="./pools.html#mandate">Inspect the receipts ↗</a></p>
+        <div class="code"><div class="row"><b>Operator integration · Node 24+</b><button data-copy="mandate-code">Copy</button></div><pre id="mandate-code">node verify.mjs --mandate</pre></div>
         <p>Expect 34 confirmed transactions. The verifier compares the signed limit with Soroban’s calculation, checks repayment and reproduces the cost of the cap across two pools. It only reads Stellar. On first use it installs locked dependencies in a temporary folder.</p>
         <p>Without network access, use <code>node verify.mjs --offline</code> with installed or cached dependencies. This checks the saved evidence without confirming ledger inclusion.</p>
         <div class="jump"><a href="./pools.html#ticket">Review the two decisions ↗</a><a href="./underwrite.json" download>12 transaction records ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/UNDERWRITE.md">Inputs and trust assumptions ↗</a></div>

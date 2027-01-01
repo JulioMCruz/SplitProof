@@ -33,3 +33,5 @@ An operator can start by running the reader alongside its existing credit review
 ## What protection costs
 
 In a separate [paired liquidation study](https://splitproof.cc/auctions.html#commitments), four auctions shifted 2.2050004 tUSD of debt to the standard pool’s backstop and zero to the capped pool’s backstop. The capped pool issued 40.19% less credit. [Change recovery and interest](https://splitproof.cc/auctions.html#cost) before treating this as an economic benefit. The debt transfer is exposure, not a realized dollar loss.
+
+See [pool permissions and the reversible handover](PERMISSIONS.md) before choosing an enforcement path.

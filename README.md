@@ -2,6 +2,8 @@
 
 **Two borrowers. One buyer.** Two $3.50 loans rely on one $4.90 bid. Even at the right price, selling both leaves $2.10 uncovered. SplitProof helps Blend curators set a limit before lending on Stellar.
 
+**[Can a Blend operator take control back?](https://splitproof.cc/pools.html#mandate)** An existing testnet pool lent before SplitProof was installed. Its operator delegated admin, three direct routes closed, the gate paid 53.4448539 tUSD once and the operator took back control. We ran two keys in separate processes on one machine. [Four mainnet pools](https://splitproof.cc/pools.html#control) stay read-only. [Verify 37 receipts](docs/PERMISSIONS.md) with `node verify.mjs --mandate`.
+
 **[Try the 100 USDC request](https://splitproof.cc/#depth)** with three recorded Blend Fixed v2.1 positions. Keep prices and individual quotes unchanged. Cut only joint sale proceeds by 45%. Borrower B’s offer drops to **53.4448539 USDC**. At 55% all lending pauses. Export the simulation or run `node verify.mjs`. [How a desk can adopt it](docs/CURATOR.md).
 
 **[Watch Soroban reject a valid signature](https://splitproof.cc/auctions.html#pitch)**. With one basis point less stress, the same order pays once. [12 testnet receipts](https://splitproof.cc/pools.html#ticket).

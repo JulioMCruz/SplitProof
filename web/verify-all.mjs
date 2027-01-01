@@ -1,3 +1,5 @@
+import { confirmMandate, replayMandate, gateWasm } from "./src/mandate-proof.ts";
+import { matrix } from "./src/permissions.ts";
 import { depthTest } from "./src/blend-depth.ts";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -116,4 +118,17 @@ export async function verify(offline) {
   console.log("PASS  Horizon confirmed all 12 underwriting transactions.");
   assert.equal(await verifyBids(auctions), 22);
   console.log("PASS  Stellar confirmed 34/34 transactions across the new loan and both liquidation markets.");
+}
+export async function verifyOperator(offline) {
+  const proof=load("mandate"), evidence=load("permissions");
+  assert.equal(digest("public/wasm/mandate.wasm"),gateWasm);
+  const rows=matrix(evidence,evidence.pools.map(x=>load("pools/screen-"+x.pool)));
+  for (const row of rows) console.log(row.label, row.kind, row.permission, row.ledger);
+  const demo=replayMandate(proof);
+  console.log("PASS  Two signers. Direct draw before nomination. Frozen during delegation. One payment of",decimal(demo.limit),"tUSD.");
+  console.log("PASS  Restored original administrator, reopened, direct draw, repaid, froze. All",demo.count,"signed envelopes and saved results checked.");
+  if(offline) return console.log("OFFLINE  Network inclusion was not checked.");
+  const n=await confirmMandate(proof);
+  assert.equal(n,37);
+  console.log("PASS  Horizon confirmed 37/37 transactions on Stellar testnet.");
 }

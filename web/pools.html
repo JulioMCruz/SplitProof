@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#ffffff" />
     <script src="/theme.js"></script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/permission-view.ts"></script>
     <script type="module" src="/src/pool-page.ts"></script>
   </head>
   <body class="sp sp-auctions">
@@ -49,7 +50,7 @@
       <div class="eyeline">Stellar mainnet &nbsp; / &nbsp; Read only</div>
       <h1>Can this borrower take 10 USDC?</h1>
       <p>Switch from A to B in the saved Blend sample. The same request fits the group but exceeds A’s own limit. No wallet required.</p>
-      <nav class="jump-links" aria-label="Review steps"><a href="#ticket">On-chain credit limit ↓</a><a href="#proposal">Signed proposal</a><a href="#history">Decision history</a><a href="#study">48 scenarios</a><a href="#control">What can be enforced?</a><a href="./auctions.html#pitch">55s walkthrough ↗</a></nav>
+      <nav class="jump-links" aria-label="Review steps"><a href="#ticket">On-chain credit limit ↓</a><a href="#proposal">Signed proposal</a><a href="#history">Decision history</a><a href="#study">48 scenarios</a><a href="#control">Pool permissions</a><a href="#mandate">Admin handover</a><a href="./auctions.html#pitch">59s walkthrough ↗</a></nav>
       <form id="inspect">
         <div class="src-row">
           <label>Market<select id="presets"></select></label>
@@ -174,9 +175,26 @@
        <a href="./pools/fixed-66293898.json" download>Second observation ↓</a> · <a href="./sdk.html#pool-screen">Reproduce with the SDK →</a>
       </section>
       <section id="control" class="study">
-       <span class="eyeline">Permissions / separate experiments</span>
+       <span class="eyeline">Stellar mainnet / recorded permissions</span>
        <h2>Who can enforce the limit?</h2>
        <p id="role">The mainnet reader needs no permissions to inspect public positions. It cannot change a pool.</p>
+       <p id="matrix-status" role="status">Checking pool programs and administrator records…</p>
+       <div class="pm-grid" id="pm-grid"></div>
+       <p>Every recorded pool exposes direct borrowing, allowance and flash loan entry points. A signed review cannot prevent a direct call. Pool status can independently restrict borrowing. BLNT uses different code from Blend.</p>
+       <div class="pro-cta"><a href="./permissions.json" download>Download ledger entries ↓</a><a href="#mandate">See a testnet delegation ↓</a><a href="https://github.com/JulioMCruz/SplitProof/blob/main/docs/PERMISSIONS.md">Operator guide ↗</a></div>
+      </section>
+      <section id="mandate" class="study">
+       <span class="eyeline">Stellar testnet / independent administrator keys</span>
+       <div class="pro-top"><h2>Can the operator take control back?</h2><button class="main-btn" id="verify-mandate" disabled>Verify on Stellar</button></div>
+       <p>An operator deployed a Blend pool and lent 1 tUSD before installing SplitProof. After the test, the same operator took back control, reopened lending and froze the pool with the loan repaid.</p>
+       <p id="mandate-check" role="status">Checking the recorded transactions…</p>
+       <div class="pm-steps" id="pm-steps"></div>
+       <p><b>Why 53.4448539?</b> The operator adopted <a href="./#depth">B’s simulated offer</a> as a fixed, single-use test ceiling. The gate checks that amount on-chain. It does not import a live quote. A smaller draw consumes the whole grant.</p>
+       <p>Two processes on one machine held different signing keys. This was an internal test with synthetic tokens, price feed and backstop. The pool used the unmodified Blend v2 program. No mainnet operator granted permissions.</p>
+       <details><summary>Inspect both signers and all 37 receipts</summary><div id="mandate-ids"></div><ol id="mandate-links"></ol></details>
+       <div class="pro-cta"><a href="./mandate.json" download>Download signed evidence ↓</a><a href="./sdk.html#verify-all">node verify.mjs --mandate ↗</a><a href="#control">Compare public pools ↑</a></div>
+      </section>
+      <section class="study"><h2>Other access models</h2>
        <ol class="routes">
         <li><b>Public pool · read only</b><span>A curator can compare requests and export a calculation. Borrowers can still call Blend directly. No administrator rights or funds are acquired by opening this page.</span><a href="#reading">Inspect the reader ↑</a></li>
         <li><b>Protected route · testnet</b><span>The direct route lent 35 tUSD. A separate position behind a contract held the same request and accepted 4. A guard on one route only controls that route.</span><a href="./liquidity.html#credit">Compare both requests ↗</a></li>
