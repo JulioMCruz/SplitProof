@@ -2,6 +2,8 @@
 
 [Open the reader](https://splitproof.cc/pools.html) · [SDK math](../sdk/src/pool-exposure.ts) · [XDR and RPC reader](../web/src/pool-reader.ts) · [Saved observations](../web/public/pools)
 
+[New in SDK 0.7.0 · Allocate a request to a borrower, reproduce the 48 cases and check administrative authority](REQUESTS.md)
+
 A curator can check a pool before proposing a lending limit. The reader does not require an admin role or wallet. It never submits a transaction. It reads public state and simulates two read-only oracle calls.
 
 ## Reproduce the screen

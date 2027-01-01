@@ -1,6 +1,31 @@
 # @splitproof/sdk
 
-## Existing pool risk · 0.6.0
+## Account requests · 0.7.0
+
+[Try the same request with two accounts](https://splitproof.cc/pools.html) · [Data, costs and permissions](../docs/REQUESTS.md). Use `poolRequests` to allocate credit. Use `poolExposure` for an unallocated group screen.
+
+```js
+import { SplitProof } from "@splitproof/sdk";
+const book = {
+  positions: [
+    { account: "A", xlm: "100", debt: "65", quote: "100" },
+    { account: "B", xlm: "100", debt: "10", quote: "100" }
+  ],
+  together: "200", xlmPrice: "1", usdcPrice: "1",
+  collateralFactor: 9000000, liabilityFactor: 9000000,
+  shockBps: 0
+};
+const batch = SplitProof.poolRequests(book, [
+  { account: "A", requested: "10" },
+  { account: "B", requested: "10" }
+]);
+console.log(batch.results.map(r => [r.decision, r.proposed]));
+// LIMIT 5.0000000, WITHIN_SCREEN 10.0000000
+```
+
+Each request checks both the account's remaining limit and shared capacity. Process up to 100 requests in order on a single observed book. Only full passes consume capacity in this simulation. An excessive request returns a smaller counteroffer, with no automatic acceptance. An existing shortfall freezes the sample. Calls have no shared state. Pass the full queue together. The example is illustrative, with no network or wallet. No result reserves any funds.
+
+## Existing pool risk
 
 [Check a public pool](https://splitproof.cc/pools.html) or [read the implementation](../docs/POOLS.md). The web adapter handles Stellar XDR and queries. The SDK calculation is offline, dependency-free and advisory.
 
@@ -57,10 +82,10 @@ Assume a single possible shock at period end and simple interest. Subtract inter
 
 ## Install and reproduce a decision
 
-Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.6.0 is distributed as a self-hosted npm archive. Install the full URL.
+Use Node 22.18+ and an ES module. No runtime dependencies, credentials or wallet. Version 0.7.0 is distributed as a self-hosted npm archive. Install the full URL.
 
 ```sh
-npm install https://splitproof.cc/sdk/v0.6.0/splitproof-sdk-0.6.0.tgz
+npm install https://splitproof.cc/sdk/v0.7.0/splitproof-sdk-0.7.0.tgz
 ```
 
 Save the following as `check.mjs` and run `node check.mjs`. The bundled observation is the second signed SPY round in the 19-transaction testnet recording. It can be verified offline.
@@ -97,7 +122,7 @@ if (result.report) {
 }
 ```
 
-A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.6.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
+A modern HTTPS browser with Web Crypto Ed25519 and JSON modules can import `SplitProof` from [the browser module](https://splitproof.cc/sdk/v0.7.0/index.js). In TypeScript, import `type Request` from the same npm package. Use numerical collateral sizes, not strings.
 
 ## API
 
@@ -161,7 +186,7 @@ npm run live
 npm pack
 ```
 
-The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.6.0/SHA256SUMS).
+The first demo is offline. The live example reads reserves and signed reports without spending funds. See [examples/curator.mjs](examples/curator.mjs). The root directories separate this library, the web app and the Soroban contracts. The web build also packages the SDK for download. After that build, run `node test/install.mjs` from this folder to verify the archive checksum, offline installation and TypeScript declarations in a new consumer project. [Published SHA-256](https://splitproof.cc/sdk/v0.7.0/SHA256SUMS).
 
 ### Signed depth screen for 47 Stellar assets
 

@@ -1,12 +1,14 @@
 # SplitProof
 
-**Two borrowers. One buyer.** A lender can count the same buyer twice. The reverse is dangerous too. A healthy pool total can hide one borrower’s shortfall. I built SplitProof so a Blend curator can check both before extending credit.
+**Can A borrow 10 USDC?** Three real Blend accounts have 335.03 USDC of combined room in a saved Stellar mainnet observation. Borrower A has only 8.8885411. A pool curator using SplitProof can catch that mismatch before extending credit.
 
-[Read a live Stellar pool](https://splitproof.cc/pools.html) · [Verify post-expiry auctions](https://splitproof.cc/auctions.html#after-expiry) · [58-second walkthrough](https://splitproof.cc/auctions.html#pitch) · [SDK](sdk/README.md)
+[Try A and B without a wallet](https://splitproof.cc/pools.html) · [58-second video](https://splitproof.cc/auctions.html#pitch) · [SDK 0.7.0](sdk/README.md) · [Receipts](https://splitproof.cc/auctions.html#after-expiry)
 
-**Try it in 30 seconds.** Open the pool reader. Select **Find first account shortfall** on the saved Fixed v2.1 observation. A simulated 39% decline leaves a 0.9597538 USDC aggregate surplus while one account is short 4.4253105 USDC. Reset and click **Read mainnet**. No wallet required. The reader does not trade.
+**Two borrowers. One buyer.** A group surplus can hide a weak account. Two individually sound loans can also count the same buyer twice. The SDK checks both limits and spends the shared budget once per accepted request. On Stellar testnet a Soroban contract holds a funded bid across two loans, two liquidations and the final refund. The mainnet reader is advisory.
 
-**Test enforcement separately.** On Stellar testnet one buyer locks 4.8969057 tUSD. A Soroban contract counts existing debt against that single deposit. Renewal clears approval until two new signatures arrive. The buyer cannot withdraw the backing of an open loan, even after expiry.
+**Try it in 30 seconds.** Switch A to B. The same 10 USDC request now fits. In [48 scenarios](https://splitproof.cc/pools.html#study) on two observations, the account check changes 6 of 24 decisions at recorded prices. Select **Find first account shortfall**. At a simulated 39% drop, the sample still clears by 0.9597538 USDC but B is short 4.4253105. Both rules pause all 24 stressed requests. These are hypothetical requests on three XLM/USDC accounts, not customer loans.
+
+**What can a curator actually enforce?** [Compare the routes](https://splitproof.cc/pools.html#control). A direct testnet draw of 35 succeeded while the guarded route limited another position to 4. A managed pool can restrict direct draws. A new [local test of an independent Blend pool](contracts/committed/tests/market.rs) checks that only its administrator can change status in the tested calls. Reading a public pool grants no such power. [Reproduce every decision and its interest cost](docs/REQUESTS.md).
 
 ## How to run
 

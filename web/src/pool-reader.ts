@@ -215,6 +215,11 @@ function decode(snapshot: Observation) {
     pool,
     ledger,
     family,
+    admin:
+      typeof info.Admin === "string" &&
+      (StrKey.isValidContract(info.Admin) || StrKey.isValidEd25519PublicKey(info.Admin))
+        ? info.Admin
+        : null,
     oracle: oracle as string,
     status: status as number,
     name: info.Name as string,
@@ -254,7 +259,7 @@ export function replayPool(snapshot: Observation, shockBps = 0, requested = "0")
   const d = decode(snapshot),
     { a, b, rows } = d;
   function unavailable(reason: string) {
-    return { ...d, reason, model: null, prices: null, positions: [] };
+    return { ...d, reason, book: null, model: null, prices: null, positions: [] };
   }
   if (d.status !== 0 && d.status !== 1)
     return unavailable("Pool status " + d.status + " restricts new borrowing.");
@@ -299,6 +304,7 @@ export function replayPool(snapshot: Observation, shockBps = 0, requested = "0")
     reason: null,
     prices: { ratio: args.xlmPrice, at: Math.min(...prices.map((p) => p.at)) },
     positions,
+    book: args,
     model: poolExposure(args),
   };
 }

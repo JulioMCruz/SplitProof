@@ -1,5 +1,11 @@
 # SplitProof · Full Orbit walkthrough
 
+[Current 58-second pitch](https://splitproof.cc/auctions.html#pitch) · [Video file](../web/public/splitproof.mp4)
+
+The English narration uses a HeyGen rendering of the creator’s voice. The opening asks whether one buyer can cover both loans. At 00:08 the screen shows a separate read-only check on Blend Fixed v2.1. At 00:11 the film switches to controlled testnet pools. At 00:45 the renewed order settles in a separate 19-transaction test. At 00:50 we return to the original 22 receipts. [Timeline and totals](AFTER-EXPIRY.md).
+
+## Archive · earlier price-feed tour
+
 [Open the demo](https://splitproof.cc/?pitch=1) · [Check the QQQ run](https://splitproof.cc/operators.html?pitch=4#qqq)
 
 The 86.9-second English presentation uses the following shots. The wallet sequence is a recording of an earlier interface. To reproduce the decisions today, choose Stock split on the home page. The default replay requires no signing. Testnet wallet use is optional.

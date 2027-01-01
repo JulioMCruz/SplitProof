@@ -27,7 +27,9 @@ export function poolExposure(input: PoolExposure) {
     !Array.isArray(positions) ||
     !positions.length ||
     positions.length > 10 ||
-    positions.some((p) => typeof p.account !== "string" || !p.account.trim()) ||
+    positions.some(
+      (p) => typeof p.account !== "string" || !p.account.trim() || p.account !== p.account.trim(),
+    ) ||
     new Set(positions.map((p) => p.account)).size !== positions.length
   )
     throw Error("Expected distinct positions");
@@ -84,4 +86,54 @@ export function poolExposure(input: PoolExposure) {
     requested: decimal(loan),
     shockBps,
   };
+}
+
+export type PoolRequest = { account: string; requested: string };
+export type PoolBook = Omit<PoolExposure, "requested">;
+/** Ordered all-or-nothing requests against a single observation. A rejected
+ * request consumes nothing. A smaller counteroffer must be submitted explicitly.
+ * No state persists between calls. Inputs and outputs are advisory only. */
+export function poolRequests(book: PoolBook, requests: readonly PoolRequest[]) {
+  if (!Array.isArray(requests) || requests.length === 0 || requests.length > 100)
+    throw Error("Expected 1–100 requests");
+  const total = poolExposure({ ...book, requested: "0" });
+  // Report amounts can exceed the input field width when positions are combined.
+  const fixed = (s: string) => BigInt(s.replace(".", ""));
+  const balances = new Map(
+    total.accounts.map((p, i) => {
+      const spare = fixed(p.limit) - units(book.positions[i].debt);
+      return [p.account, spare > 0n ? spare : 0n] as const;
+    }),
+  );
+  let shared = fixed(total.room);
+  const results = Array.from(requests, ({ account, requested }) => {
+    const local = balances.get(account);
+    if (local === undefined) throw Error("Account outside the eligible sample");
+    if (typeof requested !== "string" || !/^\d{1,12}(?:\.\d{1,7})?$/.test(requested))
+      throw Error("Invalid request amount");
+    const ask = units(requested),
+      available = local < shared ? local : shared;
+    const hold = total.decision === "HOLD";
+    const decision = hold ? "HOLD" : ask > available ? "LIMIT" : "WITHIN_SCREEN";
+    const constrainedBy = hold ? "DEFICIT" : local < shared ? "ACCOUNT" : local > shared ? "SHARED" : "BOTH";
+    const proposed = ask < available ? ask : available;
+    const consumed = decision === "WITHIN_SCREEN" ? ask : 0n;
+    const before = shared;
+    shared -= consumed;
+    balances.set(account, local - consumed);
+    return {
+      account,
+      requested: decimal(ask),
+      decision,
+      constrainedBy,
+      accountRoom: decimal(local),
+      sharedRoom: decimal(before),
+      available: decimal(available),
+      proposed: decimal(proposed),
+      reduction: decimal(ask - proposed),
+      sharedAfter: decimal(shared),
+      accountAfter: decimal(local - consumed),
+    };
+  });
+  return { advisoryOnly: true as const, results, sharedRemaining: decimal(shared) };
 }

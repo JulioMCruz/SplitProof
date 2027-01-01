@@ -20,6 +20,8 @@ assert.ok(/REJECT[^]*PASS[^]*REJECT/.test(log));
 writeFileSync(join(cwd,"stress.mjs"), `
   import { SplitProof } from "@splitproof/sdk";
   import later from "@splitproof/sdk/later" with { type:"json" };
+  const test=SplitProof.poolRequests({positions:[{account:"A",xlm:"100",debt:"65",quote:"100"},{account:"B",xlm:"100",debt:"10",quote:"100"}],together:"200",xlmPrice:"1",usdcPrice:"1",collateralFactor:9000000,liabilityFactor:9000000,shockBps:0},[{account:"A",requested:"10"},{account:"B",requested:"10"}]);
+  if(test.results[0].proposed!=="5.0000000"||test.results[1].decision!=="WITHIN_SCREEN")throw Error("Account replay");
   const q = {asset:"SPY",collateralUSD:50,requestedLoan:4,slippageBps:600,delaySeconds:0};
   const result = await SplitProof.replayLiquidation(q,later);
   const pair=await SplitProof.replayExits({...q,loanA:4,loanB:4,slippageBps:500},(await import("@splitproof/sdk/sample",{with:{type:"json"}})).default);

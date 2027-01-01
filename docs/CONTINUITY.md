@@ -9,6 +9,8 @@ Compare the checked-out revision with [release.json](https://splitproof.cc/relea
 | Are quotes enough for both borrowers? | [Exit depth](DEPTH.md), [joint settlement](JOINT.md), [first settlement](SETTLEMENT.md) | New lot, market or route |
 | Who actually paid? | [Matched auctions](COMMITMENTS.md), [renewal](RENEWAL.md), [expiry and recovery](AFTER-EXPIRY.md) | Different auction condition or contract build |
 | Can a curator read existing pools? | [Pool reader](POOLS.md), [SDK](../sdk/README.md) | New ledger, new asset mix or another factory |
+| Can A borrow 10 USDC? | [Account screen](REQUESTS.md), [48 requests](requests.csv) and SDK 0.7.0 | New borrower, observation or decision rule. Reuse the two snapshots for regressions |
+| Can a reader impose a pause? | [Local test](../contracts/committed/tests/market.rs) and [scope](REQUESTS.md) | Different role, admin authorization or pool implementation |
 | Would the policy have paused YieldBlox? | [Incident](https://splitproof.cc/incident.html) and `npm run verify:incident` in web | An archived bid or a new policy. Volume alone cannot prove avoided loss. |
 
 Prefer an offline replay first. Use online verification to check existing hashes against Horizon. A new testnet run is useful when it changes one condition. Store the new receipts without overwriting the previous case. Keep testnet assets, mainnet observations, simulated shocks and demand for the product separate.

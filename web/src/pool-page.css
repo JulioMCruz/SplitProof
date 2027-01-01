@@ -291,3 +291,166 @@
     margin-left: 0.5rem;
   }
 }
+.reader .jump-links,
+.study-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.35rem;
+  align-items: center;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+.reader #inspect {
+  margin-top: 1rem;
+}
+.reader .ask-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0.8rem;
+}
+#borrower {
+  font: 500 0.82rem var(--mono);
+}
+.reader .proposed {
+  font-weight: 740;
+  font-size: clamp(1.3rem, 2.3vw, 2rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+}
+.math {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding: 0.7rem 0;
+  border-block: 1px solid var(--line);
+  margin: 0.85rem 0;
+}
+.math dt {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.math dd {
+  margin: 0;
+  font: 600 0.93rem/1.65 var(--mono);
+}
+.reader .economy {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--ui);
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding: 1.1rem 0;
+  font-size: 0.9rem;
+}
+.economy h3 {
+  margin: 0;
+}
+.economy #next,
+.reader #authority,
+.reader #role {
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.reader .study {
+  border-top: 1px solid var(--line);
+  margin-top: 2.25rem;
+  padding-top: 1.8rem;
+}
+.reader .study h2 {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  letter-spacing: -0.04em;
+}
+.study p {
+  font-size: 0.94rem;
+  color: var(--soft);
+  max-width: 88ch;
+}
+.reader .study-tools {
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block: 1rem;
+}
+.study-tools label {
+  min-width: 13rem;
+}
+.reader #study-verdict {
+  font-weight: 720;
+  color: var(--ink);
+}
+.reader .study .scroller {
+  margin-block: 1.1rem;
+}
+.reader .chosen {
+  background: var(--wash);
+  font-weight: 700;
+}
+.routes {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.routes li {
+  display: grid;
+  grid-template-columns: 1.05fr 2.4fr 1.1fr;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.91rem;
+}
+.routes span {
+  color: var(--soft);
+}
+.routes a {
+  text-align: right;
+}
+.reader .scenario > * {
+  min-width: 0;
+}
+.reader :is(section, .scenario) {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 780px) {
+  .reader .economy,
+  .routes li {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+  .routes a {
+    text-align: left;
+  }
+  .reader .ask-row {
+    grid-template-columns: 1fr;
+  }
+  .reader .scenario {
+    grid-template-columns: 1fr;
+  }
+  .reader .comparison {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reader .totals b {
+    font-size: 1.1rem;
+  }
+  .reader .totals:last-child {
+    grid-column: 1/-1;
+  }
+  .reader .ruling h3 {
+    font-size: 1.15rem;
+  }
+  .reader .study-tools label {
+    min-width: 0;
+  }
+  .reader .comparison .totals:nth-child(2) {
+    border-top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .reader .comparison {
+    grid-template-columns: 1fr;
+  }
+  .reader .comparison .totals:nth-child(2) {
+    border-top: 1px solid var(--line);
+  }
+}

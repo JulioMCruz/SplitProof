@@ -1,5 +1,5 @@
-import {poolExposure} from "./pool-exposure.ts";
-export type {PoolExposure} from "./pool-exposure.js";
+import {poolExposure,poolRequests} from "./pool-exposure.ts";
+export type {PoolExposure,PoolBook,PoolRequest} from "./pool-exposure.js";
 import {creditTradeoff} from "./tradeoff.ts";
 export type {Tradeoff} from "./tradeoff.js";
 import {depth,replayDepth} from "./depth.ts";
@@ -244,7 +244,7 @@ async function pair(input: ExitPair, mode: Assessment["mode"], supplied: unknown
 /** Read-only advisory checks. No wallet, transaction, signing key or RPC write. */
 export const SplitProof = Object.freeze({
   creditTradeoff,
-  poolExposure,
+  poolExposure, poolRequests,
   assets, verify, coverage, depth, replayDepth,
   compareExits: (input:ExitPair,report?:unknown)=>pair(input,"live",report),
   replayExits: (input:ExitPair,report:unknown)=>pair(input,"replay",report),

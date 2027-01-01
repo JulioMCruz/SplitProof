@@ -409,3 +409,58 @@ fn borrower_rescues_unfilled_auction_atomically_even_after_the_window() {
         assert_eq!(c.release(), 48969057);
     }
 }
+
+// A reader of a separately deployed Blend instance never obtains its admin's rights.
+// Only registration uses blanket mock auth. Subsequent status calls have either
+// no authorization or one scoped signer on that specific instance.
+#[test]
+fn independent_pool_requires_its_own_administrator() {
+    let (e, _stage, people) = setup(true);
+    let admin = Address::generate(&e);
+    let oracle = Address::generate(&e);
+    let backstop = e.register(
+        include_bytes!("../../../target/wasm32v1-none/release/demo_backstop.wasm").as_slice(),
+        (),
+    );
+    e.mock_all_auths_allowing_non_root_auth();
+    let pool = e.register(
+        include_bytes!("../../../vendor/blend_pool_v2.wasm").as_slice(),
+        (
+            &admin,
+            soroban_sdk::String::from_str(&e, "Independent pool"),
+            &oracle,
+            1_000_000u32,
+            4u32,
+            0i128,
+            &backstop,
+            &backstop,
+        ),
+    );
+    let c = parts::blend::Client::new(&e, &pool);
+    let sign = |signer: &Address, status: u32| {
+        e.mock_auths(&[MockAuth {
+            address: signer,
+            invoke: &MockAuthInvoke {
+                contract: &pool,
+                fn_name: "set_status",
+                args: (status,).into_val(&e),
+                sub_invokes: &[],
+            },
+        }]);
+    };
+    sign(&admin, 0);
+    c.set_status(&0);
+    assert_eq!(c.get_config().status, 0);
+    e.mock_auths(&[]);
+    assert!(c.try_set_status(&4).is_err());
+    assert_eq!(c.get_config().status, 0);
+    for outsider in [&people.first, &people.lender, &people.maker] {
+        sign(outsider, 4);
+        assert!(c.try_set_status(&4).is_err());
+        assert_eq!(c.get_config().status, 0);
+    }
+    sign(&admin, 4);
+    c.set_status(&4);
+    assert_eq!(c.get_config().status, 4);
+    assert_eq!(c.get_config().oracle, oracle);
+}
